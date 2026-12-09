@@ -1,0 +1,36 @@
+{
+  "name": "@khena/backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/main.ts",
+    "start": "bun src/main.ts",
+    "start:e2e": "bun --env-file=.env.test src/main.ts",
+    "build": "bun build src/main.ts --target bun --outdir dist",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test --path-ignore-patterns='**/*.int.test.ts'",
+    "test:integration": "bun --env-file=.env.test test int.test",
+    "db:generate": "bun --bun drizzle-kit generate",
+    "db:migrate": "bun --bun drizzle-kit migrate",
+    "db:reset:test": "bun --env-file=.env.test scripts/reset-test-db.ts",
+    "seed": "bun scripts/seed.ts"
+  },
+  "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.30",
+    "@elysia/cors": "^1.4.3",
+    "@khena/shared": "workspace:*",
+    "better-auth": "1.7.30",
+    "drizzle-orm": "^0.45.4",
+    "elysia": "^1.4.32",
+    "file-type": "^22.3.0",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "pino-pretty": "^13.2.0",
+    "pino-roll": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11"
+  }
+}
