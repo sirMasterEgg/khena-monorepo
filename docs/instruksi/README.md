@@ -20,7 +20,7 @@ Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebe
 | 01 | *(instruksi lama, di repo `khena-backend`)* | Auth administrator pindah ke better-auth | - | **Digantikan oleh 04** (lihat bawah) |
 | 02 | [Fondasi Monorepo](02-fondasi-monorepo.md) | Workspace, `packages/shared`, scaffold 3 app, Playwright, turbo | 00 | Selesai (d14a610) |
 | 03 | [Backend: Fondasi](03-backend-fondasi.md) | Config, DB, audit, error + envelope, logger, use case runner, endpoint log, health | 02 | Selesai (cf123fb) |
-| 04 | [Backend: Auth & RBAC](04-backend-auth-rbac.md) | 2 instance better-auth (user & admin), CSRF, RBAC, administrator, role, seeder | 03 | Belum |
+| 04 | [Backend: Auth & RBAC](04-backend-auth-rbac.md) | 2 instance better-auth (user & admin), CSRF, RBAC, administrator, role, seeder | 03 | Selesai (39ce174) |
 | 05 | [Backend: Katalog & Media](05-backend-katalog-media.md) | Kategori, warna, produk, varian, stok ledger, upload gambar (S3/MinIO), API publik katalog | 04 | Belum |
 | 06 | [Backend: Checkout & Order](06-backend-checkout-order.md) | Ongkir Biteship, checkout, Midtrans + webhook, order admin, riwayat order user | 05 | Belum |
 | 07 | [Webadmin](07-webadmin.md) | Dashboard admin (Vite + Mantine): login, RBAC, katalog, order, admin/role, log, e2e | 06 | Belum |
