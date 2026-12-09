@@ -103,10 +103,19 @@ export class DrizzleRoleRepository implements RoleRepository {
     };
   }
 
-  async create(data: { name: string; description: string | null }, actor: Actor): Promise<Role> {
+  async create(
+    data: { name: string; description: string | null; isSystem?: boolean },
+    actor: Actor,
+  ): Promise<Role> {
     const [row] = await this.db
       .insert(roles)
-      .values({ id: Bun.randomUUIDv7(), ...data, ...auditInsert(actor) })
+      .values({
+        id: Bun.randomUUIDv7(),
+        name: data.name,
+        description: data.description,
+        isSystem: data.isSystem ?? false,
+        ...auditInsert(actor),
+      })
       .returning();
     if (!row) throw new Error("insert role returned no row");
     return toRole(row, []);

@@ -11,8 +11,14 @@ export interface RoleRepository {
   /** Pencarian nama tidak membedakan huruf besar/kecil. */
   findByName(name: string): Promise<Role | null>;
   list(query: RoleListQuery): Promise<Paginated<Role>>;
-  /** Membuat role tanpa permission; isi permission lewat replacePermissions. */
-  create(data: { name: string; description: string | null }, actor: Actor): Promise<Role>;
+  /**
+   * Membuat role tanpa permission; isi permission lewat replacePermissions.
+   * `isSystem` hanya dipakai seeder (role Owner); use case biasa selalu membuat role non-sistem.
+   */
+  create(
+    data: { name: string; description: string | null; isSystem?: boolean },
+    actor: Actor,
+  ): Promise<Role>;
   update(
     id: string,
     patch: { name?: string; description?: string | null },

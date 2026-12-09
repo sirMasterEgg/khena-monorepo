@@ -7,6 +7,7 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
+import { seed } from "./seed";
 
 const url = process.env.DATABASE_URL ?? "";
 if (!url.includes("localhost:5433/khena_test")) {
@@ -22,5 +23,5 @@ await pool.query(
 );
 await migrate(drizzle({ client: pool }), { migrationsFolder: "./drizzle" });
 await pool.end();
-// Seed ditambahkan di instruksi 04 (scripts/seed.ts).
+await seed({ sample: true });
 process.stdout.write("reset-test-db: selesai\n");

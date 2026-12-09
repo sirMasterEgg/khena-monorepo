@@ -88,12 +88,16 @@ export class InMemoryRoleRepository implements RoleRepository {
     };
   }
 
-  async create(data: { name: string; description: string | null }, actor: Actor) {
+  async create(
+    data: { name: string; description: string | null; isSystem?: boolean },
+    actor: Actor,
+  ) {
     const by = actorToAuditString(actor);
     const row: StoredRole = {
       id: this.store.nextId("role"),
-      ...data,
-      isSystem: false,
+      name: data.name,
+      description: data.description,
+      isSystem: data.isSystem ?? false,
       createdBy: by,
       updatedBy: by,
       deletedBy: null,
