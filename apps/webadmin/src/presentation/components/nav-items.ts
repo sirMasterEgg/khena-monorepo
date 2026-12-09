@@ -11,4 +11,6 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: "Beranda", to: "/", permissions: [] },
   { label: "Kategori", to: "/categories", permissions: ["category.read"] },
+  { label: "Warna", to: "/colors", permissions: ["color.read"] },
+  { label: "Produk", to: "/products", permissions: ["product.read"] },
 ];

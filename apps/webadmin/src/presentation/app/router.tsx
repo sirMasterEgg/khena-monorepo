@@ -2,11 +2,15 @@ import { createBrowserRouter } from "react-router";
 import { AppLayout } from "../components/AppLayout";
 import { RequirePermission } from "../components/RequirePermission";
 import { CategoriesPage } from "../pages/categories/CategoriesPage";
+import { ColorsPage } from "../pages/colors/ColorsPage";
 import { ForbiddenPage } from "../pages/errors/ForbiddenPage";
 import { NotFoundPage } from "../pages/errors/NotFoundPage";
 import { RouteErrorPage } from "../pages/errors/RouteErrorPage";
 import { HomePage } from "../pages/home/HomePage";
 import { LoginPage } from "../pages/login/LoginPage";
+import { ProductDetailPage } from "../pages/products/ProductDetailPage";
+import { ProductFormPage } from "../pages/products/ProductFormPage";
+import { ProductsPage } from "../pages/products/ProductsPage";
 import { GuestOnly, RequireAuth } from "./guards";
 
 /**
@@ -33,6 +37,42 @@ export const router = createBrowserRouter([
             element: (
               <RequirePermission code="category.read">
                 <CategoriesPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/colors",
+            path: "/colors",
+            element: (
+              <RequirePermission code="color.read">
+                <ColorsPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/products",
+            path: "/products",
+            element: (
+              <RequirePermission code="product.read">
+                <ProductsPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/products/new",
+            path: "/products/new",
+            element: (
+              <RequirePermission code="product.create">
+                <ProductFormPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/products/:id",
+            path: "/products/:id",
+            element: (
+              <RequirePermission code="product.read">
+                <ProductDetailPage />
               </RequirePermission>
             ),
           },
