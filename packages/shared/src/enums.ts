@@ -1,0 +1,33 @@
+/**
+ * Nilai status yang sah. Disimpan sebagai varchar di DB, dijaga di domain backend,
+ * dan dipakai frontend untuk label/filter. Urutan array = urutan tampilan.
+ */
+
+export const CATEGORY_STATUSES = ["draft", "published"] as const;
+export type CategoryStatus = (typeof CATEGORY_STATUSES)[number];
+
+export const PRODUCT_STATUSES = ["draft", "published", "archived"] as const;
+export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
+
+export const VARIANT_VISIBILITIES = ["visible", "hidden"] as const;
+export type VariantVisibility = (typeof VARIANT_VISIBILITIES)[number];
+
+export const ORDER_STATUSES = [
+  "pending",
+  "processing",
+  "shipped",
+  "completed",
+  "cancelled",
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const PAYMENT_STATUSES = ["unpaid", "paid", "expired", "failed"] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+export const STOCK_MOVEMENT_REASONS = [
+  "initial", // stok awal saat varian dibuat
+  "adjustment", // penyesuaian manual admin
+  "order", // dipotong saat checkout
+  "order_cancel", // dikembalikan saat order dibatalkan / pembayaran gagal
+] as const;
+export type StockMovementReason = (typeof STOCK_MOVEMENT_REASONS)[number];
