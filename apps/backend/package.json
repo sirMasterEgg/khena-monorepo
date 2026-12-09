@@ -8,7 +8,7 @@
     "start:e2e": "bun --env-file=.env.test src/main.ts",
     "build": "bun build src/main.ts --target bun --outdir dist",
     "typecheck": "tsc --noEmit",
-    "test": "bun test --pass-with-no-tests --path-ignore-patterns='**/*.int.test.ts'",
+    "test": "bun test --path-ignore-patterns='**/*.int.test.ts'",
     "test:integration": "bun --env-file=.env.test test int.test",
     "db:generate": "bun --bun drizzle-kit generate",
     "db:migrate": "bun --bun drizzle-kit migrate",

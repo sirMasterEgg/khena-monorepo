@@ -1,6 +1,8 @@
 import { cors } from "@elysia/cors";
 import { Elysia } from "elysia";
 import type { Container } from "../../container";
+import { clientLogController } from "./modules/logging/client-log.controller";
+import { healthController } from "./modules/system/health.controller";
 import { errorHandlerPlugin } from "./plugins/error-handler.plugin";
 import { requestContextPlugin } from "./plugins/request-context.plugin";
 import { requestLoggerPlugin } from "./plugins/request-logger.plugin";
@@ -25,7 +27,9 @@ export function createApp(container: Container) {
     )
     .use(requestContextPlugin())
     .use(requestLoggerPlugin(logger))
-    .use(errorHandlerPlugin(logger));
+    .use(errorHandlerPlugin(logger))
+    .use(healthController(container))
+    .use(clientLogController(container));
 }
 
 export type App = ReturnType<typeof createApp>;
