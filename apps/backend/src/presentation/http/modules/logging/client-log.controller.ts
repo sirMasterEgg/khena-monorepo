@@ -3,7 +3,7 @@ import { Elysia, t } from "elysia";
 import type { Container } from "../../../../container";
 import { RateLimitedError, UnsupportedMediaTypeError } from "../../../../domain/shared/errors";
 import { clientIp, FixedWindowRateLimiter } from "../../rate-limiter";
-import { contextOf } from "../../request-state";
+import { contextOf, setRequestActor } from "../../request-state";
 import { dataEnvelope, errorEnvelope } from "../../schemas/common";
 
 const logEntry = t.Object({
@@ -33,6 +33,7 @@ export const clientLogController = (c: Container) => {
       if (!limiter.consume(clientIp(request, server, c.config.trustProxy))) {
         throw new RateLimitedError();
       }
+      await identifyClientActor(c, request, body.source);
       const result = await c.useCases.logging.recordClientLogs.execute(
         { batch: body, userAgent: request.headers.get("user-agent")?.slice(0, 200) ?? null },
         contextOf(request),
@@ -63,3 +64,17 @@ export const clientLogController = (c: Container) => {
     },
   );
 };
+
+/**
+ * Actor log client dari cookie sesi sesuai `source`: webadmin → admin, webclient → user.
+ * Tanpa sesi valid tetap anonymous. Endpoint tidak pernah menolak karena sesi.
+ */
+async function identifyClientActor(c: Container, request: Request, source: string): Promise<void> {
+  if (source === "webadmin") {
+    const current = await c.auth.adminResolver.resolve(request.headers);
+    if (current) setRequestActor(request, { kind: "admin", id: current.administrator.id });
+  } else if (source === "webclient") {
+    const user = await c.auth.userSessions.read(request.headers);
+    if (user) setRequestActor(request, { kind: "user", id: user.userId });
+  }
+}

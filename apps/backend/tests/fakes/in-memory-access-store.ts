@@ -50,10 +50,9 @@ export class InMemoryAccessStore {
   readonly administrators: StoredAdministrator[] = [];
   readonly logins: StoredLogin[] = [];
   readonly at = new Date("2026-01-01T00:00:00.000Z");
-  private counter = 0;
 
-  nextId(prefix: string): string {
-    this.counter += 1;
-    return `${prefix}-${this.counter}`;
+  /** UUID sungguhan, karena controller memvalidasi format uuid pada parameter :id. */
+  nextId(_prefix: string): string {
+    return crypto.randomUUID();
   }
 }

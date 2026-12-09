@@ -1,11 +1,18 @@
 import { cors } from "@elysia/cors";
 import { Elysia } from "elysia";
 import type { Container } from "../../container";
+import { betterAuthRoutes } from "./auth/better-auth.routes";
+import { adminAdministratorController } from "./modules/access/admin-administrator.controller";
+import { adminAuthController } from "./modules/access/admin-auth.controller";
+import { adminPermissionController } from "./modules/access/admin-permission.controller";
+import { adminRoleController } from "./modules/access/admin-role.controller";
 import { clientLogController } from "./modules/logging/client-log.controller";
 import { healthController } from "./modules/system/health.controller";
+import { adminSessionPlugin } from "./plugins/admin-session.plugin";
 import { errorHandlerPlugin } from "./plugins/error-handler.plugin";
 import { requestContextPlugin } from "./plugins/request-context.plugin";
 import { requestLoggerPlugin } from "./plugins/request-logger.plugin";
+import { userSessionPlugin } from "./plugins/user-session.plugin";
 
 /**
  * Merakit aplikasi HTTP dari container. Dipakai main.ts (server sungguhan)
@@ -28,8 +35,15 @@ export function createApp(container: Container) {
     .use(requestContextPlugin())
     .use(requestLoggerPlugin(logger))
     .use(errorHandlerPlugin(logger))
+    .use(betterAuthRoutes(container))
+    .use(adminSessionPlugin(container))
+    .use(userSessionPlugin(container))
     .use(healthController(container))
-    .use(clientLogController(container));
+    .use(clientLogController(container))
+    .use(adminAuthController(container))
+    .use(adminAdministratorController(container))
+    .use(adminRoleController(container))
+    .use(adminPermissionController(container));
 }
 
 export type App = ReturnType<typeof createApp>;

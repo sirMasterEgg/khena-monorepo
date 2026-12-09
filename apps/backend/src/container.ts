@@ -1,10 +1,44 @@
+import { AdminSessionResolver } from "./application/access/admin-session.resolver";
+import { CreateAdministratorUseCase } from "./application/access/create-administrator.use-case";
+import { CreateRoleUseCase } from "./application/access/create-role.use-case";
+import { DeleteAdministratorUseCase } from "./application/access/delete-administrator.use-case";
+import { DeleteRoleUseCase } from "./application/access/delete-role.use-case";
+import { GetAdministratorUseCase } from "./application/access/get-administrator.use-case";
+import { GetMeUseCase } from "./application/access/get-me.use-case";
+import { GetRoleUseCase } from "./application/access/get-role.use-case";
+import { IssueCsrfTokenUseCase } from "./application/access/issue-csrf-token.use-case";
+import { ListAdministratorsUseCase } from "./application/access/list-administrators.use-case";
+import { ListPermissionsUseCase } from "./application/access/list-permissions.use-case";
+import { ListRolesUseCase } from "./application/access/list-roles.use-case";
+import { SyncPermissionsUseCase } from "./application/access/sync-permissions.use-case";
+import { UpdateAdministratorUseCase } from "./application/access/update-administrator.use-case";
+import { UpdateRoleUseCase } from "./application/access/update-role.use-case";
+import { UserAccountPolicy } from "./application/account/user-account.policy";
 import { RecordClientLogsUseCase } from "./application/logging/record-client-logs.use-case";
+import type {
+  AdminAuthSession,
+  SessionReader,
+  UserSession,
+} from "./application/ports/auth-session.port";
+import type { CsrfTokens } from "./application/ports/csrf-token.port";
 import type { AppLogger } from "./application/ports/logger.port";
 import { CheckHealthUseCase } from "./application/system/check-health.use-case";
+import { SYSTEM_ACTOR } from "./domain/shared/actor";
+import { createAdminAuth } from "./infrastructure/auth/admin-auth";
+import {
+  AdminSessionReader,
+  UserSessionReader,
+} from "./infrastructure/auth/better-auth-session-readers";
+import { BunPasswordHasher } from "./infrastructure/auth/bun-password-hasher";
+import { HmacCsrfTokens } from "./infrastructure/auth/hmac-csrf-tokens";
+import { createUserAuth } from "./infrastructure/auth/user-auth";
 import type { AppConfig } from "./infrastructure/config/env";
 import { createDb } from "./infrastructure/db/client";
 import { DrizzleHealth } from "./infrastructure/db/drizzle-health";
+import { DrizzleUnitOfWork } from "./infrastructure/db/drizzle-unit-of-work";
+import { createRepositories } from "./infrastructure/db/repositories";
 import { createPinoLogger } from "./infrastructure/logging/pino-logger";
+import { runAction } from "./presentation/http/run-action";
 
 export type { AppConfig } from "./infrastructure/config/env";
 
@@ -15,11 +49,35 @@ export type { AppConfig } from "./infrastructure/config/env";
 export interface Container {
   config: AppConfig;
   logger: AppLogger;
+  auth: {
+    /** Handler better-auth user (/api/auth/*) dan admin (/api/admin/auth/*). */
+    userHandler: (request: Request) => Promise<Response>;
+    adminHandler: (request: Request) => Promise<Response>;
+    userSessions: SessionReader<UserSession>;
+    adminResolver: AdminSessionResolver;
+    csrf: CsrfTokens;
+  };
   useCases: {
     system: { checkHealth: CheckHealthUseCase };
     logging: { recordClientLogs: RecordClientLogsUseCase };
+    access: {
+      getMe: GetMeUseCase;
+      issueCsrfToken: IssueCsrfTokenUseCase;
+      syncPermissions: SyncPermissionsUseCase;
+      listPermissions: ListPermissionsUseCase;
+      listRoles: ListRolesUseCase;
+      getRole: GetRoleUseCase;
+      createRole: CreateRoleUseCase;
+      updateRole: UpdateRoleUseCase;
+      deleteRole: DeleteRoleUseCase;
+      listAdministrators: ListAdministratorsUseCase;
+      getAdministrator: GetAdministratorUseCase;
+      createAdministrator: CreateAdministratorUseCase;
+      updateAdministrator: UpdateAdministratorUseCase;
+      deleteAdministrator: DeleteAdministratorUseCase;
+    };
   };
-  /** Dipanggil main.ts sebelum listen (instruksi 04: sinkron permission). */
+  /** Dipanggil main.ts sebelum listen: menyinkronkan permission registry ke DB. */
   startup(): Promise<void>;
   /** Tutup koneksi DB saat shutdown. */
   shutdown(): Promise<void>;
@@ -29,14 +87,86 @@ export async function createContainer(config: AppConfig): Promise<Container> {
   const logger = await createPinoLogger(config);
   const { db, pool } = createDb(config.databaseUrl);
 
+  const repos = createRepositories(db);
+  const uow = new DrizzleUnitOfWork(db);
+  const hasher = new BunPasswordHasher();
+  const csrf = new HmacCsrfTokens(config.auth.csrfSecret);
+
+  const userAuth = createUserAuth({
+    db,
+    config,
+    policy: new UserAccountPolicy({ accounts: repos.userAccounts }),
+  });
+  const adminAuth = createAdminAuth({ db, config, hasher });
+  const adminSessions: SessionReader<AdminAuthSession> = new AdminSessionReader(adminAuth);
+
+  const useCases: Container["useCases"] = {
+    system: { checkHealth: new CheckHealthUseCase({ database: new DrizzleHealth(db) }) },
+    logging: { recordClientLogs: new RecordClientLogsUseCase({ logger }) },
+    access: {
+      getMe: new GetMeUseCase(),
+      issueCsrfToken: new IssueCsrfTokenUseCase({ csrf }),
+      syncPermissions: new SyncPermissionsUseCase({ permissions: repos.permissions }),
+      listPermissions: new ListPermissionsUseCase({ permissions: repos.permissions }),
+      listRoles: new ListRolesUseCase({ roles: repos.roles }),
+      getRole: new GetRoleUseCase({ roles: repos.roles }),
+      createRole: new CreateRoleUseCase({
+        roles: repos.roles,
+        permissions: repos.permissions,
+        uow,
+      }),
+      updateRole: new UpdateRoleUseCase({
+        roles: repos.roles,
+        permissions: repos.permissions,
+        uow,
+      }),
+      deleteRole: new DeleteRoleUseCase({
+        roles: repos.roles,
+        administrators: repos.administrators,
+        uow,
+      }),
+      listAdministrators: new ListAdministratorsUseCase({ administrators: repos.administrators }),
+      getAdministrator: new GetAdministratorUseCase({ administrators: repos.administrators }),
+      createAdministrator: new CreateAdministratorUseCase({
+        administrators: repos.administrators,
+        roles: repos.roles,
+        hasher,
+        uow,
+      }),
+      updateAdministrator: new UpdateAdministratorUseCase({
+        administrators: repos.administrators,
+        roles: repos.roles,
+        hasher,
+        uow,
+      }),
+      deleteAdministrator: new DeleteAdministratorUseCase({
+        administrators: repos.administrators,
+        uow,
+      }),
+    },
+  };
+
   return {
     config,
     logger,
-    useCases: {
-      system: { checkHealth: new CheckHealthUseCase({ database: new DrizzleHealth(db) }) },
-      logging: { recordClientLogs: new RecordClientLogsUseCase({ logger }) },
+    auth: {
+      userHandler: (request) => userAuth.handler(request),
+      adminHandler: (request) => adminAuth.handler(request),
+      userSessions: new UserSessionReader(userAuth),
+      adminResolver: new AdminSessionResolver({
+        sessions: adminSessions,
+        administrators: repos.administrators,
+        permissions: repos.permissions,
+      }),
+      csrf,
     },
-    async startup() {},
+    useCases,
+    async startup() {
+      await runAction(logger, useCases.access.syncPermissions, undefined, {
+        actor: SYSTEM_ACTOR,
+        requestId: "startup",
+      });
+    },
     async shutdown() {
       await pool.end();
     },

@@ -1,8 +1,29 @@
+import type { PermissionCode } from "@khena/shared";
+import { AdminSessionResolver } from "../../src/application/access/admin-session.resolver";
+import { CreateAdministratorUseCase } from "../../src/application/access/create-administrator.use-case";
+import { CreateRoleUseCase } from "../../src/application/access/create-role.use-case";
+import { DeleteAdministratorUseCase } from "../../src/application/access/delete-administrator.use-case";
+import { DeleteRoleUseCase } from "../../src/application/access/delete-role.use-case";
+import { GetAdministratorUseCase } from "../../src/application/access/get-administrator.use-case";
+import { GetMeUseCase } from "../../src/application/access/get-me.use-case";
+import { GetRoleUseCase } from "../../src/application/access/get-role.use-case";
+import { IssueCsrfTokenUseCase } from "../../src/application/access/issue-csrf-token.use-case";
+import { ListAdministratorsUseCase } from "../../src/application/access/list-administrators.use-case";
+import { ListPermissionsUseCase } from "../../src/application/access/list-permissions.use-case";
+import { ListRolesUseCase } from "../../src/application/access/list-roles.use-case";
+import { SyncPermissionsUseCase } from "../../src/application/access/sync-permissions.use-case";
+import { UpdateAdministratorUseCase } from "../../src/application/access/update-administrator.use-case";
+import { UpdateRoleUseCase } from "../../src/application/access/update-role.use-case";
 import { RecordClientLogsUseCase } from "../../src/application/logging/record-client-logs.use-case";
+import type { AdminAuthSession, UserSession } from "../../src/application/ports/auth-session.port";
 import type { DatabaseHealth } from "../../src/application/ports/health.port";
 import { CheckHealthUseCase } from "../../src/application/system/check-health.use-case";
 import type { AppConfig, Container } from "../../src/container";
+import { FakeCsrfTokens } from "../fakes/fake-csrf-tokens";
+import { FakePasswordHasher } from "../fakes/fake-password-hasher";
+import { FakeSessionReader } from "../fakes/fake-session-reader";
 import { InMemoryLogger } from "../fakes/in-memory-logger";
+import { createFakeAccess } from "./fake-access";
 
 export const TEST_CONFIG: AppConfig = {
   nodeEnv: "test",
@@ -30,19 +51,127 @@ export interface TestContainerOverrides {
  * Container lengkap berisi fake. Setiap instruksi yang menambah use case wajib
  * menambahkannya di sini juga.
  */
-export function createTestContainer(
-  overrides: TestContainerOverrides = {},
-): Container & { logger: InMemoryLogger } {
+export function createTestContainer(overrides: TestContainerOverrides = {}) {
   const logger = new InMemoryLogger();
   const database = overrides.database ?? { ping: async () => true };
-  return {
+  const access = createFakeAccess();
+  const adminSession = new FakeSessionReader<AdminAuthSession>();
+  const userSession = new FakeSessionReader<UserSession>();
+  const csrf = new FakeCsrfTokens();
+  const hasher = new FakePasswordHasher();
+  const uow = access.uow;
+
+  // Handler better-auth palsu: mencatat request yang diteruskan dan membalas `response`.
+  const handlers = {
+    user: { calls: [] as Request[], response: () => Response.json({ handler: "user" }) },
+    admin: { calls: [] as Request[], response: () => Response.json({ handler: "admin" }) },
+  };
+
+  const container = {
     config: { ...TEST_CONFIG, ...overrides.config },
     logger,
+    auth: {
+      userHandler: async (request: Request) => {
+        handlers.user.calls.push(request);
+        return handlers.user.response();
+      },
+      adminHandler: async (request: Request) => {
+        handlers.admin.calls.push(request);
+        return handlers.admin.response();
+      },
+      userSessions: userSession,
+      adminResolver: new AdminSessionResolver({
+        sessions: adminSession,
+        administrators: access.administrators,
+        permissions: access.permissions,
+      }),
+      csrf,
+    },
     useCases: {
       system: { checkHealth: new CheckHealthUseCase({ database }) },
       logging: { recordClientLogs: new RecordClientLogsUseCase({ logger }) },
+      access: {
+        getMe: new GetMeUseCase(),
+        issueCsrfToken: new IssueCsrfTokenUseCase({ csrf }),
+        syncPermissions: new SyncPermissionsUseCase({ permissions: access.permissions }),
+        listPermissions: new ListPermissionsUseCase({ permissions: access.permissions }),
+        listRoles: new ListRolesUseCase({ roles: access.roles }),
+        getRole: new GetRoleUseCase({ roles: access.roles }),
+        createRole: new CreateRoleUseCase({
+          roles: access.roles,
+          permissions: access.permissions,
+          uow,
+        }),
+        updateRole: new UpdateRoleUseCase({
+          roles: access.roles,
+          permissions: access.permissions,
+          uow,
+        }),
+        deleteRole: new DeleteRoleUseCase({
+          roles: access.roles,
+          administrators: access.administrators,
+          uow,
+        }),
+        listAdministrators: new ListAdministratorsUseCase({
+          administrators: access.administrators,
+        }),
+        getAdministrator: new GetAdministratorUseCase({ administrators: access.administrators }),
+        createAdministrator: new CreateAdministratorUseCase({
+          administrators: access.administrators,
+          roles: access.roles,
+          hasher,
+          uow,
+        }),
+        updateAdministrator: new UpdateAdministratorUseCase({
+          administrators: access.administrators,
+          roles: access.roles,
+          hasher,
+          uow,
+        }),
+        deleteAdministrator: new DeleteAdministratorUseCase({
+          administrators: access.administrators,
+          uow,
+        }),
+      },
     },
     async startup() {},
     async shutdown() {},
+  } satisfies Container;
+
+  return { ...container, logger, fakes: { access, adminSession, userSession, handlers, csrf } };
+}
+
+export type TestContainer = ReturnType<typeof createTestContainer>;
+
+/**
+ * Membuat admin dengan role berisi `permissions` dan menjadikannya admin yang sedang login.
+ * Mengembalikan header Cookie + X-CSRF-Token yang valid untuk request mutasi.
+ */
+export function signInAdmin(container: TestContainer, permissions: PermissionCode[]) {
+  const { access, adminSession, csrf } = container.fakes;
+  const permissionIds = access.store.permissions
+    .filter((p) => permissions.includes(p.code))
+    .map((p) => p.id);
+  const role = access.roles.seed({ name: `Role ${access.store.roles.length + 1}`, permissionIds });
+  const admin = access.administrators.seed({
+    name: "Admin Uji",
+    email: `admin${access.store.administrators.length + 1}@khena.local`,
+    roleId: role.id,
+  });
+  const sessionId = crypto.randomUUID();
+  adminSession.session = { sessionId, authUserId: admin.authUserId ?? "" };
+  const token = csrf.issue(sessionId);
+  return {
+    admin,
+    role,
+    sessionId,
+    /** Header untuk GET. */
+    read: { cookie: "khena-admin.session_token=dummy" },
+    /** Header untuk POST/PATCH/DELETE dengan CSRF valid. */
+    write: {
+      cookie: `khena-admin.session_token=dummy; khena-admin.csrf=${token}`,
+      "x-csrf-token": token,
+      "content-type": "application/json",
+    },
   };
 }
