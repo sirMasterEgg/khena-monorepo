@@ -1,0 +1,44 @@
+{
+  "name": "@khena/webadmin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173 --strictPort",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 5173 --strictPort",
+    "typecheck": "tsc -b --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
+    "@khena/shared": "workspace:*",
+    "@mantine/core": "^9.9.0",
+    "@mantine/dates": "^9.9.0",
+    "@mantine/hooks": "^9.9.0",
+    "@mantine/modals": "^9.9.0",
+    "@mantine/notifications": "^9.9.0",
+    "@tabler/icons-react": "^3.56.0",
+    "@tanstack/react-query": "^5.108.7",
+    "axios": "^1.22.0",
+    "better-auth": "1.7.30",
+    "dayjs": "^1.11.23",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
+    "react-router": "^8.5.3",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@tanstack/react-query-devtools": "^5.108.7",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "postcss": "^8.5.34",
+    "postcss-preset-mantine": "^1.18.0",
+    "postcss-simple-vars": "^7.0.1",
+    "vite": "^8.4.0"
+  }
+}
