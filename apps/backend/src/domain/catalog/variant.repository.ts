@@ -21,12 +21,27 @@ export interface VariantPatch {
   sortOrder?: number;
 }
 
+/** Varian yang boleh dibeli, lengkap dengan data untuk snapshot order dan ongkir. */
+export interface PurchasableVariant {
+  variantId: string;
+  sku: string;
+  productName: string;
+  colorName: string | null;
+  price: number;
+  weightGrams: number;
+}
+
 /** Semua query baca hanya mengembalikan baris yang belum di-soft delete. */
 export interface VariantRepository {
   /** Varian aktif produk, urut sortOrder lalu sku, lengkap dengan warna. */
   listByProduct(productId: string): Promise<VariantWithColor[]>;
   findById(id: string): Promise<VariantWithColor | null>;
   findBySkus(skus: string[]): Promise<Variant[]>;
+  /**
+   * Varian aktif `visible` dari produk aktif `published` dengan kategori tidak terhapus. SKU yang
+   * tidak memenuhi syarat tidak dikembalikan.
+   */
+  findPurchasableBySkus(skus: string[]): Promise<PurchasableVariant[]>;
   createMany(data: NewVariant[], actor: Actor): Promise<Variant[]>;
   update(id: string, patch: VariantPatch, actor: Actor): Promise<Variant>;
   softDelete(id: string, actor: Actor): Promise<void>;

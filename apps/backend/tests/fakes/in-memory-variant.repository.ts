@@ -1,6 +1,7 @@
 import type { Variant, VariantWithColor } from "../../src/domain/catalog/variant";
 import type {
   NewVariant,
+  PurchasableVariant,
   VariantPatch,
   VariantRepository,
 } from "../../src/domain/catalog/variant.repository";
@@ -79,6 +80,28 @@ export class InMemoryVariantRepository implements VariantRepository {
     return this.active()
       .filter((v) => skus.includes(v.sku))
       .map((v) => this.toVariant(v));
+  }
+
+  async findPurchasableBySkus(skus: string[]): Promise<PurchasableVariant[]> {
+    return this.active()
+      .filter((v) => skus.includes(v.sku) && v.visibility === "visible")
+      .flatMap((v) => {
+        const product = this.store.products.find((p) => p.id === v.productId);
+        if (!product || product.deletedBy !== null || product.status !== "published") return [];
+        const category = this.store.categories.find((c) => c.id === product.categoryId);
+        if (!category || category.deletedBy !== null) return [];
+        const color = v.colorId ? this.store.colors.find((c) => c.id === v.colorId) : undefined;
+        return [
+          {
+            variantId: v.id,
+            sku: v.sku,
+            productName: product.name,
+            colorName: color?.name ?? null,
+            price: v.price,
+            weightGrams: product.weightGrams,
+          },
+        ];
+      });
   }
 
   async createMany(data: NewVariant[], actor: Actor) {

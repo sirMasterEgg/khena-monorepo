@@ -2,6 +2,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Variant, VariantWithColor } from "../../../domain/catalog/variant";
 import type {
   NewVariant,
+  PurchasableVariant,
   VariantPatch,
   VariantRepository,
 } from "../../../domain/catalog/variant.repository";
@@ -10,7 +11,7 @@ import { NotFoundError } from "../../../domain/shared/errors";
 import { auditDelete, auditInsert, auditUpdate } from "../audit";
 import type { DbExecutor } from "../executor";
 import { notDeleted } from "../query-helpers";
-import { colors, productVariants } from "../schema";
+import { categories, colors, products, productVariants } from "../schema";
 
 type VariantRow = typeof productVariants.$inferSelect;
 
@@ -72,6 +73,34 @@ export class DrizzleVariantRepository implements VariantRepository {
       .from(productVariants)
       .where(and(inArray(productVariants.sku, skus), notDeleted(productVariants)));
     return rows.map(toVariant);
+  }
+
+  async findPurchasableBySkus(skus: string[]): Promise<PurchasableVariant[]> {
+    if (skus.length === 0) return [];
+    const rows = await this.db
+      .select({
+        variantId: productVariants.id,
+        sku: productVariants.sku,
+        productName: products.name,
+        colorName: colors.name,
+        price: productVariants.price,
+        weightGrams: products.weightGrams,
+      })
+      .from(productVariants)
+      .innerJoin(products, eq(productVariants.productId, products.id))
+      .innerJoin(categories, eq(products.categoryId, categories.id))
+      .leftJoin(colors, eq(productVariants.colorId, colors.id))
+      .where(
+        and(
+          inArray(productVariants.sku, skus),
+          eq(productVariants.visibility, "visible"),
+          notDeleted(productVariants),
+          eq(products.status, "published"),
+          notDeleted(products),
+          notDeleted(categories),
+        ),
+      );
+    return rows;
   }
 
   async createMany(data: NewVariant[], actor: Actor) {

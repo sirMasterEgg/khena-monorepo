@@ -1,0 +1,126 @@
+import type {
+  AdminOrderDetailDto,
+  AdminOrderListItemDto,
+  MyOrderDetailDto,
+  MyOrderSummaryDto,
+  OrderItemDto,
+  ShippingAddressDto,
+  TrackOrderDto,
+} from "@khena/shared";
+import type { Order, OrderItem, OrderWithItems } from "../../domain/order/order";
+import type { OrderListRow } from "../../domain/order/order.repository";
+
+export function toOrderItemDto(item: OrderItem): OrderItemDto {
+  return {
+    id: item.id,
+    sku: item.sku,
+    productName: item.productName,
+    colorName: item.colorName,
+    unitPrice: item.unitPrice,
+    quantity: item.quantity,
+    lineTotal: item.lineTotal,
+  };
+}
+
+export function toShippingAddressDto(order: Order): ShippingAddressDto {
+  return {
+    recipientName: order.buyerName,
+    phone: order.buyerPhone,
+    address: order.shippingAddress,
+    city: order.shippingCity,
+    province: order.shippingProvince,
+    postalCode: order.shippingPostalCode,
+    notes: order.deliveryNotes,
+  };
+}
+
+/** Link bayar ulang hanya selama order masih pending + unpaid dan belum kedaluwarsa. */
+export function paymentUrlFor(order: Order, now: Date): string | null {
+  if (order.status !== "pending" || order.paymentStatus !== "unpaid") return null;
+  if (!order.paymentUrl || !order.paymentExpiresAt || order.paymentExpiresAt <= now) return null;
+  return order.paymentUrl;
+}
+
+/** Tanpa alamat dan telepon: aman untuk publik (guest via token). */
+export function toTrackOrderDto(order: OrderWithItems, now: Date): TrackOrderDto {
+  return {
+    invoiceNumber: order.invoiceNumber,
+    orderDate: order.orderDate.toISOString(),
+    status: order.status,
+    paymentStatus: order.paymentStatus,
+    subtotal: order.subtotal,
+    shippingAmount: order.shippingAmount,
+    total: order.total,
+    trackingNumber: order.trackingNumber,
+    paidAt: order.paidAt?.toISOString() ?? null,
+    paymentUrl: paymentUrlFor(order, now),
+    items: order.items.map(toOrderItemDto),
+  };
+}
+
+export function toMyOrderDetailDto(order: OrderWithItems, now: Date): MyOrderDetailDto {
+  return { ...toTrackOrderDto(order, now), shipping: toShippingAddressDto(order) };
+}
+
+export function toMyOrderSummaryDto(row: OrderListRow): MyOrderSummaryDto {
+  return {
+    invoiceNumber: row.order.invoiceNumber,
+    orderDate: row.order.orderDate.toISOString(),
+    status: row.order.status,
+    paymentStatus: row.order.paymentStatus,
+    total: row.order.total,
+    itemCount: row.itemCount,
+  };
+}
+
+export function toAdminOrderListItemDto(row: OrderListRow): AdminOrderListItemDto {
+  const { order } = row;
+  return {
+    id: order.id,
+    invoiceNumber: order.invoiceNumber,
+    orderDate: order.orderDate.toISOString(),
+    channel: order.channel,
+    status: order.status,
+    paymentStatus: order.paymentStatus,
+    buyerName: order.buyerName,
+    buyerEmail: order.buyerEmail,
+    total: order.total,
+    itemCount: row.itemCount,
+    isGuest: order.userId === null,
+  };
+}
+
+export function toAdminOrderDetailDto(order: OrderWithItems): AdminOrderDetailDto {
+  return {
+    id: order.id,
+    invoiceNumber: order.invoiceNumber,
+    orderDate: order.orderDate.toISOString(),
+    channel: order.channel,
+    status: order.status,
+    paymentStatus: order.paymentStatus,
+    buyer: {
+      name: order.buyerName,
+      email: order.buyerEmail,
+      phone: order.buyerPhone,
+      userId: order.userId,
+    },
+    shipping: toShippingAddressDto(order),
+    courierCode: order.courierCode,
+    courierService: order.courierService,
+    trackingNumber: order.trackingNumber,
+    subtotal: order.subtotal,
+    shippingAmount: order.shippingAmount,
+    total: order.total,
+    paymentType: order.paymentType,
+    paymentExpiresAt: order.paymentExpiresAt?.toISOString() ?? null,
+    paidAt: order.paidAt?.toISOString() ?? null,
+    cancelledAt: order.cancelledAt?.toISOString() ?? null,
+    cancelReason: order.cancelReason,
+    adminNote: order.adminNote,
+    items: order.items.map(toOrderItemDto),
+    createdAt: order.createdAt.toISOString(),
+    createdBy: order.createdBy,
+    updatedAt: order.updatedAt.toISOString(),
+    updatedBy: order.updatedBy,
+  };
+}
