@@ -13,4 +13,5 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Kategori", to: "/categories", permissions: ["category.read"] },
   { label: "Warna", to: "/colors", permissions: ["color.read"] },
   { label: "Produk", to: "/products", permissions: ["product.read"] },
+  { label: "Order", to: "/orders", permissions: ["order.read"] },
 ];

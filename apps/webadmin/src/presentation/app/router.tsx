@@ -8,6 +8,8 @@ import { NotFoundPage } from "../pages/errors/NotFoundPage";
 import { RouteErrorPage } from "../pages/errors/RouteErrorPage";
 import { HomePage } from "../pages/home/HomePage";
 import { LoginPage } from "../pages/login/LoginPage";
+import { OrderDetailPage } from "../pages/orders/OrderDetailPage";
+import { OrdersPage } from "../pages/orders/OrdersPage";
 import { ProductDetailPage } from "../pages/products/ProductDetailPage";
 import { ProductFormPage } from "../pages/products/ProductFormPage";
 import { ProductsPage } from "../pages/products/ProductsPage";
@@ -73,6 +75,24 @@ export const router = createBrowserRouter([
             element: (
               <RequirePermission code="product.read">
                 <ProductDetailPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/orders",
+            path: "/orders",
+            element: (
+              <RequirePermission code="order.read">
+                <OrdersPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/orders/:id",
+            path: "/orders/:id",
+            element: (
+              <RequirePermission code="order.read">
+                <OrderDetailPage />
               </RequirePermission>
             ),
           },
