@@ -12,6 +12,7 @@ import { adminProductController } from "./modules/catalog/admin-product.controll
 import { adminProductImageController } from "./modules/catalog/admin-product-image.controller";
 import { adminVariantController } from "./modules/catalog/admin-variant.controller";
 import { publicCategoryController } from "./modules/catalog/public-category.controller";
+import { publicProductController } from "./modules/catalog/public-product.controller";
 import { clientLogController } from "./modules/logging/client-log.controller";
 import { healthController } from "./modules/system/health.controller";
 import { adminSessionPlugin } from "./plugins/admin-session.plugin";
@@ -55,7 +56,8 @@ export function createApp(container: Container) {
     .use(adminProductController(container))
     .use(adminVariantController(container))
     .use(adminProductImageController(container))
-    .use(publicCategoryController(container));
+    .use(publicCategoryController(container))
+    .use(publicProductController(container));
 }
 
 export type App = ReturnType<typeof createApp>;

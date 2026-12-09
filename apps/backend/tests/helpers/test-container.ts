@@ -27,10 +27,12 @@ import { DeleteVariantUseCase } from "../../src/application/catalog/delete-varia
 import { GetCategoryUseCase } from "../../src/application/catalog/get-category.use-case";
 import { GetColorUseCase } from "../../src/application/catalog/get-color.use-case";
 import { GetProductUseCase } from "../../src/application/catalog/get-product.use-case";
+import { GetPublicProductUseCase } from "../../src/application/catalog/get-public-product.use-case";
 import { ListCategoriesUseCase } from "../../src/application/catalog/list-categories.use-case";
 import { ListColorsUseCase } from "../../src/application/catalog/list-colors.use-case";
 import { ListProductsUseCase } from "../../src/application/catalog/list-products.use-case";
 import { ListPublicCategoriesUseCase } from "../../src/application/catalog/list-public-categories.use-case";
+import { ListPublicProductsUseCase } from "../../src/application/catalog/list-public-products.use-case";
 import { ListStockMovementsUseCase } from "../../src/application/catalog/list-stock-movements.use-case";
 import { UpdateCategoryUseCase } from "../../src/application/catalog/update-category.use-case";
 import { UpdateColorUseCase } from "../../src/application/catalog/update-color.use-case";
@@ -49,6 +51,7 @@ import { FakePasswordHasher } from "../fakes/fake-password-hasher";
 import { FakeSessionReader } from "../fakes/fake-session-reader";
 import { InMemoryFileStorage } from "../fakes/in-memory-file-storage";
 import { InMemoryLogger } from "../fakes/in-memory-logger";
+import { InMemoryPublicCatalogQuery } from "../fakes/in-memory-public-catalog.query";
 import { createFakeAccess } from "./fake-access";
 
 /** Id berbentuk UUID (controller memvalidasi format uuid pada :id), tapi tetap unik per pemanggilan. */
@@ -104,6 +107,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   const ids = new UuidLikeIds();
   const storage = new InMemoryFileStorage();
   const detector = new FakeFileTypeDetector();
+  const publicCatalog = new InMemoryPublicCatalogQuery(access.catalogStore);
   const catalogDeps = {
     products: access.products,
     variants: access.variants,
@@ -195,6 +199,8 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
           storage,
         }),
         deleteProductImage: new DeleteProductImageUseCase({ productImages: access.productImages }),
+        listPublicProducts: new ListPublicProductsUseCase({ catalog: publicCatalog, storage }),
+        getPublicProduct: new GetPublicProductUseCase({ catalog: publicCatalog, storage }),
       },
       access: {
         getMe: new GetMeUseCase(),

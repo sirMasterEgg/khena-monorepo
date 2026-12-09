@@ -27,10 +27,12 @@ import { DeleteVariantUseCase } from "./application/catalog/delete-variant.use-c
 import { GetCategoryUseCase } from "./application/catalog/get-category.use-case";
 import { GetColorUseCase } from "./application/catalog/get-color.use-case";
 import { GetProductUseCase } from "./application/catalog/get-product.use-case";
+import { GetPublicProductUseCase } from "./application/catalog/get-public-product.use-case";
 import { ListCategoriesUseCase } from "./application/catalog/list-categories.use-case";
 import { ListColorsUseCase } from "./application/catalog/list-colors.use-case";
 import { ListProductsUseCase } from "./application/catalog/list-products.use-case";
 import { ListPublicCategoriesUseCase } from "./application/catalog/list-public-categories.use-case";
+import { ListPublicProductsUseCase } from "./application/catalog/list-public-products.use-case";
 import { ListStockMovementsUseCase } from "./application/catalog/list-stock-movements.use-case";
 import { UpdateCategoryUseCase } from "./application/catalog/update-category.use-case";
 import { UpdateColorUseCase } from "./application/catalog/update-color.use-case";
@@ -60,6 +62,7 @@ import type { AppConfig } from "./infrastructure/config/env";
 import { createDb } from "./infrastructure/db/client";
 import { DrizzleHealth } from "./infrastructure/db/drizzle-health";
 import { DrizzleUnitOfWork } from "./infrastructure/db/drizzle-unit-of-work";
+import { DrizzlePublicCatalogQuery } from "./infrastructure/db/queries/drizzle-public-catalog.query";
 import { createRepositories } from "./infrastructure/db/repositories";
 import { createPinoLogger } from "./infrastructure/logging/pino-logger";
 import { BunS3FileStorage } from "./infrastructure/storage/bun-s3-file-storage";
@@ -112,6 +115,8 @@ export interface Container {
       uploadProductImages: UploadProductImagesUseCase;
       updateProductImage: UpdateProductImageUseCase;
       deleteProductImage: DeleteProductImageUseCase;
+      listPublicProducts: ListPublicProductsUseCase;
+      getPublicProduct: GetPublicProductUseCase;
     };
     access: {
       getMe: GetMeUseCase;
@@ -147,6 +152,7 @@ export async function createContainer(config: AppConfig): Promise<Container> {
   const ids = new UuidV7IdGenerator();
   const storage = new BunS3FileStorage(config.storage);
   const detector = new MagicBytesFileTypeDetector();
+  const publicCatalog = new DrizzlePublicCatalogQuery(db);
   const catalogDeps = {
     products: repos.products,
     variants: repos.variants,
@@ -215,6 +221,8 @@ export async function createContainer(config: AppConfig): Promise<Container> {
         storage,
       }),
       deleteProductImage: new DeleteProductImageUseCase({ productImages: repos.productImages }),
+      listPublicProducts: new ListPublicProductsUseCase({ catalog: publicCatalog, storage }),
+      getPublicProduct: new GetPublicProductUseCase({ catalog: publicCatalog, storage }),
     },
     access: {
       getMe: new GetMeUseCase(),

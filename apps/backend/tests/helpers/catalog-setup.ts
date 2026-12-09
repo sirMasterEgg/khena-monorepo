@@ -5,7 +5,9 @@ import { DeleteProductUseCase } from "../../src/application/catalog/delete-produ
 import { DeleteProductImageUseCase } from "../../src/application/catalog/delete-product-image.use-case";
 import { DeleteVariantUseCase } from "../../src/application/catalog/delete-variant.use-case";
 import { GetProductUseCase } from "../../src/application/catalog/get-product.use-case";
+import { GetPublicProductUseCase } from "../../src/application/catalog/get-public-product.use-case";
 import { ListProductsUseCase } from "../../src/application/catalog/list-products.use-case";
+import { ListPublicProductsUseCase } from "../../src/application/catalog/list-public-products.use-case";
 import { ListStockMovementsUseCase } from "../../src/application/catalog/list-stock-movements.use-case";
 import { UpdateProductUseCase } from "../../src/application/catalog/update-product.use-case";
 import { UpdateProductImageUseCase } from "../../src/application/catalog/update-product-image.use-case";
@@ -14,6 +16,7 @@ import { UploadProductImagesUseCase } from "../../src/application/catalog/upload
 import { FakeFileTypeDetector } from "../fakes/fake-file-type-detector";
 import { InMemoryFileStorage } from "../fakes/in-memory-file-storage";
 import { InMemoryLogger } from "../fakes/in-memory-logger";
+import { InMemoryPublicCatalogQuery } from "../fakes/in-memory-public-catalog.query";
 import { createFakeAccess } from "./fake-access";
 
 /** Semua use case katalog (produk, varian, stok) dirangkai dengan fake, plus kategori dan warna contoh. */
@@ -30,6 +33,7 @@ export function setupCatalog() {
   const black = colors.seed({ name: "Hitam", hexCode: "#000000" });
   const white = colors.seed({ name: "Putih", hexCode: "#FFFFFF" });
 
+  const publicCatalog = new InMemoryPublicCatalogQuery(access.catalogStore);
   const base = { products, variants, stock, productImages, storage };
   return {
     access,
@@ -61,6 +65,8 @@ export function setupCatalog() {
     }),
     updateImage: new UpdateProductImageUseCase({ productImages, variants, storage }),
     deleteImage: new DeleteProductImageUseCase({ productImages }),
+    listPublic: new ListPublicProductsUseCase({ catalog: publicCatalog, storage }),
+    getPublic: new GetPublicProductUseCase({ catalog: publicCatalog, storage }),
   };
 }
 

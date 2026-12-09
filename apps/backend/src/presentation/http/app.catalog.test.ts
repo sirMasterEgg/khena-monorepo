@@ -508,3 +508,108 @@ describe("gambar produk (admin)", () => {
     ).toBe(404);
   });
 });
+
+describe("katalog publik", () => {
+  async function seeded() {
+    const container = createTestContainer();
+    const app = createApp(container);
+    const s = signInAdmin(container, ["product.create"]);
+    const { categories, colors } = container.fakes.access;
+    const sofa = categories.seed({ name: "Sofa", slug: "sofa" });
+    const black = colors.seed({ name: "Hitam", hexCode: "#000000" });
+    const create = (body: unknown) =>
+      call(app, "/admin/products", {
+        method: "POST",
+        headers: s.write,
+        body: JSON.stringify(body),
+      });
+    await create({
+      categoryId: sofa.id,
+      name: "Sofa Alpha",
+      baseSku: "SOFA-001",
+      description: "Nyaman",
+      status: "published",
+      weightGrams: 40000,
+      variants: [
+        {
+          sku: "SOFA-001-BLK",
+          colorId: black.id,
+          price: 4500000,
+          compareAtPrice: 5000000,
+          visibility: "visible",
+          initialStock: 7,
+        },
+      ],
+    });
+    await create({
+      categoryId: sofa.id,
+      name: "Lemari Delta",
+      baseSku: "LEMARI-001",
+      description: "Draft",
+      status: "draft",
+      weightGrams: 60000,
+      variants: [{ sku: "LEMARI-001-A", price: 1000000, visibility: "visible", initialStock: 2 }],
+    });
+    return { app, container };
+  }
+
+  it("GET /api/products tanpa login: hanya produk tayang, default limit 12, tanpa data internal", async () => {
+    const { app } = await seeded();
+    const { res, body } = await call(app, "/products");
+    expect(res.status).toBe(200);
+    expect(body.meta).toEqual({ page: 1, limit: 12, total: 1, totalPages: 1 });
+    expect(body.data[0]).toEqual({
+      id: expect.any(String),
+      slug: "sofa-alpha",
+      name: "Sofa Alpha",
+      category: { id: expect.any(String), name: "Sofa", slug: "sofa" },
+      image: null,
+      price: 4500000,
+      compareAtPrice: 5000000,
+      inStock: true,
+    });
+  });
+
+  it("filter kategori dan sort; limit > 48 → 422; sort salah → 422", async () => {
+    const { app } = await seeded();
+    expect(
+      (await call(app, "/products?category=sofa&sort=price_desc&search=alpha")).body.meta.total,
+    ).toBe(1);
+    expect((await call(app, "/products?category=meja")).body.meta.total).toBe(0);
+    expect((await call(app, "/products?limit=49")).res.status).toBe(422);
+    expect((await call(app, "/products?sort=termahal")).res.status).toBe(422);
+    expect((await call(app, "/products?limit=48")).res.status).toBe(200);
+  });
+
+  it("GET /api/products/:slug → detail; draft atau tidak ada → 404 product not found", async () => {
+    const { app } = await seeded();
+    const { res, body } = await call(app, "/products/sofa-alpha");
+    expect(res.status).toBe(200);
+    expect(body.data).toMatchObject({
+      slug: "sofa-alpha",
+      description: "Nyaman",
+      materials: null,
+      dimensions: { weightGrams: 40000, lengthCm: null, widthCm: null, heightCm: null },
+      images: [],
+    });
+    expect(body.data.variants[0]).toEqual({
+      id: expect.any(String),
+      sku: "SOFA-001-BLK",
+      color: { name: "Hitam", hexCode: "#000000" },
+      price: 4500000,
+      compareAtPrice: 5000000,
+      stock: 7,
+      images: [],
+    });
+    expect(JSON.stringify(body)).not.toMatch(/createdBy|updatedBy|baseSku|minStockAlert|admin:/);
+    for (const slug of ["lemari-delta", "tidak-ada"]) {
+      const miss = await call(app, `/products/${slug}`);
+      expect(miss.res.status).toBe(404);
+      expect(miss.body.error).toEqual({
+        code: "NOT_FOUND",
+        message: "product not found",
+        details: null,
+      });
+    }
+  });
+});
