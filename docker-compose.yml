@@ -41,8 +41,10 @@ services:
 
   # Sekali jalan: membuat bucket `khena-media` (dev) dan `khena-media-test`,
   # lalu membuka akses baca publik supaya URL gambar bisa dibuka browser.
+  # Memakai image minio/minio karena sudah berisi `mc` dan minio/mc tidak bisa
+  # ditarik lagi dari registry publik.
   minio-init:
-    image: minio/mc:latest
+    image: minio/minio:latest
     depends_on:
       minio:
         condition: service_healthy
