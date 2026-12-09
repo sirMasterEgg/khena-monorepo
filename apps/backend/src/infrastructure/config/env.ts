@@ -15,7 +15,21 @@ export interface AppConfig {
   adminAppUrl: string;
   /** true kalau backend di belakang reverse proxy (IP diambil dari X-Forwarded-For). */
   trustProxy: boolean;
+  auth: {
+    /** Base URL server ini (dipakai kedua instance better-auth). */
+    baseUrl: string;
+    /** Secret better-auth USER (webclient). */
+    userSecret: string;
+    /** Secret better-auth ADMIN (webadmin). */
+    adminSecret: string;
+    /** Secret HMAC token CSRF admin. */
+    csrfSecret: string;
+    /** true di production (HTTPS): cookie menjadi Secure. */
+    cookieSecure: boolean;
+  };
 }
+
+const MIN_SECRET_LENGTH = 32;
 
 function required(name: string): string {
   const value = process.env[name];
@@ -43,6 +57,29 @@ export function loadConfig(): AppConfig {
   if (nodeEnv === "test" && !databaseUrl.includes("/khena_test")) {
     throw new Error("NODE_ENV=test must use the khena_test database");
   }
+  const auth = {
+    baseUrl: required("BETTER_AUTH_URL"),
+    userSecret: required("BETTER_AUTH_SECRET"),
+    adminSecret: required("ADMIN_BETTER_AUTH_SECRET"),
+    csrfSecret: required("CSRF_SECRET"),
+    cookieSecure: process.env.COOKIE_SECURE === "true",
+  };
+  const secrets = [
+    ["BETTER_AUTH_SECRET", auth.userSecret],
+    ["ADMIN_BETTER_AUTH_SECRET", auth.adminSecret],
+    ["CSRF_SECRET", auth.csrfSecret],
+  ] as const;
+  for (const [name, value] of secrets) {
+    if (value.length < MIN_SECRET_LENGTH) {
+      throw new Error(`${name} must be at least ${MIN_SECRET_LENGTH} characters`);
+    }
+  }
+  // Secret yang sama membuat satu sistem auth bisa memalsukan token sistem lain.
+  if (new Set(secrets.map(([, value]) => value)).size !== secrets.length) {
+    throw new Error(
+      "BETTER_AUTH_SECRET, ADMIN_BETTER_AUTH_SECRET, and CSRF_SECRET must all be different",
+    );
+  }
   return {
     nodeEnv,
     port: Number(process.env.PORT ?? 5000),
@@ -51,5 +88,6 @@ export function loadConfig(): AppConfig {
     appPublicUrl: required("APP_PUBLIC_URL"),
     adminAppUrl: required("ADMIN_APP_URL"),
     trustProxy: process.env.TRUST_PROXY === "true",
+    auth,
   };
 }

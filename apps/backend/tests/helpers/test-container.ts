@@ -12,6 +12,13 @@ export const TEST_CONFIG: AppConfig = {
   appPublicUrl: "http://localhost:3100",
   adminAppUrl: "http://localhost:5174",
   trustProxy: false,
+  auth: {
+    baseUrl: "http://localhost:5100",
+    userSecret: "test-user-secret-dummy-0123456789abcdef",
+    adminSecret: "test-admin-secret-dummy-0123456789abcdef",
+    csrfSecret: "test-csrf-secret-dummy-0123456789abcdef",
+    cookieSecure: false,
+  },
 };
 
 export interface TestContainerOverrides {
