@@ -19,10 +19,10 @@ bun run --cwd apps/backend dev
 |---|---|
 | `dev` / `start` | Server dengan / tanpa watch |
 | `test` | Unit test (`bun test`, tanpa DB) |
-| `test:integration` | Integration test (`*.int.test.ts`, DB `khena_test`) |
+| `test:integration` | Integration test (`*.int.test.ts`, DB `khena_test`). Jalankan `db:reset:test` dulu |
 | `db:generate --name <nama>` / `db:migrate` | Migrasi Drizzle (hanya DB lokal) |
 | `db:reset:test` | Drop + migrate + seed DB `khena_test` |
-| `seed` | Seeder idempoten (`--sample` untuk data contoh, mulai instruksi 05) |
+| `seed` | Seeder idempoten. `--sample` menambah data contoh katalog |
 
 ## Arsitektur
 
@@ -62,6 +62,11 @@ Dibaca hanya di `src/infrastructure/config/env.ts`. Server menolak start kalau a
 | `ADMIN_BETTER_AUTH_SECRET` | (acak) | Secret auth admin, min. 32 karakter |
 | `CSRF_SECRET` | (acak) | Secret HMAC token CSRF, min. 32 karakter |
 | `COOKIE_SECURE` | `false` | `true` di production (HTTPS) |
+| `S3_ENDPOINT` | `http://localhost:9010` | Endpoint S3-compatible (MinIO / R2 / AWS S3) |
+| `S3_REGION` | `us-east-1` | |
+| `S3_BUCKET` | `khena-media` | e2e/test: `khena-media-test` |
+| `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | `minioadmin` | Kredensial dev lokal |
+| `MEDIA_PUBLIC_BASE_URL` | `http://localhost:9010/khena-media` | Base URL publik file, tanpa trailing slash |
 
 Ketiga secret **harus berbeda** satu sama lain. Buat dengan:
 `bun -e 'console.log(require("node:crypto").randomBytes(32).toString("base64"))'`
@@ -192,3 +197,91 @@ Tiga jenis entri (`type`):
 
 Action auth bernama `auth.<user|admin>.<endpoint>`, mis. `auth.admin.sign_in_email`. `/get-session` tidak
 dicatat sebagai action. Password, token, cookie, dan isi body **tidak pernah** dicatat.
+
+## Katalog
+
+```mermaid
+erDiagram
+  categories ||--o{ products : memiliki
+  products ||--|{ product_variants : varian
+  colors |o--o{ product_variants : warna
+  products ||--o{ product_images : galeri
+  product_variants |o--o{ product_images : "gambar varian (opsional)"
+  product_variants ||--o{ stock_movements : ledger
+```
+
+Kategori → produk → varian (SKU, harga, warna) + gambar + stok. Semua tabel punya kolom audit dan soft delete.
+
+| Aturan | Isi |
+|---|---|
+| Slug | Kategori dan produk: huruf kecil, angka, tanda hubung, maks 120. Kosong → dari nama |
+| Unik | Slug, base SKU, SKU varian, nama warna, nama kategori-slug. Unik **parsial** (yang di-soft delete boleh dipakai lagi) |
+| Base SKU | `^[A-Z0-9]+(-[A-Z0-9]+)*$`, maks 40. Tidak bisa diubah setelah produk punya varian |
+| SKU varian | Harus diawali `<baseSku>-`, maks 64. **Tidak bisa diubah** (kirim `sku` ke PATCH → 422) |
+| Harga | Rupiah bulat 1..1.000.000.000. `compareAtPrice` (harga coret) kosong atau > harga |
+| Berat | Gram, integer 1..1.000.000 |
+| Produk `published` | Wajib punya ≥ 1 varian `visible`. Berlaku saat publish, menyembunyikan, dan menghapus varian |
+| Hapus | Kategori yang punya produk aktif dan warna yang dipakai varian aktif ditolak (409). Hapus produk = soft delete produk + varian + gambar dalam satu transaksi |
+
+Endpoint admin (semua butuh login + permission, mutasi butuh CSRF):
+
+| Path | Permission |
+|---|---|
+| `GET/POST /admin/categories`, `GET/PATCH/DELETE /admin/categories/:id` | `category.*` |
+| `GET/POST /admin/colors`, `GET/PATCH/DELETE /admin/colors/:id` | `color.*` |
+| `GET/POST /admin/products`, `GET/PATCH/DELETE /admin/products/:id` | `product.*` |
+| `POST /admin/products/:id/variants` | `product.update` |
+| `PATCH/DELETE /admin/variants/:id` | `product.update` |
+| `POST /admin/variants/:id/stock-adjustments` | `stock.create` |
+| `GET /admin/variants/:id/stock-movements` | `stock.read` |
+| `POST /admin/products/:id/images` (multipart), `PATCH/DELETE /admin/product-images/:id` | `product.update` |
+
+Endpoint publik (tanpa login, tanpa kolom audit/data internal):
+
+| Path | Isi |
+|---|---|
+| `GET /api/categories` | Kategori `published` |
+| `GET /api/products` | `search`, `category` (slug), `sort` (`newest` default, `price_asc`, `price_desc`, `name`), `page`, `limit` (default **12**, maks 48) |
+| `GET /api/products/:slug` | Detail. 404 kalau tidak tayang |
+
+Produk tayang kalau: produk `published`, kategori `published`, dan punya ≥ 1 varian `visible` aktif.
+Harga di daftar = varian visible termurah. `inStock` = ada varian visible dengan stok > 0.
+
+## Stok (ledger)
+
+Stok **bukan** kolom: stok varian = `SUM(quantity)` di `stock_movements` (append-only, tidak pernah di-update
+atau dihapus; koreksi = baris baru berlawanan). Alasan (`reason`): `initial`, `adjustment`, `order`, `order_cancel`.
+
+- Stok awal varian ditulis sebagai baris `initial` dalam transaksi yang sama dengan pembuatan varian.
+- Penyesuaian manual (`stock.adjust`): integer ≠ 0, |q| ≤ 100.000, catatan 3–500 karakter, saldo tidak boleh negatif.
+- Penyesuaian dan checkout memakai `SELECT ... FOR UPDATE` berurut id (`VariantRepository.lockForUpdate`) di dalam
+  transaksi, supaya dua permintaan bersamaan tidak membuat stok negatif.
+- Riwayat (`stock-movements`) urut kronologis dengan `balanceAfter` (window function atas seluruh riwayat).
+
+## Upload gambar
+
+- `multipart/form-data`, field `files` (1–10), `variantId?`, `altText?`. CSRF tetap wajib.
+- Maks **5 MB** per file. Hanya `image/jpeg`, `image/png`, `image/webp`, dideteksi dari **isi** file
+  (`file-type`), bukan dari nama atau `Content-Type` client. File `.txt` bernama `.png` → 415.
+- Semua file divalidasi dulu; baru di-upload. Key objek: `products/<productId>/<uuid-v7>.<ext>`.
+- Kalau penyimpanan baris gagal, objek yang sudah ter-upload dihapus (best effort).
+- Hapus gambar = soft delete baris. **Objek di storage tidak dihapus** (jejak audit).
+- Storage: `Bun.S3Client` (path-style), kompatibel S3, Cloudflare R2, dan MinIO.
+
+## Testing
+
+| Jenis | Perintah | Cakupan |
+|---|---|---|
+| Unit | `bun run --cwd apps/backend test` | Domain, use case (fake in-memory), HTTP (`app.handle`). Tanpa DB/jaringan |
+| Integration | `bun run --cwd apps/backend db:reset:test` lalu `test:integration` | Repository dan query SQL terhadap DB `khena_test` (partial unique, ledger, transaksi/rollback, query publik) |
+
+Catatan dari pengalaman: fake in-memory tidak menangkap perilaku driver/SQL (mis. `bigint` dikembalikan `pg` sebagai
+string, Drizzle membuang kualifikasi tabel di query satu-tabel). Query baru yang memakai agregat atau subquery wajib
+punya integration test.
+
+## Catatan Elysia
+
+- `t.UnionEnum` memberi `default` = nilai pertama. Pakai helper `literalUnion()` (di `schemas/common.ts`) supaya field
+  opsional yang tidak dikirim tidak terisi diam-diam.
+- Properti ekstra di body dibuang diam-diam (`normalize`). Untuk melarang field tertentu pakai `t.Never()`.
+- `parse: "json"` tetap mem-parse `text/plain`; `POST /api/logs` memberi guard `Content-Type` sendiri.

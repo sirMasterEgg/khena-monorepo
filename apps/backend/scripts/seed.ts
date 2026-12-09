@@ -4,6 +4,9 @@
  * Idempoten: aman dijalankan berkali-kali. Juga diekspor sebagai fungsi `seed()` untuk reset-test-db.ts.
  */
 import { ALL_PERMISSION_CODES } from "@khena/shared";
+import type { Repositories } from "../src/application/ports/unit-of-work.port";
+import type { ActionContext } from "../src/application/shared/action-context";
+import type { Container } from "../src/container";
 import { createContainer } from "../src/container";
 import { SYSTEM_ACTOR } from "../src/domain/shared/actor";
 import { loadConfig } from "../src/infrastructure/config/env";
@@ -68,12 +71,163 @@ export async function seed(options: { sample: boolean }): Promise<void> {
       log(`administrator ${SUPER_ADMIN.email} dibuat`);
     }
 
-    // 4. --sample: data contoh katalog dikerjakan di instruksi 05.
-    if (options.sample) log("data contoh katalog: belum ada (instruksi 05)");
+    // 4. --sample: data contoh katalog (dipakai e2e instruksi 07/08; jangan ubah nama/SKU/harga
+    // tanpa memperbarui e2e). Idempoten berdasarkan slug / nama / base SKU.
+    if (options.sample) await seedSampleCatalog(container, repos, ctx, log);
   } finally {
     await container.shutdown();
     await pool.end();
   }
+}
+
+type Log = (message: string) => void;
+
+const SAMPLE_CATEGORIES = [
+  { name: "Sofa", slug: "sofa", status: "published", sortOrder: 1 },
+  { name: "Meja", slug: "meja", status: "published", sortOrder: 2 },
+  { name: "Kursi", slug: "kursi", status: "published", sortOrder: 3 },
+  { name: "Lemari", slug: "lemari", status: "draft", sortOrder: 4 },
+] as const;
+
+const SAMPLE_COLORS = [
+  { name: "Hitam", hexCode: "#000000" },
+  { name: "Putih", hexCode: "#FFFFFF" },
+  { name: "Natural Oak", hexCode: "#C8A165" },
+] as const;
+
+const SAMPLE_PRODUCTS = [
+  {
+    name: "Sofa Alpha",
+    baseSku: "SOFA-001",
+    category: "sofa",
+    status: "published",
+    weightGrams: 40_000,
+    description: "Sofa tiga dudukan dengan rangka kayu solid dan bantalan busa padat.",
+    variants: [
+      {
+        sku: "SOFA-001-BLK",
+        color: "Hitam",
+        price: 4_500_000,
+        compareAtPrice: 5_000_000,
+        visibility: "visible",
+        initialStock: 7,
+      },
+      {
+        sku: "SOFA-001-WHT",
+        color: "Putih",
+        price: 4_500_000,
+        visibility: "visible",
+        initialStock: 0,
+      },
+    ],
+  },
+  {
+    name: "Meja Beta",
+    baseSku: "MEJA-001",
+    category: "meja",
+    status: "published",
+    weightGrams: 25_000,
+    description: "Meja makan kayu jati finishing natural untuk empat orang.",
+    variants: [
+      {
+        sku: "MEJA-001-OAK",
+        color: "Natural Oak",
+        price: 2_250_000,
+        visibility: "visible",
+        initialStock: 3,
+      },
+    ],
+  },
+  {
+    name: "Kursi Gamma",
+    baseSku: "KURSI-001",
+    category: "kursi",
+    status: "published",
+    weightGrams: 6_000,
+    description: "Kursi makan ringan dengan sandaran ergonomis.",
+    variants: [
+      {
+        sku: "KURSI-001-BLK",
+        color: "Hitam",
+        price: 750_000,
+        visibility: "visible",
+        initialStock: 20,
+      },
+      {
+        sku: "KURSI-001-OAK",
+        color: "Natural Oak",
+        price: 750_000,
+        visibility: "hidden",
+        initialStock: 5,
+      },
+    ],
+  },
+  {
+    name: "Lemari Delta",
+    baseSku: "LEMARI-001",
+    category: "lemari",
+    status: "draft",
+    weightGrams: 60_000,
+    description: "Lemari pakaian dua pintu (draft, belum tayang).",
+    variants: [
+      {
+        sku: "LEMARI-001-STD",
+        color: "Natural Oak",
+        price: 3_500_000,
+        visibility: "visible",
+        initialStock: 2,
+      },
+    ],
+  },
+] as const;
+
+async function seedSampleCatalog(
+  container: Container,
+  repos: Repositories,
+  ctx: ActionContext,
+  log: Log,
+): Promise<void> {
+  const uc = container.useCases.catalog;
+  const run = <I, O>(useCase: Parameters<typeof runAction<I, O>>[1], input: I) =>
+    runAction(container.logger, useCase, input, ctx);
+
+  const categoryIds = new Map<string, string>();
+  for (const category of SAMPLE_CATEGORIES) {
+    const existing = await repos.categories.findBySlug(category.slug);
+    const id = existing?.id ?? (await run(uc.createCategory, category)).id;
+    categoryIds.set(category.slug, id);
+  }
+
+  const colorIds = new Map<string, string>();
+  for (const color of SAMPLE_COLORS) {
+    const existing = await repos.colors.findByName(color.name);
+    colorIds.set(color.name, existing?.id ?? (await run(uc.createColor, color)).id);
+  }
+
+  let created = 0;
+  for (const product of SAMPLE_PRODUCTS) {
+    if (await repos.products.findByBaseSku(product.baseSku)) continue;
+    await run(uc.createProduct, {
+      categoryId: categoryIds.get(product.category) ?? "",
+      name: product.name,
+      baseSku: product.baseSku,
+      description: product.description,
+      status: product.status,
+      weightGrams: product.weightGrams,
+      variants: product.variants.map((variant) => ({
+        sku: variant.sku,
+        colorId: colorIds.get(variant.color) ?? null,
+        price: variant.price,
+        compareAtPrice: "compareAtPrice" in variant ? variant.compareAtPrice : null,
+        visibility: variant.visibility,
+        initialStock: variant.initialStock,
+      })),
+    });
+    created += 1;
+  }
+  log(
+    `contoh katalog: ${SAMPLE_CATEGORIES.length} kategori, ${SAMPLE_COLORS.length} warna, ${created} produk baru`,
+  );
 }
 
 if (import.meta.main) {

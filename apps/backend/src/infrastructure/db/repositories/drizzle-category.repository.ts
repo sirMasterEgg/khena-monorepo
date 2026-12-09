@@ -32,10 +32,12 @@ function toCategory(row: CategoryRow): Category {
 export class DrizzleCategoryRepository implements CategoryRepository {
   constructor(private readonly db: DbExecutor) {}
 
-  // Jumlah produk aktif per kategori, dipakai list dan detail.
+  // Jumlah produk aktif per kategori, dipakai list dan detail. Kolom ditulis lengkap dengan nama
+  // tabel: Drizzle membuang kualifikasi tabel pada query satu-tabel, sehingga `${categories.id}`
+  // di dalam subquery akan menjadi `"id"` milik `products` dan hasilnya selalu 0.
   private readonly productCount = sql<number>`(
-    select cast(count(*) as integer) from ${products}
-    where ${products.categoryId} = ${categories.id} and ${products.deletedAt} is null
+    select cast(count(*) as integer) from "products"
+    where "products"."category_id" = "categories"."id" and "products"."deleted_at" is null
   )`;
 
   private withCount(row: CategoryRow & { productCount: number }): CategoryWithCount {
