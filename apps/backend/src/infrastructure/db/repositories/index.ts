@@ -3,6 +3,7 @@ import type { DbExecutor } from "../executor";
 import { DrizzleAdminLoginRepository } from "./drizzle-admin-login.repository";
 import { DrizzleAdministratorRepository } from "./drizzle-administrator.repository";
 import { DrizzleCategoryRepository } from "./drizzle-category.repository";
+import { DrizzleColorRepository } from "./drizzle-color.repository";
 import { DrizzlePermissionRepository } from "./drizzle-permission.repository";
 import { DrizzleRoleRepository } from "./drizzle-role.repository";
 import { DrizzleUserAccountRepository } from "./drizzle-user-account.repository";
@@ -20,5 +21,6 @@ export function createRepositories(executor: DbExecutor): Repositories {
     adminLogins: new DrizzleAdminLoginRepository(executor),
     userAccounts: new DrizzleUserAccountRepository(executor),
     categories: new DrizzleCategoryRepository(executor),
+    colors: new DrizzleColorRepository(executor),
   };
 }

@@ -30,6 +30,13 @@ export const categoryDtoSchema = t.Object({
   ...audit,
 });
 
+export const colorDtoSchema = t.Object({
+  id: t.String(),
+  name: t.String(),
+  hexCode: t.String(),
+  ...audit,
+});
+
 export const publicCategoryDtoSchema = t.Object({
   id: t.String(),
   name: t.String(),

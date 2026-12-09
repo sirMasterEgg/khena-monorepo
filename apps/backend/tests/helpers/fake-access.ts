@@ -6,6 +6,7 @@ import { InMemoryAdminLoginRepository } from "../fakes/in-memory-admin-login.rep
 import { InMemoryAdministratorRepository } from "../fakes/in-memory-administrator.repository";
 import { InMemoryCatalogStore } from "../fakes/in-memory-catalog-store";
 import { InMemoryCategoryRepository } from "../fakes/in-memory-category.repository";
+import { InMemoryColorRepository } from "../fakes/in-memory-color.repository";
 import { InMemoryPermissionRepository } from "../fakes/in-memory-permission.repository";
 import { InMemoryRoleRepository } from "../fakes/in-memory-role.repository";
 
@@ -18,6 +19,7 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
   const adminLogins = new InMemoryAdminLoginRepository(store);
   const catalogStore = new InMemoryCatalogStore();
   const categories = new InMemoryCategoryRepository(catalogStore);
+  const colors = new InMemoryColorRepository(catalogStore);
   const repos: Repositories = {
     administrators,
     roles,
@@ -25,6 +27,7 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     adminLogins,
     userAccounts: { isPhoneTaken: async () => false },
     categories,
+    colors,
   };
   if (options.syncedPermissions ?? true) {
     for (const code of ALL_PERMISSION_CODES) {
@@ -50,5 +53,6 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     permissions,
     adminLogins,
     categories,
+    colors,
   };
 }

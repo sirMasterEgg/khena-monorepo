@@ -4,6 +4,7 @@ import type { PermissionRepository } from "../../domain/access/permission.reposi
 import type { RoleRepository } from "../../domain/access/role.repository";
 import type { UserAccountRepository } from "../../domain/account/user-account.repository";
 import type { CategoryRepository } from "../../domain/catalog/category.repository";
+import type { ColorRepository } from "../../domain/catalog/color.repository";
 
 /**
  * Kumpulan semua repository. Bertambah di setiap instruksi:
@@ -17,6 +18,7 @@ export interface Repositories {
   adminLogins: AdminLoginRepository;
   userAccounts: UserAccountRepository;
   categories: CategoryRepository;
+  colors: ColorRepository;
 }
 
 /**

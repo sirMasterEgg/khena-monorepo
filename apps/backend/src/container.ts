@@ -15,11 +15,16 @@ import { UpdateAdministratorUseCase } from "./application/access/update-administ
 import { UpdateRoleUseCase } from "./application/access/update-role.use-case";
 import { UserAccountPolicy } from "./application/account/user-account.policy";
 import { CreateCategoryUseCase } from "./application/catalog/create-category.use-case";
+import { CreateColorUseCase } from "./application/catalog/create-color.use-case";
 import { DeleteCategoryUseCase } from "./application/catalog/delete-category.use-case";
+import { DeleteColorUseCase } from "./application/catalog/delete-color.use-case";
 import { GetCategoryUseCase } from "./application/catalog/get-category.use-case";
+import { GetColorUseCase } from "./application/catalog/get-color.use-case";
 import { ListCategoriesUseCase } from "./application/catalog/list-categories.use-case";
+import { ListColorsUseCase } from "./application/catalog/list-colors.use-case";
 import { ListPublicCategoriesUseCase } from "./application/catalog/list-public-categories.use-case";
 import { UpdateCategoryUseCase } from "./application/catalog/update-category.use-case";
+import { UpdateColorUseCase } from "./application/catalog/update-color.use-case";
 import { RecordClientLogsUseCase } from "./application/logging/record-client-logs.use-case";
 import type {
   AdminAuthSession,
@@ -74,6 +79,11 @@ export interface Container {
       updateCategory: UpdateCategoryUseCase;
       deleteCategory: DeleteCategoryUseCase;
       listPublicCategories: ListPublicCategoriesUseCase;
+      listColors: ListColorsUseCase;
+      getColor: GetColorUseCase;
+      createColor: CreateColorUseCase;
+      updateColor: UpdateColorUseCase;
+      deleteColor: DeleteColorUseCase;
     };
     access: {
       getMe: GetMeUseCase;
@@ -126,6 +136,11 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       updateCategory: new UpdateCategoryUseCase({ categories: repos.categories }),
       deleteCategory: new DeleteCategoryUseCase({ categories: repos.categories }),
       listPublicCategories: new ListPublicCategoriesUseCase({ categories: repos.categories }),
+      listColors: new ListColorsUseCase({ colors: repos.colors }),
+      getColor: new GetColorUseCase({ colors: repos.colors }),
+      createColor: new CreateColorUseCase({ colors: repos.colors, ids }),
+      updateColor: new UpdateColorUseCase({ colors: repos.colors }),
+      deleteColor: new DeleteColorUseCase({ colors: repos.colors }),
     },
     access: {
       getMe: new GetMeUseCase(),

@@ -15,11 +15,16 @@ import { SyncPermissionsUseCase } from "../../src/application/access/sync-permis
 import { UpdateAdministratorUseCase } from "../../src/application/access/update-administrator.use-case";
 import { UpdateRoleUseCase } from "../../src/application/access/update-role.use-case";
 import { CreateCategoryUseCase } from "../../src/application/catalog/create-category.use-case";
+import { CreateColorUseCase } from "../../src/application/catalog/create-color.use-case";
 import { DeleteCategoryUseCase } from "../../src/application/catalog/delete-category.use-case";
+import { DeleteColorUseCase } from "../../src/application/catalog/delete-color.use-case";
 import { GetCategoryUseCase } from "../../src/application/catalog/get-category.use-case";
+import { GetColorUseCase } from "../../src/application/catalog/get-color.use-case";
 import { ListCategoriesUseCase } from "../../src/application/catalog/list-categories.use-case";
+import { ListColorsUseCase } from "../../src/application/catalog/list-colors.use-case";
 import { ListPublicCategoriesUseCase } from "../../src/application/catalog/list-public-categories.use-case";
 import { UpdateCategoryUseCase } from "../../src/application/catalog/update-category.use-case";
+import { UpdateColorUseCase } from "../../src/application/catalog/update-color.use-case";
 import { RecordClientLogsUseCase } from "../../src/application/logging/record-client-logs.use-case";
 import type { AdminAuthSession, UserSession } from "../../src/application/ports/auth-session.port";
 import type { DatabaseHealth } from "../../src/application/ports/health.port";
@@ -119,6 +124,11 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         updateCategory: new UpdateCategoryUseCase({ categories: access.categories }),
         deleteCategory: new DeleteCategoryUseCase({ categories: access.categories }),
         listPublicCategories: new ListPublicCategoriesUseCase({ categories: access.categories }),
+        listColors: new ListColorsUseCase({ colors: access.colors }),
+        getColor: new GetColorUseCase({ colors: access.colors }),
+        createColor: new CreateColorUseCase({ colors: access.colors, ids }),
+        updateColor: new UpdateColorUseCase({ colors: access.colors }),
+        deleteColor: new DeleteColorUseCase({ colors: access.colors }),
       },
       access: {
         getMe: new GetMeUseCase(),

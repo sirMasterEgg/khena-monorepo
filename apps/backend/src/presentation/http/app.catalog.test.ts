@@ -134,3 +134,46 @@ describe("kategori (publik)", () => {
     expect(body.meta.total).toBe(1);
   });
 });
+
+describe("warna (admin)", () => {
+  it("alur lengkap + hex dinormalisasi + nama duplikat 409 + hex salah 400", async () => {
+    const container = createTestContainer();
+    const app = createApp(container);
+    const s = signInAdmin(container, [
+      "color.create",
+      "color.read",
+      "color.update",
+      "color.delete",
+    ]);
+    const post = (body: unknown) =>
+      call(app, "/admin/colors", { method: "POST", headers: s.write, body: JSON.stringify(body) });
+
+    const created = await post({ name: "Natural Oak", hexCode: "#c8a165" });
+    expect(created.res.status).toBe(201);
+    expect(created.body.data).toMatchObject({
+      hexCode: "#C8A165",
+      createdBy: `admin:${s.admin.id}`,
+    });
+    const id = created.body.data.id;
+
+    expect((await post({ name: "natural oak", hexCode: "#000000" })).res.status).toBe(409);
+    const bad = await post({ name: "Merah", hexCode: "#12345G" });
+    expect(bad.res.status).toBe(400);
+    expect(bad.body.error.message).toBe("invalid hex code");
+    expect((await post({ name: "Merah", hexCode: "red" })).res.status).toBe(422);
+
+    const patched = await call(app, `/admin/colors/${id}`, {
+      method: "PATCH",
+      headers: s.write,
+      body: JSON.stringify({ hexCode: "#ffffff" }),
+    });
+    expect(patched.body.data).toMatchObject({ name: "Natural Oak", hexCode: "#FFFFFF" });
+    expect((await call(app, "/admin/colors?search=oak", { headers: s.read })).body.meta.total).toBe(
+      1,
+    );
+    expect(
+      (await call(app, `/admin/colors/${id}`, { method: "DELETE", headers: s.write })).body,
+    ).toEqual({ data: { id } });
+    expect((await call(app, `/admin/colors/${id}`, { headers: s.read })).res.status).toBe(404);
+  });
+});

@@ -1,6 +1,15 @@
-import type { CategoryStatus, ProductStatus } from "@khena/shared";
+import type { CategoryStatus, ProductStatus, VariantVisibility } from "@khena/shared";
 import { sql } from "drizzle-orm";
-import { index, integer, pgTable, text, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import {
+  bigint,
+  index,
+  integer,
+  pgTable,
+  text,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
 import { auditColumns } from "./audit-columns";
 
 export const categories = pgTable(
@@ -45,5 +54,43 @@ export const products = pgTable(
     index("products_category_id_idx").on(t.categoryId),
     index("products_status_idx").on(t.status),
     index("products_deleted_at_idx").on(t.deletedAt),
+  ],
+);
+
+export const colors = pgTable(
+  "colors",
+  {
+    id: uuid("id").primaryKey(),
+    name: varchar("name", { length: 60 }).notNull(),
+    hexCode: varchar("hex_code", { length: 7 }).notNull(),
+    ...auditColumns,
+  },
+  (t) => [
+    uniqueIndex("colors_name_unique").on(sql`lower(${t.name})`).where(sql`${t.deletedAt} is null`),
+    index("colors_deleted_at_idx").on(t.deletedAt),
+  ],
+);
+
+export const productVariants = pgTable(
+  "product_variants",
+  {
+    id: uuid("id").primaryKey(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id),
+    sku: varchar("sku", { length: 64 }).notNull(),
+    colorId: uuid("color_id").references(() => colors.id),
+    // Uang: rupiah bulat (00 §5.1).
+    price: bigint("price", { mode: "number" }).notNull(),
+    compareAtPrice: bigint("compare_at_price", { mode: "number" }),
+    visibility: varchar("visibility", { length: 30 }).notNull().$type<VariantVisibility>(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    ...auditColumns,
+  },
+  (t) => [
+    uniqueIndex("product_variants_sku_unique").on(t.sku).where(sql`${t.deletedAt} is null`),
+    index("product_variants_product_id_idx").on(t.productId),
+    index("product_variants_color_id_idx").on(t.colorId),
+    index("product_variants_deleted_at_idx").on(t.deletedAt),
   ],
 );
