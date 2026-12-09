@@ -14,6 +14,10 @@ import { adminVariantController } from "./modules/catalog/admin-variant.controll
 import { publicCategoryController } from "./modules/catalog/public-category.controller";
 import { publicProductController } from "./modules/catalog/public-product.controller";
 import { clientLogController } from "./modules/logging/client-log.controller";
+import { adminOrderController } from "./modules/order/admin-order.controller";
+import { checkoutController } from "./modules/order/checkout.controller";
+import { orderPublicController } from "./modules/order/order-public.controller";
+import { paymentWebhookController } from "./modules/order/payment-webhook.controller";
 import { healthController } from "./modules/system/health.controller";
 import { adminSessionPlugin } from "./plugins/admin-session.plugin";
 import { errorHandlerPlugin } from "./plugins/error-handler.plugin";
@@ -57,7 +61,11 @@ export function createApp(container: Container) {
     .use(adminVariantController(container))
     .use(adminProductImageController(container))
     .use(publicCategoryController(container))
-    .use(publicProductController(container));
+    .use(publicProductController(container))
+    .use(checkoutController(container))
+    .use(orderPublicController(container))
+    .use(paymentWebhookController(container))
+    .use(adminOrderController(container));
 }
 
 export type App = ReturnType<typeof createApp>;

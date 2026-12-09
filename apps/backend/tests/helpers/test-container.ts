@@ -41,10 +41,23 @@ import { UpdateProductImageUseCase } from "../../src/application/catalog/update-
 import { UpdateVariantUseCase } from "../../src/application/catalog/update-variant.use-case";
 import { UploadProductImagesUseCase } from "../../src/application/catalog/upload-product-images.use-case";
 import { RecordClientLogsUseCase } from "../../src/application/logging/record-client-logs.use-case";
+import { CalculateShippingUseCase } from "../../src/application/order/calculate-shipping.use-case";
+import { CheckoutUseCase } from "../../src/application/order/checkout.use-case";
+import { GetAdminOrderUseCase } from "../../src/application/order/get-admin-order.use-case";
+import { GetMyOrderUseCase } from "../../src/application/order/get-my-order.use-case";
+import { HandlePaymentNotificationUseCase } from "../../src/application/order/handle-payment-notification.use-case";
+import { ListAdminOrdersUseCase } from "../../src/application/order/list-admin-orders.use-case";
+import { ListMyOrdersUseCase } from "../../src/application/order/list-my-orders.use-case";
+import { TrackOrderUseCase } from "../../src/application/order/track-order.use-case";
+import { UpdateOrderStatusUseCase } from "../../src/application/order/update-order-status.use-case";
 import type { AdminAuthSession, UserSession } from "../../src/application/ports/auth-session.port";
 import type { DatabaseHealth } from "../../src/application/ports/health.port";
 import { CheckHealthUseCase } from "../../src/application/system/check-health.use-case";
 import type { AppConfig, Container } from "../../src/container";
+import { FakePaymentGateway } from "../../src/infrastructure/payment/fake-payment-gateway";
+import { CryptoSecureTokens } from "../../src/infrastructure/security/crypto-secure-tokens";
+import { FakeShippingRateProvider } from "../../src/infrastructure/shipping/fake-shipping-rate-provider";
+import { FakeClock } from "../fakes/fake-clock";
 import { FakeCsrfTokens } from "../fakes/fake-csrf-tokens";
 import { FakeFileTypeDetector } from "../fakes/fake-file-type-detector";
 import { FakePasswordHasher } from "../fakes/fake-password-hasher";
@@ -119,6 +132,13 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   const ids = new UuidLikeIds();
   const storage = new InMemoryFileStorage();
   const detector = new FakeFileTypeDetector();
+  const clock = new FakeClock(new Date("2026-12-09T10:00:00.000Z"));
+  const tokens = new CryptoSecureTokens();
+  const shipping = new FakeShippingRateProvider();
+  const payments = new FakePaymentGateway({
+    serverKey: "test-server-key",
+    finishRedirectUrl: "http://localhost:3100/checkout/selesai",
+  });
   const publicCatalog = new InMemoryPublicCatalogQuery(access.catalogStore);
   const catalogDeps = {
     products: access.products,
@@ -214,6 +234,34 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         listPublicProducts: new ListPublicProductsUseCase({ catalog: publicCatalog, storage }),
         getPublicProduct: new GetPublicProductUseCase({ catalog: publicCatalog, storage }),
       },
+      order: {
+        calculateShipping: new CalculateShippingUseCase({ variants: access.variants, shipping }),
+        checkout: new CheckoutUseCase({
+          variants: access.variants,
+          stock: access.stock,
+          shipping,
+          payments,
+          tokens,
+          clock,
+          ids,
+          uow,
+          logger,
+          paymentProvider: "fake",
+        }),
+        handlePaymentNotification: new HandlePaymentNotificationUseCase({
+          payments,
+          clock,
+          ids,
+          uow,
+          logger,
+        }),
+        track: new TrackOrderUseCase({ orders: access.orders, tokens, clock }),
+        listMyOrders: new ListMyOrdersUseCase({ orders: access.orders }),
+        getMyOrder: new GetMyOrderUseCase({ orders: access.orders, clock }),
+        listAdminOrders: new ListAdminOrdersUseCase({ orders: access.orders }),
+        getAdminOrder: new GetAdminOrderUseCase({ orders: access.orders }),
+        updateOrderStatus: new UpdateOrderStatusUseCase({ clock, ids, uow, logger }),
+      },
       access: {
         getMe: new GetMeUseCase(),
         issueCsrfToken: new IssueCsrfTokenUseCase({ csrf }),
@@ -265,7 +313,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   return {
     ...container,
     logger,
-    fakes: { access, adminSession, userSession, handlers, csrf, storage },
+    fakes: { access, adminSession, userSession, handlers, csrf, storage, clock },
   };
 }
 

@@ -41,6 +41,15 @@ import { UpdateProductImageUseCase } from "./application/catalog/update-product-
 import { UpdateVariantUseCase } from "./application/catalog/update-variant.use-case";
 import { UploadProductImagesUseCase } from "./application/catalog/upload-product-images.use-case";
 import { RecordClientLogsUseCase } from "./application/logging/record-client-logs.use-case";
+import { CalculateShippingUseCase } from "./application/order/calculate-shipping.use-case";
+import { CheckoutUseCase } from "./application/order/checkout.use-case";
+import { GetAdminOrderUseCase } from "./application/order/get-admin-order.use-case";
+import { GetMyOrderUseCase } from "./application/order/get-my-order.use-case";
+import { HandlePaymentNotificationUseCase } from "./application/order/handle-payment-notification.use-case";
+import { ListAdminOrdersUseCase } from "./application/order/list-admin-orders.use-case";
+import { ListMyOrdersUseCase } from "./application/order/list-my-orders.use-case";
+import { TrackOrderUseCase } from "./application/order/track-order.use-case";
+import { UpdateOrderStatusUseCase } from "./application/order/update-order-status.use-case";
 import type {
   AdminAuthSession,
   SessionReader,
@@ -65,8 +74,14 @@ import { DrizzleUnitOfWork } from "./infrastructure/db/drizzle-unit-of-work";
 import { DrizzlePublicCatalogQuery } from "./infrastructure/db/queries/drizzle-public-catalog.query";
 import { createRepositories } from "./infrastructure/db/repositories";
 import { createPinoLogger } from "./infrastructure/logging/pino-logger";
+import { FakePaymentGateway } from "./infrastructure/payment/fake-payment-gateway";
+import { MidtransPaymentGateway } from "./infrastructure/payment/midtrans-payment-gateway";
+import { CryptoSecureTokens } from "./infrastructure/security/crypto-secure-tokens";
+import { BiteshipShippingRateProvider } from "./infrastructure/shipping/biteship-shipping-rate-provider";
+import { FakeShippingRateProvider } from "./infrastructure/shipping/fake-shipping-rate-provider";
 import { BunS3FileStorage } from "./infrastructure/storage/bun-s3-file-storage";
 import { MagicBytesFileTypeDetector } from "./infrastructure/storage/file-type-detector";
+import { SystemClock } from "./infrastructure/system/system-clock";
 import { UuidV7IdGenerator } from "./infrastructure/system/uuid-v7-id-generator";
 import { runAction } from "./presentation/http/run-action";
 
@@ -118,6 +133,17 @@ export interface Container {
       listPublicProducts: ListPublicProductsUseCase;
       getPublicProduct: GetPublicProductUseCase;
     };
+    order: {
+      calculateShipping: CalculateShippingUseCase;
+      checkout: CheckoutUseCase;
+      handlePaymentNotification: HandlePaymentNotificationUseCase;
+      track: TrackOrderUseCase;
+      listMyOrders: ListMyOrdersUseCase;
+      getMyOrder: GetMyOrderUseCase;
+      listAdminOrders: ListAdminOrdersUseCase;
+      getAdminOrder: GetAdminOrderUseCase;
+      updateOrderStatus: UpdateOrderStatusUseCase;
+    };
     access: {
       getMe: GetMeUseCase;
       issueCsrfToken: IssueCsrfTokenUseCase;
@@ -152,6 +178,19 @@ export async function createContainer(config: AppConfig): Promise<Container> {
   const ids = new UuidV7IdGenerator();
   const storage = new BunS3FileStorage(config.storage);
   const detector = new MagicBytesFileTypeDetector();
+  const clock = new SystemClock();
+  const tokens = new CryptoSecureTokens();
+  const shipping =
+    config.shipping.provider === "biteship"
+      ? new BiteshipShippingRateProvider(config.shipping, logger)
+      : new FakeShippingRateProvider();
+  const payments =
+    config.payment.provider === "midtrans"
+      ? new MidtransPaymentGateway(config.payment, logger)
+      : new FakePaymentGateway({
+          serverKey: config.payment.midtransServerKey,
+          finishRedirectUrl: config.payment.finishRedirectUrl,
+        });
   const publicCatalog = new DrizzlePublicCatalogQuery(db);
   const catalogDeps = {
     products: repos.products,
@@ -223,6 +262,34 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       deleteProductImage: new DeleteProductImageUseCase({ productImages: repos.productImages }),
       listPublicProducts: new ListPublicProductsUseCase({ catalog: publicCatalog, storage }),
       getPublicProduct: new GetPublicProductUseCase({ catalog: publicCatalog, storage }),
+    },
+    order: {
+      calculateShipping: new CalculateShippingUseCase({ variants: repos.variants, shipping }),
+      checkout: new CheckoutUseCase({
+        variants: repos.variants,
+        stock: repos.stock,
+        shipping,
+        payments,
+        tokens,
+        clock,
+        ids,
+        uow,
+        logger,
+        paymentProvider: config.payment.provider,
+      }),
+      handlePaymentNotification: new HandlePaymentNotificationUseCase({
+        payments,
+        clock,
+        ids,
+        uow,
+        logger,
+      }),
+      track: new TrackOrderUseCase({ orders: repos.orders, tokens, clock }),
+      listMyOrders: new ListMyOrdersUseCase({ orders: repos.orders }),
+      getMyOrder: new GetMyOrderUseCase({ orders: repos.orders, clock }),
+      listAdminOrders: new ListAdminOrdersUseCase({ orders: repos.orders }),
+      getAdminOrder: new GetAdminOrderUseCase({ orders: repos.orders }),
+      updateOrderStatus: new UpdateOrderStatusUseCase({ clock, ids, uow, logger }),
     },
     access: {
       getMe: new GetMeUseCase(),
