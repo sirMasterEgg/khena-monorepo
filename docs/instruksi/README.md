@@ -1,0 +1,105 @@
+# Instruksi Implementasi Khena Monorepo
+
+> Folder ini berisi instruksi kerja untuk **model AI / junior engineer** yang mengimplementasikan
+> monorepo Khena. Instruksi ditulis supaya bisa diikuti **tanpa menebak**: setiap tahap punya
+> langkah konkret dan kriteria **"Selesai jika"**.
+
+---
+
+## Urutan Membaca dan Mengerjakan
+
+**Wajib dibaca sebelum menulis kode apa pun:** [`00-aturan-global.md`](00-aturan-global.md).
+Aturan di dokumen itu berlaku untuk **semua** instruksi di bawah dan menang kalau ada yang bertentangan.
+
+Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebelumnya selesai
+(semua "Selesai jika" tercentang dan sudah di-commit).
+
+| No | Dokumen | Isi | Bergantung pada | Status |
+|---|---|---|---|---|
+| 00 | [Aturan Global](00-aturan-global.md) | Aturan yang berlaku untuk semua instruksi: arsitektur, envelope, soft delete, audit, log, test, git | - | Acuan |
+| 01 | *(instruksi lama, di repo `khena-backend`)* | Auth administrator pindah ke better-auth | - | **Digantikan oleh 04** (lihat bawah) |
+| 02 | [Fondasi Monorepo](02-fondasi-monorepo.md) | Workspace, `packages/shared`, scaffold 3 app, Playwright, turbo | 00 | Belum |
+| 03 | [Backend: Fondasi](03-backend-fondasi.md) | Config, DB, audit, error + envelope, logger, use case runner, endpoint log, health | 02 | Belum |
+| 04 | [Backend: Auth & RBAC](04-backend-auth-rbac.md) | 2 instance better-auth (user & admin), CSRF, RBAC, administrator, role, seeder | 03 | Belum |
+| 05 | [Backend: Katalog & Media](05-backend-katalog-media.md) | Kategori, warna, produk, varian, stok ledger, upload gambar (S3/MinIO), API publik katalog | 04 | Belum |
+| 06 | [Backend: Checkout & Order](06-backend-checkout-order.md) | Ongkir Biteship, checkout, Midtrans + webhook, order admin, riwayat order user | 05 | Belum |
+| 07 | [Webadmin](07-webadmin.md) | Dashboard admin (Vite + Mantine): login, RBAC, katalog, order, admin/role, log, e2e | 06 | Belum |
+| 08 | [Webclient](08-webclient.md) | Storefront (Next.js): katalog, keranjang, akun, checkout + bayar, riwayat order, log, e2e | 06 | Belum |
+| 09 | [Roadmap Fase Lanjutan](09-roadmap-fase-lanjutan.md) | Modul project lama yang belum masuk MVP | 07, 08 | Rencana |
+
+07 dan 08 boleh dikerjakan setelah 06 dalam urutan apa pun, tetapi **jangan paralel dalam satu sesi**.
+
+Ubah kolom **Status** di tabel ini menjadi `Selesai (<hash commit terakhir>)` setiap kali satu instruksi
+selesai, lalu commit bersama tahap terakhir instruksi itu.
+
+---
+
+## Hubungan dengan Instruksi Lama
+
+Instruksi lama ada di repo terpisah `khena-backend` (folder saudara monorepo ini):
+
+| Instruksi lama | Lokasi | Status | Apa yang dibawa ke monorepo |
+|---|---|---|---|
+| *Checkout Storefront + Validasi Kode Promo + Pembayaran Midtrans* | `../khena-backend/issue.md` (lokal) | Selesai di repo lama (PR #105) | Alur bisnis checkout, Biteship, dan Midtrans. Dipakai ulang di **06**. Kode promo masuk **09** |
+| **01** – *Auth Administrator Pindah ke Better Auth (Dua Instance: User & Admin)* | `../khena-backend/docs/instruksi/01-auth-admin-better-auth.md` | **Tidak dikerjakan di repo lama.** Owner memutuskan membangun ulang dari nol di monorepo | **Seluruh keputusan dan fakta terverifikasinya** diadopsi di **04**. Tabel perbandingan lengkap ada di 04 bagian 1 |
+
+Karena itu penomoran instruksi monorepo **melanjutkan** dari 01: instruksi baru dimulai di **02**.
+Nomor 00 adalah aturan global, bukan tugas.
+
+Yang tetap sama dengan instruksi 01:
+
+1. Format kerja: tahap berurutan, "Selesai jika", berhenti dan bertanya kalau kondisi tidak sesuai,
+   dokumentasi diperbarui di akhir.
+2. Dua instance better-auth yang **terpisah penuh** (secret, cookie, tabel, basePath, trustedOrigins).
+3. Auth admin memakai cookie httpOnly + CSRF signed double submit yang terikat ke id sesi better-auth.
+   **Tidak ada JWT** di mana pun (`@elysiajs/jwt` tidak dipasang).
+4. Email administrator disimpan lowercase. Password admin di-hash dengan `Bun.password` (argon2id).
+5. Endpoint better-auth ditutup dengan **whitelist di `hooks.before`**, bukan `disabledPaths`.
+6. Handler better-auth dipasang dengan `.all("<path>/*", ..., { parse: "none" })`, bukan `.mount()`.
+7. Pesan error API berbahasa Inggris dan huruf kecil. Komentar kode dan pesan commit berbahasa Indonesia.
+8. Jangan pernah mencatat password, token, cookie, atau session id ke log.
+
+Yang **berubah** dibanding aturan instruksi 01 (keputusan owner, 2026-12-09):
+
+| Aturan 01 | Aturan monorepo |
+|---|---|
+| Model dilarang menjalankan `drizzle-kit` | Model **boleh** `db:generate` dan `db:migrate` ke database **lokal** (docker). Production tetap owner |
+| Jangan commit apa pun | **Commit per tahap**, tanpa push. `docs/` boleh ikut di-commit |
+| `NOT_FOUND` dan `CONFLICT` memakai HTTP 400 | `NOT_FOUND` → **404**, `CONFLICT` → **409** |
+| Actor audit = email admin | Actor audit = **`<tipe>:<id>`** (mis. `admin:0193...`) |
+| Hanya admin yang memakai CSRF | Sama. Endpoint publik dilindungi `SameSite=lax` + CORS + `parse: "json"` |
+
+---
+
+## Project Lama sebagai Referensi Bisnis
+
+Monorepo ini **dibangun dari nol**. Project lama **hanya** menjadi referensi proses bisnis, bukan sumber
+kode untuk disalin:
+
+| Project lama | Padanan di monorepo | Dokumen yang berguna |
+|---|---|---|
+| `../khena-backend` | `apps/backend` | `docs/01`–`09` (terutama `07-alur-bisnis.md`, `04-database.md`, `06-api-publik.md`) |
+| `../khena-backpanel` | `apps/webadmin` | `contract.md`, halaman di `src/pages/` |
+| `../khena-website` | `apps/webclient` | `README.md`, halaman di `app/` |
+
+Kalau instruksi monorepo dan project lama berbeda, **instruksi monorepo yang benar**. Jangan menyalin
+pola lama yang tidak sesuai dengan aturan global (mis. layer `route → controller → service → repository`
+tanpa domain, error 400 untuk not found, actor berupa email).
+
+---
+
+## Cara Bertanya ke Owner
+
+Kalau menemukan hal yang tidak tercakup instruksi atau bertentangan dengan kondisi kode, **berhenti**
+dan tulis pertanyaan dengan format:
+
+```
+[TANYA] <nomor instruksi>/<tahap>
+Konteks : <apa yang sedang dikerjakan>
+Masalah : <apa yang tidak sesuai / tidak jelas>
+Opsi    : A) ...  B) ...
+Saran   : <opsi yang disarankan + alasan singkat>
+```
+
+Jangan melanjutkan tahap tersebut sebelum ada jawaban. Tahap lain yang **tidak bergantung** boleh
+dikerjakan sambil menunggu.

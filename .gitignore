@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# turbo
+.turbo/
+
+# env (hanya .env.example dan .env.test yang di-commit)
+.env
+.env.*
+!.env.example
+# .env.test hanya berisi nilai dummy lokal (DB test, secret dummy) dan dibutuhkan e2e.
+!.env.test
+
+# logs (ditulis pino di apps/backend/logs)
+logs/
+*.log
+
+# test output
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+**/e2e/.auth/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code lokal
+.claude/settings.local.json

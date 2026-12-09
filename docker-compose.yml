@@ -1,0 +1,61 @@
+# Layanan pendukung untuk development LOKAL (bukan production).
+# Port host sengaja tidak memakai default (5432/9000) supaya tidak bentrok
+# dengan project lama (khena-backend) yang mungkin masih jalan.
+name: khena
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: khena
+      POSTGRES_PASSWORD: khena
+      POSTGRES_DB: khena
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Membuat database kedua `khena_test` untuk test (lihat file init).
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U khena -d khena"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9010:9000" # S3 API
+      - "9011:9001" # Web console
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Sekali jalan: membuat bucket `khena-media` (dev) dan `khena-media-test`,
+  # lalu membuka akses baca publik supaya URL gambar bisa dibuka browser.
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 minioadmin minioadmin &&
+      mc mb --ignore-existing local/khena-media &&
+      mc mb --ignore-existing local/khena-media-test &&
+      mc anonymous set download local/khena-media &&
+      mc anonymous set download local/khena-media-test
+      "
+    restart: "no"
+
+volumes:
+  postgres_data:
+  minio_data:
