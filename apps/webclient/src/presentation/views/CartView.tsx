@@ -18,7 +18,7 @@ function issueText(issue: CartIssue): string {
 }
 
 export function CartView() {
-  const { cart, setQuantity, remove, replace } = useCart();
+  const { cart, ready: hydrated, setQuantity, remove, replace } = useCart();
   const slugs = useMemo(() => [...new Set(cart.lines.map((l) => l.slug))], [cart.lines]);
   const queries = useQueries({
     queries: slugs.map((slug) => ({
@@ -50,6 +50,8 @@ export function CartView() {
     if (JSON.stringify(refresh.cart.lines) !== JSON.stringify(cart.lines))
       replace({ ...refresh.cart, updatedAt: cart.updatedAt });
   }, [refresh, cart.lines, cart.updatedAt, replace]);
+
+  if (!hydrated) return <p className="py-10 text-center text-stone-500">Memuat…</p>;
 
   if (cart.lines.length === 0) {
     return (

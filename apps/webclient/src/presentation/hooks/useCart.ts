@@ -21,6 +21,12 @@ export function useCart() {
     () => storage.load(),
     () => EMPTY_CART,
   );
+  // false saat server-render dan hidrasi (keranjang belum dibaca dari localStorage), true sesudahnya.
+  const ready = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const add = useCallback(
     (line: CartLine) => storage.save(addLine(storage.load(), line, new Date())),
     [],
@@ -39,5 +45,14 @@ export function useCart() {
     [],
   );
   const replace = useCallback((next: Cart) => storage.save(next), []);
-  return { cart, count: itemCount(cart), add, setQuantity: changeQuantity, remove, clear, replace };
+  return {
+    cart,
+    ready,
+    count: itemCount(cart),
+    add,
+    setQuantity: changeQuantity,
+    remove,
+    clear,
+    replace,
+  };
 }

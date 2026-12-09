@@ -40,7 +40,7 @@ function useDebounced<T>(value: T, ms: number): T {
 
 export function CheckoutView() {
   const router = useRouter();
-  const { cart, clear } = useCart();
+  const { cart, ready, clear } = useCart();
   const { user } = containerClient.auth.useSession();
   const [formError, setFormError] = useState<string | null>(null);
   const {
@@ -67,8 +67,8 @@ export function CheckoutView() {
 
   // Keranjang kosong → kembali ke /keranjang.
   useEffect(() => {
-    if (cart.lines.length === 0) router.replace("/keranjang");
-  }, [cart.lines.length, router]);
+    if (ready && cart.lines.length === 0) router.replace("/keranjang");
+  }, [ready, cart.lines.length, router]);
 
   // User login: prefill data pembeli (hanya field yang masih kosong, masih boleh diubah).
   useEffect(() => {
@@ -110,6 +110,8 @@ export function CheckoutView() {
       setFormError(errorMessage(error));
     }
   }
+
+  if (!ready) return <p className="py-10 text-center text-stone-500">Memuat…</p>;
 
   const shipping = quote.data?.shippingCost;
   const quoteError = quote.error && isAppError(quote.error) ? errorMessage(quote.error) : null;
