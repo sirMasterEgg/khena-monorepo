@@ -5,8 +5,11 @@ import { DrizzleAdministratorRepository } from "./drizzle-administrator.reposito
 import { DrizzleCategoryRepository } from "./drizzle-category.repository";
 import { DrizzleColorRepository } from "./drizzle-color.repository";
 import { DrizzlePermissionRepository } from "./drizzle-permission.repository";
+import { DrizzleProductRepository } from "./drizzle-product.repository";
 import { DrizzleRoleRepository } from "./drizzle-role.repository";
+import { DrizzleStockRepository } from "./drizzle-stock.repository";
 import { DrizzleUserAccountRepository } from "./drizzle-user-account.repository";
+import { DrizzleVariantRepository } from "./drizzle-variant.repository";
 
 /**
  * Membuat SEMUA repository Drizzle yang terikat ke satu executor. Dipakai
@@ -22,5 +25,8 @@ export function createRepositories(executor: DbExecutor): Repositories {
     userAccounts: new DrizzleUserAccountRepository(executor),
     categories: new DrizzleCategoryRepository(executor),
     colors: new DrizzleColorRepository(executor),
+    products: new DrizzleProductRepository(executor),
+    variants: new DrizzleVariantRepository(executor),
+    stock: new DrizzleStockRepository(executor),
   };
 }

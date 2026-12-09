@@ -14,17 +14,27 @@ import { ListRolesUseCase } from "../../src/application/access/list-roles.use-ca
 import { SyncPermissionsUseCase } from "../../src/application/access/sync-permissions.use-case";
 import { UpdateAdministratorUseCase } from "../../src/application/access/update-administrator.use-case";
 import { UpdateRoleUseCase } from "../../src/application/access/update-role.use-case";
+import { AdjustStockUseCase } from "../../src/application/catalog/adjust-stock.use-case";
 import { CreateCategoryUseCase } from "../../src/application/catalog/create-category.use-case";
 import { CreateColorUseCase } from "../../src/application/catalog/create-color.use-case";
+import { CreateProductUseCase } from "../../src/application/catalog/create-product.use-case";
+import { CreateVariantUseCase } from "../../src/application/catalog/create-variant.use-case";
 import { DeleteCategoryUseCase } from "../../src/application/catalog/delete-category.use-case";
 import { DeleteColorUseCase } from "../../src/application/catalog/delete-color.use-case";
+import { DeleteProductUseCase } from "../../src/application/catalog/delete-product.use-case";
+import { DeleteVariantUseCase } from "../../src/application/catalog/delete-variant.use-case";
 import { GetCategoryUseCase } from "../../src/application/catalog/get-category.use-case";
 import { GetColorUseCase } from "../../src/application/catalog/get-color.use-case";
+import { GetProductUseCase } from "../../src/application/catalog/get-product.use-case";
 import { ListCategoriesUseCase } from "../../src/application/catalog/list-categories.use-case";
 import { ListColorsUseCase } from "../../src/application/catalog/list-colors.use-case";
+import { ListProductsUseCase } from "../../src/application/catalog/list-products.use-case";
 import { ListPublicCategoriesUseCase } from "../../src/application/catalog/list-public-categories.use-case";
+import { ListStockMovementsUseCase } from "../../src/application/catalog/list-stock-movements.use-case";
 import { UpdateCategoryUseCase } from "../../src/application/catalog/update-category.use-case";
 import { UpdateColorUseCase } from "../../src/application/catalog/update-color.use-case";
+import { UpdateProductUseCase } from "../../src/application/catalog/update-product.use-case";
+import { UpdateVariantUseCase } from "../../src/application/catalog/update-variant.use-case";
 import { RecordClientLogsUseCase } from "../../src/application/logging/record-client-logs.use-case";
 import type { AdminAuthSession, UserSession } from "../../src/application/ports/auth-session.port";
 import type { DatabaseHealth } from "../../src/application/ports/health.port";
@@ -33,6 +43,7 @@ import type { AppConfig, Container } from "../../src/container";
 import { FakeCsrfTokens } from "../fakes/fake-csrf-tokens";
 import { FakePasswordHasher } from "../fakes/fake-password-hasher";
 import { FakeSessionReader } from "../fakes/fake-session-reader";
+import { InMemoryFileStorage } from "../fakes/in-memory-file-storage";
 import { InMemoryLogger } from "../fakes/in-memory-logger";
 import { createFakeAccess } from "./fake-access";
 
@@ -87,6 +98,8 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   const hasher = new FakePasswordHasher();
   const uow = access.uow;
   const ids = new UuidLikeIds();
+  const storage = new InMemoryFileStorage();
+  const catalogDeps = { products: access.products, variants: access.variants, stock: access.stock };
 
   // Handler better-auth palsu: mencatat request yang diteruskan dan membalas `response`.
   const handlers = {
@@ -129,6 +142,33 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         createColor: new CreateColorUseCase({ colors: access.colors, ids }),
         updateColor: new UpdateColorUseCase({ colors: access.colors }),
         deleteColor: new DeleteColorUseCase({ colors: access.colors }),
+        listProducts: new ListProductsUseCase({ products: access.products, storage }),
+        getProduct: new GetProductUseCase(catalogDeps),
+        createProduct: new CreateProductUseCase({
+          ...catalogDeps,
+          categories: access.categories,
+          colors: access.colors,
+          ids,
+          uow,
+        }),
+        updateProduct: new UpdateProductUseCase({ ...catalogDeps, categories: access.categories }),
+        deleteProduct: new DeleteProductUseCase({ products: access.products, uow }),
+        createVariant: new CreateVariantUseCase({
+          ...catalogDeps,
+          colors: access.colors,
+          ids,
+          uow,
+        }),
+        updateVariant: new UpdateVariantUseCase({ ...catalogDeps, colors: access.colors }),
+        deleteVariant: new DeleteVariantUseCase({
+          products: access.products,
+          variants: access.variants,
+        }),
+        adjustStock: new AdjustStockUseCase({ ids, uow }),
+        listStockMovements: new ListStockMovementsUseCase({
+          variants: access.variants,
+          stock: access.stock,
+        }),
       },
       access: {
         getMe: new GetMeUseCase(),
@@ -178,7 +218,11 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
     async shutdown() {},
   } satisfies Container;
 
-  return { ...container, logger, fakes: { access, adminSession, userSession, handlers, csrf } };
+  return {
+    ...container,
+    logger,
+    fakes: { access, adminSession, userSession, handlers, csrf, storage },
+  };
 }
 
 export type TestContainer = ReturnType<typeof createTestContainer>;

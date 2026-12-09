@@ -8,7 +8,10 @@ import { InMemoryCatalogStore } from "../fakes/in-memory-catalog-store";
 import { InMemoryCategoryRepository } from "../fakes/in-memory-category.repository";
 import { InMemoryColorRepository } from "../fakes/in-memory-color.repository";
 import { InMemoryPermissionRepository } from "../fakes/in-memory-permission.repository";
+import { InMemoryProductRepository } from "../fakes/in-memory-product.repository";
 import { InMemoryRoleRepository } from "../fakes/in-memory-role.repository";
+import { InMemoryStockRepository } from "../fakes/in-memory-stock.repository";
+import { InMemoryVariantRepository } from "../fakes/in-memory-variant.repository";
 
 /** Satu set fake repository (akses + katalog) yang berbagi data, plus UnitOfWork-nya. */
 export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) {
@@ -20,6 +23,9 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
   const catalogStore = new InMemoryCatalogStore();
   const categories = new InMemoryCategoryRepository(catalogStore);
   const colors = new InMemoryColorRepository(catalogStore);
+  const products = new InMemoryProductRepository(catalogStore);
+  const variants = new InMemoryVariantRepository(catalogStore);
+  const stock = new InMemoryStockRepository(catalogStore);
   const repos: Repositories = {
     administrators,
     roles,
@@ -28,6 +34,9 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     userAccounts: { isPhoneTaken: async () => false },
     categories,
     colors,
+    products,
+    variants,
+    stock,
   };
   if (options.syncedPermissions ?? true) {
     for (const code of ALL_PERMISSION_CODES) {
@@ -54,5 +63,8 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     adminLogins,
     categories,
     colors,
+    products,
+    variants,
+    stock,
   };
 }

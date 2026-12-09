@@ -177,3 +177,214 @@ describe("warna (admin)", () => {
     expect((await call(app, `/admin/colors/${id}`, { headers: s.read })).res.status).toBe(404);
   });
 });
+
+describe("produk, varian, dan stok (admin)", () => {
+  const ALL = [
+    "product.create",
+    "product.read",
+    "product.update",
+    "product.delete",
+    "stock.create",
+    "stock.read",
+  ] as const;
+
+  function setup() {
+    const container = createTestContainer();
+    const app = createApp(container);
+    const s = signInAdmin(container, [...ALL]);
+    const { categories, colors } = container.fakes.access;
+    const category = categories.seed({ name: "Sofa", slug: "sofa" });
+    const color = colors.seed({ name: "Hitam", hexCode: "#000000" });
+    const send = (method: string, path: string, body?: unknown) =>
+      call(app, path, {
+        method,
+        headers: method === "GET" ? s.read : s.write,
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+    const productBody = (overrides: Record<string, unknown> = {}) => ({
+      categoryId: category.id,
+      name: "Sofa Alpha",
+      baseSku: "sofa-001",
+      description: "Sofa nyaman",
+      status: "published",
+      weightGrams: 40000,
+      variants: [
+        {
+          sku: "SOFA-001-BLK",
+          colorId: color.id,
+          price: 4500000,
+          compareAtPrice: 5000000,
+          visibility: "visible",
+          initialStock: 5,
+        },
+        { sku: "SOFA-001-WHT", price: 4500000, visibility: "visible" },
+      ],
+      ...overrides,
+    });
+    return { container, s, send, productBody, category, color };
+  }
+
+  it("alur stok: buat produk → stok 5 → adjust -6 ditolak → adjust -2 → riwayat balanceAfter 5 lalu 3", async () => {
+    const { send, productBody, s } = setup();
+    const created = await send("POST", "/admin/products", productBody());
+    expect(created.res.status).toBe(201);
+    expect(created.body.data).toMatchObject({
+      slug: "sofa-alpha",
+      baseSku: "SOFA-001",
+      createdBy: `admin:${s.admin.id}`,
+      images: [],
+    });
+    const [blk] = created.body.data.variants;
+    expect(blk).toMatchObject({ sku: "SOFA-001-BLK", stock: 5, color: { name: "Hitam" } });
+
+    const detail = await send("GET", `/admin/products/${created.body.data.id}`);
+    expect(detail.body.data.variants.map((v: { stock: number }) => v.stock)).toEqual([5, 0]);
+
+    const tooMuch = await send("POST", `/admin/variants/${blk.id}/stock-adjustments`, {
+      quantity: -6,
+      note: "terlalu banyak",
+    });
+    expect(tooMuch.res.status).toBe(400);
+    expect(tooMuch.body.error.message).toBe("insufficient stock for SOFA-001-BLK");
+
+    const ok = await send("POST", `/admin/variants/${blk.id}/stock-adjustments`, {
+      quantity: -2,
+      note: "rusak",
+    });
+    expect(ok.res.status).toBe(201);
+    expect(ok.body).toEqual({ data: { variantId: blk.id, stock: 3 } });
+
+    const moves = await send("GET", `/admin/variants/${blk.id}/stock-movements`);
+    expect(moves.body.data.map((m: { balanceAfter: number }) => m.balanceAfter)).toEqual([5, 3]);
+    expect(moves.body.data[1]).toMatchObject({
+      reason: "adjustment",
+      createdBy: `admin:${s.admin.id}`,
+      note: "rusak",
+    });
+    expect(moves.body.meta.total).toBe(2);
+  });
+
+  it("list produk dengan agregat dan filter; detail 404; hapus produk", async () => {
+    const { send, productBody } = setup();
+    const created = await send("POST", "/admin/products", productBody());
+    const list = await send("GET", "/admin/products?search=alpha&status=published");
+    expect(list.body.data[0]).toMatchObject({
+      variantCount: 2,
+      totalStock: 5,
+      minPrice: 4500000,
+      maxPrice: 4500000,
+      thumbnailUrl: null,
+    });
+    expect((await send("GET", "/admin/products?status=draft")).body.meta.total).toBe(0);
+    expect((await send("GET", `/admin/products/${crypto.randomUUID()}`)).res.status).toBe(404);
+    expect((await send("DELETE", `/admin/products/${created.body.data.id}`)).body).toEqual({
+      data: { id: created.body.data.id },
+    });
+    expect((await send("GET", `/admin/products/${created.body.data.id}`)).res.status).toBe(404);
+  });
+
+  it("PATCH tanpa status tidak mereset status (regresi UnionEnum), dan base sku terkunci setelah ada varian", async () => {
+    const { send, productBody } = setup();
+    const created = await send("POST", "/admin/products", productBody());
+    const id = created.body.data.id;
+    const patched = await send("PATCH", `/admin/products/${id}`, {
+      name: "Sofa Alpha 2",
+      weightGrams: 41000,
+    });
+    expect(patched.body.data).toMatchObject({
+      status: "published",
+      name: "Sofa Alpha 2",
+      weightGrams: 41000,
+    });
+    const sku = await send("PATCH", `/admin/products/${id}`, { baseSku: "SOFA-777" });
+    expect(sku.res.status).toBe(400);
+    expect(sku.body.error.message).toBe("base sku cannot be changed");
+  });
+
+  it("varian: tambah, ubah, hapus; SKU duplikat 409; hapus varian terakhir 400", async () => {
+    const { send, productBody } = setup();
+    const created = await send(
+      "POST",
+      "/admin/products",
+      productBody({
+        status: "draft",
+        variants: [{ sku: "SOFA-001-A", price: 1000, visibility: "visible" }],
+      }),
+    );
+    const id = created.body.data.id;
+    const added = await send("POST", `/admin/products/${id}/variants`, {
+      sku: "sofa-001-b",
+      price: 2000,
+      visibility: "hidden",
+      initialStock: 3,
+    });
+    expect(added.res.status).toBe(201);
+    expect(added.body.data).toMatchObject({ sku: "SOFA-001-B", stock: 3, visibility: "hidden" });
+    expect(
+      (
+        await send("POST", `/admin/products/${id}/variants`, {
+          sku: "SOFA-001-B",
+          price: 2000,
+          visibility: "hidden",
+        })
+      ).res.status,
+    ).toBe(409);
+
+    const patched = await send("PATCH", `/admin/variants/${added.body.data.id}`, { price: 2500 });
+    expect(patched.body.data).toMatchObject({ price: 2500, visibility: "hidden", stock: 3 });
+    expect(
+      (await send("PATCH", `/admin/variants/${added.body.data.id}`, { sku: "BARU" })).res.status,
+    ).toBe(422);
+
+    expect((await send("DELETE", `/admin/variants/${added.body.data.id}`)).res.status).toBe(200);
+    const last = await send("DELETE", `/admin/variants/${created.body.data.variants[0].id}`);
+    expect(last.res.status).toBe(400);
+    expect(last.body.error.message).toBe("product must have at least one variant");
+  });
+
+  it("validasi: base sku/harga/varian kosong/enum → 400 atau 422 dengan envelope", async () => {
+    const { send, productBody } = setup();
+    expect(
+      (await send("POST", "/admin/products", productBody({ baseSku: "bad sku" }))).res.status,
+    ).toBe(400);
+    expect((await send("POST", "/admin/products", productBody({ variants: [] }))).res.status).toBe(
+      422,
+    );
+    expect(
+      (await send("POST", "/admin/products", productBody({ status: "archived-x" }))).res.status,
+    ).toBe(422);
+    const noSku = await send(
+      "POST",
+      "/admin/products",
+      productBody({
+        variants: [{ sku: "SOFA-001-A", price: 1000, compareAtPrice: 1000, visibility: "visible" }],
+      }),
+    );
+    expect(noSku.res.status).toBe(400);
+    expect(noSku.body.error.code).toBe("BAD_REQUEST");
+    const dup = await send(
+      "POST",
+      "/admin/products",
+      productBody({
+        variants: [
+          { sku: "SOFA-001-A", price: 1000, visibility: "visible" },
+          { sku: "SOFA-001-A", price: 1000, visibility: "visible" },
+        ],
+      }),
+    );
+    expect(dup.body.error.message).toBe("duplicate variant sku in request");
+  });
+
+  it("RBAC: stock.create dan product.update dibedakan; tanpa permission → 403", async () => {
+    const container = createTestContainer();
+    const app = createApp(container);
+    const s = signInAdmin(container, ["stock.read"]);
+    const res = await call(app, `/admin/variants/${crypto.randomUUID()}/stock-adjustments`, {
+      method: "POST",
+      headers: s.write,
+      body: JSON.stringify({ quantity: 1, note: "uji" }),
+    });
+    expect(res.res.status).toBe(403);
+    expect((await call(app, "/admin/products", { headers: s.read })).res.status).toBe(403);
+  });
+});

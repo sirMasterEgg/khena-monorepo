@@ -1,4 +1,9 @@
-import type { CategoryStatus, ProductStatus, VariantVisibility } from "@khena/shared";
+import type {
+  CategoryStatus,
+  ProductStatus,
+  StockMovementReason,
+  VariantVisibility,
+} from "@khena/shared";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -93,4 +98,24 @@ export const productVariants = pgTable(
     index("product_variants_color_id_idx").on(t.colorId),
     index("product_variants_deleted_at_idx").on(t.deletedAt),
   ],
+);
+
+/**
+ * Ledger stok, APPEND-ONLY (00 §5.3): stok = SUM(quantity). Tidak pernah di-update atau dihapus;
+ * koreksi = baris baru dengan quantity berlawanan. Kolom audit tetap ada.
+ */
+export const stockMovements = pgTable(
+  "stock_movements",
+  {
+    id: uuid("id").primaryKey(),
+    variantId: uuid("variant_id")
+      .notNull()
+      .references(() => productVariants.id),
+    quantity: integer("quantity").notNull(),
+    reason: varchar("reason", { length: 30 }).notNull().$type<StockMovementReason>(),
+    referenceId: uuid("reference_id"),
+    note: varchar("note", { length: 500 }),
+    ...auditColumns,
+  },
+  (t) => [index("stock_movements_variant_created_idx").on(t.variantId, t.createdAt)],
 );

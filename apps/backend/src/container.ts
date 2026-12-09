@@ -14,17 +14,27 @@ import { SyncPermissionsUseCase } from "./application/access/sync-permissions.us
 import { UpdateAdministratorUseCase } from "./application/access/update-administrator.use-case";
 import { UpdateRoleUseCase } from "./application/access/update-role.use-case";
 import { UserAccountPolicy } from "./application/account/user-account.policy";
+import { AdjustStockUseCase } from "./application/catalog/adjust-stock.use-case";
 import { CreateCategoryUseCase } from "./application/catalog/create-category.use-case";
 import { CreateColorUseCase } from "./application/catalog/create-color.use-case";
+import { CreateProductUseCase } from "./application/catalog/create-product.use-case";
+import { CreateVariantUseCase } from "./application/catalog/create-variant.use-case";
 import { DeleteCategoryUseCase } from "./application/catalog/delete-category.use-case";
 import { DeleteColorUseCase } from "./application/catalog/delete-color.use-case";
+import { DeleteProductUseCase } from "./application/catalog/delete-product.use-case";
+import { DeleteVariantUseCase } from "./application/catalog/delete-variant.use-case";
 import { GetCategoryUseCase } from "./application/catalog/get-category.use-case";
 import { GetColorUseCase } from "./application/catalog/get-color.use-case";
+import { GetProductUseCase } from "./application/catalog/get-product.use-case";
 import { ListCategoriesUseCase } from "./application/catalog/list-categories.use-case";
 import { ListColorsUseCase } from "./application/catalog/list-colors.use-case";
+import { ListProductsUseCase } from "./application/catalog/list-products.use-case";
 import { ListPublicCategoriesUseCase } from "./application/catalog/list-public-categories.use-case";
+import { ListStockMovementsUseCase } from "./application/catalog/list-stock-movements.use-case";
 import { UpdateCategoryUseCase } from "./application/catalog/update-category.use-case";
 import { UpdateColorUseCase } from "./application/catalog/update-color.use-case";
+import { UpdateProductUseCase } from "./application/catalog/update-product.use-case";
+import { UpdateVariantUseCase } from "./application/catalog/update-variant.use-case";
 import { RecordClientLogsUseCase } from "./application/logging/record-client-logs.use-case";
 import type {
   AdminAuthSession,
@@ -49,6 +59,7 @@ import { DrizzleHealth } from "./infrastructure/db/drizzle-health";
 import { DrizzleUnitOfWork } from "./infrastructure/db/drizzle-unit-of-work";
 import { createRepositories } from "./infrastructure/db/repositories";
 import { createPinoLogger } from "./infrastructure/logging/pino-logger";
+import { BunS3FileStorage } from "./infrastructure/storage/bun-s3-file-storage";
 import { UuidV7IdGenerator } from "./infrastructure/system/uuid-v7-id-generator";
 import { runAction } from "./presentation/http/run-action";
 
@@ -84,6 +95,16 @@ export interface Container {
       createColor: CreateColorUseCase;
       updateColor: UpdateColorUseCase;
       deleteColor: DeleteColorUseCase;
+      listProducts: ListProductsUseCase;
+      getProduct: GetProductUseCase;
+      createProduct: CreateProductUseCase;
+      updateProduct: UpdateProductUseCase;
+      deleteProduct: DeleteProductUseCase;
+      createVariant: CreateVariantUseCase;
+      updateVariant: UpdateVariantUseCase;
+      deleteVariant: DeleteVariantUseCase;
+      adjustStock: AdjustStockUseCase;
+      listStockMovements: ListStockMovementsUseCase;
     };
     access: {
       getMe: GetMeUseCase;
@@ -117,6 +138,8 @@ export async function createContainer(config: AppConfig): Promise<Container> {
   const hasher = new BunPasswordHasher();
   const csrf = new HmacCsrfTokens(config.auth.csrfSecret);
   const ids = new UuidV7IdGenerator();
+  const storage = new BunS3FileStorage(config.storage);
+  const catalogDeps = { products: repos.products, variants: repos.variants, stock: repos.stock };
 
   const userAuth = createUserAuth({
     db,
@@ -141,6 +164,28 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       createColor: new CreateColorUseCase({ colors: repos.colors, ids }),
       updateColor: new UpdateColorUseCase({ colors: repos.colors }),
       deleteColor: new DeleteColorUseCase({ colors: repos.colors }),
+      listProducts: new ListProductsUseCase({ products: repos.products, storage }),
+      getProduct: new GetProductUseCase(catalogDeps),
+      createProduct: new CreateProductUseCase({
+        ...catalogDeps,
+        categories: repos.categories,
+        colors: repos.colors,
+        ids,
+        uow,
+      }),
+      updateProduct: new UpdateProductUseCase({ ...catalogDeps, categories: repos.categories }),
+      deleteProduct: new DeleteProductUseCase({ products: repos.products, uow }),
+      createVariant: new CreateVariantUseCase({ ...catalogDeps, colors: repos.colors, ids, uow }),
+      updateVariant: new UpdateVariantUseCase({ ...catalogDeps, colors: repos.colors }),
+      deleteVariant: new DeleteVariantUseCase({
+        products: repos.products,
+        variants: repos.variants,
+      }),
+      adjustStock: new AdjustStockUseCase({ ids, uow }),
+      listStockMovements: new ListStockMovementsUseCase({
+        variants: repos.variants,
+        stock: repos.stock,
+      }),
     },
     access: {
       getMe: new GetMeUseCase(),

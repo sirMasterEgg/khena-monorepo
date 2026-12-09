@@ -5,6 +5,9 @@ import type { RoleRepository } from "../../domain/access/role.repository";
 import type { UserAccountRepository } from "../../domain/account/user-account.repository";
 import type { CategoryRepository } from "../../domain/catalog/category.repository";
 import type { ColorRepository } from "../../domain/catalog/color.repository";
+import type { ProductRepository } from "../../domain/catalog/product.repository";
+import type { StockRepository } from "../../domain/catalog/stock.repository";
+import type { VariantRepository } from "../../domain/catalog/variant.repository";
 
 /**
  * Kumpulan semua repository. Bertambah di setiap instruksi:
@@ -19,6 +22,9 @@ export interface Repositories {
   userAccounts: UserAccountRepository;
   categories: CategoryRepository;
   colors: ColorRepository;
+  products: ProductRepository;
+  variants: VariantRepository;
+  stock: StockRepository;
 }
 
 /**

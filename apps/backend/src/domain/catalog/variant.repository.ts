@@ -1,0 +1,39 @@
+import type { VariantVisibility } from "@khena/shared";
+import type { Actor } from "../shared/actor";
+import type { Variant, VariantWithColor } from "./variant";
+
+export interface NewVariant {
+  id: string;
+  productId: string;
+  sku: string;
+  colorId: string | null;
+  price: number;
+  compareAtPrice: number | null;
+  visibility: VariantVisibility;
+  sortOrder: number;
+}
+
+export interface VariantPatch {
+  colorId?: string | null;
+  price?: number;
+  compareAtPrice?: number | null;
+  visibility?: VariantVisibility;
+  sortOrder?: number;
+}
+
+/** Semua query baca hanya mengembalikan baris yang belum di-soft delete. */
+export interface VariantRepository {
+  /** Varian aktif produk, urut sortOrder lalu sku, lengkap dengan warna. */
+  listByProduct(productId: string): Promise<VariantWithColor[]>;
+  findById(id: string): Promise<VariantWithColor | null>;
+  findBySkus(skus: string[]): Promise<Variant[]>;
+  createMany(data: NewVariant[], actor: Actor): Promise<Variant[]>;
+  update(id: string, patch: VariantPatch, actor: Actor): Promise<Variant>;
+  softDelete(id: string, actor: Actor): Promise<void>;
+  softDeleteByProduct(productId: string, actor: Actor): Promise<void>;
+  /**
+   * `select ... for update` berurut id supaya dua transaksi yang mengunci varian yang sama
+   * tidak saling menunggu dalam urutan berbeda (deadlock). Dipakai penyesuaian stok dan checkout.
+   */
+  lockForUpdate(ids: string[]): Promise<Variant[]>;
+}
