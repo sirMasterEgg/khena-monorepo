@@ -15,6 +15,15 @@ export interface AppConfig {
   adminAppUrl: string;
   /** true kalau backend di belakang reverse proxy (IP diambil dari X-Forwarded-For). */
   trustProxy: boolean;
+  storage: {
+    endpoint: string;
+    region: string;
+    bucket: string;
+    accessKeyId: string;
+    secretAccessKey: string;
+    /** Base URL publik file (CDN / bucket publik), tanpa trailing slash. */
+    publicBaseUrl: string;
+  };
   auth: {
     /** Base URL server ini (dipakai kedua instance better-auth). */
     baseUrl: string;
@@ -80,6 +89,14 @@ export function loadConfig(): AppConfig {
       "BETTER_AUTH_SECRET, ADMIN_BETTER_AUTH_SECRET, and CSRF_SECRET must all be different",
     );
   }
+  const storage = {
+    endpoint: required("S3_ENDPOINT"),
+    region: process.env.S3_REGION ?? "us-east-1",
+    bucket: required("S3_BUCKET"),
+    accessKeyId: required("S3_ACCESS_KEY_ID"),
+    secretAccessKey: required("S3_SECRET_ACCESS_KEY"),
+    publicBaseUrl: required("MEDIA_PUBLIC_BASE_URL").replace(/\/+$/, ""),
+  };
   return {
     nodeEnv,
     port: Number(process.env.PORT ?? 5000),
@@ -88,6 +105,7 @@ export function loadConfig(): AppConfig {
     appPublicUrl: required("APP_PUBLIC_URL"),
     adminAppUrl: required("ADMIN_APP_URL"),
     trustProxy: process.env.TRUST_PROXY === "true",
+    storage,
     auth,
   };
 }

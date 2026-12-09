@@ -10,6 +10,11 @@ const BASE_ENV: Record<string, string> = {
   BETTER_AUTH_SECRET: "u".repeat(32),
   ADMIN_BETTER_AUTH_SECRET: "a".repeat(32),
   CSRF_SECRET: "c".repeat(32),
+  S3_ENDPOINT: "http://localhost:9010",
+  S3_BUCKET: "khena-media",
+  S3_ACCESS_KEY_ID: "minioadmin",
+  S3_SECRET_ACCESS_KEY: "minioadmin",
+  MEDIA_PUBLIC_BASE_URL: "http://localhost:9010/khena-media/",
 };
 
 const MANAGED_KEYS = [
@@ -41,6 +46,17 @@ describe("loadConfig", () => {
     expect(config.port).toBe(5000);
     expect(config.auth.cookieSecure).toBe(false);
     expect(config.auth.adminSecret).toBe("a".repeat(32));
+  });
+
+  it("membaca konfigurasi storage dan membuang trailing slash base URL", () => {
+    const { storage } = loadConfig();
+    expect(storage).toMatchObject({ bucket: "khena-media", region: "us-east-1" });
+    expect(storage.publicBaseUrl).toBe("http://localhost:9010/khena-media");
+  });
+
+  it("menolak start kalau S3_BUCKET tidak ada", () => {
+    delete process.env.S3_BUCKET;
+    expect(() => loadConfig()).toThrow("Missing env: S3_BUCKET");
   });
 
   it("menolak start kalau ADMIN_BETTER_AUTH_SECRET tidak ada", () => {

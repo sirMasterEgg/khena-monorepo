@@ -1,0 +1,141 @@
+import type {
+  CategoryStatus,
+  ProductStatus,
+  StockMovementReason,
+  VariantVisibility,
+} from "../enums";
+import type { AuditDto } from "./access";
+
+// ---------- Admin ----------
+
+export interface CategoryDto extends AuditDto {
+  id: string;
+  name: string;
+  slug: string;
+  status: CategoryStatus;
+  sortOrder: number;
+  productCount: number;
+}
+
+export interface ColorDto extends AuditDto {
+  id: string;
+  name: string;
+  hexCode: string; // "#RRGGBB"
+}
+
+export interface ProductImageDto {
+  id: string;
+  url: string;
+  altText: string | null;
+  variantId: string | null;
+  sortOrder: number;
+}
+
+export interface AdminVariantDto extends AuditDto {
+  id: string;
+  sku: string;
+  color: { id: string; name: string; hexCode: string } | null;
+  price: number;
+  compareAtPrice: number | null;
+  visibility: VariantVisibility;
+  sortOrder: number;
+  stock: number;
+}
+
+export interface AdminProductListItemDto {
+  id: string;
+  name: string;
+  slug: string;
+  baseSku: string;
+  status: ProductStatus;
+  category: { id: string; name: string };
+  variantCount: number;
+  totalStock: number;
+  minPrice: number | null;
+  maxPrice: number | null;
+  thumbnailUrl: string | null;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+export interface AdminProductDetailDto extends AuditDto {
+  id: string;
+  name: string;
+  slug: string;
+  baseSku: string;
+  description: string;
+  materials: string | null;
+  status: ProductStatus;
+  category: { id: string; name: string };
+  weightGrams: number;
+  lengthCm: number | null;
+  widthCm: number | null;
+  heightCm: number | null;
+  minStockAlert: number;
+  variants: AdminVariantDto[];
+  images: ProductImageDto[];
+}
+
+export interface StockMovementDto {
+  id: string;
+  variantId: string;
+  quantity: number;
+  reason: StockMovementReason;
+  referenceId: string | null;
+  note: string | null;
+  balanceAfter: number;
+  createdAt: string;
+  createdBy: string;
+}
+
+// ---------- Publik (storefront) ----------
+
+export interface PublicCategoryDto {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+export interface PublicImageDto {
+  url: string;
+  altText: string | null;
+}
+
+export interface PublicProductSummaryDto {
+  id: string;
+  slug: string;
+  name: string;
+  category: PublicCategoryDto;
+  image: PublicImageDto | null;
+  /** Harga varian visible termurah. */
+  price: number;
+  compareAtPrice: number | null;
+  inStock: boolean;
+}
+
+export interface PublicVariantDto {
+  id: string;
+  sku: string;
+  color: { name: string; hexCode: string } | null;
+  price: number;
+  compareAtPrice: number | null;
+  stock: number;
+  images: PublicImageDto[];
+}
+
+export interface PublicProductDetailDto {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  materials: string | null;
+  category: PublicCategoryDto;
+  dimensions: {
+    weightGrams: number;
+    lengthCm: number | null;
+    widthCm: number | null;
+    heightCm: number | null;
+  };
+  images: PublicImageDto[];
+  variants: PublicVariantDto[];
+}

@@ -33,6 +33,14 @@ export const TEST_CONFIG: AppConfig = {
   appPublicUrl: "http://localhost:3100",
   adminAppUrl: "http://localhost:5174",
   trustProxy: false,
+  storage: {
+    endpoint: "http://localhost:9010",
+    region: "us-east-1",
+    bucket: "khena-media-test",
+    accessKeyId: "minioadmin",
+    secretAccessKey: "minioadmin",
+    publicBaseUrl: "http://localhost:9010/khena-media-test",
+  },
   auth: {
     baseUrl: "http://localhost:5100",
     userSecret: "test-user-secret-dummy-0123456789abcdef",
