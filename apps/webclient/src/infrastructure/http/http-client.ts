@@ -2,12 +2,14 @@ import { type DataEnvelope, isErrorEnvelope, type ListEnvelope } from "@khena/sh
 import { env } from "../config/env";
 import { ApiError } from "./api-error";
 
-type Query = Record<string, string | number | undefined>;
+type Query = object;
 
 function buildUrl(path: string, query?: Query): string {
   const url = new URL(`${env.apiBaseUrl}/api${path}`);
   for (const [key, value] of Object.entries(query ?? {})) {
-    if (value !== undefined && value !== "") url.searchParams.set(key, String(value));
+    if (typeof value === "string" || typeof value === "number") {
+      if (value !== "") url.searchParams.set(key, String(value));
+    }
   }
   return url.toString();
 }
