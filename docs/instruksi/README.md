@@ -24,7 +24,7 @@ Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebe
 | 05 | [Backend: Katalog & Media](05-backend-katalog-media.md) | Kategori, warna, produk, varian, stok ledger, upload gambar (S3/MinIO), API publik katalog | 04 | Selesai (91b80dc) |
 | 06 | [Backend: Checkout & Order](06-backend-checkout-order.md) | Ongkir Biteship, checkout, Midtrans + webhook, order admin, riwayat order user | 05 | Selesai (e91aa00) |
 | 07 | [Webadmin](07-webadmin.md) | Dashboard admin (Vite + Mantine): login, RBAC, katalog, order, admin/role, log, e2e | 06 | Selesai (57b1275) |
-| 08 | [Webclient](08-webclient.md) | Storefront (Next.js): katalog, keranjang, akun, checkout + bayar, riwayat order, log, e2e | 06 | Belum |
+| 08 | [Webclient](08-webclient.md) | Storefront (Next.js): katalog, keranjang, akun, checkout + bayar, riwayat order, log, e2e | 06 | Selesai (f5038b4) |
 | 09 | [Roadmap Fase Lanjutan](09-roadmap-fase-lanjutan.md) | Modul project lama yang belum masuk MVP | 07, 08 | Rencana |
 
 07 dan 08 boleh dikerjakan setelah 06 dalam urutan apa pun, tetapi **jangan paralel dalam satu sesi**.
