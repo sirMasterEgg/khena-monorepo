@@ -1,11 +1,22 @@
 import type { Repositories } from "../../../application/ports/unit-of-work.port";
 import type { DbExecutor } from "../executor";
+import { DrizzleAdminLoginRepository } from "./drizzle-admin-login.repository";
+import { DrizzleAdministratorRepository } from "./drizzle-administrator.repository";
+import { DrizzlePermissionRepository } from "./drizzle-permission.repository";
+import { DrizzleRoleRepository } from "./drizzle-role.repository";
+import { DrizzleUserAccountRepository } from "./drizzle-user-account.repository";
 
 /**
  * Membuat SEMUA repository Drizzle yang terikat ke satu executor. Dipakai
  * container (executor = db) dan DrizzleUnitOfWork (executor = tx).
  * Setiap instruksi yang menambah repository wajib menambahkannya di sini.
  */
-export function createRepositories(_executor: DbExecutor): Repositories {
-  return {};
+export function createRepositories(executor: DbExecutor): Repositories {
+  return {
+    administrators: new DrizzleAdministratorRepository(executor),
+    roles: new DrizzleRoleRepository(executor),
+    permissions: new DrizzlePermissionRepository(executor),
+    adminLogins: new DrizzleAdminLoginRepository(executor),
+    userAccounts: new DrizzleUserAccountRepository(executor),
+  };
 }

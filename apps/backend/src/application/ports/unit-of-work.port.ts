@@ -1,10 +1,21 @@
+import type { AdminLoginRepository } from "../../domain/access/admin-login.repository";
+import type { AdministratorRepository } from "../../domain/access/administrator.repository";
+import type { PermissionRepository } from "../../domain/access/permission.repository";
+import type { RoleRepository } from "../../domain/access/role.repository";
+import type { UserAccountRepository } from "../../domain/account/user-account.repository";
+
 /**
  * Kumpulan semua repository. Bertambah di setiap instruksi:
  * 04 → access, 05 → catalog, 06 → order. Tipe tiap property adalah interface
  * repository di domain, BUKAN kelas Drizzle.
  */
-// biome-ignore lint/complexity/noBannedTypes: diisi instruksi 04
-export type Repositories = {};
+export interface Repositories {
+  administrators: AdministratorRepository;
+  roles: RoleRepository;
+  permissions: PermissionRepository;
+  adminLogins: AdminLoginRepository;
+  userAccounts: UserAccountRepository;
+}
 
 /**
  * Menjalankan beberapa operasi repository dalam SATU transaksi database.
