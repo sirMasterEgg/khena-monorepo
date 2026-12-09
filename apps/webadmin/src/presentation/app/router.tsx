@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { AppLayout } from "../components/AppLayout";
 import { RequirePermission } from "../components/RequirePermission";
+import { ChangePasswordPage } from "../pages/account/ChangePasswordPage";
 import { CategoriesPage } from "../pages/categories/CategoriesPage";
 import { ColorsPage } from "../pages/colors/ColorsPage";
 import { ForbiddenPage } from "../pages/errors/ForbiddenPage";
@@ -13,6 +14,8 @@ import { OrdersPage } from "../pages/orders/OrdersPage";
 import { ProductDetailPage } from "../pages/products/ProductDetailPage";
 import { ProductFormPage } from "../pages/products/ProductFormPage";
 import { ProductsPage } from "../pages/products/ProductsPage";
+import { AdministratorsPage } from "../pages/settings/AdministratorsPage";
+import { RolesPage } from "../pages/settings/RolesPage";
 import { GuestOnly, RequireAuth } from "./guards";
 
 /**
@@ -96,6 +99,25 @@ export const router = createBrowserRouter([
               </RequirePermission>
             ),
           },
+          {
+            id: "/settings/roles",
+            path: "/settings/roles",
+            element: (
+              <RequirePermission code="role.read">
+                <RolesPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/settings/administrators",
+            path: "/settings/administrators",
+            element: (
+              <RequirePermission code="administrator.read">
+                <AdministratorsPage />
+              </RequirePermission>
+            ),
+          },
+          { id: "/account/password", path: "/account/password", element: <ChangePasswordPage /> },
           { id: "/forbidden", path: "/forbidden", element: <ForbiddenPage /> },
           { id: "*", path: "*", element: <NotFoundPage /> },
         ],

@@ -14,4 +14,6 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Warna", to: "/colors", permissions: ["color.read"] },
   { label: "Produk", to: "/products", permissions: ["product.read"] },
   { label: "Order", to: "/orders", permissions: ["order.read"] },
+  { label: "Role & permission", to: "/settings/roles", permissions: ["role.read"] },
+  { label: "Administrator", to: "/settings/administrators", permissions: ["administrator.read"] },
 ];
