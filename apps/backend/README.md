@@ -65,6 +65,14 @@ Dibaca hanya di `src/infrastructure/config/env.ts`. Server menolak start kalau a
 | `S3_ENDPOINT` | `http://localhost:9010` | Endpoint S3-compatible (MinIO / R2 / AWS S3) |
 | `S3_REGION` | `us-east-1` | |
 | `S3_BUCKET` | `khena-media` | e2e/test: `khena-media-test` |
+| `SHIPPING_PROVIDER` | `biteship` | `biteship` / `fake`. `fake` ditolak di production |
+| `BITESHIP_API_KEY` | | Wajib kalau `SHIPPING_PROVIDER=biteship` |
+| `BITESHIP_BASE_URL` | `https://api.biteship.com` | |
+| `SHIPPING_ORIGIN_POSTAL_CODE` | `40111` | Kode pos gudang asal, 5 digit. **Konfirmasi ke owner** (40111 hanya placeholder) |
+| `PAYMENT_PROVIDER` | `midtrans` | `midtrans` / `fake`. `fake` ditolak di production |
+| `MIDTRANS_SERVER_KEY` | | **Selalu wajib** (signature webhook, juga untuk provider fake) |
+| `MIDTRANS_IS_PRODUCTION` | `false` | Sandbox / production Snap |
+| `MIDTRANS_FINISH_REDIRECT_URL` | `http://localhost:3000/checkout/selesai` | `callbacks.finish` Snap |
 | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | `minioadmin` | Kredensial dev lokal |
 | `MEDIA_PUBLIC_BASE_URL` | `http://localhost:9010/khena-media` | Base URL publik file, tanpa trailing slash |
 
@@ -267,6 +275,42 @@ atau dihapus; koreksi = baris baru berlawanan). Alasan (`reason`): `initial`, `a
 - Kalau penyimpanan baris gagal, objek yang sudah ter-upload dihapus (best effort).
 - Hapus gambar = soft delete baris. **Objek di storage tidak dihapus** (jejak audit).
 - Storage: `Bun.S3Client` (path-style), kompatibel S3, Cloudflare R2, dan MinIO.
+
+## Checkout, pembayaran, dan order
+
+```mermaid
+sequenceDiagram
+  participant W as Webclient
+  participant S as Backend
+  participant B as Biteship
+  participant DB as Postgres
+  participant M as Midtrans
+  W->>S: POST /api/checkout (keranjang dari localStorage)
+  S->>DB: validasi SKU + cek stok (tanpa lock)
+  S->>B: tarif termurah
+  S->>DB: TRANSAKSI: lock varian, cek stok ulang, nomor invoice, order + item, stok −
+  S->>M: buat transaksi Snap
+  S-->>W: 201 { invoiceNumber, redirectUrl, trackingToken }
+  M->>S: POST /api/payments/midtrans/notification
+  S->>DB: TRANSAKSI: lock order, paid / batal + stok kembali
+```
+
+| Hal | Aturan |
+|---|---|
+| Endpoint publik | `POST /api/checkout/shipping-cost` (30/mnt/IP), `POST /api/checkout` (10/mnt/IP, guest boleh), `GET /api/orders/track/:invoice?token=`, `GET /api/me/orders[/:invoice]` (login), `POST /api/payments/midtrans/notification` |
+| Endpoint admin | `GET /api/admin/orders[/:id]` (`order.read`), `PATCH /api/admin/orders/:id/status` (`order.update`) |
+| Invoice | `WEB-YYYYMM-NNNN`, reset per bulan (UTC), upsert atomik di `invoice_sequences` |
+| Stok | Dipotong saat checkout (ledger `order`). Dikembalikan saat batal/expire/gagal (`order_cancel`), sekali saja |
+| Layanan luar | Biteship dan Midtrans dipanggil **di luar** transaksi DB. Gagal membuat pembayaran → order `cancelled` + stok kembali + 502 |
+| Ongkir | Tarif termurah dari `jne,jnt,sicepat`. Stok tidak diperiksa saat quote |
+| Webhook | Signature `sha512(order_id + status_code + gross_amount + server_key)` (timing-safe). Salah → 403. Lock baris order → idempoten. Jumlah harus sama dengan total |
+| Token pelacakan | Dikirim sekali (plaintext) saat checkout; DB hanya menyimpan hash sha256. Salah token = invoice tidak ada (404 sama) |
+| Status order | `pending → processing → shipped → completed`, `cancelled` dari tiga status pertama. Order belum `paid` hanya boleh dibatalkan; `shipped` wajib nomor resi |
+| Batalkan order paid | Diizinkan, log `warn` "manual refund required". Transaksi Midtrans tidak dibatalkan otomatis |
+| Provider `fake` | Tarif: `15.000 + ceil(gram/1000) × 2.000`; kode pos `99999` gagal. Pembayaran: jumlah `13131313` gagal |
+
+Menyimulasikan webhook (provider fake): hitung `sha512(invoice + "200" + "<total>.00" + "test-server-key")` lalu `POST` ke
+`/api/payments/midtrans/notification` dengan `transaction_status: "settlement"` atau `"expire"`.
 
 ## Testing
 
