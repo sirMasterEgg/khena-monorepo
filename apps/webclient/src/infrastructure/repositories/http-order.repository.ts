@@ -1,0 +1,37 @@
+import type {
+  CheckoutRequest,
+  CheckoutResultDto,
+  MyOrderDetailDto,
+  MyOrderSummaryDto,
+  ShippingQuoteDto,
+  ShippingQuoteRequest,
+  TrackOrderDto,
+} from "@khena/shared";
+import type { OrderRepository } from "../../application/ports/order-repository.port";
+import type { HttpClient } from "../http/http-client";
+
+export class HttpOrderRepository implements OrderRepository {
+  private readonly http: HttpClient;
+
+  constructor(http: HttpClient) {
+    this.http = http;
+  }
+
+  quoteShipping(input: ShippingQuoteRequest) {
+    return this.http.sendData<ShippingQuoteDto>("POST", "/checkout/shipping-cost", input);
+  }
+  checkout(input: CheckoutRequest) {
+    return this.http.sendData<CheckoutResultDto>("POST", "/checkout", input);
+  }
+  track(invoiceNumber: string, token: string) {
+    return this.http.getData<TrackOrderDto>(`/orders/track/${encodeURIComponent(invoiceNumber)}`, {
+      token,
+    });
+  }
+  listMine(query: { page: number; limit: number }) {
+    return this.http.getList<MyOrderSummaryDto>("/me/orders", query);
+  }
+  getMine(invoiceNumber: string) {
+    return this.http.getData<MyOrderDetailDto>(`/me/orders/${encodeURIComponent(invoiceNumber)}`);
+  }
+}

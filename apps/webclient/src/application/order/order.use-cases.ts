@@ -1,0 +1,67 @@
+import type {
+  CheckoutRequest,
+  CheckoutResultDto,
+  MyOrderDetailDto,
+  ShippingQuoteRequest,
+  TrackOrderDto,
+} from "@khena/shared";
+import type { OrderBookmarkStorage } from "../ports/order-bookmark-storage.port";
+import type { OrderRepository } from "../ports/order-repository.port";
+import { isAppError } from "../shared/app-error";
+
+export const quoteShipping = (repo: OrderRepository, input: ShippingQuoteRequest) =>
+  repo.quoteShipping(input);
+
+/** Checkout, lalu simpan bookmark pelacakan order (token hanya terlihat sekali di respons ini). */
+export async function placeOrder(
+  deps: { orders: OrderRepository; bookmarks: OrderBookmarkStorage },
+  input: CheckoutRequest,
+  now: Date,
+): Promise<CheckoutResultDto> {
+  const result = await deps.orders.checkout({
+    ...input,
+    name: input.name.trim(),
+    email: input.email.trim().toLowerCase(),
+    deliveryNotes: input.deliveryNotes?.trim() || undefined,
+  });
+  deps.bookmarks.add({
+    invoiceNumber: result.invoiceNumber,
+    trackingToken: result.trackingToken,
+    createdAt: now.toISOString(),
+  });
+  return result;
+}
+
+/**
+ * Detail order: kalau login dan milik user → endpoint `me`; selain itu bookmark → track. Mengembalikan null
+ * kalau keduanya tidak bisa (order tidak ada di perangkat ini).
+ */
+export async function loadOrder(
+  deps: { orders: OrderRepository; bookmarks: OrderBookmarkStorage },
+  invoiceNumber: string,
+  loggedIn: boolean,
+): Promise<MyOrderDetailDto | TrackOrderDto | null> {
+  if (loggedIn) {
+    try {
+      return await deps.orders.getMine(invoiceNumber);
+    } catch (error) {
+      if (!isAppError(error) || error.status !== 404) throw error;
+    }
+  }
+  const bookmark = deps.bookmarks.find(invoiceNumber);
+  if (!bookmark) return null;
+  try {
+    return await deps.orders.track(invoiceNumber, bookmark.trackingToken);
+  } catch (error) {
+    if (isAppError(error) && error.status === 404) return null;
+    throw error;
+  }
+}
+
+export const listMyOrders = (repo: OrderRepository, query: { page: number; limit: number }) =>
+  repo.listMine(query);
+
+/** Hanya respons endpoint `me` (login) yang memuat alamat pengiriman. */
+export function hasShipping(order: MyOrderDetailDto | TrackOrderDto): order is MyOrderDetailDto {
+  return "shipping" in order;
+}
