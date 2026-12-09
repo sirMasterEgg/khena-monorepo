@@ -12,9 +12,10 @@ export class DeleteProductUseCase implements UseCase<{ id: string }, { id: strin
   async execute(input: { id: string }, ctx: ActionContext): Promise<{ id: string }> {
     const product = await this.deps.products.findById(input.id);
     if (!product) throw new NotFoundError("product not found");
-    // Cascade eksplisit dalam satu transaksi (00 §5.3). Ledger stok tidak disentuh.
+    // Cascade eksplisit dalam satu transaksi (00 §5.3). Ledger stok dan objek di storage tidak disentuh.
     await this.deps.uow.run(async (repos) => {
       await repos.variants.softDeleteByProduct(product.id, ctx.actor);
+      await repos.productImages.softDeleteByProduct(product.id, ctx.actor);
       await repos.products.softDelete(product.id, ctx.actor);
     });
     return { id: product.id };

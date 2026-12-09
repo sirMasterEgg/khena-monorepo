@@ -22,6 +22,7 @@ import { CreateVariantUseCase } from "../../src/application/catalog/create-varia
 import { DeleteCategoryUseCase } from "../../src/application/catalog/delete-category.use-case";
 import { DeleteColorUseCase } from "../../src/application/catalog/delete-color.use-case";
 import { DeleteProductUseCase } from "../../src/application/catalog/delete-product.use-case";
+import { DeleteProductImageUseCase } from "../../src/application/catalog/delete-product-image.use-case";
 import { DeleteVariantUseCase } from "../../src/application/catalog/delete-variant.use-case";
 import { GetCategoryUseCase } from "../../src/application/catalog/get-category.use-case";
 import { GetColorUseCase } from "../../src/application/catalog/get-color.use-case";
@@ -34,13 +35,16 @@ import { ListStockMovementsUseCase } from "../../src/application/catalog/list-st
 import { UpdateCategoryUseCase } from "../../src/application/catalog/update-category.use-case";
 import { UpdateColorUseCase } from "../../src/application/catalog/update-color.use-case";
 import { UpdateProductUseCase } from "../../src/application/catalog/update-product.use-case";
+import { UpdateProductImageUseCase } from "../../src/application/catalog/update-product-image.use-case";
 import { UpdateVariantUseCase } from "../../src/application/catalog/update-variant.use-case";
+import { UploadProductImagesUseCase } from "../../src/application/catalog/upload-product-images.use-case";
 import { RecordClientLogsUseCase } from "../../src/application/logging/record-client-logs.use-case";
 import type { AdminAuthSession, UserSession } from "../../src/application/ports/auth-session.port";
 import type { DatabaseHealth } from "../../src/application/ports/health.port";
 import { CheckHealthUseCase } from "../../src/application/system/check-health.use-case";
 import type { AppConfig, Container } from "../../src/container";
 import { FakeCsrfTokens } from "../fakes/fake-csrf-tokens";
+import { FakeFileTypeDetector } from "../fakes/fake-file-type-detector";
 import { FakePasswordHasher } from "../fakes/fake-password-hasher";
 import { FakeSessionReader } from "../fakes/fake-session-reader";
 import { InMemoryFileStorage } from "../fakes/in-memory-file-storage";
@@ -99,7 +103,14 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   const uow = access.uow;
   const ids = new UuidLikeIds();
   const storage = new InMemoryFileStorage();
-  const catalogDeps = { products: access.products, variants: access.variants, stock: access.stock };
+  const detector = new FakeFileTypeDetector();
+  const catalogDeps = {
+    products: access.products,
+    variants: access.variants,
+    stock: access.stock,
+    productImages: access.productImages,
+    storage,
+  };
 
   // Handler better-auth palsu: mencatat request yang diteruskan dan membalas `response`.
   const handlers = {
@@ -169,6 +180,21 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
           variants: access.variants,
           stock: access.stock,
         }),
+        uploadProductImages: new UploadProductImagesUseCase({
+          products: access.products,
+          variants: access.variants,
+          storage,
+          detector,
+          ids,
+          uow,
+          logger,
+        }),
+        updateProductImage: new UpdateProductImageUseCase({
+          productImages: access.productImages,
+          variants: access.variants,
+          storage,
+        }),
+        deleteProductImage: new DeleteProductImageUseCase({ productImages: access.productImages }),
       },
       access: {
         getMe: new GetMeUseCase(),

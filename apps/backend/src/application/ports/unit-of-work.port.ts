@@ -6,6 +6,7 @@ import type { UserAccountRepository } from "../../domain/account/user-account.re
 import type { CategoryRepository } from "../../domain/catalog/category.repository";
 import type { ColorRepository } from "../../domain/catalog/color.repository";
 import type { ProductRepository } from "../../domain/catalog/product.repository";
+import type { ProductImageRepository } from "../../domain/catalog/product-image.repository";
 import type { StockRepository } from "../../domain/catalog/stock.repository";
 import type { VariantRepository } from "../../domain/catalog/variant.repository";
 
@@ -25,6 +26,7 @@ export interface Repositories {
   products: ProductRepository;
   variants: VariantRepository;
   stock: StockRepository;
+  productImages: ProductImageRepository;
 }
 
 /**

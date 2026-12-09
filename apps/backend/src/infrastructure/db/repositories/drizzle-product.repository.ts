@@ -12,7 +12,7 @@ import { offsetOf, type Paginated } from "../../../domain/shared/pagination";
 import { auditDelete, auditInsert, auditUpdate } from "../audit";
 import type { DbExecutor } from "../executor";
 import { countAll, escapeLike, notDeleted } from "../query-helpers";
-import { categories, products, productVariants, stockMovements } from "../schema";
+import { categories, productImages, products, productVariants, stockMovements } from "../schema";
 
 type ProductRow = typeof products.$inferSelect;
 
@@ -48,6 +48,13 @@ const totalStock = sql<number>`coalesce((
   where ${activeVariants}
 ), 0)`;
 // min/max atas kolom bigint dikembalikan driver pg sebagai string, jadi dipetakan eksplisit ke number.
+// Object key gambar pertama (sortOrder, lalu waktu dibuat) sebagai thumbnail daftar produk.
+const thumbnailKey = sql<string | null>`(
+  select ${productImages.objectKey} from ${productImages}
+  where ${productImages.productId} = ${products.id} and ${productImages.deletedAt} is null
+  order by ${productImages.sortOrder}, ${productImages.createdAt}, ${productImages.id}
+  limit 1
+)`;
 const toNullableNumber = (value: unknown): number | null =>
   value === null || value === undefined ? null : Number(value);
 const priceOf = (fn: "min" | "max") =>
@@ -113,6 +120,7 @@ export class DrizzleProductRepository implements ProductRepository {
           totalStock,
           minPrice,
           maxPrice,
+          thumbnailKey,
         })
         .from(products)
         .innerJoin(categories, eq(products.categoryId, categories.id))
@@ -134,7 +142,7 @@ export class DrizzleProductRepository implements ProductRepository {
         totalStock: row.totalStock,
         minPrice: row.minPrice,
         maxPrice: row.maxPrice,
-        thumbnailKey: null, // diisi dari product_images di tahap gambar produk
+        thumbnailKey: row.thumbnailKey,
         updatedAt: row.updatedAt,
         updatedBy: row.updatedBy,
       })),

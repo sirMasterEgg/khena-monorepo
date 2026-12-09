@@ -9,6 +9,7 @@ import { adminRoleController } from "./modules/access/admin-role.controller";
 import { adminCategoryController } from "./modules/catalog/admin-category.controller";
 import { adminColorController } from "./modules/catalog/admin-color.controller";
 import { adminProductController } from "./modules/catalog/admin-product.controller";
+import { adminProductImageController } from "./modules/catalog/admin-product-image.controller";
 import { adminVariantController } from "./modules/catalog/admin-variant.controller";
 import { publicCategoryController } from "./modules/catalog/public-category.controller";
 import { clientLogController } from "./modules/logging/client-log.controller";
@@ -53,6 +54,7 @@ export function createApp(container: Container) {
     .use(adminColorController(container))
     .use(adminProductController(container))
     .use(adminVariantController(container))
+    .use(adminProductImageController(container))
     .use(publicCategoryController(container));
 }
 

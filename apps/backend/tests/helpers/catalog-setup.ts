@@ -2,35 +2,43 @@ import { AdjustStockUseCase } from "../../src/application/catalog/adjust-stock.u
 import { CreateProductUseCase } from "../../src/application/catalog/create-product.use-case";
 import { CreateVariantUseCase } from "../../src/application/catalog/create-variant.use-case";
 import { DeleteProductUseCase } from "../../src/application/catalog/delete-product.use-case";
+import { DeleteProductImageUseCase } from "../../src/application/catalog/delete-product-image.use-case";
 import { DeleteVariantUseCase } from "../../src/application/catalog/delete-variant.use-case";
 import { GetProductUseCase } from "../../src/application/catalog/get-product.use-case";
 import { ListProductsUseCase } from "../../src/application/catalog/list-products.use-case";
 import { ListStockMovementsUseCase } from "../../src/application/catalog/list-stock-movements.use-case";
 import { UpdateProductUseCase } from "../../src/application/catalog/update-product.use-case";
+import { UpdateProductImageUseCase } from "../../src/application/catalog/update-product-image.use-case";
 import { UpdateVariantUseCase } from "../../src/application/catalog/update-variant.use-case";
+import { UploadProductImagesUseCase } from "../../src/application/catalog/upload-product-images.use-case";
+import { FakeFileTypeDetector } from "../fakes/fake-file-type-detector";
 import { InMemoryFileStorage } from "../fakes/in-memory-file-storage";
+import { InMemoryLogger } from "../fakes/in-memory-logger";
 import { createFakeAccess } from "./fake-access";
 
 /** Semua use case katalog (produk, varian, stok) dirangkai dengan fake, plus kategori dan warna contoh. */
 export function setupCatalog() {
   const access = createFakeAccess();
-  const { categories, colors, products, variants, stock, uow } = access;
+  const { categories, colors, products, variants, stock, productImages, uow } = access;
   let counter = 0;
   const ids = { next: () => `id-${++counter}` };
   const storage = new InMemoryFileStorage();
+  const logger = new InMemoryLogger();
+  const detector = new FakeFileTypeDetector();
 
   const sofa = categories.seed({ name: "Sofa", slug: "sofa" });
   const black = colors.seed({ name: "Hitam", hexCode: "#000000" });
   const white = colors.seed({ name: "Putih", hexCode: "#FFFFFF" });
 
-  const base = { products, variants, stock };
+  const base = { products, variants, stock, productImages, storage };
   return {
     access,
     store: access.catalogStore,
     sofa,
     black,
     white,
-    repos: { categories, colors, products, variants, stock },
+    repos: { categories, colors, products, variants, stock, productImages },
+    logger,
     storage,
     createProduct: new CreateProductUseCase({ ...base, categories, colors, ids, uow }),
     updateProduct: new UpdateProductUseCase({ ...base, categories }),
@@ -42,6 +50,17 @@ export function setupCatalog() {
     deleteVariant: new DeleteVariantUseCase({ products, variants }),
     adjustStock: new AdjustStockUseCase({ ids, uow }),
     listMovements: new ListStockMovementsUseCase({ variants, stock }),
+    uploadImages: new UploadProductImagesUseCase({
+      products,
+      variants,
+      storage,
+      detector,
+      ids,
+      uow,
+      logger,
+    }),
+    updateImage: new UpdateProductImageUseCase({ productImages, variants, storage }),
+    deleteImage: new DeleteProductImageUseCase({ productImages }),
   };
 }
 

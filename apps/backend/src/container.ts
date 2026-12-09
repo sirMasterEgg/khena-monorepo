@@ -22,6 +22,7 @@ import { CreateVariantUseCase } from "./application/catalog/create-variant.use-c
 import { DeleteCategoryUseCase } from "./application/catalog/delete-category.use-case";
 import { DeleteColorUseCase } from "./application/catalog/delete-color.use-case";
 import { DeleteProductUseCase } from "./application/catalog/delete-product.use-case";
+import { DeleteProductImageUseCase } from "./application/catalog/delete-product-image.use-case";
 import { DeleteVariantUseCase } from "./application/catalog/delete-variant.use-case";
 import { GetCategoryUseCase } from "./application/catalog/get-category.use-case";
 import { GetColorUseCase } from "./application/catalog/get-color.use-case";
@@ -34,7 +35,9 @@ import { ListStockMovementsUseCase } from "./application/catalog/list-stock-move
 import { UpdateCategoryUseCase } from "./application/catalog/update-category.use-case";
 import { UpdateColorUseCase } from "./application/catalog/update-color.use-case";
 import { UpdateProductUseCase } from "./application/catalog/update-product.use-case";
+import { UpdateProductImageUseCase } from "./application/catalog/update-product-image.use-case";
 import { UpdateVariantUseCase } from "./application/catalog/update-variant.use-case";
+import { UploadProductImagesUseCase } from "./application/catalog/upload-product-images.use-case";
 import { RecordClientLogsUseCase } from "./application/logging/record-client-logs.use-case";
 import type {
   AdminAuthSession,
@@ -60,6 +63,7 @@ import { DrizzleUnitOfWork } from "./infrastructure/db/drizzle-unit-of-work";
 import { createRepositories } from "./infrastructure/db/repositories";
 import { createPinoLogger } from "./infrastructure/logging/pino-logger";
 import { BunS3FileStorage } from "./infrastructure/storage/bun-s3-file-storage";
+import { MagicBytesFileTypeDetector } from "./infrastructure/storage/file-type-detector";
 import { UuidV7IdGenerator } from "./infrastructure/system/uuid-v7-id-generator";
 import { runAction } from "./presentation/http/run-action";
 
@@ -105,6 +109,9 @@ export interface Container {
       deleteVariant: DeleteVariantUseCase;
       adjustStock: AdjustStockUseCase;
       listStockMovements: ListStockMovementsUseCase;
+      uploadProductImages: UploadProductImagesUseCase;
+      updateProductImage: UpdateProductImageUseCase;
+      deleteProductImage: DeleteProductImageUseCase;
     };
     access: {
       getMe: GetMeUseCase;
@@ -139,7 +146,14 @@ export async function createContainer(config: AppConfig): Promise<Container> {
   const csrf = new HmacCsrfTokens(config.auth.csrfSecret);
   const ids = new UuidV7IdGenerator();
   const storage = new BunS3FileStorage(config.storage);
-  const catalogDeps = { products: repos.products, variants: repos.variants, stock: repos.stock };
+  const detector = new MagicBytesFileTypeDetector();
+  const catalogDeps = {
+    products: repos.products,
+    variants: repos.variants,
+    stock: repos.stock,
+    productImages: repos.productImages,
+    storage,
+  };
 
   const userAuth = createUserAuth({
     db,
@@ -186,6 +200,21 @@ export async function createContainer(config: AppConfig): Promise<Container> {
         variants: repos.variants,
         stock: repos.stock,
       }),
+      uploadProductImages: new UploadProductImagesUseCase({
+        products: repos.products,
+        variants: repos.variants,
+        storage,
+        detector,
+        ids,
+        uow,
+        logger,
+      }),
+      updateProductImage: new UpdateProductImageUseCase({
+        productImages: repos.productImages,
+        variants: repos.variants,
+        storage,
+      }),
+      deleteProductImage: new DeleteProductImageUseCase({ productImages: repos.productImages }),
     },
     access: {
       getMe: new GetMeUseCase(),

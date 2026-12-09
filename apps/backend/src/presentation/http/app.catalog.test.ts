@@ -388,3 +388,123 @@ describe("produk, varian, dan stok (admin)", () => {
     expect((await call(app, "/admin/products", { headers: s.read })).res.status).toBe(403);
   });
 });
+
+describe("gambar produk (admin)", () => {
+  function setup() {
+    const container = createTestContainer();
+    const app = createApp(container);
+    const s = signInAdmin(container, ["product.create", "product.read", "product.update"]);
+    const { categories, products } = container.fakes.access;
+    const category = categories.seed({ name: "Sofa", slug: "sofa" });
+    const product = products.seed({
+      categoryId: category.id,
+      name: "Sofa Alpha",
+      baseSku: "SOFA-001",
+    });
+    // Header multipart: content-type harus dibuat fetch (boundary), jadi tidak diset manual.
+    const { "content-type": _ignored, ...multipartHeaders } = s.write;
+    const upload = (
+      files: { bytes: number[]; name: string }[],
+      extra: Record<string, string> = {},
+      headers: Record<string, string> = multipartHeaders,
+    ) => {
+      const form = new FormData();
+      for (const f of files)
+        form.append("files", new File([Uint8Array.from(f.bytes)], f.name, { type: "image/png" }));
+      for (const [key, value] of Object.entries(extra)) form.append(key, value);
+      return call(app, `/admin/products/${product.id}/images`, {
+        method: "POST",
+        headers,
+        body: form,
+      });
+    };
+    return { container, app, s, product, upload };
+  }
+
+  it("upload multipart → 201, URL dari storage, tampil di detail produk", async () => {
+    const { container, s, product, upload, app } = setup();
+    const { res, body } = await upload(
+      [
+        { bytes: [0x89, 1, 2], name: "a.png" },
+        { bytes: [0xff, 1, 2], name: "b.jpg" },
+      ],
+      { altText: "Depan" },
+    );
+    expect(res.status).toBe(201);
+    expect(body.data).toHaveLength(2);
+    expect(body.data[0]).toMatchObject({ altText: "Depan", variantId: null, sortOrder: 0 });
+    expect(body.data[0].url).toMatch(/^http:\/\/storage\.test\/products\/.+\.png$/);
+    expect(container.fakes.storage.objects.size).toBe(2);
+    const detail = await call(app, `/admin/products/${product.id}`, { headers: s.read });
+    expect(detail.body.data.images).toHaveLength(2);
+    const action = container.logger
+      .entries("action")
+      .find((e) => e.fields.action === "catalog.product_image.upload");
+    expect(action?.fields).toMatchObject({ outcome: "success", actor: `admin:${s.admin.id}` });
+  });
+
+  it("satu file saja tetap diterima", async () => {
+    const { upload } = setup();
+    expect((await upload([{ bytes: [0x89, 1], name: "a.png" }])).res.status).toBe(201);
+  });
+
+  it("file .jpg yang isinya PDF → 415 UNSUPPORTED_MEDIA_TYPE", async () => {
+    const { upload, container } = setup();
+    const { res, body } = await upload([{ bytes: [0x25, 0x50, 0x44, 0x46], name: "palsu.jpg" }]);
+    expect(res.status).toBe(415);
+    expect(body.error).toEqual({
+      code: "UNSUPPORTED_MEDIA_TYPE",
+      message: "unsupported file type",
+      details: null,
+    });
+    expect(container.fakes.storage.objects.size).toBe(0);
+  });
+
+  it("file > 5 MB → 413 PAYLOAD_TOO_LARGE", async () => {
+    const { upload } = setup();
+    const big = new Array<number>(5 * 1024 * 1024 + 1).fill(0);
+    big[0] = 0x89;
+    const { res, body } = await upload([{ bytes: big, name: "besar.png" }]);
+    expect(res.status).toBe(413);
+    expect(body.error.code).toBe("PAYLOAD_TOO_LARGE");
+  });
+
+  it("tanpa file → 422; tanpa CSRF → 403; produk tidak ada → 404", async () => {
+    const { upload, s, app } = setup();
+    expect((await upload([])).res.status).toBe(422);
+    const noCsrf = await upload([{ bytes: [0x89], name: "a.png" }], {}, { cookie: s.write.cookie });
+    expect(noCsrf.res.status).toBe(403);
+    expect(noCsrf.body.error.message).toBe("invalid csrf token");
+    const form = new FormData();
+    form.append("files", new File([Uint8Array.from([0x89, 1])], "a.png"));
+    const { "content-type": _ct, ...headers } = s.write;
+    const missing = await call(app, `/admin/products/${crypto.randomUUID()}/images`, {
+      method: "POST",
+      headers,
+      body: form,
+    });
+    expect(missing.res.status).toBe(404);
+  });
+
+  it("PATCH dan DELETE gambar; objek di storage tidak terhapus", async () => {
+    const { upload, s, app, container } = setup();
+    const uploaded = await upload([{ bytes: [0x89, 1, 2], name: "a.png" }]);
+    const id = uploaded.body.data[0].id;
+    const patched = await call(app, `/admin/product-images/${id}`, {
+      method: "PATCH",
+      headers: s.write,
+      body: JSON.stringify({ altText: "Baru", sortOrder: 4 }),
+    });
+    expect(patched.body.data).toMatchObject({ id, altText: "Baru", sortOrder: 4 });
+    const removed = await call(app, `/admin/product-images/${id}`, {
+      method: "DELETE",
+      headers: s.write,
+    });
+    expect(removed.body).toEqual({ data: { id } });
+    expect(container.fakes.storage.objects.size).toBe(1);
+    expect(
+      (await call(app, `/admin/product-images/${id}`, { method: "DELETE", headers: s.write })).res
+        .status,
+    ).toBe(404);
+  });
+});

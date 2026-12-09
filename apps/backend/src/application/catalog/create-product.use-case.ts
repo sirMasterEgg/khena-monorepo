@@ -10,6 +10,7 @@ import {
   normalizeSku,
 } from "../../domain/catalog/product";
 import type { ProductRepository } from "../../domain/catalog/product.repository";
+import type { ProductImageRepository } from "../../domain/catalog/product-image.repository";
 import { assertValidInitialStock } from "../../domain/catalog/stock";
 import type { StockRepository } from "../../domain/catalog/stock.repository";
 import {
@@ -22,6 +23,7 @@ import {
 import type { VariantRepository } from "../../domain/catalog/variant.repository";
 import { BusinessRuleError, ConflictError, NotFoundError } from "../../domain/shared/errors";
 import { assertValidSlug, slugify } from "../../domain/shared/slug";
+import type { FileStorage } from "../ports/file-storage.port";
 import type { IdGenerator } from "../ports/id-generator.port";
 import type { UnitOfWork } from "../ports/unit-of-work.port";
 import type { ActionContext } from "../shared/action-context";
@@ -62,6 +64,8 @@ export class CreateProductUseCase implements UseCase<CreateProductInput, Product
       products: ProductRepository;
       variants: VariantRepository;
       stock: StockRepository;
+      productImages: ProductImageRepository;
+      storage: FileStorage;
       categories: CategoryRepository;
       colors: ColorRepository;
       ids: IdGenerator;

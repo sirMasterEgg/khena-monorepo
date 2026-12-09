@@ -119,3 +119,26 @@ export const stockMovements = pgTable(
   },
   (t) => [index("stock_movements_variant_created_idx").on(t.variantId, t.createdAt)],
 );
+
+export const productImages = pgTable(
+  "product_images",
+  {
+    id: uuid("id").primaryKey(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id),
+    // Gambar milik varian tertentu (opsional); null = gambar umum produk.
+    variantId: uuid("variant_id").references(() => productVariants.id),
+    objectKey: varchar("object_key", { length: 500 }).notNull(),
+    mimeType: varchar("mime_type", { length: 100 }).notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    altText: varchar("alt_text", { length: 255 }),
+    sortOrder: integer("sort_order").notNull().default(0),
+    ...auditColumns,
+  },
+  (t) => [
+    index("product_images_product_id_idx").on(t.productId),
+    index("product_images_variant_id_idx").on(t.variantId),
+    index("product_images_deleted_at_idx").on(t.deletedAt),
+  ],
+);
