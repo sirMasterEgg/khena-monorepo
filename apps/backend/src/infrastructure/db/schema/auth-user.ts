@@ -3,8 +3,9 @@
  * Pasangan dari auth-admin.ts. Strukturnya sama persis, kecuali nama tabel dan
  * kolom tambahan `phone` (additionalFields).
  *
- * Isinya setara dengan hasil generate CLI (paket `auth`, BUKAN `@better-auth/cli`
- * yang berhenti di 1.4.x dan tidak punya kolom `issuer`):
+ * Isinya setara dengan hasil generate CLI (paket `auth`, BUKAN `@better-auth/cli` yang berhenti
+ * di 1.4.x). Kolom `issuer` pada tabel account HANYA ada di better-auth 1.7.0–1.7.2; di versi
+ * terpasang (1.7.30) better-auth tidak menulisnya sehingga insert gagal (migrasi 0001 membuangnya):
  *
  *   bunx auth@latest generate --config scripts/auth-cli/user-auth.cli.ts \
  *     --output <file sementara>
@@ -61,7 +62,6 @@ export const auth_accounts = pgTable(
   "auth_accounts",
   {
     id: text("id").primaryKey(),
-    issuer: text("issuer").notNull(),
     accountId: text("account_id").notNull(),
     providerId: text("provider_id").notNull(),
     userId: text("user_id")
@@ -79,10 +79,7 @@ export const auth_accounts = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table) => [
-    uniqueIndex("auth_accounts_issuer_accountId_uidx").on(table.issuer, table.accountId),
-    index("auth_accounts_userId_idx").on(table.userId),
-  ],
+  (table) => [index("auth_accounts_userId_idx").on(table.userId)],
 );
 
 export const auth_verifications = pgTable(

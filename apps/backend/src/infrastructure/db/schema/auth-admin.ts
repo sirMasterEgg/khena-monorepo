@@ -3,8 +3,9 @@
  * Pasangan dari auth-user.ts. Strukturnya sama persis, kecuali nama tabel dan
  * tanpa kolom `phone`.
  *
- * Isinya setara dengan hasil generate CLI (paket `auth`, BUKAN `@better-auth/cli`
- * yang berhenti di 1.4.x dan tidak punya kolom `issuer`):
+ * Isinya setara dengan hasil generate CLI (paket `auth`, BUKAN `@better-auth/cli` yang berhenti
+ * di 1.4.x). Kolom `issuer` pada tabel account HANYA ada di better-auth 1.7.0–1.7.2; di versi
+ * terpasang (1.7.30) better-auth tidak menulisnya sehingga insert gagal (migrasi 0001 membuangnya):
  *
  *   bunx auth@latest generate --config scripts/auth-cli/admin-auth.cli.ts \
  *     --output <file sementara>
@@ -13,7 +14,7 @@
  * `...auditColumns`, PK `uuid`, soft delete) memang tidak berlaku (00 §5.4).
  */
 import { relations } from "drizzle-orm";
-import { boolean, index, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 export const admin_auth_users = pgTable("admin_auth_users", {
   id: text("id").primaryKey(),
@@ -51,7 +52,6 @@ export const admin_auth_accounts = pgTable(
   "admin_auth_accounts",
   {
     id: text("id").primaryKey(),
-    issuer: text("issuer").notNull(),
     accountId: text("account_id").notNull(),
     providerId: text("provider_id").notNull(),
     userId: text("user_id")
@@ -69,10 +69,7 @@ export const admin_auth_accounts = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table) => [
-    uniqueIndex("admin_auth_accounts_issuer_accountId_uidx").on(table.issuer, table.accountId),
-    index("admin_auth_accounts_userId_idx").on(table.userId),
-  ],
+  (table) => [index("admin_auth_accounts_userId_idx").on(table.userId)],
 );
 
 export const admin_auth_verifications = pgTable(
