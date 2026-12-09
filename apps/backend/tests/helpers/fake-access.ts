@@ -4,22 +4,27 @@ import { FakeUnitOfWork } from "../fakes/fake-unit-of-work";
 import { InMemoryAccessStore } from "../fakes/in-memory-access-store";
 import { InMemoryAdminLoginRepository } from "../fakes/in-memory-admin-login.repository";
 import { InMemoryAdministratorRepository } from "../fakes/in-memory-administrator.repository";
+import { InMemoryCatalogStore } from "../fakes/in-memory-catalog-store";
+import { InMemoryCategoryRepository } from "../fakes/in-memory-category.repository";
 import { InMemoryPermissionRepository } from "../fakes/in-memory-permission.repository";
 import { InMemoryRoleRepository } from "../fakes/in-memory-role.repository";
 
-/** Satu set fake repository modul akses yang berbagi data, plus UnitOfWork-nya. */
+/** Satu set fake repository (akses + katalog) yang berbagi data, plus UnitOfWork-nya. */
 export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) {
   const store = new InMemoryAccessStore();
   const administrators = new InMemoryAdministratorRepository(store);
   const roles = new InMemoryRoleRepository(store);
   const permissions = new InMemoryPermissionRepository(store);
   const adminLogins = new InMemoryAdminLoginRepository(store);
+  const catalogStore = new InMemoryCatalogStore();
+  const categories = new InMemoryCategoryRepository(catalogStore);
   const repos: Repositories = {
     administrators,
     roles,
     permissions,
     adminLogins,
     userAccounts: { isPhoneTaken: async () => false },
+    categories,
   };
   if (options.syncedPermissions ?? true) {
     for (const code of ALL_PERMISSION_CODES) {
@@ -37,11 +42,13 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
   }
   return {
     store,
+    catalogStore,
     repos,
     uow: new FakeUnitOfWork(repos),
     administrators,
     roles,
     permissions,
     adminLogins,
+    categories,
   };
 }

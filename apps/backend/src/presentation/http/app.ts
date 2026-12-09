@@ -6,6 +6,8 @@ import { adminAdministratorController } from "./modules/access/admin-administrat
 import { adminAuthController } from "./modules/access/admin-auth.controller";
 import { adminPermissionController } from "./modules/access/admin-permission.controller";
 import { adminRoleController } from "./modules/access/admin-role.controller";
+import { adminCategoryController } from "./modules/catalog/admin-category.controller";
+import { publicCategoryController } from "./modules/catalog/public-category.controller";
 import { clientLogController } from "./modules/logging/client-log.controller";
 import { healthController } from "./modules/system/health.controller";
 import { adminSessionPlugin } from "./plugins/admin-session.plugin";
@@ -43,7 +45,9 @@ export function createApp(container: Container) {
     .use(adminAuthController(container))
     .use(adminAdministratorController(container))
     .use(adminRoleController(container))
-    .use(adminPermissionController(container));
+    .use(adminPermissionController(container))
+    .use(adminCategoryController(container))
+    .use(publicCategoryController(container));
 }
 
 export type App = ReturnType<typeof createApp>;

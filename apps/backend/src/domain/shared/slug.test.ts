@@ -1,0 +1,46 @@
+import { describe, expect, it } from "bun:test";
+import { BusinessRuleError } from "./errors";
+import { assertValidSlug, slugify } from "./slug";
+
+describe("slugify", () => {
+  it("mengubah simbol dan spasi menjadi satu tanda hubung", () => {
+    expect(slugify("Sofa & Kursi Tamu")).toBe("sofa-kursi-tamu");
+    expect(slugify("  Meja   Makan  ")).toBe("meja-makan");
+  });
+
+  it("membuang aksen", () => {
+    expect(slugify("Café Réunion Ångström")).toBe("cafe-reunion-angstrom");
+  });
+
+  it("memotong ke 120 karakter tanpa meninggalkan tanda hubung di ujung", () => {
+    const slug = slugify(`${"a".repeat(119)} b`);
+    expect(slug.length).toBeLessThanOrEqual(120);
+    expect(slug.endsWith("-")).toBe(false);
+    expect(slugify("a".repeat(200))).toHaveLength(120);
+  });
+
+  it("mengembalikan string kosong kalau tidak ada karakter yang bisa dipakai", () => {
+    expect(slugify("!!!")).toBe("");
+  });
+});
+
+describe("assertValidSlug", () => {
+  it("menerima slug yang valid", () => {
+    expect(() => assertValidSlug("sofa-alpha-2")).not.toThrow();
+  });
+
+  it("menolak huruf besar, spasi, garis ganda, tepi tanda hubung, kosong, dan terlalu panjang", () => {
+    for (const bad of [
+      "Sofa",
+      "sofa alpha",
+      "sofa--alpha",
+      "-sofa",
+      "sofa-",
+      "",
+      "a".repeat(121),
+    ]) {
+      expect(() => assertValidSlug(bad)).toThrow(BusinessRuleError);
+    }
+    expect(() => assertValidSlug("Bad Slug")).toThrow("invalid slug");
+  });
+});

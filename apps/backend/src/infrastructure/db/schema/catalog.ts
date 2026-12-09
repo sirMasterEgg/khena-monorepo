@@ -1,0 +1,49 @@
+import type { CategoryStatus, ProductStatus } from "@khena/shared";
+import { sql } from "drizzle-orm";
+import { index, integer, pgTable, text, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { auditColumns } from "./audit-columns";
+
+export const categories = pgTable(
+  "categories",
+  {
+    id: uuid("id").primaryKey(),
+    name: varchar("name", { length: 120 }).notNull(),
+    slug: varchar("slug", { length: 120 }).notNull(),
+    status: varchar("status", { length: 30 }).notNull().$type<CategoryStatus>(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    ...auditColumns,
+  },
+  (t) => [
+    uniqueIndex("categories_slug_unique").on(t.slug).where(sql`${t.deletedAt} is null`),
+    index("categories_deleted_at_idx").on(t.deletedAt),
+  ],
+);
+
+export const products = pgTable(
+  "products",
+  {
+    id: uuid("id").primaryKey(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categories.id),
+    name: varchar("name", { length: 200 }).notNull(),
+    slug: varchar("slug", { length: 120 }).notNull(),
+    baseSku: varchar("base_sku", { length: 40 }).notNull(),
+    description: text("description").notNull(),
+    materials: text("materials"),
+    status: varchar("status", { length: 30 }).notNull().$type<ProductStatus>(),
+    weightGrams: integer("weight_grams").notNull(),
+    lengthCm: integer("length_cm"),
+    widthCm: integer("width_cm"),
+    heightCm: integer("height_cm"),
+    minStockAlert: integer("min_stock_alert").notNull().default(0),
+    ...auditColumns,
+  },
+  (t) => [
+    uniqueIndex("products_slug_unique").on(t.slug).where(sql`${t.deletedAt} is null`),
+    uniqueIndex("products_base_sku_unique").on(t.baseSku).where(sql`${t.deletedAt} is null`),
+    index("products_category_id_idx").on(t.categoryId),
+    index("products_status_idx").on(t.status),
+    index("products_deleted_at_idx").on(t.deletedAt),
+  ],
+);

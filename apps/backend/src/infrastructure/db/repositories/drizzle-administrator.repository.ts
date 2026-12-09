@@ -10,7 +10,7 @@ import type { Actor } from "../../../domain/shared/actor";
 import { offsetOf, type Paginated } from "../../../domain/shared/pagination";
 import { auditDelete, auditInsert, auditUpdate } from "../audit";
 import type { DbExecutor } from "../executor";
-import { countAll, notDeleted } from "../query-helpers";
+import { countAll, escapeLike, notDeleted } from "../query-helpers";
 import { administrators, roles } from "../schema";
 
 type AdministratorRow = typeof administrators.$inferSelect;
@@ -29,11 +29,6 @@ function toAdministrator(row: AdministratorRow): Administrator {
       updatedBy: row.updatedBy,
     },
   };
-}
-
-/** Escape karakter khusus LIKE supaya pencarian "50%" tidak dianggap wildcard. */
-export function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, "\\$&");
 }
 
 export class DrizzleAdministratorRepository implements AdministratorRepository {

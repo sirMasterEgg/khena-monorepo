@@ -14,6 +14,12 @@ import { SyncPermissionsUseCase } from "./application/access/sync-permissions.us
 import { UpdateAdministratorUseCase } from "./application/access/update-administrator.use-case";
 import { UpdateRoleUseCase } from "./application/access/update-role.use-case";
 import { UserAccountPolicy } from "./application/account/user-account.policy";
+import { CreateCategoryUseCase } from "./application/catalog/create-category.use-case";
+import { DeleteCategoryUseCase } from "./application/catalog/delete-category.use-case";
+import { GetCategoryUseCase } from "./application/catalog/get-category.use-case";
+import { ListCategoriesUseCase } from "./application/catalog/list-categories.use-case";
+import { ListPublicCategoriesUseCase } from "./application/catalog/list-public-categories.use-case";
+import { UpdateCategoryUseCase } from "./application/catalog/update-category.use-case";
 import { RecordClientLogsUseCase } from "./application/logging/record-client-logs.use-case";
 import type {
   AdminAuthSession,
@@ -38,6 +44,7 @@ import { DrizzleHealth } from "./infrastructure/db/drizzle-health";
 import { DrizzleUnitOfWork } from "./infrastructure/db/drizzle-unit-of-work";
 import { createRepositories } from "./infrastructure/db/repositories";
 import { createPinoLogger } from "./infrastructure/logging/pino-logger";
+import { UuidV7IdGenerator } from "./infrastructure/system/uuid-v7-id-generator";
 import { runAction } from "./presentation/http/run-action";
 
 export type { AppConfig } from "./infrastructure/config/env";
@@ -60,6 +67,14 @@ export interface Container {
   useCases: {
     system: { checkHealth: CheckHealthUseCase };
     logging: { recordClientLogs: RecordClientLogsUseCase };
+    catalog: {
+      listCategories: ListCategoriesUseCase;
+      getCategory: GetCategoryUseCase;
+      createCategory: CreateCategoryUseCase;
+      updateCategory: UpdateCategoryUseCase;
+      deleteCategory: DeleteCategoryUseCase;
+      listPublicCategories: ListPublicCategoriesUseCase;
+    };
     access: {
       getMe: GetMeUseCase;
       issueCsrfToken: IssueCsrfTokenUseCase;
@@ -91,6 +106,7 @@ export async function createContainer(config: AppConfig): Promise<Container> {
   const uow = new DrizzleUnitOfWork(db);
   const hasher = new BunPasswordHasher();
   const csrf = new HmacCsrfTokens(config.auth.csrfSecret);
+  const ids = new UuidV7IdGenerator();
 
   const userAuth = createUserAuth({
     db,
@@ -103,6 +119,14 @@ export async function createContainer(config: AppConfig): Promise<Container> {
   const useCases: Container["useCases"] = {
     system: { checkHealth: new CheckHealthUseCase({ database: new DrizzleHealth(db) }) },
     logging: { recordClientLogs: new RecordClientLogsUseCase({ logger }) },
+    catalog: {
+      listCategories: new ListCategoriesUseCase({ categories: repos.categories }),
+      getCategory: new GetCategoryUseCase({ categories: repos.categories }),
+      createCategory: new CreateCategoryUseCase({ categories: repos.categories, ids }),
+      updateCategory: new UpdateCategoryUseCase({ categories: repos.categories }),
+      deleteCategory: new DeleteCategoryUseCase({ categories: repos.categories }),
+      listPublicCategories: new ListPublicCategoriesUseCase({ categories: repos.categories }),
+    },
     access: {
       getMe: new GetMeUseCase(),
       issueCsrfToken: new IssueCsrfTokenUseCase({ csrf }),

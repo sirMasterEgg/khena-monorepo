@@ -60,3 +60,13 @@ export function toListBody<T, R>(
     },
   };
 }
+
+/**
+ * Skema enum dari daftar nilai, mis. literalUnion(CATEGORY_STATUSES). Tipe statis = union nilainya.
+ * `default: undefined` WAJIB: t.UnionEnum Elysia otomatis memberi default = nilai pertama, sehingga
+ * field Optional yang tidak dikirim terisi diam-diam (PATCH tanpa status mereset ke "draft",
+ * filter query tanpa status hanya menampilkan "draft").
+ */
+export function literalUnion<const T extends readonly [string, ...string[]]>(values: T) {
+  return t.UnionEnum(values, { default: undefined });
+}

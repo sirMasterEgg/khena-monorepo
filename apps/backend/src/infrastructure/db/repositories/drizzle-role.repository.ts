@@ -6,9 +6,8 @@ import type { Actor } from "../../../domain/shared/actor";
 import { offsetOf, type Paginated } from "../../../domain/shared/pagination";
 import { auditDelete, auditInsert, auditUpdate } from "../audit";
 import type { DbExecutor } from "../executor";
-import { countAll, notDeleted } from "../query-helpers";
+import { countAll, escapeLike, notDeleted } from "../query-helpers";
 import { permissions, rolePermissions, roles } from "../schema";
-import { escapeLike } from "./drizzle-administrator.repository";
 
 type RoleRow = typeof roles.$inferSelect;
 

@@ -14,6 +14,12 @@ import { ListRolesUseCase } from "../../src/application/access/list-roles.use-ca
 import { SyncPermissionsUseCase } from "../../src/application/access/sync-permissions.use-case";
 import { UpdateAdministratorUseCase } from "../../src/application/access/update-administrator.use-case";
 import { UpdateRoleUseCase } from "../../src/application/access/update-role.use-case";
+import { CreateCategoryUseCase } from "../../src/application/catalog/create-category.use-case";
+import { DeleteCategoryUseCase } from "../../src/application/catalog/delete-category.use-case";
+import { GetCategoryUseCase } from "../../src/application/catalog/get-category.use-case";
+import { ListCategoriesUseCase } from "../../src/application/catalog/list-categories.use-case";
+import { ListPublicCategoriesUseCase } from "../../src/application/catalog/list-public-categories.use-case";
+import { UpdateCategoryUseCase } from "../../src/application/catalog/update-category.use-case";
 import { RecordClientLogsUseCase } from "../../src/application/logging/record-client-logs.use-case";
 import type { AdminAuthSession, UserSession } from "../../src/application/ports/auth-session.port";
 import type { DatabaseHealth } from "../../src/application/ports/health.port";
@@ -24,6 +30,13 @@ import { FakePasswordHasher } from "../fakes/fake-password-hasher";
 import { FakeSessionReader } from "../fakes/fake-session-reader";
 import { InMemoryLogger } from "../fakes/in-memory-logger";
 import { createFakeAccess } from "./fake-access";
+
+/** Id berbentuk UUID (controller memvalidasi format uuid pada :id), tapi tetap unik per pemanggilan. */
+class UuidLikeIds {
+  next() {
+    return crypto.randomUUID();
+  }
+}
 
 export const TEST_CONFIG: AppConfig = {
   nodeEnv: "test",
@@ -68,6 +81,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   const csrf = new FakeCsrfTokens();
   const hasher = new FakePasswordHasher();
   const uow = access.uow;
+  const ids = new UuidLikeIds();
 
   // Handler better-auth palsu: mencatat request yang diteruskan dan membalas `response`.
   const handlers = {
@@ -98,6 +112,14 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
     useCases: {
       system: { checkHealth: new CheckHealthUseCase({ database }) },
       logging: { recordClientLogs: new RecordClientLogsUseCase({ logger }) },
+      catalog: {
+        listCategories: new ListCategoriesUseCase({ categories: access.categories }),
+        getCategory: new GetCategoryUseCase({ categories: access.categories }),
+        createCategory: new CreateCategoryUseCase({ categories: access.categories, ids }),
+        updateCategory: new UpdateCategoryUseCase({ categories: access.categories }),
+        deleteCategory: new DeleteCategoryUseCase({ categories: access.categories }),
+        listPublicCategories: new ListPublicCategoriesUseCase({ categories: access.categories }),
+      },
       access: {
         getMe: new GetMeUseCase(),
         issueCsrfToken: new IssueCsrfTokenUseCase({ csrf }),

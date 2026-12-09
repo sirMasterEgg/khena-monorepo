@@ -2,6 +2,7 @@ import type { Repositories } from "../../../application/ports/unit-of-work.port"
 import type { DbExecutor } from "../executor";
 import { DrizzleAdminLoginRepository } from "./drizzle-admin-login.repository";
 import { DrizzleAdministratorRepository } from "./drizzle-administrator.repository";
+import { DrizzleCategoryRepository } from "./drizzle-category.repository";
 import { DrizzlePermissionRepository } from "./drizzle-permission.repository";
 import { DrizzleRoleRepository } from "./drizzle-role.repository";
 import { DrizzleUserAccountRepository } from "./drizzle-user-account.repository";
@@ -18,5 +19,6 @@ export function createRepositories(executor: DbExecutor): Repositories {
     permissions: new DrizzlePermissionRepository(executor),
     adminLogins: new DrizzleAdminLoginRepository(executor),
     userAccounts: new DrizzleUserAccountRepository(executor),
+    categories: new DrizzleCategoryRepository(executor),
   };
 }

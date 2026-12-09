@@ -11,3 +11,8 @@ export const countAll = sql<number>`cast(count(*) as integer)`;
 
 /** Kode error Postgres untuk unique violation. */
 export const PG_UNIQUE_VIOLATION = "23505";
+
+/** Escape `%`, `_`, dan `\` dari input pencarian supaya tidak dianggap wildcard LIKE. */
+export function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, "\\$&");
+}
