@@ -57,8 +57,11 @@ export function errorMessage(error: unknown): string {
       return "Anda tidak punya akses untuk aksi ini.";
     case "NOT_FOUND":
       return "Data tidak ditemukan atau sudah dihapus.";
-    case "CONFLICT":
-      return `Data sudah ada: ${error.message}`;
+    case "CONFLICT": {
+      // Sebagian CONFLICT adalah aturan relasi ("category has products"), bukan duplikat.
+      const known = BAD_REQUEST_MESSAGES[error.message];
+      return known ?? `Data sudah ada: ${error.message}`;
+    }
     case "BAD_REQUEST":
       return translateBadRequest(error.message);
     case "PAYLOAD_TOO_LARGE":

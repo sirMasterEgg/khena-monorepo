@@ -8,4 +8,7 @@ export interface NavItem {
 }
 
 /** Menu navigasi. Item ditambah seiring halaman modul dibuat. */
-export const NAV_ITEMS: NavItem[] = [{ label: "Beranda", to: "/", permissions: [] }];
+export const NAV_ITEMS: NavItem[] = [
+  { label: "Beranda", to: "/", permissions: [] },
+  { label: "Kategori", to: "/categories", permissions: ["category.read"] },
+];
