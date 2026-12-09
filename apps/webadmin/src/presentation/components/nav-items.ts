@@ -1,0 +1,11 @@
+import type { PermissionCode } from "@khena/shared";
+
+export interface NavItem {
+  label: string;
+  to: string;
+  /** Menu tampil kalau admin punya SALAH SATU permission ini. Kosong = semua yang login. */
+  permissions: PermissionCode[];
+}
+
+/** Menu navigasi. Item ditambah seiring halaman modul dibuat. */
+export const NAV_ITEMS: NavItem[] = [{ label: "Beranda", to: "/", permissions: [] }];
