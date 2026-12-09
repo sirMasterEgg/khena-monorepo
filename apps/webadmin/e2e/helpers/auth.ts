@@ -1,0 +1,21 @@
+import { expect, type Page } from "@playwright/test";
+
+export const OWNER = { email: "admin@khena.local", password: "password123" };
+
+export async function login(page: Page, email: string, password: string) {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Masuk" }).click();
+}
+
+export async function loginAsOwner(page: Page) {
+  await login(page, OWNER.email, OWNER.password);
+  await expect(page.getByTestId("admin-name")).toHaveText("Super Admin");
+}
+
+/** Pilih opsi di Select Mantine berdasarkan nama label. */
+export async function choose(page: Page, label: string, option: string) {
+  await page.getByRole("combobox", { name: label }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+}

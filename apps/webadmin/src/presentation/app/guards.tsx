@@ -1,6 +1,6 @@
 import { Center, Loader } from "@mantine/core";
 import { useEffect } from "react";
-import { Navigate, Outlet, useLocation } from "react-router";
+import { Navigate, Outlet, useLocation, useSearchParams } from "react-router";
 import { container, setUnauthorizedHandler } from "../../container";
 import { useSession } from "../stores/session.store";
 
@@ -39,7 +39,12 @@ export function SessionBootstrap({ children }: { children: React.ReactNode }) {
 
 export function GuestOnly() {
   const status = useSession((state) => state.status);
-  return status === "authenticated" ? <Navigate to="/" replace /> : <Outlet />;
+  const [params] = useSearchParams();
+  // Sesi menjadi authenticated saat login selesai: arahkan langsung ke tujuan awal (`next`), bukan
+  // ke beranda, supaya tidak berlomba dengan navigasi di halaman login.
+  const next = params.get("next");
+  const target = next?.startsWith("/") && !next.startsWith("//") ? next : "/";
+  return status === "authenticated" ? <Navigate to={target} replace /> : <Outlet />;
 }
 
 export function RequireAuth() {

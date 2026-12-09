@@ -126,6 +126,7 @@ function RoleFormModal({
                           <Checkbox
                             key={code}
                             label={code.split(".")[1]}
+                            aria-label={code}
                             checked={field.value.includes(code)}
                             onChange={(e) =>
                               field.onChange(
