@@ -15,6 +15,11 @@ const BASE_ENV: Record<string, string> = {
   S3_ACCESS_KEY_ID: "minioadmin",
   S3_SECRET_ACCESS_KEY: "minioadmin",
   MEDIA_PUBLIC_BASE_URL: "http://localhost:9010/khena-media/",
+  SHIPPING_PROVIDER: "fake",
+  SHIPPING_ORIGIN_POSTAL_CODE: "40111",
+  PAYMENT_PROVIDER: "fake",
+  MIDTRANS_SERVER_KEY: "test-server-key",
+  MIDTRANS_FINISH_REDIRECT_URL: "http://localhost:3000/checkout/selesai",
 };
 
 const MANAGED_KEYS = [
@@ -52,6 +57,53 @@ describe("loadConfig", () => {
     const { storage } = loadConfig();
     expect(storage).toMatchObject({ bucket: "khena-media", region: "us-east-1" });
     expect(storage.publicBaseUrl).toBe("http://localhost:9010/khena-media");
+  });
+
+  it("membaca konfigurasi pengiriman dan pembayaran", () => {
+    const config = loadConfig();
+    expect(config.shipping).toMatchObject({
+      provider: "fake",
+      originPostalCode: "40111",
+      biteshipBaseUrl: "https://api.biteship.com",
+    });
+    expect(config.payment).toMatchObject({
+      provider: "fake",
+      midtransServerKey: "test-server-key",
+      midtransIsProduction: false,
+    });
+  });
+
+  it("menolak provider fake di production", () => {
+    process.env.NODE_ENV = "production";
+    expect(() => loadConfig()).toThrow("must not be fake in production");
+    process.env.SHIPPING_PROVIDER = "biteship";
+    process.env.BITESHIP_API_KEY = "key";
+    expect(() => loadConfig()).toThrow("must not be fake in production");
+  });
+
+  it("provider biteship wajib BITESHIP_API_KEY", () => {
+    process.env.SHIPPING_PROVIDER = "biteship";
+    process.env.BITESHIP_API_KEY = "";
+    expect(() => loadConfig()).toThrow("BITESHIP_API_KEY");
+    process.env.BITESHIP_API_KEY = "key";
+    expect(loadConfig().shipping.provider).toBe("biteship");
+  });
+
+  it("MIDTRANS_SERVER_KEY selalu wajib, juga untuk provider fake", () => {
+    delete process.env.MIDTRANS_SERVER_KEY;
+    expect(() => loadConfig()).toThrow("Missing env: MIDTRANS_SERVER_KEY");
+  });
+
+  it("kode pos asal wajib 5 digit", () => {
+    process.env.SHIPPING_ORIGIN_POSTAL_CODE = "4011";
+    expect(() => loadConfig()).toThrow("SHIPPING_ORIGIN_POSTAL_CODE must be 5 digits");
+    delete process.env.SHIPPING_ORIGIN_POSTAL_CODE;
+    expect(() => loadConfig()).toThrow("Missing env: SHIPPING_ORIGIN_POSTAL_CODE");
+  });
+
+  it("menolak provider yang tidak dikenal", () => {
+    process.env.PAYMENT_PROVIDER = "xendit";
+    expect(() => loadConfig()).toThrow("Invalid env PAYMENT_PROVIDER");
   });
 
   it("menolak start kalau S3_BUCKET tidak ada", () => {

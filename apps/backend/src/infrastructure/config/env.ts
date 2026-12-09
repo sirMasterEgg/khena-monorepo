@@ -24,6 +24,21 @@ export interface AppConfig {
     /** Base URL publik file (CDN / bucket publik), tanpa trailing slash. */
     publicBaseUrl: string;
   };
+  shipping: {
+    provider: "biteship" | "fake";
+    biteshipApiKey: string;
+    biteshipBaseUrl: string;
+    /** Kode pos gudang asal (5 digit). */
+    originPostalCode: string;
+  };
+  payment: {
+    provider: "midtrans" | "fake";
+    /** Selalu wajib: dipakai verifikasi signature webhook, termasuk oleh provider fake. */
+    midtransServerKey: string;
+    midtransIsProduction: boolean;
+    /** Halaman webclient setelah bayar (callbacks.finish Snap). */
+    finishRedirectUrl: string;
+  };
   auth: {
     /** Base URL server ini (dipakai kedua instance better-auth). */
     baseUrl: string;
@@ -97,6 +112,32 @@ export function loadConfig(): AppConfig {
     secretAccessKey: required("S3_SECRET_ACCESS_KEY"),
     publicBaseUrl: required("MEDIA_PUBLIC_BASE_URL").replace(/\/+$/, ""),
   };
+  const shippingProvider = oneOf("SHIPPING_PROVIDER", ["biteship", "fake"] as const, "biteship");
+  const paymentProvider = oneOf("PAYMENT_PROVIDER", ["midtrans", "fake"] as const, "midtrans");
+  if (nodeEnv === "production" && (shippingProvider === "fake" || paymentProvider === "fake")) {
+    throw new Error("SHIPPING_PROVIDER and PAYMENT_PROVIDER must not be fake in production");
+  }
+  const shipping = {
+    provider: shippingProvider,
+    biteshipApiKey: process.env.BITESHIP_API_KEY ?? "",
+    biteshipBaseUrl: (process.env.BITESHIP_BASE_URL ?? "https://api.biteship.com").replace(
+      /\/+$/,
+      "",
+    ),
+    originPostalCode: required("SHIPPING_ORIGIN_POSTAL_CODE"),
+  };
+  if (!/^[0-9]{5}$/.test(shipping.originPostalCode)) {
+    throw new Error("SHIPPING_ORIGIN_POSTAL_CODE must be 5 digits");
+  }
+  if (shipping.provider === "biteship" && !shipping.biteshipApiKey) {
+    throw new Error("Missing env: BITESHIP_API_KEY (required when SHIPPING_PROVIDER=biteship)");
+  }
+  const payment = {
+    provider: paymentProvider,
+    midtransServerKey: required("MIDTRANS_SERVER_KEY"),
+    midtransIsProduction: process.env.MIDTRANS_IS_PRODUCTION === "true",
+    finishRedirectUrl: required("MIDTRANS_FINISH_REDIRECT_URL"),
+  };
   return {
     nodeEnv,
     port: Number(process.env.PORT ?? 5000),
@@ -106,6 +147,8 @@ export function loadConfig(): AppConfig {
     adminAppUrl: required("ADMIN_APP_URL"),
     trustProxy: process.env.TRUST_PROXY === "true",
     storage,
+    shipping,
+    payment,
     auth,
   };
 }

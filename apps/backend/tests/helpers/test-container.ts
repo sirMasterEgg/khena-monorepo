@@ -77,6 +77,18 @@ export const TEST_CONFIG: AppConfig = {
     secretAccessKey: "minioadmin",
     publicBaseUrl: "http://localhost:9010/khena-media-test",
   },
+  shipping: {
+    provider: "fake",
+    biteshipApiKey: "",
+    biteshipBaseUrl: "https://api.biteship.com",
+    originPostalCode: "40111",
+  },
+  payment: {
+    provider: "fake",
+    midtransServerKey: "test-server-key",
+    midtransIsProduction: false,
+    finishRedirectUrl: "http://localhost:3100/checkout/selesai",
+  },
   auth: {
     baseUrl: "http://localhost:5100",
     userSecret: "test-user-secret-dummy-0123456789abcdef",
