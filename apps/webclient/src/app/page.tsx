@@ -1,3 +1,10 @@
+import { PageView } from "@/presentation/components/PageView";
+
 export default function Home() {
-  return <h1>Khena</h1>;
+  return (
+    <>
+      <PageView route="/" />
+      <h1 className="text-3xl font-bold">Khena</h1>
+    </>
+  );
 }

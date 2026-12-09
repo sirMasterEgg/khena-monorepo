@@ -10,4 +10,6 @@ export const env = {
   apiBaseUrl: required("NEXT_PUBLIC_API_BASE_URL", process.env.NEXT_PUBLIC_API_BASE_URL),
   /** URL publik webclient, mis. http://localhost:3000 */
   appUrl: required("NEXT_PUBLIC_APP_URL", process.env.NEXT_PUBLIC_APP_URL),
+  /** Base URL publik file gambar (sama dengan MEDIA_PUBLIC_BASE_URL backend). */
+  mediaBaseUrl: required("NEXT_PUBLIC_MEDIA_BASE_URL", process.env.NEXT_PUBLIC_MEDIA_BASE_URL),
 };
