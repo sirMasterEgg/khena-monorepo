@@ -9,6 +9,10 @@ import type { ProductRepository } from "../../domain/catalog/product.repository"
 import type { ProductImageRepository } from "../../domain/catalog/product-image.repository";
 import type { StockRepository } from "../../domain/catalog/stock.repository";
 import type { VariantRepository } from "../../domain/catalog/variant.repository";
+import type {
+  InvoiceSequenceRepository,
+  OrderRepository,
+} from "../../domain/order/order.repository";
 
 /**
  * Kumpulan semua repository. Bertambah di setiap instruksi:
@@ -27,6 +31,8 @@ export interface Repositories {
   variants: VariantRepository;
   stock: StockRepository;
   productImages: ProductImageRepository;
+  orders: OrderRepository;
+  invoiceSequences: InvoiceSequenceRepository;
 }
 
 /**

@@ -7,6 +7,10 @@ import { InMemoryAdministratorRepository } from "../fakes/in-memory-administrato
 import { InMemoryCatalogStore } from "../fakes/in-memory-catalog-store";
 import { InMemoryCategoryRepository } from "../fakes/in-memory-category.repository";
 import { InMemoryColorRepository } from "../fakes/in-memory-color.repository";
+import {
+  InMemoryInvoiceSequenceRepository,
+  InMemoryOrderRepository,
+} from "../fakes/in-memory-order.repository";
 import { InMemoryPermissionRepository } from "../fakes/in-memory-permission.repository";
 import { InMemoryProductRepository } from "../fakes/in-memory-product.repository";
 import { InMemoryProductImageRepository } from "../fakes/in-memory-product-image.repository";
@@ -28,6 +32,8 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
   const variants = new InMemoryVariantRepository(catalogStore);
   const stock = new InMemoryStockRepository(catalogStore);
   const productImages = new InMemoryProductImageRepository(catalogStore);
+  const orders = new InMemoryOrderRepository();
+  const invoiceSequences = new InMemoryInvoiceSequenceRepository();
   const repos: Repositories = {
     administrators,
     roles,
@@ -40,6 +46,8 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     variants,
     stock,
     productImages,
+    orders,
+    invoiceSequences,
   };
   if (options.syncedPermissions ?? true) {
     for (const code of ALL_PERMISSION_CODES) {
@@ -70,5 +78,7 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     variants,
     stock,
     productImages,
+    orders,
+    invoiceSequences,
   };
 }

@@ -1,0 +1,56 @@
+import type { OrderStatus, PaymentStatus } from "@khena/shared";
+import type { Actor } from "../shared/actor";
+import type { PageQuery, Paginated } from "../shared/pagination";
+import type { Order, OrderItem, OrderWithItems } from "./order";
+
+export type NewOrder = Omit<Order, "createdAt" | "createdBy" | "updatedAt" | "updatedBy">;
+export type NewOrderItem = OrderItem;
+
+export type OrderPatch = Partial<
+  Pick<
+    Order,
+    | "status"
+    | "paymentStatus"
+    | "trackingNumber"
+    | "paymentToken"
+    | "paymentUrl"
+    | "paymentType"
+    | "paidAt"
+    | "cancelledAt"
+    | "cancelReason"
+    | "adminNote"
+  >
+>;
+
+export interface OrderListRow {
+  order: Order;
+  itemCount: number;
+}
+
+export interface AdminOrderListQuery extends PageQuery {
+  status?: OrderStatus;
+  paymentStatus?: PaymentStatus;
+  /** Cocokkan sebagian nomor invoice, nama, atau email pembeli. */
+  search?: string;
+  /** Inklusif. */
+  dateFrom?: Date;
+  dateTo?: Date;
+}
+
+/** Semua query baca hanya mengembalikan baris yang belum di-soft delete. */
+export interface OrderRepository {
+  create(order: NewOrder, items: NewOrderItem[], actor: Actor): Promise<OrderWithItems>;
+  findById(id: string): Promise<OrderWithItems | null>;
+  findByInvoice(invoiceNumber: string): Promise<OrderWithItems | null>;
+  /** `select ... for update`: wajib di dalam transaksi. Dipakai webhook dan perubahan status. */
+  findByInvoiceForUpdate(invoiceNumber: string): Promise<OrderWithItems | null>;
+  findByIdForUpdate(id: string): Promise<OrderWithItems | null>;
+  listForAdmin(query: AdminOrderListQuery): Promise<Paginated<OrderListRow>>;
+  listByUser(userId: string, query: PageQuery): Promise<Paginated<OrderListRow>>;
+  update(id: string, patch: OrderPatch, actor: Actor): Promise<Order>;
+}
+
+export interface InvoiceSequenceRepository {
+  /** Nomor berikutnya untuk (prefix, period): atomik dan aman dipanggil bersamaan. */
+  next(prefix: string, period: string, actor: Actor): Promise<number>;
+}
