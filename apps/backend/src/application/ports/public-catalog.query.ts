@@ -137,6 +137,8 @@ export interface PublicCatalogQuery {
     page: number;
     limit: number;
   }): Promise<{ items: PublicRoomTypeRow[]; total: number }>;
+  /** Jumlah produk layak tayang per kategori published (kategori kosong bernilai 0), urut slug. */
+  countProductsByCategory(): Promise<{ slug: string; count: number }[]>;
   listCollections(query: {
     page: number;
     limit: number;

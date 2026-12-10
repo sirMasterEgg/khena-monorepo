@@ -148,6 +148,12 @@ export interface PublicCategoryDto {
   slug: string;
 }
 
+/** `GET /categories/product-counts`: jumlah produk layak tayang per kategori published (0 bila kosong). */
+export interface PublicCategoryProductCountDto {
+  slug: string;
+  productCount: number;
+}
+
 /** `GET /categories`: room type aktif beserta kategori published-nya (array kosong kalau tidak ada). */
 export interface PublicRoomTypeDto {
   id: string;

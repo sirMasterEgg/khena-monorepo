@@ -37,6 +37,7 @@ import {
 } from "../../src/application/career/career-use-cases";
 import { AdjustStockUseCase } from "../../src/application/catalog/adjust-stock.use-case";
 import { CategoryStatsUseCase } from "../../src/application/catalog/category-stats.use-case";
+import { CountPublicCategoryProductsUseCase } from "../../src/application/catalog/count-public-category-products.use-case";
 import { CreateCategoryUseCase } from "../../src/application/catalog/create-category.use-case";
 import { CreateColorUseCase } from "../../src/application/catalog/create-color.use-case";
 import { CreateProductUseCase } from "../../src/application/catalog/create-product.use-case";
@@ -406,6 +407,9 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         }),
         deleteCategory: new DeleteCategoryUseCase({ categories: access.categories }),
         listPublicCategories: new ListPublicCategoriesUseCase({ catalog: publicCatalog }),
+        countPublicCategoryProducts: new CountPublicCategoryProductsUseCase({
+          catalog: publicCatalog,
+        }),
         categoryStats: new CategoryStatsUseCase({ categories: access.categories }),
         listRoomTypes: new ListRoomTypesUseCase({ roomTypes: access.roomTypes }),
         createRoomType: new CreateRoomTypeUseCase({ roomTypes: access.roomTypes, ids }),

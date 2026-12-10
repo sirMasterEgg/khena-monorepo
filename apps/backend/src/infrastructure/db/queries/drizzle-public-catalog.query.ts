@@ -329,6 +329,24 @@ export class DrizzlePublicCatalogQuery implements PublicCatalogQuery {
     };
   }
 
+  async countProductsByCategory(): Promise<{ slug: string; count: number }[]> {
+    // Syarat tayang sama dengan FROM_PUBLISHED supaya angkanya sama dengan `total` dari daftar produk.
+    const rows = await this.db.execute<
+      { slug: string; total: number } & Record<string, unknown>
+    >(sql`
+      select c.slug, cast(count(p.id) as integer) as total
+      from categories c
+      join room_types r on r.id = c.room_type_id and r.deleted_at is null
+      left join products p on p.category_id = c.id and p.status = 'published' and p.deleted_at is null
+        and exists (
+          select 1 from product_variants v
+          where v.product_id = p.id and v.visibility = 'visible' and v.deleted_at is null)
+      where c.status = 'published' and c.deleted_at is null
+      group by c.id, c.slug
+      order by c.slug, c.id`);
+    return rows.rows.map((row) => ({ slug: row.slug, count: row.total }));
+  }
+
   async listRoomTypes(query: { roomSlug?: string; page: number; limit: number }) {
     const where = sql`where r.deleted_at is null ${query.roomSlug ? sql`and r.slug = ${query.roomSlug}` : sql``}`;
     const [rooms, counted] = await Promise.all([

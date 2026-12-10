@@ -241,8 +241,10 @@ export function shopFixtures(): Fixture {
 /** Jumlah produk per kategori untuk `/categories`: dua per kategori, sama dengan data mock website lama. */
 export function categoryCountFixtures(): Fixture {
   const fixture: Fixture = {};
+  const counts: { slug: string; productCount: number }[] = [];
   for (const room of ROOMS) {
     for (const category of room.categories) {
+      counts.push({ slug: category.slug, productCount: 2 });
       fixture[`GET /api/products?category=${category.slug}&limit=1&page=1`] = ok(
         list(ALL_SUMMARIES.filter((i) => i.category.slug === category.slug).slice(0, 1), {
           page: 1,
@@ -252,6 +254,8 @@ export function categoryCountFixtures(): Fixture {
       );
     }
   }
+  // Webclient memakai satu endpoint hitung; website lama tetap satu panggilan daftar per kategori.
+  fixture["GET /api/categories/product-counts"] = ok(list(counts, { limit: counts.length }));
   return fixture;
 }
 

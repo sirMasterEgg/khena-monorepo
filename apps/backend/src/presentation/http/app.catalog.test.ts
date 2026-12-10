@@ -150,6 +150,18 @@ describe("kategori (publik)", () => {
     ]);
     expect(body.meta.total).toBe(1);
   });
+
+  it("GET /api/categories/product-counts: satu panggilan, kategori published saja, tanpa login", async () => {
+    const container = createTestContainer();
+    const app = createApp(container);
+    const { categories } = container.fakes.access;
+    categories.seed({ name: "Sofa", slug: "sofa" });
+    categories.seed({ name: "Lemari", slug: "lemari", status: "draft" });
+    const { res, body } = await call(app, "/categories/product-counts");
+    expect(res.status).toBe(200);
+    expect(body.data).toEqual([{ slug: "sofa", productCount: 0 }]);
+    expect(body.meta).toEqual({ page: 1, limit: 1, total: 1, totalPages: 1 });
+  });
 });
 
 describe("warna (admin)", () => {

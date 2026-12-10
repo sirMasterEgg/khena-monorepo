@@ -37,6 +37,7 @@ import {
 } from "./application/career/career-use-cases";
 import { AdjustStockUseCase } from "./application/catalog/adjust-stock.use-case";
 import { CategoryStatsUseCase } from "./application/catalog/category-stats.use-case";
+import { CountPublicCategoryProductsUseCase } from "./application/catalog/count-public-category-products.use-case";
 import { CreateCategoryUseCase } from "./application/catalog/create-category.use-case";
 import { CreateColorUseCase } from "./application/catalog/create-color.use-case";
 import { CreateProductUseCase } from "./application/catalog/create-product.use-case";
@@ -291,6 +292,7 @@ export interface Container {
       updateCategory: UpdateCategoryUseCase;
       deleteCategory: DeleteCategoryUseCase;
       listPublicCategories: ListPublicCategoriesUseCase;
+      countPublicCategoryProducts: CountPublicCategoryProductsUseCase;
       categoryStats: CategoryStatsUseCase;
       listRoomTypes: ListRoomTypesUseCase;
       createRoomType: CreateRoomTypeUseCase;
@@ -606,6 +608,9 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       }),
       deleteCategory: new DeleteCategoryUseCase({ categories: repos.categories }),
       listPublicCategories: new ListPublicCategoriesUseCase({ catalog: publicCatalog }),
+      countPublicCategoryProducts: new CountPublicCategoryProductsUseCase({
+        catalog: publicCatalog,
+      }),
       categoryStats: new CategoryStatsUseCase({ categories: repos.categories }),
       listRoomTypes: new ListRoomTypesUseCase({ roomTypes: repos.roomTypes }),
       createRoomType: new CreateRoomTypeUseCase({ roomTypes: repos.roomTypes, ids }),

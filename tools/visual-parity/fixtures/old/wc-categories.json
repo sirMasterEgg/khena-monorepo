@@ -306,5 +306,42 @@
         "totalPages": 2
       }
     }
+  },
+  "GET /api/categories/product-counts": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "slug": "sofa",
+          "productCount": 2
+        },
+        {
+          "slug": "lounge-chair",
+          "productCount": 2
+        },
+        {
+          "slug": "coffee-table",
+          "productCount": 2
+        },
+        {
+          "slug": "dining-table",
+          "productCount": 2
+        },
+        {
+          "slug": "dining-chair",
+          "productCount": 2
+        },
+        {
+          "slug": "bed-frame",
+          "productCount": 2
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 6,
+        "total": 6,
+        "totalPages": 1
+      }
+    }
   }
 }

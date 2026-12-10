@@ -162,6 +162,19 @@ describe("DrizzlePublicCatalogQuery (DB)", () => {
     expect(detail?.category.slug).toBe(f.category.slug);
   });
 
+  it("countProductsByCategory sama dengan total daftar produk per kategori", async () => {
+    const f = await createProductFixture(ctx);
+    const counts = await query.countProductsByCategory();
+    const mine = counts.find((row) => row.slug === f.category.slug);
+    expect(mine?.count).toBe((await list(f.category.slug)).total);
+    expect(mine?.count).toBeGreaterThan(0);
+
+    await ctx.repos.roomTypes.softDelete(f.category.roomTypeId, ctx.actor);
+    expect((await query.countProductsByCategory()).some((r) => r.slug === f.category.slug)).toBe(
+      false,
+    );
+  });
+
   it("room type terhapus menyembunyikan produk; pencarian by base SKU, slug, dan id", async () => {
     const f = await createProductFixture(ctx);
     expect((await query.getProduct({ by: "baseSku", value: f.product.baseSku }))?.id).toBe(

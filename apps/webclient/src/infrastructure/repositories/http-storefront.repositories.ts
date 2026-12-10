@@ -1,4 +1,5 @@
 import type {
+  PublicCategoryProductCountDto,
   PublicCollectionDto,
   PublicPageDto,
   PublicProductDetailDto,
@@ -102,23 +103,20 @@ export class HttpCatalogTaxonomyRepository implements CatalogTaxonomyRepository 
   }
 
   async countProductsByCategory(slugs: string[]): Promise<Record<string, number>> {
-    // Backend tidak punya endpoint hitung: `meta.total` dari daftar produk dengan limit 1 cukup.
-    const entries = await Promise.all(
-      slugs.map(async (slug): Promise<[string, number]> => {
-        try {
-          const result = await this.http.getList<PublicProductSummaryDto>("/products", {
-            query: { category: slug, page: 1, limit: 1 },
-            revalidateSeconds: CATALOG_REVALIDATE_SECONDS,
-            tags: ["products"],
-          });
-          return [slug, result.meta.total];
-        } catch (error) {
-          console.error("[categories] gagal menghitung produk kategori", slug, error);
-          return [slug, 0];
-        }
-      }),
-    );
-    return Object.fromEntries(entries);
+    const counts: Record<string, number> = Object.fromEntries(slugs.map((slug) => [slug, 0]));
+    try {
+      // Satu panggilan untuk semua kategori. Gagal berarti semua bernilai 0, bukan halaman mati.
+      const result = await this.http.getList<PublicCategoryProductCountDto>(
+        "/categories/product-counts",
+        { revalidateSeconds: CATALOG_REVALIDATE_SECONDS, tags: ["products"] },
+      );
+      for (const row of result.data) {
+        if (row.slug in counts) counts[row.slug] = row.productCount;
+      }
+    } catch (error) {
+      console.error("[categories] gagal menghitung produk kategori", error);
+    }
+    return counts;
   }
 }
 

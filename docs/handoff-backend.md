@@ -343,3 +343,16 @@ Pesan error `PATCH /admin/orders/:id/status` (domain `assertCanTransition`) diga
 | `tracking number is required` | `tracking number is required to ship order` |
 
 Tidak berubah: `order already in status <status>`. Kondisi tidak berubah (order yang belum `paid` hanya boleh ke `cancelled`).
+
+## 17.x Storefront: jumlah produk per kategori dan wishlist (keputusan owner)
+
+### Jumlah produk per kategori
+
+| Method & path | Respons |
+|---|---|
+| GET `/api/categories/product-counts` | `{ data: [{ slug, productCount }], meta }` (`PublicCategoryProductCountDto`), tanpa login |
+
+Satu panggilan menggantikan satu `GET /products?category=<slug>&limit=1` per kategori di `/categories` webclient. Memuat semua kategori
+`published` pada room type aktif (kategori kosong bernilai 0), urut slug. Syarat tayang sama dengan `GET /products` (produk `published`,
+kategori `published`, room type aktif, minimal satu varian `visible`), jadi angkanya sama dengan `meta.total` daftar produk per kategori.
+Tidak dipaginasi (himpunan kecil): `meta` selalu `page: 1`, `limit: max(jumlah, 1)`.

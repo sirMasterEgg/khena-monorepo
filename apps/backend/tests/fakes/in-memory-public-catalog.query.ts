@@ -281,6 +281,23 @@ export class InMemoryPublicCatalogQuery implements PublicCatalogQuery {
     return { items, total: rooms.length };
   }
 
+  async countProductsByCategory() {
+    const publishable = this.publishable();
+    const rooms = this.store.roomTypes.filter((r) => r.deletedBy === null);
+    return this.store.categories
+      .filter(
+        (c) =>
+          c.status === "published" &&
+          c.deletedBy === null &&
+          rooms.some((r) => r.id === c.roomTypeId),
+      )
+      .map((c) => ({
+        slug: c.slug,
+        count: publishable.filter((p) => p.categoryId === c.id).length,
+      }))
+      .sort((a, b) => a.slug.localeCompare(b.slug));
+  }
+
   async listCollections(query: { page: number; limit: number }) {
     const published = this.store.collections
       .filter((c) => c.status === "published" && c.deletedBy === null)
