@@ -88,7 +88,18 @@ export class DrizzleVariantRepository implements VariantRepository {
     return rows.map((row) => toVariant(row.variant));
   }
 
-  async findPurchasableBySkus(skus: string[]): Promise<PurchasableVariant[]> {
+  findPurchasableBySkus(skus: string[]): Promise<PurchasableVariant[]> {
+    return this.findBySkusWith(skus, true);
+  }
+
+  findSellableBySkus(skus: string[]): Promise<PurchasableVariant[]> {
+    return this.findBySkusWith(skus, false);
+  }
+
+  private async findBySkusWith(
+    skus: string[],
+    visibleOnly: boolean,
+  ): Promise<PurchasableVariant[]> {
     if (skus.length === 0) return [];
     const rows = await this.db
       .select({
@@ -109,9 +120,9 @@ export class DrizzleVariantRepository implements VariantRepository {
       .where(
         and(
           inArray(productVariants.sku, skus),
-          eq(productVariants.visibility, "visible"),
+          visibleOnly ? eq(productVariants.visibility, "visible") : undefined,
           notDeleted(productVariants),
-          eq(products.status, "published"),
+          visibleOnly ? eq(products.status, "published") : undefined,
           notDeleted(products),
           notDeleted(categories),
         ),

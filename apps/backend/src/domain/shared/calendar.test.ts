@@ -1,5 +1,20 @@
 import { describe, expect, it } from "bun:test";
-import { addDays, daysBetween, jakartaDay, jakartaStartOfDay, mondayOf } from "./calendar";
+import {
+  addDays,
+  daysBetween,
+  jakartaDay,
+  jakartaNoon,
+  jakartaStartOfDay,
+  mondayOf,
+} from "./calendar";
+
+describe("jakartaNoon", () => {
+  it("tengah hari Jakarta: tanggal UTC sama dengan tanggal Jakarta", () => {
+    const noon = jakartaNoon("2026-12-01");
+    expect(noon.toISOString()).toBe("2026-12-01T05:00:00.000Z");
+    expect(jakartaDay(noon)).toBe("2026-12-01");
+  });
+});
 
 describe("kalender Asia/Jakarta", () => {
   it("jakartaDay menggeser UTC+7 (lewat tengah malam Jakarta = hari berikutnya)", () => {

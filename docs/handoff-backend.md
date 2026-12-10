@@ -175,3 +175,47 @@ Error: 404 `customer not found`, `order not found`, `order item not found`; 400 
 Pindah ke status yang sama: 400 `order already in status <status>`.
 
 Catatan: order offline tidak punya alamat kirim, jadi `AdminOrderDetailDto.shipping` berisi string kosong; `buyer.email/phone` bisa `null`.
+
+---
+
+## 15 Tahap 3 — POS, delivery, marketplace
+
+Tanpa migrasi (kolom sudah ada dari 15.1). Permission baru: `pos: ["create","read"]`, `delivery: ["read"]`, `marketplace: ["create","read","delete"]`.
+DTO baru di `dto/order-channel.ts`: `CreatePosOrderRequest`, `PosOrderDto`, `DeliveryStatsDto`, `DeliveryItemDto`, `DeliveryDayDto`, `OverdueDeliveryDto`,
+`LogMarketplaceOrderRequest`, `MarketplaceOrderDto`, `MarketplaceStatsDto`, `MarketplaceImportRowResultDto`, `MarketplaceImportResultDto`.
+
+### POS (`/api/admin/pos`)
+
+| Method & path | Permission | Respons / catatan |
+|---|---|---|
+| POST `/` `{ customerId?, items:[{sku,quantity}], paymentMethod, cashierName?, note?, promoCode? }` | `pos.create` | 201 `PosOrderDto`. Nomor `POS-YYYYMM-NNNN`, status `completed`, `paymentStatus` `paid`, ledger `pos`, `isPacked` null. Tanpa customer: pembeli "Walk-in customer". Dengan customer: statistik customer langsung naik. `cashierName` default `admin:<id>` |
+| GET `/product-variants?search=` | `pos.read` | sama dengan `/admin/orders/product-variants` (`VariantSearchItemDto[]`) |
+
+### Delivery (`/api/admin/deliveries`, permission `delivery.read`)
+
+| Method & path | Respons |
+|---|---|
+| GET `/stats` | `{ data: { thisWeek, overdue } }` |
+| GET `/?weekStart=YYYY-MM-DD` | `{ data: DeliveryDayDto[7] }` Senin-Minggu (Asia/Jakarta); `weekStart` di tengah minggu dinormalisasi ke Senin; kosong = minggu ini |
+| GET `/overdue` | `{ data: OverdueDeliveryDto[] }` (`deliveryDate < hari ini`, `daysOverdue`) |
+
+Order yang dihitung: `delivery_date` terisi dan status `pending|processing|shipped` (belum completed/cancelled). Lihat catatan [TANYA] di laporan akhir
+(backend lama hanya menghitung `pending|processing` untuk overdue).
+
+### Marketplace (`/api/admin/marketplace`)
+
+| Method & path | Permission | Respons / catatan |
+|---|---|---|
+| GET `/template` | `marketplace.read` | **CSV** `marketplace,date,order_id,buyer_name,variant_sku,quantity,revenue` + 2 baris contoh |
+| GET `/stats` | `marketplace.read` | `MarketplaceStatsDto` (`totalRevenue`, `totalOrders`, `uniqueSkus`, `channels[]`); order batal tidak dihitung |
+| GET `/orders?marketplace=&page=&limit=` | `marketplace.read` | list `MarketplaceOrderDto` |
+| POST `/log` | `marketplace.create` | 201 `MarketplaceOrderDto`. Body `LogMarketplaceOrderRequest` |
+| POST `/import` (multipart `file`) | `marketplace.create` | 200 `MarketplaceImportResultDto`; maks 1000 baris; satu order = satu transaksi |
+| DELETE `/orders/:id` | `marketplace.delete` | 200 `{ data: { id } }`; soft delete order + item, stok kembali (`marketplace_cancel`) |
+
+Aturan: nama marketplace disimpan lowercase; `orderId` dipakai sebagai nomor invoice (maks 30 karakter, unik lintas kanal); `revenue` = total baris,
+harga satuan = revenue / quantity (harus habis dibagi); varian hidden/draft tetap boleh dicatat; ledger `marketplace`; status `completed`/`paid`.
+Error: 409 `marketplace order already recorded` (nomor sama di marketplace sama), 409 `order id already in use` (nomor sama dipakai kanal/marketplace lain),
+404 `sku not found: <daftar>`, 404 `marketplace order not found`, 400 `insufficient stock for <sku>`, `revenue must be divisible by quantity for <sku>`,
+`invalid marketplace`, `order id is too long`, `buyer name is required`, `invalid csv file`, `csv file has no rows`, `too many rows`, `missing csv columns: ...`.
+Hasil import per baris: `{ row (mulai 1), orderId, variantSku, status: "success"|"failed", error? }`.

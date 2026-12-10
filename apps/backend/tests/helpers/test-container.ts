@@ -120,11 +120,24 @@ import {
 } from "../../src/application/media/upload-use-cases";
 import { CalculateShippingUseCase } from "../../src/application/order/calculate-shipping.use-case";
 import { CheckoutUseCase } from "../../src/application/order/checkout.use-case";
+import {
+  DeliveryStatsUseCase,
+  ListDeliveriesUseCase,
+  ListOverdueDeliveriesUseCase,
+} from "../../src/application/order/delivery-use-cases";
 import { GetAdminOrderUseCase } from "../../src/application/order/get-admin-order.use-case";
 import { GetMyOrderUseCase } from "../../src/application/order/get-my-order.use-case";
 import { HandlePaymentNotificationUseCase } from "../../src/application/order/handle-payment-notification.use-case";
 import { ListAdminOrdersUseCase } from "../../src/application/order/list-admin-orders.use-case";
 import { ListMyOrdersUseCase } from "../../src/application/order/list-my-orders.use-case";
+import {
+  DeleteMarketplaceOrderUseCase,
+  ImportMarketplaceCsvUseCase,
+  ListMarketplaceOrdersUseCase,
+  LogMarketplaceOrderUseCase,
+  MarketplaceStatsUseCase,
+  MarketplaceTemplateUseCase,
+} from "../../src/application/order/marketplace-use-cases";
 import {
   CreateManualOrderUseCase,
   ExportOrdersCsvUseCase,
@@ -135,6 +148,7 @@ import {
   SearchOrderVariantsUseCase,
   UpdateOrderDetailsUseCase,
 } from "../../src/application/order/order-admin-use-cases";
+import { CreatePosOrderUseCase } from "../../src/application/order/pos-use-cases";
 import { TrackOrderUseCase } from "../../src/application/order/track-order.use-case";
 import { UpdateOrderStatusUseCase } from "../../src/application/order/update-order-status.use-case";
 import type { AdminAuthSession, UserSession } from "../../src/application/ports/auth-session.port";
@@ -431,6 +445,22 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         getDiscount: new GetDiscountUseCase({ discounts: access.discounts, clock }),
         updateDiscount: new UpdateDiscountUseCase({ discounts: access.discounts, clock }),
         deleteDiscount: new DeleteDiscountUseCase({ discounts: access.discounts }),
+      },
+      pos: {
+        create: new CreatePosOrderUseCase({ variants: access.variants, clock, ids, uow }),
+      },
+      delivery: {
+        stats: new DeliveryStatsUseCase({ orders: access.orders, clock }),
+        list: new ListDeliveriesUseCase({ orders: access.orders, clock }),
+        overdue: new ListOverdueDeliveriesUseCase({ orders: access.orders, clock }),
+      },
+      marketplace: {
+        template: new MarketplaceTemplateUseCase({ csv: csvCodec }),
+        stats: new MarketplaceStatsUseCase({ orders: access.orders }),
+        list: new ListMarketplaceOrdersUseCase({ orders: access.orders }),
+        log: new LogMarketplaceOrderUseCase({ clock, ids, uow }),
+        importCsv: new ImportMarketplaceCsvUseCase({ clock, ids, uow, csv: csvCodec }),
+        delete: new DeleteMarketplaceOrderUseCase({ ids, uow }),
       },
       promo: {
         validate: new ValidatePromoUseCase({

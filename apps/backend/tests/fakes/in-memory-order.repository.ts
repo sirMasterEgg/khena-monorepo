@@ -2,7 +2,9 @@ import { ORDER_STATUSES, type OrderStatus } from "@khena/shared";
 import type { Order, OrderItem, OrderWithItems } from "../../src/domain/order/order";
 import type {
   AdminOrderListQuery,
+  DeliveryFilter,
   InvoiceSequenceRepository,
+  MarketplaceStatsRow,
   NewOrder,
   NewOrderItem,
   OrderItemPatch,
@@ -102,6 +104,7 @@ export class InMemoryOrderRepository implements OrderRepository {
         .filter((o) => !query.status || o.status === query.status)
         .filter((o) => !query.statuses || query.statuses.includes(o.status))
         .filter((o) => !query.channel || o.channel === query.channel)
+        .filter((o) => !query.marketplaceName || o.marketplaceName === query.marketplaceName)
         .filter((o) => !query.paymentStatus || o.paymentStatus === query.paymentStatus)
         .filter((o) => !query.dateFrom || o.orderDate >= query.dateFrom)
         .filter((o) => !query.dateTo || o.orderDate <= query.dateTo)
@@ -137,6 +140,63 @@ export class InMemoryOrderRepository implements OrderRepository {
         .reduce((sum, o) => sum + o.total, 0),
       countsByStatus,
     };
+  }
+
+  async marketplaceStats(): Promise<MarketplaceStatsRow> {
+    const rows = this.orders.filter((o) => o.channel === "marketplace" && o.status !== "cancelled");
+    const names = [...new Set(rows.map((o) => o.marketplaceName ?? ""))];
+    const channels = names
+      .map((marketplace) => {
+        const mine = rows.filter((o) => o.marketplaceName === marketplace);
+        return {
+          marketplace,
+          revenue: mine.reduce((sum, o) => sum + o.total, 0),
+          orders: mine.length,
+          skus: new Set(mine.flatMap((o) => o.items.map((i) => i.sku))).size,
+        };
+      })
+      .sort((a, b) => b.revenue - a.revenue || a.marketplace.localeCompare(b.marketplace));
+    return {
+      totalRevenue: channels.reduce((sum, c) => sum + c.revenue, 0),
+      totalOrders: rows.length,
+      uniqueSkus: new Set(rows.flatMap((o) => o.items.map((i) => i.sku))).size,
+      channels,
+    };
+  }
+
+  async findMarketplaceOrder(marketplaceName: string, invoiceNumber: string) {
+    const row = this.orders.find(
+      (o) =>
+        o.channel === "marketplace" &&
+        o.marketplaceName === marketplaceName &&
+        o.invoiceNumber === invoiceNumber,
+    );
+    if (!row) return null;
+    const { items: _i, createdByActor: _c, ...order } = row;
+    return order;
+  }
+
+  async listDeliveries(filter: DeliveryFilter) {
+    return this.orders
+      .filter((o) => o.deliveryDate !== null && filter.statuses.includes(o.status))
+      .filter((o) => !filter.fromDay || (o.deliveryDate ?? "") >= filter.fromDay)
+      .filter((o) => !filter.toDay || (o.deliveryDate ?? "") <= filter.toDay)
+      .filter((o) => !filter.beforeDay || (o.deliveryDate ?? "") < filter.beforeDay)
+      .sort(
+        (a, b) =>
+          (a.deliveryDate ?? "").localeCompare(b.deliveryDate ?? "") ||
+          a.invoiceNumber.localeCompare(b.invoiceNumber),
+      )
+      .map(({ items: _i, createdByActor: _c, ...order }) => order);
+  }
+
+  readonly deleted: StoredOrder[] = [];
+
+  async softDelete(id: string, _actor: Actor) {
+    const index = this.orders.findIndex((o) => o.id === id);
+    const [row] = index >= 0 ? this.orders.splice(index, 1) : [];
+    if (!row) throw new Error("order not found");
+    this.deleted.push(row);
   }
 
   async updateItem(itemId: string, patch: OrderItemPatch, _actor: Actor) {

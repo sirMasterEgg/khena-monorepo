@@ -6,7 +6,7 @@ import { createApp } from "./app";
 const BASE = "http://localhost/api/admin";
 
 interface Json {
-  data?: Record<string, unknown> & unknown[];
+  data?: Record<string, unknown>;
   meta?: Record<string, unknown>;
   error?: { code: string; message: string };
 }

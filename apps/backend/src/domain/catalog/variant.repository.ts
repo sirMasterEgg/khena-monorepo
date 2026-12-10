@@ -56,6 +56,11 @@ export interface VariantRepository {
    * tidak memenuhi syarat tidak dikembalikan.
    */
   findPurchasableBySkus(skus: string[]): Promise<PurchasableVariant[]>;
+  /**
+   * Varian aktif apa pun statusnya (hidden/draft pun boleh): untuk pencatatan penjualan
+   * marketplace, di mana barang sudah terjual di luar sistem.
+   */
+  findSellableBySkus(skus: string[]): Promise<PurchasableVariant[]>;
   createMany(data: NewVariant[], actor: Actor): Promise<Variant[]>;
   update(id: string, patch: VariantPatch, actor: Actor): Promise<Variant>;
   softDelete(id: string, actor: Actor): Promise<void>;

@@ -7,6 +7,11 @@ export function jakartaDay(instant: Date): string {
   return new Date(instant.getTime() + JAKARTA_OFFSET_MS).toISOString().slice(0, 10);
 }
 
+/** Tengah hari (12:00 Jakarta): tanggal UTC-nya sama dengan tanggal Jakarta, aman untuk periode invoice. */
+export function jakartaNoon(day: string): Date {
+  return new Date(Date.parse(`${day}T12:00:00.000Z`) - JAKARTA_OFFSET_MS);
+}
+
 /** Awal hari (00:00 Jakarta) untuk tanggal `YYYY-MM-DD`, sebagai instan UTC. */
 export function jakartaStartOfDay(day: string): Date {
   return new Date(Date.parse(`${day}T00:00:00.000Z`) - JAKARTA_OFFSET_MS);

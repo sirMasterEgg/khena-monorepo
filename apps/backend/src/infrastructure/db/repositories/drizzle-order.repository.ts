@@ -3,6 +3,8 @@ import { and, asc, desc, eq, gte, ilike, inArray, lte, ne, or, sql } from "drizz
 import type { Order, OrderItem, OrderWithItems } from "../../../domain/order/order";
 import type {
   AdminOrderListQuery,
+  DeliveryFilter,
+  MarketplaceStatsRow,
   NewOrder,
   NewOrderItem,
   OrderItemPatch,
@@ -14,7 +16,7 @@ import type {
 import type { Actor } from "../../../domain/shared/actor";
 import { NotFoundError } from "../../../domain/shared/errors";
 import { offsetOf, type PageQuery, type Paginated } from "../../../domain/shared/pagination";
-import { auditInsert, auditUpdate } from "../audit";
+import { auditDelete, auditInsert, auditUpdate } from "../audit";
 import type { DbExecutor } from "../executor";
 import { countAll, escapeLike, notDeleted } from "../query-helpers";
 import { orderItems, orders } from "../schema";
@@ -144,6 +146,7 @@ export class DrizzleOrderRepository implements OrderRepository {
       query.status ? eq(orders.status, query.status) : undefined,
       query.statuses ? inArray(orders.status, query.statuses) : undefined,
       query.channel ? eq(orders.channel, query.channel) : undefined,
+      query.marketplaceName ? eq(orders.marketplaceName, query.marketplaceName) : undefined,
       query.paymentStatus ? eq(orders.paymentStatus, query.paymentStatus) : undefined,
       query.dateFrom ? gte(orders.orderDate, query.dateFrom) : undefined,
       query.dateTo ? lte(orders.orderDate, query.dateTo) : undefined,
@@ -214,6 +217,95 @@ export class DrizzleOrderRepository implements OrderRepository {
       totalRevenue: revenue?.total ?? 0,
       countsByStatus,
     };
+  }
+
+  async marketplaceStats(): Promise<MarketplaceStatsRow> {
+    interface Raw extends Record<string, unknown> {
+      marketplace: string;
+      revenue: string | number;
+      orders: string | number;
+      skus: string | number;
+    }
+    interface UniqueRaw extends Record<string, unknown> {
+      skus: string | number;
+    }
+    const base = sql`o.channel = 'marketplace' and o.deleted_at is null and o.status <> 'cancelled'`;
+    const [perChannel, unique] = await Promise.all([
+      this.db.execute<Raw>(sql`
+        select o.marketplace_name as marketplace,
+          cast(coalesce(sum(o.total), 0) as bigint) as revenue,
+          count(*) as orders,
+          (select count(distinct i.sku) from order_items i
+             join orders o2 on o2.id = i.order_id
+             where o2.marketplace_name = o.marketplace_name and o2.channel = 'marketplace'
+               and o2.deleted_at is null and o2.status <> 'cancelled' and i.deleted_at is null) as skus
+        from orders o where ${base}
+        group by o.marketplace_name order by revenue desc, marketplace asc`),
+      this.db.execute<UniqueRaw>(sql`
+        select count(distinct i.sku) as skus from order_items i
+        join orders o on o.id = i.order_id
+        where ${base} and i.deleted_at is null`),
+    ]);
+    const channels = perChannel.rows.map((row) => ({
+      marketplace: row.marketplace,
+      revenue: Number(row.revenue),
+      orders: Number(row.orders),
+      skus: Number(row.skus),
+    }));
+    return {
+      totalRevenue: channels.reduce((sum, c) => sum + c.revenue, 0),
+      totalOrders: channels.reduce((sum, c) => sum + c.orders, 0),
+      uniqueSkus: Number(unique.rows[0]?.skus ?? 0),
+      channels,
+    };
+  }
+
+  async findMarketplaceOrder(marketplaceName: string, invoiceNumber: string) {
+    const [row] = await this.db
+      .select()
+      .from(orders)
+      .where(
+        and(
+          eq(orders.channel, "marketplace"),
+          eq(orders.marketplaceName, marketplaceName),
+          eq(orders.invoiceNumber, invoiceNumber),
+          notDeleted(orders),
+        ),
+      )
+      .limit(1);
+    return row ? toOrder(row) : null;
+  }
+
+  async listDeliveries(filter: DeliveryFilter): Promise<Order[]> {
+    const rows = await this.db
+      .select()
+      .from(orders)
+      .where(
+        and(
+          notDeleted(orders),
+          sql`${orders.deliveryDate} is not null`,
+          inArray(orders.status, filter.statuses),
+          filter.fromDay ? gte(orders.deliveryDate, filter.fromDay) : undefined,
+          filter.toDay ? lte(orders.deliveryDate, filter.toDay) : undefined,
+          filter.beforeDay ? sql`${orders.deliveryDate} < ${filter.beforeDay}` : undefined,
+        ),
+      )
+      .orderBy(asc(orders.deliveryDate), asc(orders.invoiceNumber));
+    return rows.map(toOrder);
+  }
+
+  async softDelete(id: string, actor: Actor): Promise<void> {
+    const audit = auditDelete(actor);
+    const rows = await this.db
+      .update(orders)
+      .set(audit)
+      .where(and(eq(orders.id, id), notDeleted(orders)))
+      .returning({ id: orders.id });
+    if (rows.length === 0) throw new NotFoundError("order not found");
+    await this.db
+      .update(orderItems)
+      .set(audit)
+      .where(and(eq(orderItems.orderId, id), notDeleted(orderItems)));
   }
 
   async updateItem(itemId: string, patch: OrderItemPatch, actor: Actor): Promise<void> {

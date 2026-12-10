@@ -24,10 +24,10 @@ const move = (
 });
 
 /** Semua halaman: DB test dipakai bersama, jumlah varian habis stok terus bertambah antar test. */
-async function reorderRows() {
+async function reorderRows(status?: "OUT_OF_STOCK" | "RUNNING_LOW") {
   const items = [];
   for (let page = 1; ; page += 1) {
-    const result = await query.listReorder({ page, limit: 100 });
+    const result = await query.listReorder({ page, limit: 100, status });
     items.push(...result.items);
     if (items.length >= result.total) return items;
   }
@@ -52,12 +52,12 @@ describe("DrizzleStockQuery (DB)", () => {
       [low.sku, "RUNNING_LOW", 4, 5],
     ]);
 
-    const outOnly = await query.listReorder({ page: 1, limit: 100, status: "OUT_OF_STOCK" });
-    expect(outOnly.items.every((r) => r.status === "OUT_OF_STOCK")).toBe(true);
-    expect(outOnly.items.some((r) => r.variantId === none.id)).toBe(true);
-    const lowOnly = await query.listReorder({ page: 1, limit: 100, status: "RUNNING_LOW" });
-    expect(lowOnly.items.some((r) => r.variantId === low.id)).toBe(true);
-    expect(lowOnly.items.some((r) => r.variantId === none.id)).toBe(false);
+    const outOnly = await reorderRows("OUT_OF_STOCK");
+    expect(outOnly.every((r) => r.status === "OUT_OF_STOCK")).toBe(true);
+    expect(outOnly.some((r) => r.variantId === none.id)).toBe(true);
+    const lowOnly = await reorderRows("RUNNING_LOW");
+    expect(lowOnly.some((r) => r.variantId === low.id)).toBe(true);
+    expect(lowOnly.some((r) => r.variantId === none.id)).toBe(false);
   });
 
   it("stats, aktivitas, dan status sku konsisten dengan ledger", async () => {

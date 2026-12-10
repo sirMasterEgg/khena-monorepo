@@ -6,5 +6,6 @@ export * from "./customer";
 export * from "./discount";
 export * from "./media";
 export * from "./order";
+export * from "./order-channel";
 export * from "./purchasing";
 export * from "./stock";

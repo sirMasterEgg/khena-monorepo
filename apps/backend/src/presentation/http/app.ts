@@ -27,6 +27,11 @@ import { promoController } from "./modules/discount/promo.controller";
 import { clientLogController } from "./modules/logging/client-log.controller";
 import { adminMediaController } from "./modules/media/admin-media.controller";
 import { adminOrderController } from "./modules/order/admin-order.controller";
+import {
+  adminDeliveryController,
+  adminMarketplaceController,
+  adminPosController,
+} from "./modules/order/channel.controllers";
 import { checkoutController } from "./modules/order/checkout.controller";
 import { orderPublicController } from "./modules/order/order-public.controller";
 import { paymentWebhookController } from "./modules/order/payment-webhook.controller";
@@ -61,6 +66,15 @@ function adminCustomerModules(container: Container) {
     .use(adminCustomerController(container))
     .use(adminDiscountController(container))
     .use(promoController(container));
+}
+
+/** Order admin dan kanal penjualan offline: POS, delivery, marketplace (15). */
+function adminSalesModules(container: Container) {
+  return new Elysia({ name: "admin-sales-modules" })
+    .use(adminOrderController(container))
+    .use(adminPosController(container))
+    .use(adminDeliveryController(container))
+    .use(adminMarketplaceController(container));
 }
 
 export function createApp(container: Container) {
@@ -106,7 +120,7 @@ export function createApp(container: Container) {
     .use(checkoutController(container))
     .use(orderPublicController(container))
     .use(paymentWebhookController(container))
-    .use(adminOrderController(container));
+    .use(adminSalesModules(container));
 }
 
 export type App = ReturnType<typeof createApp>;

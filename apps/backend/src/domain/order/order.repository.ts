@@ -30,6 +30,30 @@ export interface OrderItemPatch {
   isPacked: boolean;
 }
 
+export interface MarketplaceChannelStats {
+  marketplace: string;
+  revenue: number;
+  orders: number;
+  /** Jumlah SKU berbeda yang terjual di marketplace ini. */
+  skus: number;
+}
+
+export interface MarketplaceStatsRow {
+  totalRevenue: number;
+  totalOrders: number;
+  uniqueSkus: number;
+  channels: MarketplaceChannelStats[];
+}
+
+/** Filter jadwal pengiriman; semua tanggal `YYYY-MM-DD` (kalender Jakarta), batas inklusif. */
+export interface DeliveryFilter {
+  statuses: OrderStatus[];
+  fromDay?: string;
+  toDay?: string;
+  /** delivery_date < beforeDay. */
+  beforeDay?: string;
+}
+
 export interface OrderStatsRow {
   totalOrders: number;
   /** Σ total order non-cancelled yang sudah paid. */
@@ -47,6 +71,8 @@ export interface AdminOrderListQuery extends PageQuery {
   /** Beberapa status sekaligus (mis. awaiting_fulfillment = pending + processing). */
   statuses?: OrderStatus[];
   channel?: OrderChannel;
+  /** Nama marketplace (lowercase), hanya bermakna untuk channel marketplace. */
+  marketplaceName?: string;
   sort?: OrderSort;
   paymentStatus?: PaymentStatus;
   /** Cocokkan sebagian nomor invoice, nama, atau email pembeli. */
@@ -67,6 +93,12 @@ export interface OrderRepository {
   /** Urutan hasil sama dengan `ids` yang ditemukan; id yang tidak ada dilewati. */
   findByIds(ids: string[]): Promise<OrderWithItems[]>;
   stats(): Promise<OrderStatsRow>;
+  marketplaceStats(): Promise<MarketplaceStatsRow>;
+  findMarketplaceOrder(marketplaceName: string, invoiceNumber: string): Promise<Order | null>;
+  /** Order dengan delivery_date terisi dan lolos filter, urut tanggal kirim lalu invoice. */
+  listDeliveries(filter: DeliveryFilter): Promise<Order[]>;
+  /** Soft delete order beserta item-nya. */
+  softDelete(id: string, actor: Actor): Promise<void>;
   updateItem(itemId: string, patch: OrderItemPatch, actor: Actor): Promise<void>;
   listForAdmin(query: AdminOrderListQuery): Promise<Paginated<OrderListRow>>;
   listByUser(userId: string, query: PageQuery): Promise<Paginated<OrderListRow>>;

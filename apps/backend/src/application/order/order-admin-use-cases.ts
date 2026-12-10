@@ -19,7 +19,7 @@ import {
 } from "../../domain/order/order";
 import type { OrderRepository } from "../../domain/order/order.repository";
 import { assertValidDate } from "../../domain/purchasing/purchase-order";
-import { jakartaStartOfDay } from "../../domain/shared/calendar";
+import { jakartaNoon } from "../../domain/shared/calendar";
 import { BusinessRuleError, NotFoundError } from "../../domain/shared/errors";
 import type { Clock } from "../ports/clock.port";
 import type { CsvCodec } from "../ports/csv-codec.port";
@@ -150,7 +150,7 @@ export class CreateManualOrderUseCase
           isPacked: false,
           lines,
           customerId: input.customerId,
-          orderDate: jakartaStartOfDay(input.orderDate),
+          orderDate: jakartaNoon(input.orderDate),
           now,
           paymentMethod: input.paymentMethod,
           cashierName: null,

@@ -120,11 +120,24 @@ import {
 } from "./application/media/upload-use-cases";
 import { CalculateShippingUseCase } from "./application/order/calculate-shipping.use-case";
 import { CheckoutUseCase } from "./application/order/checkout.use-case";
+import {
+  DeliveryStatsUseCase,
+  ListDeliveriesUseCase,
+  ListOverdueDeliveriesUseCase,
+} from "./application/order/delivery-use-cases";
 import { GetAdminOrderUseCase } from "./application/order/get-admin-order.use-case";
 import { GetMyOrderUseCase } from "./application/order/get-my-order.use-case";
 import { HandlePaymentNotificationUseCase } from "./application/order/handle-payment-notification.use-case";
 import { ListAdminOrdersUseCase } from "./application/order/list-admin-orders.use-case";
 import { ListMyOrdersUseCase } from "./application/order/list-my-orders.use-case";
+import {
+  DeleteMarketplaceOrderUseCase,
+  ImportMarketplaceCsvUseCase,
+  ListMarketplaceOrdersUseCase,
+  LogMarketplaceOrderUseCase,
+  MarketplaceStatsUseCase,
+  MarketplaceTemplateUseCase,
+} from "./application/order/marketplace-use-cases";
 import {
   CreateManualOrderUseCase,
   ExportOrdersCsvUseCase,
@@ -135,6 +148,7 @@ import {
   SearchOrderVariantsUseCase,
   UpdateOrderDetailsUseCase,
 } from "./application/order/order-admin-use-cases";
+import { CreatePosOrderUseCase } from "./application/order/pos-use-cases";
 import { TrackOrderUseCase } from "./application/order/track-order.use-case";
 import { UpdateOrderStatusUseCase } from "./application/order/update-order-status.use-case";
 import type {
@@ -282,6 +296,22 @@ export interface Container {
     };
     promo: {
       validate: ValidatePromoUseCase;
+    };
+    pos: {
+      create: CreatePosOrderUseCase;
+    };
+    delivery: {
+      stats: DeliveryStatsUseCase;
+      list: ListDeliveriesUseCase;
+      overdue: ListOverdueDeliveriesUseCase;
+    };
+    marketplace: {
+      template: MarketplaceTemplateUseCase;
+      stats: MarketplaceStatsUseCase;
+      list: ListMarketplaceOrdersUseCase;
+      log: LogMarketplaceOrderUseCase;
+      importCsv: ImportMarketplaceCsvUseCase;
+      delete: DeleteMarketplaceOrderUseCase;
     };
     customer: {
       createCustomer: CreateCustomerUseCase;
@@ -551,6 +581,22 @@ export async function createContainer(config: AppConfig): Promise<Container> {
         customers: repos.customers,
         clock,
       }),
+    },
+    pos: {
+      create: new CreatePosOrderUseCase({ variants: repos.variants, clock, ids, uow }),
+    },
+    delivery: {
+      stats: new DeliveryStatsUseCase({ orders: repos.orders, clock }),
+      list: new ListDeliveriesUseCase({ orders: repos.orders, clock }),
+      overdue: new ListOverdueDeliveriesUseCase({ orders: repos.orders, clock }),
+    },
+    marketplace: {
+      template: new MarketplaceTemplateUseCase({ csv: csv }),
+      stats: new MarketplaceStatsUseCase({ orders: repos.orders }),
+      list: new ListMarketplaceOrdersUseCase({ orders: repos.orders }),
+      log: new LogMarketplaceOrderUseCase({ clock, ids, uow }),
+      importCsv: new ImportMarketplaceCsvUseCase({ clock, ids, uow, csv: csv }),
+      delete: new DeleteMarketplaceOrderUseCase({ ids, uow }),
     },
     customer: {
       createCustomer: new CreateCustomerUseCase({ customers: repos.customers, ids, clock }),
