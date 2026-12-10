@@ -1,0 +1,42 @@
+{
+  "GET /api/customers": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/customers/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalCustomers": 0,
+        "vipCustomers": 0,
+        "newThisMonth": 0,
+        "avgLifetimeValue": 0
+      }
+    }
+  },
+  "GET /api/customers/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "cus-1",
+        "name": "Siti Rahmawati",
+        "email": "siti@example.com",
+        "phone": "0812-1111-2222",
+        "joinedAt": "2026-01-12T03:00:00.000Z",
+        "internalNotes": "Prefers delivery on weekends",
+        "totalOrders": 8,
+        "lifetimeValue": 32000000,
+        "averageOrder": 4000000,
+        "segment": "vip"
+      }
+    }
+  }
+}

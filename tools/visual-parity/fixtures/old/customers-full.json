@@ -1,0 +1,87 @@
+{
+  "GET /api/customers": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "cus-1",
+          "name": "Siti Rahmawati",
+          "email": "siti@example.com",
+          "phone": "0812-1111-2222",
+          "totalOrder": 8,
+          "lifetimeValue": 32000000,
+          "lastOrderAt": "2026-11-20T03:00:00.000Z",
+          "joinedAt": "2026-01-12T03:00:00.000Z",
+          "segment": "vip"
+        },
+        {
+          "id": "cus-2",
+          "name": "Budi Santoso",
+          "email": "budi@example.com",
+          "phone": "0813-3333-4444",
+          "totalOrder": 4,
+          "lifetimeValue": 9600000,
+          "lastOrderAt": "2026-11-02T03:00:00.000Z",
+          "joinedAt": "2026-05-03T03:00:00.000Z",
+          "segment": "loyal"
+        },
+        {
+          "id": "cus-3",
+          "name": "Ayu Lestari",
+          "email": "ayu@example.com",
+          "phone": "0857-5555-6666",
+          "totalOrder": 1,
+          "lifetimeValue": 1250000,
+          "lastOrderAt": "2026-11-18T03:00:00.000Z",
+          "joinedAt": "2026-11-15T03:00:00.000Z",
+          "segment": "new"
+        },
+        {
+          "id": "cus-4",
+          "name": "Dewa Putra",
+          "email": "dewa@example.com",
+          "phone": "0821-7777-8888",
+          "totalOrder": 0,
+          "lifetimeValue": 0,
+          "lastOrderAt": null,
+          "joinedAt": "2026-09-01T03:00:00.000Z",
+          "segment": "regular"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 4,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/customers/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalCustomers": 4,
+        "vipCustomers": 1,
+        "newThisMonth": 1,
+        "avgLifetimeValue": 10712500
+      }
+    }
+  },
+  "GET /api/customers/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "cus-1",
+        "name": "Siti Rahmawati",
+        "email": "siti@example.com",
+        "phone": "0812-1111-2222",
+        "joinedAt": "2026-01-12T03:00:00.000Z",
+        "internalNotes": "Prefers delivery on weekends",
+        "totalOrders": 8,
+        "lifetimeValue": 32000000,
+        "averageOrder": 4000000,
+        "segment": "vip"
+      }
+    }
+  }
+}

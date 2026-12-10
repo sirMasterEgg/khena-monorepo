@@ -6,6 +6,8 @@ import { HttpCareInstructionRepository } from "./infrastructure/repositories/htt
 import { HttpCategoryRepository } from "./infrastructure/repositories/http-category.repository";
 import { HttpCollectionRepository } from "./infrastructure/repositories/http-collection.repository";
 import { HttpColorRepository } from "./infrastructure/repositories/http-color.repository";
+import { HttpCustomerRepository } from "./infrastructure/repositories/http-customer.repository";
+import { HttpDiscountRepository } from "./infrastructure/repositories/http-discount.repository";
 import { HttpFinishRepository } from "./infrastructure/repositories/http-finish.repository";
 import { HttpMediaRepository } from "./infrastructure/repositories/http-media.repository";
 import { HttpOrderRepository } from "./infrastructure/repositories/http-order.repository";
@@ -38,4 +40,6 @@ export const container = {
   stocks: new HttpStockRepository(),
   suppliers: new HttpSupplierRepository(),
   purchaseOrders: new HttpPurchaseOrderRepository(),
+  customers: new HttpCustomerRepository(),
+  discounts: new HttpDiscountRepository(),
 };

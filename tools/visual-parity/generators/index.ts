@@ -1,6 +1,8 @@
 import { generateCategories } from "./categories";
 import { generateCollections } from "./collections";
 import { generateColors } from "./colors";
+import { generateCustomers } from "./customers";
+import { generateDiscounts } from "./discounts";
 import { generateMedia } from "./media";
 import { generateProducts } from "./products";
 import { generatePurchasing } from "./purchasing";
@@ -13,4 +15,6 @@ generateProducts();
 generateCollections();
 generateStocks();
 generatePurchasing();
+generateCustomers();
+generateDiscounts();
 process.stdout.write("fixtures parity dibuat ulang di tools/visual-parity/fixtures\n");

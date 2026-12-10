@@ -1,0 +1,154 @@
+{
+  "GET /api/discounts": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "dis-1",
+          "code": "WELCOME10",
+          "discountType": "percentage",
+          "discountValue": 10,
+          "appliesToType": "all_products",
+          "appliesToId": null,
+          "startDate": "2026-11-01T00:00:00.000Z",
+          "endDate": "2026-12-31T23:59:59.999Z",
+          "used": 42,
+          "usageLimit": 100,
+          "status": "active"
+        },
+        {
+          "id": "dis-2",
+          "code": "NEWYEAR250",
+          "discountType": "fixed_amount",
+          "discountValue": 250000,
+          "appliesToType": "orders_over_10_million",
+          "appliesToId": null,
+          "startDate": "2027-01-01T00:00:00.000Z",
+          "endDate": "2027-01-15T23:59:59.999Z",
+          "used": 0,
+          "usageLimit": null,
+          "status": "scheduled"
+        },
+        {
+          "id": "dis-3",
+          "code": "FREESHIP",
+          "discountType": "free_shipping",
+          "discountValue": 0,
+          "appliesToType": "vip_customer",
+          "appliesToId": null,
+          "startDate": "2026-08-01T00:00:00.000Z",
+          "endDate": "2026-09-30T23:59:59.999Z",
+          "used": 87,
+          "usageLimit": 100,
+          "status": "expired"
+        },
+        {
+          "id": "dis-4",
+          "code": "PAUSED15",
+          "discountType": "percentage",
+          "discountValue": 15,
+          "appliesToType": "newsletter_subscribers",
+          "appliesToId": null,
+          "startDate": "2026-10-01T00:00:00.000Z",
+          "endDate": "2026-12-31T23:59:59.999Z",
+          "used": 3,
+          "usageLimit": 50,
+          "status": "inactive"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 4,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/discounts/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalActiveDiscounts": 1,
+        "totalExpiringSoon": 0,
+        "totalRedemptions": 132,
+        "totalRevenueImpact": 6450000,
+        "statusCounts": {
+          "all": 4,
+          "active": 1,
+          "scheduled": 1,
+          "expired": 1,
+          "inactive": 1
+        }
+      }
+    }
+  },
+  "GET /api/discounts/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "dis-1",
+        "code": "WELCOME10",
+        "discountType": "percentage",
+        "discountValue": 10,
+        "appliesToType": "all_products",
+        "appliesToId": null,
+        "startDate": "2026-11-01T00:00:00.000Z",
+        "endDate": "2026-12-31T23:59:59.999Z",
+        "used": 42,
+        "usageLimit": 100,
+        "status": "active",
+        "targetName": null,
+        "createdAt": "2026-11-20T03:00:00.000Z",
+        "updatedAt": "2026-11-20T03:00:00.000Z"
+      }
+    }
+  },
+  "GET /api/products": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/categories": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/collections": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/customers": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  }
+}

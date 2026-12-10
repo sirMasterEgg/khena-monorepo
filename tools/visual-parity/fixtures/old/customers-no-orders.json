@@ -1,0 +1,42 @@
+{
+  "GET /api/customers": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/customers/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalCustomers": 0,
+        "vipCustomers": 0,
+        "newThisMonth": 0,
+        "avgLifetimeValue": 0
+      }
+    }
+  },
+  "GET /api/customers/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "cus-4",
+        "name": "Dewa Putra",
+        "email": "dewa@example.com",
+        "phone": "0821-7777-8888",
+        "joinedAt": "2026-09-01T03:00:00.000Z",
+        "internalNotes": "Prefers delivery on weekends",
+        "totalOrders": 0,
+        "lifetimeValue": 0,
+        "averageOrder": 0,
+        "segment": "regular"
+      }
+    }
+  }
+}

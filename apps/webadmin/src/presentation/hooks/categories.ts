@@ -24,11 +24,12 @@ export const categoryKeys = {
   detail: (id: string) => ["categories", "detail", id] as const,
 };
 
-export function useCategories(query: CategoryListQuery) {
+export function useCategories(query: CategoryListQuery, enabled = true) {
   return useQuery({
     queryKey: categoryKeys.list(query),
     queryFn: () => listCategories(container.categories, query),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 

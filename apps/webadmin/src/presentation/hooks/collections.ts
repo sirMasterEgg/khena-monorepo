@@ -21,11 +21,12 @@ export const collectionKeys = {
   detail: (id: string) => ["collections", "detail", id] as const,
 };
 
-export function useCollections(query: CollectionListQuery) {
+export function useCollections(query: CollectionListQuery, enabled = true) {
   return useQuery({
     queryKey: collectionKeys.list(query),
     queryFn: () => listCollections(container.collections, query),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 

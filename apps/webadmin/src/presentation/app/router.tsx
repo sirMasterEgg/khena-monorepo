@@ -8,6 +8,9 @@ import { CollectionDetail } from "../pages/collections/CollectionDetail";
 import { CollectionEditor } from "../pages/collections/CollectionEditor";
 import { CollectionsList } from "../pages/collections/CollectionsList";
 import { ColorList } from "../pages/color/ColorList";
+import { CustomerDetail } from "../pages/customers/CustomerDetail";
+import { CustomersList } from "../pages/customers/CustomersList";
+import { DiscountsPage } from "../pages/discounts/DiscountsPage";
 import { ForbiddenPage } from "../pages/errors/ForbiddenPage";
 import { NotFoundPage } from "../pages/errors/NotFoundPage";
 import { RouteErrorPage } from "../pages/errors/RouteErrorPage";
@@ -40,8 +43,6 @@ const PLACEHOLDER_ROUTES: { path: string; title: string }[] = [
   { path: "/applications", title: "Applications" },
   { path: "/pages", title: "Pages" },
   { path: "/deliveries", title: "Deliveries" },
-  { path: "/customers", title: "Customers" },
-  { path: "/discounts", title: "Discounts" },
   { path: "/marketplaces", title: "Marketplaces" },
   { path: "/messages", title: "Contact Messages" },
   { path: "/newsletter", title: "Newsletter" },
@@ -218,6 +219,33 @@ export const router = createBrowserRouter([
             element: (
               <RequirePermission code="purchase_order.read">
                 <PurchasingPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/customers",
+            path: "/customers",
+            element: (
+              <RequirePermission code="customer.read">
+                <CustomersList />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/customers/:id",
+            path: "/customers/:id",
+            element: (
+              <RequirePermission code="customer.read">
+                <CustomerDetail />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/discounts",
+            path: "/discounts",
+            element: (
+              <RequirePermission code="discount.read">
+                <DiscountsPage />
               </RequirePermission>
             ),
           },

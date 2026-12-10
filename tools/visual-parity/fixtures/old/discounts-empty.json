@@ -1,0 +1,101 @@
+{
+  "GET /api/discounts": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/discounts/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalActiveDiscounts": 0,
+        "totalExpiringSoon": 0,
+        "totalRedemptions": 0,
+        "totalRevenueImpact": 0,
+        "statusCounts": {
+          "all": 0,
+          "active": 0,
+          "scheduled": 0,
+          "expired": 0,
+          "inactive": 0
+        }
+      }
+    }
+  },
+  "GET /api/discounts/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "dis-1",
+        "code": "WELCOME10",
+        "discountType": "percentage",
+        "discountValue": 10,
+        "appliesToType": "all_products",
+        "appliesToId": null,
+        "startDate": "2026-11-01T00:00:00.000Z",
+        "endDate": "2026-12-31T23:59:59.999Z",
+        "used": 42,
+        "usageLimit": 100,
+        "status": "active",
+        "targetName": null,
+        "createdAt": "2026-11-20T03:00:00.000Z",
+        "updatedAt": "2026-11-20T03:00:00.000Z"
+      }
+    }
+  },
+  "GET /api/products": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/categories": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/collections": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/customers": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  }
+}

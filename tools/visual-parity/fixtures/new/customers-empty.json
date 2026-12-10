@@ -1,0 +1,172 @@
+{
+  "GET /api/admin/customers": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/admin/customers/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalCustomers": 0,
+        "vipCustomers": 0,
+        "newThisMonth": 0,
+        "avgLifetimeValue": 0
+      }
+    }
+  },
+  "GET /api/admin/customers/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "cus-1",
+        "name": "Siti Rahmawati",
+        "email": "siti@example.com",
+        "phone": "0812-1111-2222",
+        "joinedAt": "2026-01-12T03:00:00.000Z",
+        "internalNotes": "Prefers delivery on weekends",
+        "totalOrders": 8,
+        "lifetimeValue": 32000000,
+        "averageOrder": 4000000,
+        "segment": "vip",
+        "orders": {
+          "items": [
+            {
+              "id": "ord-cus-1-1",
+              "invoiceNumber": "ORD-cus-1001",
+              "orderDate": "2026-01-12T03:00:00.000Z",
+              "channel": "website",
+              "status": "completed",
+              "paymentStatus": "paid",
+              "buyerName": "Siti Rahmawati",
+              "buyerEmail": "siti@example.com",
+              "total": 4000000,
+              "itemCount": 1,
+              "isGuest": false,
+              "marketplaceName": null,
+              "deliveryDate": null
+            },
+            {
+              "id": "ord-cus-1-2",
+              "invoiceNumber": "ORD-cus-1002",
+              "orderDate": "2026-01-12T03:00:00.000Z",
+              "channel": "website",
+              "status": "shipped",
+              "paymentStatus": "paid",
+              "buyerName": "Siti Rahmawati",
+              "buyerEmail": "siti@example.com",
+              "total": 4000000,
+              "itemCount": 1,
+              "isGuest": false,
+              "marketplaceName": null,
+              "deliveryDate": null
+            },
+            {
+              "id": "ord-cus-1-3",
+              "invoiceNumber": "ORD-cus-1003",
+              "orderDate": "2026-01-12T03:00:00.000Z",
+              "channel": "website",
+              "status": "processing",
+              "paymentStatus": "paid",
+              "buyerName": "Siti Rahmawati",
+              "buyerEmail": "siti@example.com",
+              "total": 4000000,
+              "itemCount": 1,
+              "isGuest": false,
+              "marketplaceName": null,
+              "deliveryDate": null
+            },
+            {
+              "id": "ord-cus-1-4",
+              "invoiceNumber": "ORD-cus-1004",
+              "orderDate": "2026-01-12T03:00:00.000Z",
+              "channel": "website",
+              "status": "pending",
+              "paymentStatus": "paid",
+              "buyerName": "Siti Rahmawati",
+              "buyerEmail": "siti@example.com",
+              "total": 4000000,
+              "itemCount": 1,
+              "isGuest": false,
+              "marketplaceName": null,
+              "deliveryDate": null
+            },
+            {
+              "id": "ord-cus-1-5",
+              "invoiceNumber": "ORD-cus-1005",
+              "orderDate": "2026-01-12T03:00:00.000Z",
+              "channel": "website",
+              "status": "completed",
+              "paymentStatus": "paid",
+              "buyerName": "Siti Rahmawati",
+              "buyerEmail": "siti@example.com",
+              "total": 4000000,
+              "itemCount": 1,
+              "isGuest": false,
+              "marketplaceName": null,
+              "deliveryDate": null
+            },
+            {
+              "id": "ord-cus-1-6",
+              "invoiceNumber": "ORD-cus-1006",
+              "orderDate": "2026-01-12T03:00:00.000Z",
+              "channel": "website",
+              "status": "shipped",
+              "paymentStatus": "paid",
+              "buyerName": "Siti Rahmawati",
+              "buyerEmail": "siti@example.com",
+              "total": 4000000,
+              "itemCount": 1,
+              "isGuest": false,
+              "marketplaceName": null,
+              "deliveryDate": null
+            },
+            {
+              "id": "ord-cus-1-7",
+              "invoiceNumber": "ORD-cus-1007",
+              "orderDate": "2026-01-12T03:00:00.000Z",
+              "channel": "website",
+              "status": "processing",
+              "paymentStatus": "paid",
+              "buyerName": "Siti Rahmawati",
+              "buyerEmail": "siti@example.com",
+              "total": 4000000,
+              "itemCount": 1,
+              "isGuest": false,
+              "marketplaceName": null,
+              "deliveryDate": null
+            },
+            {
+              "id": "ord-cus-1-8",
+              "invoiceNumber": "ORD-cus-1008",
+              "orderDate": "2026-01-12T03:00:00.000Z",
+              "channel": "website",
+              "status": "pending",
+              "paymentStatus": "paid",
+              "buyerName": "Siti Rahmawati",
+              "buyerEmail": "siti@example.com",
+              "total": 4000000,
+              "itemCount": 1,
+              "isGuest": false,
+              "marketplaceName": null,
+              "deliveryDate": null
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "limit": 10,
+            "total": 8,
+            "totalPages": 1
+          }
+        }
+      }
+    }
+  }
+}
