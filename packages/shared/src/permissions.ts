@@ -28,6 +28,7 @@ export const PERMISSION_REGISTRY = {
   pos: ["create", "read"],
   delivery: ["read"],
   marketplace: ["create", "read", "delete"],
+  page: ["create", "read", "update"],
 } as const;
 
 type Registry = typeof PERMISSION_REGISTRY;

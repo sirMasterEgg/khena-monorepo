@@ -51,6 +51,21 @@ export type StockMovementReason = (typeof STOCK_MOVEMENT_REASONS)[number];
 export const ORDER_CHANNELS = ["online", "order_sales", "pos", "marketplace"] as const;
 export type OrderChannel = (typeof ORDER_CHANNELS)[number];
 
+/** Status publikasi section CMS. */
+export const PAGE_STATUSES = ["draft", "published"] as const;
+export type PageStatus = (typeof PAGE_STATUSES)[number];
+
+/** Kombinasi page + section yang dikenal CMS (sama dengan `PageContentMap`). */
+export const PAGE_SECTIONS = {
+  home: ["mainHero", "bottomHero", "craftmanship", "signatureCollection", "designedForLife"],
+  faq: ["items"],
+  care: ["items"],
+  shipping: ["items"],
+  returns: ["items"],
+  assembly: ["manuals"],
+  contract: ["projects"],
+} as const satisfies Record<string, readonly string[]>;
+
 /** Urutan list order admin. */
 export const ORDER_SORTS = ["newest", "oldest", "total"] as const;
 export type OrderSort = (typeof ORDER_SORTS)[number];

@@ -20,6 +20,7 @@ import { adminVariantController } from "./modules/catalog/admin-variant.controll
 import { publicCategoryController } from "./modules/catalog/public-category.controller";
 import { publicCollectionController } from "./modules/catalog/public-collection.controller";
 import { publicProductController } from "./modules/catalog/public-product.controller";
+import { adminPageController, publicPageController } from "./modules/cms/admin-page.controller";
 import { adminCollectionController } from "./modules/collection/admin-collection.controller";
 import { adminCustomerController } from "./modules/customer/admin-customer.controller";
 import { adminDiscountController } from "./modules/discount/admin-discount.controller";
@@ -77,6 +78,24 @@ function adminSalesModules(container: Container) {
     .use(adminMarketplaceController(container));
 }
 
+/** Endpoint publik storefront (katalog, checkout, order, webhook pembayaran). */
+function storefrontModules(container: Container) {
+  return new Elysia({ name: "storefront-modules" })
+    .use(publicCategoryController(container))
+    .use(publicCollectionController(container))
+    .use(publicProductController(container))
+    .use(checkoutController(container))
+    .use(orderPublicController(container))
+    .use(paymentWebhookController(container));
+}
+
+/** CMS halaman storefront (16). */
+function cmsModules(container: Container) {
+  return new Elysia({ name: "cms-modules" })
+    .use(adminPageController(container))
+    .use(publicPageController(container));
+}
+
 export function createApp(container: Container) {
   const { config, logger } = container;
   return new Elysia({ prefix: "/api" })
@@ -114,13 +133,9 @@ export function createApp(container: Container) {
     .use(adminInventoryModules(container))
     .use(adminCustomerModules(container))
     .use(adminProductImageController(container))
-    .use(publicCategoryController(container))
-    .use(publicCollectionController(container))
-    .use(publicProductController(container))
-    .use(checkoutController(container))
-    .use(orderPublicController(container))
-    .use(paymentWebhookController(container))
-    .use(adminSalesModules(container));
+    .use(storefrontModules(container))
+    .use(adminSalesModules(container))
+    .use(cmsModules(container));
 }
 
 export type App = ReturnType<typeof createApp>;

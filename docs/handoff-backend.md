@@ -219,3 +219,36 @@ Error: 409 `marketplace order already recorded` (nomor sama di marketplace sama)
 404 `sku not found: <daftar>`, 404 `marketplace order not found`, 400 `insufficient stock for <sku>`, `revenue must be divisible by quantity for <sku>`,
 `invalid marketplace`, `order id is too long`, `buyer name is required`, `invalid csv file`, `csv file has no rows`, `too many rows`, `missing csv columns: ...`.
 Hasil import per baris: `{ row (mulai 1), orderId, variantSku, status: "success"|"failed", error? }`.
+
+## 16.1 CMS halaman (migrasi `0017_pages`)
+
+Permission baru: `page: ["create","read","update"]`. Enum baru di `enums.ts`: `PAGE_STATUSES` (`draft|published`), `PAGE_SECTIONS` (peta page -> section yang dikenal).
+DTO baru: `dto/page.ts` (`PageDto`, `PublicPageDto`) dan `dto/page-content.ts` (bentuk `data` per section: `PageContentMap`, `PageName`, `PageSectionName`, `AnyPageContent`).
+
+Kombinasi page/section yang dikenal: `home` (mainHero, bottomHero, craftmanship, signatureCollection, designedForLife), `faq|care|shipping|returns` (items),
+`assembly` (manuals), `contract` (projects).
+
+### Admin (`/api/admin/pages`)
+
+| Method & path | Permission | Respons / catatan |
+|---|---|---|
+| GET `/?page=` | `page.read` | `{ data: PageDto[] }` (tidak dipaginasi, himpunan kecil dan terbatas), termasuk draft |
+| GET `/:id` | `page.read` | `{ data: PageDto }`; 404 `page not found` |
+| POST `/` (multipart) | `page.create` | 201 `PageDto`. Field: `page`, `section`, `status`, `data` (JSON string), dan file apa pun yang dirujuk dari `data` dengan `"@file:<namaField>"` |
+| PATCH `/:id` (multipart) | `page.update` | 200 `PageDto`. Semua field opsional; `data` MENGGANTIKAN seluruh isi (bukan merge); `page`/`section` tidak bisa diubah |
+
+Aturan upload: gambar jpeg/png/webp maks 5 MB; section `assembly/manuals` juga menerima `application/pdf` maks 20 MB. Tipe dideteksi dari isi (bukan `Content-Type` client).
+Object key `pages/<page>/<section>/<id>.<ext>`. Objek lama yang tidak dirujuk lagi TIDAK dihapus dari storage. Di `data` yang dikirim, URL publik storage kita
+(mis. hasil GET sebelumnya) boleh dikirim ulang apa adanya; backend mengembalikannya ke penanda internal `storage:`.
+Catatan klien: Elysia mem-parse field multipart berisi JSON menjadi objek; backend menerima keduanya (string atau objek) untuk `data`.
+
+Error: 400 `unknown page section`, `data is not valid JSON`, `invalid page data: <path>`, `no file uploaded for <field>`, `file not referenced in data: <fields>`,
+`page and section cannot be changed`, `files require data`; 409 `page section already exists`; 413 `file too large`; 415 `unsupported file type`.
+
+### Publik
+
+| Method & path | Respons |
+|---|---|
+| GET `/api/pages?page=&section=` | `{ data: PublicPageDto[] }` hanya `published`, gambar sudah berupa URL publik, tanpa autentikasi |
+
+Seed `--sample` mengisi seluruh 11 section (status `published`, tanpa gambar; teks home dari fallback website lama, list lain kosong).

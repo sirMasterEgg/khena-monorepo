@@ -75,6 +75,13 @@ import { UpdateProductImageUseCase } from "./application/catalog/update-product-
 import { UpdateVariantUseCase } from "./application/catalog/update-variant.use-case";
 import { UploadProductImagesUseCase } from "./application/catalog/upload-product-images.use-case";
 import {
+  CreatePageUseCase,
+  GetPageUseCase,
+  ListPagesUseCase,
+  ListPublicPagesUseCase,
+  UpdatePageUseCase,
+} from "./application/cms/page-use-cases";
+import {
   CollectionStatsUseCase,
   CreateCollectionUseCase,
   DeleteCollectionUseCase,
@@ -304,6 +311,13 @@ export interface Container {
       stats: DeliveryStatsUseCase;
       list: ListDeliveriesUseCase;
       overdue: ListOverdueDeliveriesUseCase;
+    };
+    cms: {
+      createPage: CreatePageUseCase;
+      updatePage: UpdatePageUseCase;
+      listPages: ListPagesUseCase;
+      getPage: GetPageUseCase;
+      listPublicPages: ListPublicPagesUseCase;
     };
     marketplace: {
       template: MarketplaceTemplateUseCase;
@@ -589,6 +603,13 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       stats: new DeliveryStatsUseCase({ orders: repos.orders, clock }),
       list: new ListDeliveriesUseCase({ orders: repos.orders, clock }),
       overdue: new ListOverdueDeliveriesUseCase({ orders: repos.orders, clock }),
+    },
+    cms: {
+      createPage: new CreatePageUseCase({ pages: repos.pages, storage, detector, ids, logger }),
+      updatePage: new UpdatePageUseCase({ pages: repos.pages, storage, detector, ids, logger }),
+      listPages: new ListPagesUseCase({ pages: repos.pages, storage }),
+      getPage: new GetPageUseCase({ pages: repos.pages, storage }),
+      listPublicPages: new ListPublicPagesUseCase({ pages: repos.pages, storage }),
     },
     marketplace: {
       template: new MarketplaceTemplateUseCase({ csv: csv }),

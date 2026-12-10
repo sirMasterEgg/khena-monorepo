@@ -120,6 +120,13 @@
       "when": 1796884471802,
       "tag": "0016_orders_channels",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796885998721,
+      "tag": "0017_pages",
+      "breakpoints": true
     }
   ]
 }

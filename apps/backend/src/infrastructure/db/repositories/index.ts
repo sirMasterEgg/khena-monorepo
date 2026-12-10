@@ -13,6 +13,7 @@ import { DrizzleFolderRepository } from "./drizzle-folder.repository";
 import { DrizzleInvoiceSequenceRepository } from "./drizzle-invoice-sequence.repository";
 import { DrizzleMediaRepository } from "./drizzle-media.repository";
 import { DrizzleOrderRepository } from "./drizzle-order.repository";
+import { DrizzlePageRepository } from "./drizzle-page.repository";
 import { DrizzlePermissionRepository } from "./drizzle-permission.repository";
 import { DrizzleProductRepository } from "./drizzle-product.repository";
 import { DrizzleProductImageRepository } from "./drizzle-product-image.repository";
@@ -54,5 +55,6 @@ export function createRepositories(executor: DbExecutor): Repositories {
     purchaseOrders: new DrizzlePurchaseOrderRepository(executor),
     customers: new DrizzleCustomerRepository(executor),
     discounts: new DrizzleDiscountRepository(executor),
+    pages: new DrizzlePageRepository(executor),
   };
 }

@@ -3,6 +3,7 @@ export * from "./audit-columns";
 export * from "./auth-admin";
 export * from "./auth-user";
 export * from "./catalog";
+export * from "./cms";
 export * from "./customer";
 export * from "./discount";
 export * from "./media";

@@ -75,6 +75,13 @@ import { UpdateProductImageUseCase } from "../../src/application/catalog/update-
 import { UpdateVariantUseCase } from "../../src/application/catalog/update-variant.use-case";
 import { UploadProductImagesUseCase } from "../../src/application/catalog/upload-product-images.use-case";
 import {
+  CreatePageUseCase,
+  GetPageUseCase,
+  ListPagesUseCase,
+  ListPublicPagesUseCase,
+  UpdatePageUseCase,
+} from "../../src/application/cms/page-use-cases";
+import {
   CollectionStatsUseCase,
   CreateCollectionUseCase,
   DeleteCollectionUseCase,
@@ -453,6 +460,13 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         stats: new DeliveryStatsUseCase({ orders: access.orders, clock }),
         list: new ListDeliveriesUseCase({ orders: access.orders, clock }),
         overdue: new ListOverdueDeliveriesUseCase({ orders: access.orders, clock }),
+      },
+      cms: {
+        createPage: new CreatePageUseCase({ pages: access.pages, storage, detector, ids, logger }),
+        updatePage: new UpdatePageUseCase({ pages: access.pages, storage, detector, ids, logger }),
+        listPages: new ListPagesUseCase({ pages: access.pages, storage }),
+        getPage: new GetPageUseCase({ pages: access.pages, storage }),
+        listPublicPages: new ListPublicPagesUseCase({ pages: access.pages, storage }),
       },
       marketplace: {
         template: new MarketplaceTemplateUseCase({ csv: csvCodec }),
