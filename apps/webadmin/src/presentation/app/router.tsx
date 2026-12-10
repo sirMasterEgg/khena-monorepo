@@ -21,6 +21,7 @@ import { ProductEditor } from "../pages/products/ProductEditor";
 import { ProductsList } from "../pages/products/ProductsList";
 import { AdministratorsPage } from "../pages/settings/AdministratorsPage";
 import { RolesPage } from "../pages/settings/RolesPage";
+import { StocksPage } from "../pages/stocks/StocksPage";
 import { GuestOnly, RequireAuth } from "./guards";
 
 /** Bookmark lama `/login` diarahkan ke `/sign-in` (query `next` ikut dibawa). */
@@ -190,6 +191,15 @@ export const router = createBrowserRouter([
             element: (
               <RequirePermission code="collection.update">
                 <CollectionEditor />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/stocks",
+            path: "/stocks",
+            element: (
+              <RequirePermission code="stock.read">
+                <StocksPage />
               </RequirePermission>
             ),
           },

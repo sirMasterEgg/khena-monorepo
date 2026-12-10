@@ -1,0 +1,79 @@
+{
+  "GET /api/admin/stocks/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalSku": 0,
+        "totalInventory": 0,
+        "totalOutOfStock": 0,
+        "totalRunningLow": 0,
+        "totalUpdatesToday": 0,
+        "stockValue": 0
+      }
+    }
+  },
+  "GET /api/admin/stocks/adjustments/activity": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 5,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/admin/stocks/reorder-list": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/admin/stocks/:sku/status": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "var-1",
+        "sku": "SOFA001-GREY",
+        "name": "Oslo Sofa - Grey",
+        "inStock": 12
+      }
+    }
+  },
+  "POST /api/admin/stocks/bulk-adjustments": {
+    "status": 200,
+    "body": {
+      "data": {
+        "total": 3,
+        "successCount": 1,
+        "failedCount": 2,
+        "results": [
+          {
+            "row": 1,
+            "sku": "CHR-001-BLK",
+            "status": "success"
+          },
+          {
+            "row": 2,
+            "sku": "NOPE-404",
+            "status": "failed",
+            "error": "product variant not found"
+          },
+          {
+            "row": 3,
+            "sku": "SOFA001-GREY",
+            "status": "failed",
+            "error": "insufficient stock for SOFA001-GREY"
+          }
+        ]
+      }
+    }
+  }
+}

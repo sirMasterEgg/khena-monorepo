@@ -11,6 +11,7 @@ import { HttpMediaRepository } from "./infrastructure/repositories/http-media.re
 import { HttpOrderRepository } from "./infrastructure/repositories/http-order.repository";
 import { HttpProductRepository } from "./infrastructure/repositories/http-product.repository";
 import { HttpRoomTypeRepository } from "./infrastructure/repositories/http-room-type.repository";
+import { HttpStockRepository } from "./infrastructure/repositories/http-stock.repository";
 import { FileUploadSource } from "./infrastructure/upload/file-upload-source";
 
 export { setUnauthorizedHandler } from "./infrastructure/http/api-client";
@@ -30,4 +31,5 @@ export const container = {
   toUploadSource: (file: File) => new FileUploadSource(file),
   orders: new HttpOrderRepository(),
   access: new HttpAccessRepository(),
+  stocks: new HttpStockRepository(),
 };

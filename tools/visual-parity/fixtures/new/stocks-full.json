@@ -1,0 +1,185 @@
+{
+  "GET /api/admin/stocks/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalSku": 24,
+        "totalInventory": 1280,
+        "totalOutOfStock": 1,
+        "totalRunningLow": 2,
+        "totalUpdatesToday": 7,
+        "stockValue": 640000000
+      }
+    }
+  },
+  "GET /api/admin/stocks/adjustments/activity": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "mv-1",
+          "source": "ADJUSTMENT",
+          "sku": "SOFA001-GREY",
+          "productName": "Oslo Sofa",
+          "quantity": 12,
+          "reasonCode": "adjustment",
+          "reason": "Received shipment",
+          "by": "Admin Khena",
+          "timestamp": "2026-11-23T06:45:00.000Z"
+        },
+        {
+          "id": "mv-2",
+          "source": "SYSTEM",
+          "sku": "CHR002-OAK",
+          "productName": "Nordic Chair",
+          "quantity": -2,
+          "reasonCode": "order",
+          "reason": null,
+          "by": "system",
+          "timestamp": "2026-11-22T05:15:00.000Z"
+        },
+        {
+          "id": "mv-3",
+          "source": "ADJUSTMENT",
+          "sku": "TBL003-WAL",
+          "productName": "Walnut Table",
+          "quantity": -1,
+          "reasonCode": "adjustment",
+          "reason": "Damaged item",
+          "by": "Admin Khena",
+          "timestamp": "2026-11-21T04:30:00.000Z"
+        },
+        {
+          "id": "mv-4",
+          "source": "SYSTEM",
+          "sku": "SOFA001-GREY",
+          "productName": "Oslo Sofa",
+          "quantity": 20,
+          "reasonCode": "purchase_order",
+          "reason": null,
+          "by": "system",
+          "timestamp": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "mv-5",
+          "source": "ADJUSTMENT",
+          "sku": "CHR002-OAK",
+          "productName": "Nordic Chair",
+          "quantity": 5,
+          "reasonCode": "adjustment",
+          "reason": "Stock correction",
+          "by": "Admin Khena",
+          "timestamp": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "mv-6",
+          "source": "SYSTEM",
+          "sku": "TBL003-WAL",
+          "productName": "Walnut Table",
+          "quantity": -3,
+          "reasonCode": "pos",
+          "reason": null,
+          "by": "system",
+          "timestamp": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "mv-7",
+          "source": "ADJUSTMENT",
+          "sku": "SOFA001-GREY",
+          "productName": "Oslo Sofa",
+          "quantity": 4,
+          "reasonCode": "adjustment",
+          "reason": "Recount",
+          "by": "Admin Khena",
+          "timestamp": "2026-11-20T03:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 5,
+        "total": 7,
+        "totalPages": 2
+      }
+    }
+  },
+  "GET /api/admin/stocks/reorder-list": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "var-1",
+          "name": "Oslo Sofa",
+          "sku": "SOFA001-GREY",
+          "inStock": 0,
+          "reorderAt": 5,
+          "status": "OUT_OF_STOCK",
+          "imageUrl": "http://localhost:9000/assets/sofa-1.png"
+        },
+        {
+          "id": "var-2",
+          "name": "Nordic Chair",
+          "sku": "CHR002-OAK",
+          "inStock": 3,
+          "reorderAt": 10,
+          "status": "RUNNING_LOW",
+          "imageUrl": "http://localhost:9000/assets/sofa-1.png"
+        },
+        {
+          "id": "var-3",
+          "name": "Walnut Table",
+          "sku": "TBL003-WAL",
+          "inStock": 2,
+          "reorderAt": 4,
+          "status": "RUNNING_LOW",
+          "imageUrl": "http://localhost:9000/assets/sofa-1.png"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/admin/stocks/:sku/status": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "var-1",
+        "sku": "SOFA001-GREY",
+        "name": "Oslo Sofa - Grey",
+        "inStock": 12
+      }
+    }
+  },
+  "POST /api/admin/stocks/bulk-adjustments": {
+    "status": 200,
+    "body": {
+      "data": {
+        "total": 3,
+        "successCount": 1,
+        "failedCount": 2,
+        "results": [
+          {
+            "row": 1,
+            "sku": "CHR-001-BLK",
+            "status": "success"
+          },
+          {
+            "row": 2,
+            "sku": "NOPE-404",
+            "status": "failed",
+            "error": "product variant not found"
+          },
+          {
+            "row": 3,
+            "sku": "SOFA001-GREY",
+            "status": "failed",
+            "error": "insufficient stock for SOFA001-GREY"
+          }
+        ]
+      }
+    }
+  }
+}

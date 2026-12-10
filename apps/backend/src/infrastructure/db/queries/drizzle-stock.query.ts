@@ -115,7 +115,7 @@ export class DrizzleStockQuery implements StockQuery {
         note: row.note,
         quantity: row.quantity,
         createdBy: row.created_by,
-        createdAt: row.created_at,
+        createdAt: new Date(row.created_at),
         sku: row.sku,
         productName: row.product_name,
       })),
