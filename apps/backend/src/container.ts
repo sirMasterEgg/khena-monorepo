@@ -17,9 +17,13 @@ import { UserAccountPolicy } from "./application/account/user-account.policy";
 import {
   ApplyToJobUseCase,
   CreateJobUseCase,
+  CreateNamedRefUseCase,
+  DEPARTMENT_KIND,
   DeleteApplicantUseCase,
   DeleteJobUseCase,
+  DeleteNamedRefUseCase,
   DownloadApplicantCvUseCase,
+  EMPLOYMENT_TYPE_KIND,
   GetJobUseCase,
   GetPublicJobUseCase,
   JobSummaryUseCase,
@@ -29,6 +33,7 @@ import {
   ListJobsUseCase,
   ListPublicJobsUseCase,
   UpdateJobUseCase,
+  UpdateNamedRefUseCase,
 } from "./application/career/career-use-cases";
 import { AdjustStockUseCase } from "./application/catalog/adjust-stock.use-case";
 import { CategoryStatsUseCase } from "./application/catalog/category-stats.use-case";
@@ -352,6 +357,12 @@ export interface Container {
     career: {
       listDepartments: ListDepartmentsUseCase;
       listEmploymentTypes: ListEmploymentTypesUseCase;
+      createDepartment: CreateNamedRefUseCase;
+      updateDepartment: UpdateNamedRefUseCase;
+      deleteDepartment: DeleteNamedRefUseCase;
+      createEmploymentType: CreateNamedRefUseCase;
+      updateEmploymentType: UpdateNamedRefUseCase;
+      deleteEmploymentType: DeleteNamedRefUseCase;
       createJob: CreateJobUseCase;
       updateJob: UpdateJobUseCase;
       listJobs: ListJobsUseCase;
@@ -697,6 +708,30 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       listEmploymentTypes: new ListEmploymentTypesUseCase({
         employmentTypes: repos.employmentTypes,
       }),
+      createDepartment: new CreateNamedRefUseCase(
+        { refs: repos.departments, ids },
+        DEPARTMENT_KIND,
+      ),
+      updateDepartment: new UpdateNamedRefUseCase(
+        { refs: repos.departments, ids },
+        DEPARTMENT_KIND,
+      ),
+      deleteDepartment: new DeleteNamedRefUseCase(
+        { refs: repos.departments, ids },
+        DEPARTMENT_KIND,
+      ),
+      createEmploymentType: new CreateNamedRefUseCase(
+        { refs: repos.employmentTypes, ids },
+        EMPLOYMENT_TYPE_KIND,
+      ),
+      updateEmploymentType: new UpdateNamedRefUseCase(
+        { refs: repos.employmentTypes, ids },
+        EMPLOYMENT_TYPE_KIND,
+      ),
+      deleteEmploymentType: new DeleteNamedRefUseCase(
+        { refs: repos.employmentTypes, ids },
+        EMPLOYMENT_TYPE_KIND,
+      ),
       createJob: new CreateJobUseCase(jobDeps),
       updateJob: new UpdateJobUseCase(jobDeps),
       listJobs: new ListJobsUseCase({ jobs: repos.jobs }),

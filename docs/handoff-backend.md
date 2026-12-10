@@ -274,6 +274,11 @@ Semua POST publik dibatasi 120 permintaan/menit per IP (429), sama dengan `/api/
 | Method & path | Permission | Respons / catatan |
 |---|---|---|
 | GET `/api/admin/departments`, `/api/admin/employment-types` | `department.read` / `employment_type.read` | `{ data: NamedRefDto[] }` urut nama, tanpa paginasi |
+| POST `/api/admin/departments`, `/api/admin/employment-types` | `department.create` / `employment_type.create` | 201 `{ data: NamedRefDto }`. Body `CreateNamedRefRequest` `{ name }` (1-120 karakter, dipangkas). 409 `department name already exists` / `employment type name already exists` (tanpa beda huruf) |
+| PATCH `/api/admin/departments/:id`, `/api/admin/employment-types/:id` | `department.update` / `employment_type.update` | `{ data: NamedRefDto }`; body `UpdateNamedRefRequest`; 404 `department not found` / `employment type not found`; 409 nama duplikat milik baris lain |
+| DELETE `/api/admin/departments/:id`, `/api/admin/employment-types/:id` | `department.delete` / `employment_type.delete` | soft delete, `{ data: { id } }`; 409 `department is in use` / `employment type is in use` selama masih ada lowongan aktif yang memakai |
+
+Tambahan 16.2 (keputusan owner, menggantikan "tanpa seed"): permission baru `department.create|update|delete` dan `employment_type.create|update|delete` (permission `.read` sudah ada). Tanpa migration; seed tidak diperlukan, daftar diisi admin lewat endpoint di atas.
 | POST `/api/admin/jobs` | `job.create` | 201 `JobDto`. Body `CreateJobRequest` (`jobTitle, departmentId, employmentTypeId, location, status, roleDescription, requirements, benefits?`); slug otomatis dari judul (`-2`, `-3` bila bentrok) |
 | GET `/api/admin/jobs?page=&limit=&search=` | `job.read` | list `JobDto` (search: judul, lokasi, nama department) |
 | GET `/api/admin/jobs/summary` | `job.read` | `{ data: { total, open, closed } }` |

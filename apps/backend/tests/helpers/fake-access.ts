@@ -71,6 +71,9 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
   const departments = new InMemoryNamedRefRepository();
   const employmentTypes = new InMemoryNamedRefRepository();
   const jobs = new InMemoryJobRepository(departments, employmentTypes);
+  departments.usage = (id) => jobs.rows.filter((r) => !r.deleted && r.department.id === id).length;
+  employmentTypes.usage = (id) =>
+    jobs.rows.filter((r) => !r.deleted && r.employmentType.id === id).length;
   const attachments = new InMemoryAttachmentRepository();
   const applicants = new InMemoryApplicantRepository(jobs, attachments);
   const inquiries = new InMemoryInquiryRepository(attachments);

@@ -17,9 +17,13 @@ import { UpdateRoleUseCase } from "../../src/application/access/update-role.use-
 import {
   ApplyToJobUseCase,
   CreateJobUseCase,
+  CreateNamedRefUseCase,
+  DEPARTMENT_KIND,
   DeleteApplicantUseCase,
   DeleteJobUseCase,
+  DeleteNamedRefUseCase,
   DownloadApplicantCvUseCase,
+  EMPLOYMENT_TYPE_KIND,
   GetJobUseCase,
   GetPublicJobUseCase,
   JobSummaryUseCase,
@@ -29,6 +33,7 @@ import {
   ListJobsUseCase,
   ListPublicJobsUseCase,
   UpdateJobUseCase,
+  UpdateNamedRefUseCase,
 } from "../../src/application/career/career-use-cases";
 import { AdjustStockUseCase } from "../../src/application/catalog/adjust-stock.use-case";
 import { CategoryStatsUseCase } from "../../src/application/catalog/category-stats.use-case";
@@ -517,6 +522,30 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         listEmploymentTypes: new ListEmploymentTypesUseCase({
           employmentTypes: access.employmentTypes,
         }),
+        createDepartment: new CreateNamedRefUseCase(
+          { refs: access.departments, ids },
+          DEPARTMENT_KIND,
+        ),
+        updateDepartment: new UpdateNamedRefUseCase(
+          { refs: access.departments, ids },
+          DEPARTMENT_KIND,
+        ),
+        deleteDepartment: new DeleteNamedRefUseCase(
+          { refs: access.departments, ids },
+          DEPARTMENT_KIND,
+        ),
+        createEmploymentType: new CreateNamedRefUseCase(
+          { refs: access.employmentTypes, ids },
+          EMPLOYMENT_TYPE_KIND,
+        ),
+        updateEmploymentType: new UpdateNamedRefUseCase(
+          { refs: access.employmentTypes, ids },
+          EMPLOYMENT_TYPE_KIND,
+        ),
+        deleteEmploymentType: new DeleteNamedRefUseCase(
+          { refs: access.employmentTypes, ids },
+          EMPLOYMENT_TYPE_KIND,
+        ),
         createJob: new CreateJobUseCase(jobDeps),
         updateJob: new UpdateJobUseCase(jobDeps),
         listJobs: new ListJobsUseCase({ jobs: access.jobs }),
