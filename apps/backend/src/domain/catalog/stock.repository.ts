@@ -11,6 +11,11 @@ export interface NewStockMovement {
   reason: StockMovementReason;
   referenceId: string | null;
   note: string | null;
+  /**
+   * Harga modal per unit. Kosong (undefined) = repository mengisi `capital_price` varian saat itu
+   * (aturan 13 §1.1); PO yang diterima mengisi `unit_cost` item PO.
+   */
+  unitCost?: number | null;
 }
 
 /**

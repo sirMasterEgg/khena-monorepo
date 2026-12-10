@@ -57,6 +57,17 @@ import {
   ListRoomTypesUseCase,
   UpdateRoomTypeUseCase,
 } from "./application/catalog/room-type-use-cases";
+import {
+  GetStockSkuStatusUseCase,
+  ListStockActivityUseCase,
+  ListStockReorderUseCase,
+  StockStatsUseCase,
+} from "./application/catalog/stock-report-use-cases";
+import {
+  AdjustStockBySkuUseCase,
+  BulkAdjustExampleUseCase,
+  BulkAdjustStockUseCase,
+} from "./application/catalog/stock-sku-use-cases";
 import { UpdateCategoryUseCase } from "./application/catalog/update-category.use-case";
 import { UpdateColorUseCase } from "./application/catalog/update-color.use-case";
 import { UpdateProductUseCase } from "./application/catalog/update-product.use-case";
@@ -124,6 +135,7 @@ import { createDb } from "./infrastructure/db/client";
 import { DrizzleHealth } from "./infrastructure/db/drizzle-health";
 import { DrizzleUnitOfWork } from "./infrastructure/db/drizzle-unit-of-work";
 import { DrizzlePublicCatalogQuery } from "./infrastructure/db/queries/drizzle-public-catalog.query";
+import { DrizzleStockQuery } from "./infrastructure/db/queries/drizzle-stock.query";
 import { createRepositories } from "./infrastructure/db/repositories";
 import { createPinoLogger } from "./infrastructure/logging/pino-logger";
 import { FakePaymentGateway } from "./infrastructure/payment/fake-payment-gateway";
@@ -201,6 +213,15 @@ export interface Container {
       getPublicProductById: GetPublicProductByIdUseCase;
       listRelatedPublicProducts: ListRelatedPublicProductsUseCase;
       listPublicCollections: ListPublicCollectionsUseCase;
+    };
+    stock: {
+      adjustBySku: AdjustStockBySkuUseCase;
+      bulkAdjust: BulkAdjustStockUseCase;
+      bulkExample: BulkAdjustExampleUseCase;
+      activity: ListStockActivityUseCase;
+      stats: StockStatsUseCase;
+      reorderList: ListStockReorderUseCase;
+      skuStatus: GetStockSkuStatusUseCase;
     };
     order: {
       calculateShipping: CalculateShippingUseCase;
@@ -284,6 +305,8 @@ export async function createContainer(config: AppConfig): Promise<Container> {
           finishRedirectUrl: config.payment.finishRedirectUrl,
         });
   const publicCatalog = new DrizzlePublicCatalogQuery(db);
+  const stockQuery = new DrizzleStockQuery(db);
+  const csv = new NodeCsvCodec();
   const catalogDeps = {
     products: repos.products,
     variants: repos.variants,
@@ -406,6 +429,15 @@ export async function createContainer(config: AppConfig): Promise<Container> {
         storage,
       }),
       listPublicCollections: new ListPublicCollectionsUseCase({ catalog: publicCatalog, storage }),
+    },
+    stock: {
+      adjustBySku: new AdjustStockBySkuUseCase({ ids, uow }),
+      bulkAdjust: new BulkAdjustStockUseCase({ ids, uow, csv }),
+      bulkExample: new BulkAdjustExampleUseCase({ csv }),
+      activity: new ListStockActivityUseCase({ stockQuery }),
+      stats: new StockStatsUseCase({ stockQuery }),
+      reorderList: new ListStockReorderUseCase({ stockQuery, storage }),
+      skuStatus: new GetStockSkuStatusUseCase({ stockQuery }),
     },
     order: {
       calculateShipping: new CalculateShippingUseCase({ variants: repos.variants, shipping }),

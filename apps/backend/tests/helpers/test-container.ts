@@ -57,6 +57,17 @@ import {
   ListRoomTypesUseCase,
   UpdateRoomTypeUseCase,
 } from "../../src/application/catalog/room-type-use-cases";
+import {
+  GetStockSkuStatusUseCase,
+  ListStockActivityUseCase,
+  ListStockReorderUseCase,
+  StockStatsUseCase,
+} from "../../src/application/catalog/stock-report-use-cases";
+import {
+  AdjustStockBySkuUseCase,
+  BulkAdjustExampleUseCase,
+  BulkAdjustStockUseCase,
+} from "../../src/application/catalog/stock-sku-use-cases";
 import { UpdateCategoryUseCase } from "../../src/application/catalog/update-category.use-case";
 import { UpdateColorUseCase } from "../../src/application/catalog/update-color.use-case";
 import { UpdateProductUseCase } from "../../src/application/catalog/update-product.use-case";
@@ -116,6 +127,7 @@ import { FakeSessionReader } from "../fakes/fake-session-reader";
 import { InMemoryFileStorage } from "../fakes/in-memory-file-storage";
 import { InMemoryLogger } from "../fakes/in-memory-logger";
 import { InMemoryPublicCatalogQuery } from "../fakes/in-memory-public-catalog.query";
+import { InMemoryStockQuery } from "../fakes/in-memory-stock.query";
 import { createFakeAccess } from "./fake-access";
 
 /** Id berbentuk UUID (controller memvalidasi format uuid pada :id), tapi tetap unik per pemanggilan. */
@@ -193,6 +205,8 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
     finishRedirectUrl: "http://localhost:3100/checkout/selesai",
   });
   const publicCatalog = new InMemoryPublicCatalogQuery(access.catalogStore, access.mediaStore);
+  const stockQuery = new InMemoryStockQuery(access.catalogStore);
+  const csvCodec = new NodeCsvCodec();
   const catalogDeps = {
     products: access.products,
     variants: access.variants,
@@ -342,6 +356,15 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
           catalog: publicCatalog,
           storage,
         }),
+      },
+      stock: {
+        adjustBySku: new AdjustStockBySkuUseCase({ ids, uow }),
+        bulkAdjust: new BulkAdjustStockUseCase({ ids, uow, csv: csvCodec }),
+        bulkExample: new BulkAdjustExampleUseCase({ csv: csvCodec }),
+        activity: new ListStockActivityUseCase({ stockQuery }),
+        stats: new StockStatsUseCase({ stockQuery }),
+        reorderList: new ListStockReorderUseCase({ stockQuery, storage }),
+        skuStatus: new GetStockSkuStatusUseCase({ stockQuery }),
       },
       order: {
         calculateShipping: new CalculateShippingUseCase({ variants: access.variants, shipping }),

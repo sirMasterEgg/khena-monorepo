@@ -38,5 +38,11 @@ export const STOCK_MOVEMENT_REASONS = [
   "adjustment", // penyesuaian manual admin
   "order", // dipotong saat checkout
   "order_cancel", // dikembalikan saat order dibatalkan / pembayaran gagal
+  "purchase_order", // stok masuk saat purchase order diterima (13)
+  "pos", // dipotong oleh transaksi POS (15)
+  "order_sales", // dipotong oleh order sales (15)
+  "marketplace", // dipotong oleh order marketplace (15)
+  "marketplace_cancel", // dikembalikan saat order marketplace dihapus (15)
+  "order_sales_cancel", // dikembalikan saat order sales dibatalkan (15)
 ] as const;
 export type StockMovementReason = (typeof STOCK_MOVEMENT_REASONS)[number];
