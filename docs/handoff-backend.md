@@ -330,3 +330,16 @@ Kontrak (sama dengan backpanel lama):
 - `topProducts[]`: `detailProductId` (ID varian), `sku, productName, colorName, quantitySold, revenue, imageUrl`.
 - `pendingTasks`: `orderAwaitingFulfillment` (pending+processing), `outOfStockProducts`, `lowStockProducts`, `unreadMessages`, `draftProducts`. Tidak mengikuti filter tanggal.
 - Bucket pending: `orderAwaitingAction[]` `{id, invoiceNumber, orderDate, customerName, total, status}` (`pending` = perlu diproses, `processing` = perlu dikirim; tanpa `createdVia`); stok `{detailProductId, sku, productName, quantity, minStockAlert (number|null), imageUrl}`; `unreadMessages[]` `{id, name, email, subject, createdAt}`; `draftProducts[]` `{id, name, baseSku, updatedAt}`.
+
+
+## 15.x Perubahan pesan error transisi status order (keputusan owner)
+
+Pesan error `PATCH /admin/orders/:id/status` (domain `assertCanTransition`) diganti mengikuti instruksi 15. Semua tetap 400 `BAD_REQUEST`. Pemetaan error webadmin (`error-message.ts`) perlu diperbarui:
+
+| Pesan lama | Pesan baru |
+|---|---|
+| `cannot change status from <A> to <B>` | `invalid status transition` |
+| `unpaid order can only be cancelled` | `online order has not been paid` |
+| `tracking number is required` | `tracking number is required to ship order` |
+
+Tidak berubah: `order already in status <status>`. Kondisi tidak berubah (order yang belum `paid` hanya boleh ke `cancelled`).

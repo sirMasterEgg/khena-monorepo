@@ -38,19 +38,19 @@ describe("assertCanTransition", () => {
       }
     })();
     expect(error).toBeInstanceOf(BusinessRuleError);
-    expect((error as Error).message).toBe("cannot change status from pending to completed");
+    expect((error as Error).message).toBe("invalid status transition");
     expect(() =>
       assertCanTransition({ status: "completed", paymentStatus: "paid" }, "cancelled", {}),
-    ).toThrow("cannot change status from completed to cancelled");
+    ).toThrow("invalid status transition");
     expect(() =>
       assertCanTransition({ status: "cancelled", paymentStatus: "failed" }, "pending", {}),
-    ).toThrow("cannot change status");
+    ).toThrow("invalid status transition");
   });
 
   it("order belum paid hanya boleh dibatalkan", () => {
     expect(() =>
       assertCanTransition({ status: "pending", paymentStatus: "unpaid" }, "processing", {}),
-    ).toThrow("unpaid order can only be cancelled");
+    ).toThrow("online order has not been paid");
     expect(() =>
       assertCanTransition({ status: "pending", paymentStatus: "unpaid" }, "cancelled", {}),
     ).not.toThrow();
@@ -60,7 +60,7 @@ describe("assertCanTransition", () => {
     const processing = { status: "processing", paymentStatus: "paid" } as const;
     for (const trackingNumber of [undefined, null, "", "   "]) {
       expect(() => assertCanTransition(processing, "shipped", { trackingNumber })).toThrow(
-        "tracking number is required",
+        "tracking number is required to ship order",
       );
     }
   });
