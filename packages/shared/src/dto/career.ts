@@ -1,11 +1,17 @@
 import type { JobStatus } from "../enums";
 import type { AuditDto } from "./access";
 
-/** Department / employment type (daftar tetap, hanya dibaca). */
+/** Department / employment type (dikelola admin lewat CRUD sederhana). */
 export interface NamedRefDto {
   id: string;
   name: string;
 }
+
+/** Body POST dan PATCH department / employment type; nama unik tanpa membedakan huruf besar/kecil. */
+export interface CreateNamedRefRequest {
+  name: string;
+}
+export type UpdateNamedRefRequest = CreateNamedRefRequest;
 
 export interface JobDto extends AuditDto {
   id: string;

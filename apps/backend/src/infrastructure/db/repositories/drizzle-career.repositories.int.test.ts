@@ -258,3 +258,45 @@ describe("pesan, lead, dan newsletter (integrasi)", () => {
     ).toBe(true);
   });
 });
+
+describe("CRUD department dan employment type (integrasi)", () => {
+  it("create, findByName tanpa beda huruf, update, dan audit", async () => {
+    const name = `Gudang ${unique()}`;
+    const created = await repos.departments.create({ id: crypto.randomUUID(), name }, actor);
+    expect((await repos.departments.findByName(name.toUpperCase()))?.id).toBe(created.id);
+    const renamed = await repos.departments.update(created.id, `${name} 2`, actor);
+    expect(renamed.name).toBe(`${name} 2`);
+    expect(await repos.departments.findByName(name)).toBeNull();
+    await expect(repos.departments.update(crypto.randomUUID(), "X", actor)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  });
+
+  it("countActiveJobs menghitung lowongan aktif; soft delete menyembunyikan dan membebaskan nama", async () => {
+    const refs = await seedRefs();
+    expect(await repos.departments.countActiveJobs(refs.dept.id)).toBe(0);
+    const job = await createJob(refs);
+    expect(await repos.departments.countActiveJobs(refs.dept.id)).toBe(1);
+    expect(await repos.employmentTypes.countActiveJobs(refs.type.id)).toBe(1);
+    await repos.jobs.softDelete(job.id, actor);
+    expect(await repos.departments.countActiveJobs(refs.dept.id)).toBe(0);
+
+    await repos.departments.softDelete(refs.dept.id, actor);
+    expect(await repos.departments.findById(refs.dept.id)).toBeNull();
+    expect(await repos.departments.findByName(refs.dept.name)).toBeNull();
+    // Nama yang sudah dihapus boleh dipakai lagi (unique index parsial).
+    const again = await repos.departments.create(
+      { id: crypto.randomUUID(), name: refs.dept.name },
+      actor,
+    );
+    expect(again.name).toBe(refs.dept.name);
+  });
+
+  it("employment type: nama ganda aktif ditolak oleh unique index", async () => {
+    const name = `Magang ${unique()}`;
+    await repos.employmentTypes.create({ id: crypto.randomUUID(), name }, actor);
+    await expect(
+      repos.employmentTypes.create({ id: crypto.randomUUID(), name: name.toUpperCase() }, actor),
+    ).rejects.toThrow();
+  });
+});

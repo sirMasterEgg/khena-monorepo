@@ -350,7 +350,7 @@ describe("admin order", () => {
     ).toBe(403);
     const unpaid = await patch(s.write, { status: "processing" });
     expect(unpaid.res.status).toBe(400);
-    expect(unpaid.body.error.message).toBe("unpaid order can only be cancelled");
+    expect(unpaid.body.error.message).toBe("online order has not been paid");
     const cancelled = await patch(s.write, { status: "cancelled", adminNote: "batal" });
     expect(cancelled.body.data).toMatchObject({
       status: "cancelled",

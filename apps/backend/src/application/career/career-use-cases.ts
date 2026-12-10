@@ -7,10 +7,11 @@ import type {
   EmploymentTypeRepository,
   JobPatch,
   JobRepository,
+  NamedRefRepository,
 } from "../../domain/career/career.repository";
 import { isOpenForApplications, type Job, type NamedRef } from "../../domain/career/job";
 import { normalizeEmail } from "../../domain/inquiry/inquiry";
-import { BusinessRuleError, NotFoundError } from "../../domain/shared/errors";
+import { BusinessRuleError, ConflictError, NotFoundError } from "../../domain/shared/errors";
 import type { PageQuery, Paginated } from "../../domain/shared/pagination";
 import { uniqueSlug } from "../../domain/shared/slug";
 import type { StoredObject } from "../ports/file-storage.port";
@@ -43,6 +44,94 @@ export class ListEmploymentTypesUseCase implements UseCase<undefined, NamedRef[]
     return this.deps.employmentTypes.list();
   }
 }
+
+const MAX_REF_NAME = 120;
+
+/** Nama referensi: dipangkas, tidak kosong, maksimal 120 karakter. */
+function cleanRefName(raw: string): string {
+  const name = raw.trim();
+  if (name.length === 0) throw new BusinessRuleError("name is required");
+  if (name.length > MAX_REF_NAME) throw new BusinessRuleError("name is too long");
+  return name;
+}
+
+interface RefDeps {
+  refs: NamedRefRepository;
+  ids: IdGenerator;
+}
+
+/** `label` dipakai untuk pesan error (`<label> not found`), `action` untuk nama use case. */
+interface RefKind {
+  label: string;
+  action: string;
+}
+
+async function assertRefNameFree(
+  kind: RefKind,
+  refs: NamedRefRepository,
+  name: string,
+  exceptId?: string,
+) {
+  const owner = await refs.findByName(name);
+  if (owner && owner.id !== exceptId) throw new ConflictError(`${kind.label} name already exists`);
+}
+
+export class CreateNamedRefUseCase implements UseCase<{ name: string }, NamedRef> {
+  readonly name: string;
+  constructor(
+    private readonly deps: RefDeps,
+    private readonly kind: RefKind,
+  ) {
+    this.name = `career.${kind.action}.create`;
+  }
+  async execute(input: { name: string }, ctx: ActionContext): Promise<NamedRef> {
+    const name = cleanRefName(input.name);
+    await assertRefNameFree(this.kind, this.deps.refs, name);
+    return this.deps.refs.create({ id: this.deps.ids.next(), name }, ctx.actor);
+  }
+}
+
+export class UpdateNamedRefUseCase implements UseCase<{ id: string; name: string }, NamedRef> {
+  readonly name: string;
+  constructor(
+    private readonly deps: RefDeps,
+    private readonly kind: RefKind,
+  ) {
+    this.name = `career.${kind.action}.update`;
+  }
+  async execute(input: { id: string; name: string }, ctx: ActionContext): Promise<NamedRef> {
+    const existing = await this.deps.refs.findById(input.id);
+    if (!existing) throw new NotFoundError(`${this.kind.label} not found`);
+    const name = cleanRefName(input.name);
+    await assertRefNameFree(this.kind, this.deps.refs, name, existing.id);
+    return this.deps.refs.update(existing.id, name, ctx.actor);
+  }
+}
+
+export class DeleteNamedRefUseCase implements UseCase<{ id: string }, { id: string }> {
+  readonly name: string;
+  constructor(
+    private readonly deps: RefDeps,
+    private readonly kind: RefKind,
+  ) {
+    this.name = `career.${kind.action}.delete`;
+  }
+  async execute(input: { id: string }, ctx: ActionContext): Promise<{ id: string }> {
+    const existing = await this.deps.refs.findById(input.id);
+    if (!existing) throw new NotFoundError(`${this.kind.label} not found`);
+    if ((await this.deps.refs.countActiveJobs(existing.id)) > 0) {
+      throw new ConflictError(`${this.kind.label} is in use`);
+    }
+    await this.deps.refs.softDelete(existing.id, ctx.actor);
+    return { id: existing.id };
+  }
+}
+
+export const DEPARTMENT_KIND: RefKind = { label: "department", action: "department" };
+export const EMPLOYMENT_TYPE_KIND: RefKind = {
+  label: "employment type",
+  action: "employment_type",
+};
 
 // ---------------------------------------------------------------------------------------------
 // Lowongan (admin)

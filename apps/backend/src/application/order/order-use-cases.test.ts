@@ -289,7 +289,7 @@ describe("use case admin order", () => {
     const error = await s.updateStatus
       .execute({ id: order.id, status: "processing" }, adminCtx())
       .catch((e: unknown) => e);
-    expect((error as Error).message).toBe("unpaid order can only be cancelled");
+    expect((error as Error).message).toBe("online order has not been paid");
 
     await s.notify.execute(
       s.notification(result.invoiceNumber, result.total, "settlement"),
@@ -306,7 +306,7 @@ describe("use case admin order", () => {
     expect(order).toMatchObject({ adminNote: "Dikemas", updatedBy: "admin:a-1" });
     await expect(
       s.updateStatus.execute({ id: order.id, status: "shipped" }, adminCtx()),
-    ).rejects.toThrow("tracking number is required");
+    ).rejects.toThrow("tracking number is required to ship order");
     const shipped = await s.updateStatus.execute(
       { id: order.id, status: "shipped", trackingNumber: " JNE12345 " },
       adminCtx(),
@@ -317,7 +317,7 @@ describe("use case admin order", () => {
     ).toBe("completed");
     await expect(
       s.updateStatus.execute({ id: order.id, status: "cancelled" }, adminCtx()),
-    ).rejects.toThrow("cannot change status from completed to cancelled");
+    ).rejects.toThrow("invalid status transition");
     expect(s.orders.locked.length).toBeGreaterThan(0);
   });
 

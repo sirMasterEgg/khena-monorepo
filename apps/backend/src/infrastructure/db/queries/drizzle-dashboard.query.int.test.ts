@@ -106,21 +106,13 @@ async function seedOrder(variant: { id: string; sku: string }, seed: OrderSeed) 
 }
 
 describe("DrizzleDashboardQuery (PostgreSQL)", () => {
-  it("pendapatan hanya order non-cancelled yang sudah dibayar dalam rentang", async () => {
+  it("pendapatan hanya order completed dalam rentang (apa pun status bayarnya)", async () => {
     const variant = await variantFixture();
     await seedOrder(variant, { at: `${YEAR}-03-10T03:00:00.000Z`, total: 200_000 });
     await seedOrder(variant, { at: `${YEAR}-03-10T04:00:00.000Z`, total: 50_000 });
-    await seedOrder(variant, {
-      at: `${YEAR}-03-10T05:00:00.000Z`,
-      total: 999_000,
-      status: "cancelled",
-    });
-    await seedOrder(variant, {
-      at: `${YEAR}-03-10T06:00:00.000Z`,
-      total: 888_000,
-      status: "pending",
-      paymentStatus: "unpaid",
-    });
+    for (const status of ["cancelled", "pending", "processing", "shipped"] as const) {
+      await seedOrder(variant, { at: `${YEAR}-03-10T05:00:00.000Z`, total: 999_000, status });
+    }
     // Di luar rentang (hari berikutnya menurut Jakarta).
     await seedOrder(variant, { at: `${YEAR}-03-12T03:00:00.000Z`, total: 777_000 });
 
@@ -179,7 +171,7 @@ describe("DrizzleDashboardQuery (PostgreSQL)", () => {
     expect(rows.map((r) => r.id)).toEqual([newer, older]);
   });
 
-  it("produk terlaris dijumlah per varian, dari order non-cancelled yang dibayar", async () => {
+  it("produk terlaris dijumlah per varian, dari order completed", async () => {
     const a = await variantFixture();
     const b = await variantFixture();
     await seedOrder(a, { at: `${YEAR}-07-10T03:00:00.000Z`, total: 300_000, quantity: 3 });

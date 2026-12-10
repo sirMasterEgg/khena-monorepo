@@ -19,14 +19,16 @@ export interface DashboardRecentOrderDto {
   id: string;
   invoiceNumber: string;
   orderDate: string;
-  customerName: string;
+  customerName: string | null;
   total: number;
   status: OrderStatus;
-  channel: OrderChannel;
+  /** Nama field mengikuti kontrak lama (`createdVia`); nilainya sama dengan `channel` order. */
+  createdVia: OrderChannel;
 }
 
 export interface DashboardTopProductDto {
-  variantId: string;
+  /** ID varian (bukan produk induk), nama field mengikuti kontrak lama. */
+  detailProductId: string;
   sku: string;
   productName: string;
   colorName: string | null;
@@ -37,19 +39,18 @@ export interface DashboardTopProductDto {
 }
 
 export interface DashboardStockItemDto {
-  variantId: string;
+  detailProductId: string;
   sku: string;
   productName: string;
   quantity: number;
-  minStockAlert: number;
+  minStockAlert: number | null;
   imageUrl: string | null;
 }
 
 /** Hitungan kondisi terkini; TIDAK mengikuti filter tanggal. */
 export interface DashboardPendingCountsDto {
-  /** Order `pending` + `processing` (perlu diproses atau dikirim). */
-  ordersAwaitingAction: number;
-  overdueDeliveries: number;
+  /** Order `pending` + `processing`. */
+  orderAwaitingFulfillment: number;
   outOfStockProducts: number;
   lowStockProducts: number;
   unreadMessages: number;
@@ -58,7 +59,7 @@ export interface DashboardPendingCountsDto {
 
 export interface DashboardDto {
   period: DashboardPeriodDto;
-  /** Order non-cancelled yang sudah dibayar pada periode. */
+  /** Hanya order berstatus `completed` pada periode. */
   totalRevenue: number;
   totalOrders: number;
   totalNewCustomers: number;
@@ -67,8 +68,6 @@ export interface DashboardDto {
   salesOverview: DashboardSalesPointDto[];
   recentOrders: DashboardRecentOrderDto[];
   topProducts: DashboardTopProductDto[];
-  /** Stok menipis dan habis, paling kritis dulu (maks 5). */
-  lowStock: DashboardStockItemDto[];
   pendingTasks: DashboardPendingCountsDto;
 }
 
@@ -82,19 +81,9 @@ export interface PendingOrderDto {
   id: string;
   invoiceNumber: string;
   orderDate: string;
-  customerName: string;
+  customerName: string | null;
   total: number;
   /** `pending` = perlu diproses, `processing` = perlu dikirim. */
-  status: OrderStatus;
-  channel: OrderChannel;
-}
-
-export interface PendingDeliveryDto {
-  id: string;
-  invoiceNumber: string;
-  customerName: string;
-  deliveryDate: string;
-  daysOverdue: number;
   status: OrderStatus;
 }
 
@@ -115,7 +104,6 @@ export interface PendingDraftProductDto {
 
 export interface DashboardPendingDto {
   orderAwaitingAction: PendingBucketDto<PendingOrderDto>;
-  overdueDeliveries: PendingBucketDto<PendingDeliveryDto>;
   outOfStockProducts: PendingBucketDto<DashboardStockItemDto>;
   lowStockProducts: PendingBucketDto<DashboardStockItemDto>;
   unreadMessages: PendingBucketDto<PendingMessageDto>;

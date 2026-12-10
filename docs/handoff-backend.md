@@ -274,6 +274,11 @@ Semua POST publik dibatasi 120 permintaan/menit per IP (429), sama dengan `/api/
 | Method & path | Permission | Respons / catatan |
 |---|---|---|
 | GET `/api/admin/departments`, `/api/admin/employment-types` | `department.read` / `employment_type.read` | `{ data: NamedRefDto[] }` urut nama, tanpa paginasi |
+| POST `/api/admin/departments`, `/api/admin/employment-types` | `department.create` / `employment_type.create` | 201 `{ data: NamedRefDto }`. Body `CreateNamedRefRequest` `{ name }` (1-120 karakter, dipangkas). 409 `department name already exists` / `employment type name already exists` (tanpa beda huruf) |
+| PATCH `/api/admin/departments/:id`, `/api/admin/employment-types/:id` | `department.update` / `employment_type.update` | `{ data: NamedRefDto }`; body `UpdateNamedRefRequest`; 404 `department not found` / `employment type not found`; 409 nama duplikat milik baris lain |
+| DELETE `/api/admin/departments/:id`, `/api/admin/employment-types/:id` | `department.delete` / `employment_type.delete` | soft delete, `{ data: { id } }`; 409 `department is in use` / `employment type is in use` selama masih ada lowongan aktif yang memakai |
+
+Tambahan 16.2 (keputusan owner, menggantikan "tanpa seed"): permission baru `department.create|update|delete` dan `employment_type.create|update|delete` (permission `.read` sudah ada). Tanpa migration; seed tidak diperlukan, daftar diisi admin lewat endpoint di atas.
 | POST `/api/admin/jobs` | `job.create` | 201 `JobDto`. Body `CreateJobRequest` (`jobTitle, departmentId, employmentTypeId, location, status, roleDescription, requirements, benefits?`); slug otomatis dari judul (`-2`, `-3` bila bentrok) |
 | GET `/api/admin/jobs?page=&limit=&search=` | `job.read` | list `JobDto` (search: judul, lokasi, nama department) |
 | GET `/api/admin/jobs/summary` | `job.read` | `{ data: { total, open, closed } }` |
@@ -307,18 +312,34 @@ Error upload: 413 `file too large`, 415 `unsupported file type`, 400 `file is em
 
 ## 16.3 Dashboard dan tugas tertunda
 
-Tanpa migration. Permission baru: `dashboard.read`. Enum baru di `@khena/shared`: `DASHBOARD_PERIODS` (`week|month|quarter|year`), `DASHBOARD_GROUPS` (`day|week|month`). DTO baru (`dto/dashboard.ts`): `DashboardDto`, `DashboardPendingDto`, `PendingBucketDto<T>` dan turunannya.
+Tanpa migration. Permission baru: `dashboard.read`. Enum baru di `@khena/shared`: `DASHBOARD_GROUPS` (`day|week|month`). DTO baru (`dto/dashboard.ts`): `DashboardDto`, `DashboardPendingDto`, `PendingBucketDto<T>` dan turunannya.
+
+**Kontrak mengikuti backend lama dan `khena-backpanel/src/api/dashboard.ts` (keputusan owner). Revisi dari versi awal tahap ini: parameter `period`, field `lowStock`, bucket `overdueDeliveries`, dan `pendingTasks.ordersAwaitingAction`/`overdueDeliveries` DIHAPUS.**
 
 | Method & path | Permission | Respons / catatan |
 |---|---|---|
-| GET `/api/admin/dashboard?period=&startDate=&endDate=&groupBy=` | `dashboard.read` | `{ data: DashboardDto }`: `period` (rentang terpakai), `totalRevenue`, `totalOrders`, `totalNewCustomers`, `totalContactMessages`, `salesOverview` (SEMUA bucket terisi, kosong = 0), `recentOrders` (5), `topProducts` (5, `imageUrl`), `lowStock` (5, paling kritis), `pendingTasks` (hitungan) |
-| GET `/api/admin/dashboard/pending?limit=` | `dashboard.read` | `{ data: DashboardPendingDto }`: enam bucket `{ total, items }` (`limit` 1-50, bawaan 5) |
+| GET `/api/admin/dashboard?start_date=&end_date=&group_by=` | `dashboard.read` | `{ data: DashboardDto }`: `period {startDate,endDate,groupBy}`, `totalRevenue`, `totalOrders`, `totalNewCustomers`, `totalContactMessages`, `salesOverview[{period,revenue,orders}]` (SEMUA bucket terisi, kosong = 0), `recentOrders` (5), `topProducts` (5), `pendingTasks` |
+| GET `/api/admin/dashboard/pending?limit=` | `dashboard.read` | `{ data: DashboardPendingDto }`: lima bucket `{ total, items }`: `orderAwaitingAction`, `outOfStockProducts`, `lowStockProducts`, `unreadMessages`, `draftProducts` (`limit` 1-50, bawaan 5) |
 
-Catatan kontrak:
-- Query param camelCase (API lama snake_case `start_date`, `end_date`, `group_by`). Tanpa parameter = `period=week`. `startDate`+`endDate` (`YYYY-MM-DD`, keduanya wajib) mengalahkan `period`. `groupBy` bawaan: `month` untuk year, selain itu `day`. Rentang terbalik / tanggal invalid / > 400 bucket = 400.
-- Minggu mulai Senin (dayjs lama: Minggu). Semua tanggal kalender Asia/Jakarta, memakai `Clock`.
-- Pendapatan = order TIDAK cancelled DAN `paymentStatus = paid` menurut `order_date` (lama: hanya `completed`).
-- `salesOverview[].period`: tanggal hari / Senin minggu / tanggal 1 bulan (`YYYY-MM-DD`).
-- `recentOrders` semua status, tanpa kanal pos/marketplace.
-- "Perlu diproses" vs "perlu dikirim": dibedakan dari `status` item `orderAwaitingAction` (`pending` vs `processing`).
-- Bucket tambahan `overdueDeliveries` (`daysOverdue`); `pendingTasks` di respons utama tidak mengikuti filter tanggal.
+Kontrak (sama dengan backpanel lama):
+- Query param SNAKE_CASE: `start_date`, `end_date` (`YYYY-MM-DD`), `group_by` (`day|week|month`). Semua opsional: `end_date` bawaan hari ini, `start_date` bawaan `end_date - 29 hari`, `group_by` bawaan `day`. Tidak ada param `period`; preset (minggu/bulan/kuartal/tahun) dihitung di klien, seperti `rangeForPeriod` backpanel.
+- Rentang terbalik / tanggal invalid = 400 `BAD_REQUEST`. Tambahan baru: rentang > 400 bucket = 400 `date range is too large for the chosen grouping`.
+- Pendapatan, jumlah order, `salesOverview`, dan `topProducts` HANYA dari order berstatus `completed`.
+- `salesOverview[].period`: tanggal hari / Senin minggu (`group_by=week`) / tanggal 1 bulan (`YYYY-MM-DD`). Awal minggu pada bucket = Senin. Tanggal dihitung di kalender Asia/Jakarta (lama: UTC).
+- `recentOrders[]`: `id, invoiceNumber, orderDate (ISO), customerName (string|null), total, status, createdVia` (nilai `createdVia` = `ORDER_CHANNELS`: online/order_sales/pos/marketplace). Semua status, tanpa pos/marketplace.
+- `topProducts[]`: `detailProductId` (ID varian), `sku, productName, colorName, quantitySold, revenue, imageUrl`.
+- `pendingTasks`: `orderAwaitingFulfillment` (pending+processing), `outOfStockProducts`, `lowStockProducts`, `unreadMessages`, `draftProducts`. Tidak mengikuti filter tanggal.
+- Bucket pending: `orderAwaitingAction[]` `{id, invoiceNumber, orderDate, customerName, total, status}` (`pending` = perlu diproses, `processing` = perlu dikirim; tanpa `createdVia`); stok `{detailProductId, sku, productName, quantity, minStockAlert (number|null), imageUrl}`; `unreadMessages[]` `{id, name, email, subject, createdAt}`; `draftProducts[]` `{id, name, baseSku, updatedAt}`.
+
+
+## 15.x Perubahan pesan error transisi status order (keputusan owner)
+
+Pesan error `PATCH /admin/orders/:id/status` (domain `assertCanTransition`) diganti mengikuti instruksi 15. Semua tetap 400 `BAD_REQUEST`. Pemetaan error webadmin (`error-message.ts`) perlu diperbarui:
+
+| Pesan lama | Pesan baru |
+|---|---|
+| `cannot change status from <A> to <B>` | `invalid status transition` |
+| `unpaid order can only be cancelled` | `online order has not been paid` |
+| `tracking number is required` | `tracking number is required to ship order` |
+
+Tidak berubah: `order already in status <status>`. Kondisi tidak berubah (order yang belum `paid` hanya boleh ke `cancelled`).

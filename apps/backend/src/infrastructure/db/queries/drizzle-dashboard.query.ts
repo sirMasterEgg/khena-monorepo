@@ -29,12 +29,11 @@ interface TopRaw extends Record<string, unknown> {
   image_key: string | null;
 }
 
-/** Order yang dihitung sebagai penjualan: tidak dibatalkan dan sudah dibayar, dalam rentang. */
+/** Order yang dihitung sebagai penjualan (mengikuti backend lama): hanya `completed`, dalam rentang. */
 function countedOrders(range: InstantRange) {
   return and(
     notDeleted(orders),
-    sql`${orders.status} <> 'cancelled'`,
-    eq(orders.paymentStatus, "paid"),
+    eq(orders.status, "completed"),
     gte(orders.orderDate, range.from),
     lt(orders.orderDate, range.to),
   );
@@ -114,7 +113,7 @@ export class DrizzleDashboardQuery implements DashboardQuery {
       from order_items i
       join orders o on o.id = i.order_id
       where i.deleted_at is null and o.deleted_at is null
-        and o.status <> 'cancelled' and o.payment_status = 'paid'
+        and o.status = 'completed'
         and o.order_date >= ${range.from.toISOString()}::timestamptz
         and o.order_date < ${range.to.toISOString()}::timestamptz
       group by i.variant_id

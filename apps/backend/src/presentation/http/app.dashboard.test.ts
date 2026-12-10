@@ -22,39 +22,44 @@ function setup(permissions: PermissionCode[]) {
 }
 
 describe("GET /api/admin/dashboard", () => {
-  it("200 dengan bentuk lengkap dan default minggu berjalan", async () => {
+  it("200 dengan bentuk lengkap dan default 30 hari berakhir hari ini", async () => {
     const { get } = setup(["dashboard.read"]);
     const { res, body } = await get("/admin/dashboard");
     expect(res.status).toBe(200);
     expect(body.data?.period).toEqual({
-      startDate: "2026-12-07",
-      endDate: "2026-12-13",
+      startDate: "2026-11-10",
+      endDate: "2026-12-09",
       groupBy: "day",
     });
-    expect(body.data?.salesOverview).toHaveLength(7);
-    expect(body.data?.pendingTasks).toBeDefined();
-    expect(body.data?.lowStock).toBeDefined();
+    expect(body.data?.salesOverview).toHaveLength(30);
+    expect(Object.keys(body.data?.pendingTasks ?? {}).sort()).toEqual([
+      "draftProducts",
+      "lowStockProducts",
+      "orderAwaitingFulfillment",
+      "outOfStockProducts",
+      "unreadMessages",
+    ]);
   });
 
-  it("menerima period, rentang kustom, dan groupBy", async () => {
+  it("menerima start_date, end_date, dan group_by (snake_case)", async () => {
     const { get } = setup(["dashboard.read"]);
-    const year = await get("/admin/dashboard?period=year");
+    const year = await get(
+      "/admin/dashboard?start_date=2026-01-01&end_date=2026-12-31&group_by=month",
+    );
     expect(year.body.data?.period).toMatchObject({ groupBy: "month" });
+    expect(year.body.data?.salesOverview).toHaveLength(12);
     const custom = await get(
-      "/admin/dashboard?startDate=2026-12-01&endDate=2026-12-20&groupBy=week",
+      "/admin/dashboard?start_date=2026-12-01&end_date=2026-12-20&group_by=week",
     );
     expect(custom.res.status).toBe(200);
     expect(custom.body.data?.salesOverview).toHaveLength(3);
   });
 
-  it("422 untuk period/groupBy/format tanggal tidak valid, 400 untuk rentang terbalik", async () => {
+  it("422 untuk group_by/format tanggal tidak valid, 400 untuk rentang terbalik", async () => {
     const { get } = setup(["dashboard.read"]);
-    expect((await get("/admin/dashboard?period=decade")).res.status).toBe(422);
-    expect((await get("/admin/dashboard?groupBy=hour")).res.status).toBe(422);
-    expect((await get("/admin/dashboard?startDate=01-12-2026&endDate=2026-12-02")).res.status).toBe(
-      422,
-    );
-    const reversed = await get("/admin/dashboard?startDate=2026-12-10&endDate=2026-12-01");
+    expect((await get("/admin/dashboard?group_by=hour")).res.status).toBe(422);
+    expect((await get("/admin/dashboard?start_date=01-12-2026")).res.status).toBe(422);
+    const reversed = await get("/admin/dashboard?start_date=2026-12-10&end_date=2026-12-01");
     expect(reversed.res.status).toBe(400);
     expect(reversed.body.error?.code).toBe("BAD_REQUEST");
   });
@@ -72,7 +77,7 @@ describe("GET /api/admin/dashboard", () => {
 });
 
 describe("GET /api/admin/dashboard/pending", () => {
-  it("200 dengan enam bucket {total, items}", async () => {
+  it("200 dengan lima bucket {total, items}", async () => {
     const { get } = setup(["dashboard.read"]);
     const { res, body } = await get("/admin/dashboard/pending");
     expect(res.status).toBe(200);
@@ -81,7 +86,6 @@ describe("GET /api/admin/dashboard/pending", () => {
       "lowStockProducts",
       "orderAwaitingAction",
       "outOfStockProducts",
-      "overdueDeliveries",
       "unreadMessages",
     ]);
   });

@@ -1,8 +1,6 @@
 import type { DashboardDto, DashboardPendingDto, DashboardStockItemDto } from "@khena/shared";
 import { buildBucketPeriods, type PeriodInput, resolvePeriod } from "../../domain/dashboard/period";
-import type { OrderRepository } from "../../domain/order/order.repository";
-import { addDays, daysBetween, jakartaDay, jakartaStartOfDay } from "../../domain/shared/calendar";
-import { ACTIVE_DELIVERY_STATUSES } from "../order/delivery-use-cases";
+import { addDays, jakartaDay, jakartaStartOfDay } from "../../domain/shared/calendar";
 import type { Clock } from "../ports/clock.port";
 import type { DashboardQuery, InstantRange } from "../ports/dashboard.query";
 import type { FileStorage } from "../ports/file-storage.port";
@@ -11,13 +9,11 @@ import type { UseCase } from "../shared/use-case";
 
 const RECENT_ORDERS_LIMIT = 5;
 const TOP_PRODUCTS_LIMIT = 5;
-const LOW_STOCK_LIMIT = 5;
 export const PENDING_DEFAULT_LIMIT = 5;
 
 interface Deps {
   dashboard: DashboardQuery;
   stock: StockQuery;
-  orders: OrderRepository;
   storage: FileStorage;
   clock: Clock;
 }
@@ -27,7 +23,7 @@ const imageUrl = (storage: FileStorage, key: string | null) =>
 
 function toStockItem(row: StockReorderRow, storage: FileStorage): DashboardStockItemDto {
   return {
-    variantId: row.variantId,
+    detailProductId: row.variantId,
     sku: row.sku,
     productName: row.productName,
     quantity: row.stock,
@@ -36,17 +32,12 @@ function toStockItem(row: StockReorderRow, storage: FileStorage): DashboardStock
   };
 }
 
-/** Order yang pengirimannya terlambat (jadwal kirim sebelum hari ini dan belum selesai/batal). */
-async function overdueDeliveries(orders: OrderRepository, today: string) {
-  return orders.listDeliveries({ statuses: ACTIVE_DELIVERY_STATUSES, beforeDay: today });
-}
-
 export class GetDashboardUseCase implements UseCase<PeriodInput, DashboardDto> {
   readonly name = "dashboard.summary.get";
   constructor(private readonly deps: Deps) {}
 
   async execute(input: PeriodInput): Promise<DashboardDto> {
-    const { dashboard, stock, orders, storage, clock } = this.deps;
+    const { dashboard, stock, storage, clock } = this.deps;
     const today = jakartaDay(clock.now());
     const period = resolvePeriod(input, today);
     // Tanggal kalender Jakarta menjadi rentang instan [awal hari mulai, awal hari setelah akhir).
@@ -62,12 +53,10 @@ export class GetDashboardUseCase implements UseCase<PeriodInput, DashboardDto> {
       salesRows,
       recent,
       top,
-      lowStock,
       stockStats,
       awaiting,
       unread,
       drafts,
-      overdue,
     ] = await Promise.all([
       dashboard.summary(range),
       dashboard.newCustomers(range),
@@ -75,12 +64,10 @@ export class GetDashboardUseCase implements UseCase<PeriodInput, DashboardDto> {
       dashboard.salesOverview(range, period.groupBy),
       dashboard.recentOrders(range, RECENT_ORDERS_LIMIT),
       dashboard.topProducts(range, TOP_PRODUCTS_LIMIT),
-      stock.listReorder({ page: 1, limit: LOW_STOCK_LIMIT }),
       stock.stats(),
       dashboard.ordersAwaitingAction(1),
       dashboard.unreadMessages(1),
       dashboard.draftProducts(1),
-      overdueDeliveries(orders, today),
     ]);
 
     // Bucket kosong diisi 0 di sini (bukan di SQL) supaya grafik tidak bolong.
@@ -105,10 +92,10 @@ export class GetDashboardUseCase implements UseCase<PeriodInput, DashboardDto> {
         customerName: row.buyerName,
         total: row.total,
         status: row.status,
-        channel: row.channel,
+        createdVia: row.channel,
       })),
       topProducts: top.map((row) => ({
-        variantId: row.variantId,
+        detailProductId: row.variantId,
         sku: row.sku,
         productName: row.productName,
         colorName: row.colorName,
@@ -116,10 +103,8 @@ export class GetDashboardUseCase implements UseCase<PeriodInput, DashboardDto> {
         revenue: row.revenue,
         imageUrl: imageUrl(storage, row.imageKey),
       })),
-      lowStock: lowStock.items.map((row) => toStockItem(row, storage)),
       pendingTasks: {
-        ordersAwaitingAction: awaiting.total,
-        overdueDeliveries: overdue.length,
+        orderAwaitingFulfillment: awaiting.total,
         outOfStockProducts: stockStats.totalOutOfStock,
         lowStockProducts: stockStats.totalRunningLow,
         unreadMessages: unread.total,
@@ -135,13 +120,11 @@ export class GetPendingTasksUseCase implements UseCase<{ limit?: number }, Dashb
   constructor(private readonly deps: Deps) {}
 
   async execute(input: { limit?: number }): Promise<DashboardPendingDto> {
-    const { dashboard, stock, orders, storage, clock } = this.deps;
+    const { dashboard, stock, storage } = this.deps;
     const limit = input.limit ?? PENDING_DEFAULT_LIMIT;
-    const today = jakartaDay(clock.now());
 
-    const [awaiting, overdue, outOfStock, runningLow, unread, drafts] = await Promise.all([
+    const [awaiting, outOfStock, runningLow, unread, drafts] = await Promise.all([
       dashboard.ordersAwaitingAction(limit),
-      overdueDeliveries(orders, today),
       stock.listReorder({ page: 1, limit, status: "OUT_OF_STOCK" }),
       stock.listReorder({ page: 1, limit, status: "RUNNING_LOW" }),
       dashboard.unreadMessages(limit),
@@ -158,22 +141,7 @@ export class GetPendingTasksUseCase implements UseCase<{ limit?: number }, Dashb
           customerName: row.buyerName,
           total: row.total,
           status: row.status,
-          channel: row.channel,
         })),
-      },
-      overdueDeliveries: {
-        total: overdue.length,
-        items: overdue.slice(0, limit).map((order) => {
-          const deliveryDate = order.deliveryDate ?? today;
-          return {
-            id: order.id,
-            invoiceNumber: order.invoiceNumber,
-            customerName: order.buyerName,
-            deliveryDate,
-            daysOverdue: daysBetween(deliveryDate, today),
-            status: order.status,
-          };
-        }),
       },
       outOfStockProducts: {
         total: outOfStock.total,

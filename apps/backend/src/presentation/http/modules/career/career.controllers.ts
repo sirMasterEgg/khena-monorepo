@@ -44,40 +44,141 @@ const publicUploadErrors = {
   429: errorEnvelope,
 };
 
-/** Daftar tetap, hanya dibaca (`/admin/departments`, `/admin/employment-types`). */
-export const adminReferenceController = (c: Container) =>
-  new Elysia({ name: "admin-reference-controller", prefix: "/admin" })
+const namedRefBody = t.Object({ name: t.String({ minLength: 1, maxLength: 120 }) });
+const deletedSchema = t.Object({ id: t.String() });
+
+/** Department dan employment type: CRUD sederhana (`/admin/departments`, `/admin/employment-types`). */
+export const adminReferenceController = (c: Container) => {
+  const uc = c.useCases.career;
+  return new Elysia({ name: "admin-reference-controller", prefix: "/admin" })
     .use(adminSessionPlugin(c))
     .get(
       "/departments",
       async ({ request }) => ({
-        data: await runAction(
-          c.logger,
-          c.useCases.career.listDepartments,
-          undefined,
-          contextOf(request),
-        ),
+        data: await runAction(c.logger, uc.listDepartments, undefined, contextOf(request)),
       }),
       {
         requirePermission: "department.read",
         response: { 200: dataEnvelope(t.Array(namedRefSchema)), ...errorResponses },
       },
     )
+    .post(
+      "/departments",
+      async ({ body, request, set }) => {
+        const data = await runAction(c.logger, uc.createDepartment, body, contextOf(request), {
+          entityId: (x) => x.id,
+        });
+        set.status = 201;
+        return { data };
+      },
+      {
+        requirePermission: "department.create",
+        parse: "json",
+        body: namedRefBody,
+        response: { 201: dataEnvelope(namedRefSchema), ...errorResponses },
+      },
+    )
+    .patch(
+      "/departments/:id",
+      async ({ params, body, request }) => ({
+        data: await runAction(
+          c.logger,
+          uc.updateDepartment,
+          { id: params.id, name: body.name },
+          contextOf(request),
+          { entityId: (x) => x.id },
+        ),
+      }),
+      {
+        requirePermission: "department.update",
+        parse: "json",
+        params: idParams,
+        body: namedRefBody,
+        response: { 200: dataEnvelope(namedRefSchema), ...errorResponses },
+      },
+    )
+    .delete(
+      "/departments/:id",
+      async ({ params, request }) => ({
+        data: await runAction(
+          c.logger,
+          uc.deleteDepartment,
+          { id: params.id },
+          contextOf(request),
+          {
+            entityId: (x) => x.id,
+          },
+        ),
+      }),
+      {
+        requirePermission: "department.delete",
+        params: idParams,
+        response: { 200: dataEnvelope(deletedSchema), ...errorResponses },
+      },
+    )
     .get(
       "/employment-types",
       async ({ request }) => ({
-        data: await runAction(
-          c.logger,
-          c.useCases.career.listEmploymentTypes,
-          undefined,
-          contextOf(request),
-        ),
+        data: await runAction(c.logger, uc.listEmploymentTypes, undefined, contextOf(request)),
       }),
       {
         requirePermission: "employment_type.read",
         response: { 200: dataEnvelope(t.Array(namedRefSchema)), ...errorResponses },
       },
+    )
+    .post(
+      "/employment-types",
+      async ({ body, request, set }) => {
+        const data = await runAction(c.logger, uc.createEmploymentType, body, contextOf(request), {
+          entityId: (x) => x.id,
+        });
+        set.status = 201;
+        return { data };
+      },
+      {
+        requirePermission: "employment_type.create",
+        parse: "json",
+        body: namedRefBody,
+        response: { 201: dataEnvelope(namedRefSchema), ...errorResponses },
+      },
+    )
+    .patch(
+      "/employment-types/:id",
+      async ({ params, body, request }) => ({
+        data: await runAction(
+          c.logger,
+          uc.updateEmploymentType,
+          { id: params.id, name: body.name },
+          contextOf(request),
+          { entityId: (x) => x.id },
+        ),
+      }),
+      {
+        requirePermission: "employment_type.update",
+        parse: "json",
+        params: idParams,
+        body: namedRefBody,
+        response: { 200: dataEnvelope(namedRefSchema), ...errorResponses },
+      },
+    )
+    .delete(
+      "/employment-types/:id",
+      async ({ params, request }) => ({
+        data: await runAction(
+          c.logger,
+          uc.deleteEmploymentType,
+          { id: params.id },
+          contextOf(request),
+          { entityId: (x) => x.id },
+        ),
+      }),
+      {
+        requirePermission: "employment_type.delete",
+        params: idParams,
+        response: { 200: dataEnvelope(deletedSchema), ...errorResponses },
+      },
     );
+};
 
 export const adminJobController = (c: Container) => {
   const uc = c.useCases.career;
