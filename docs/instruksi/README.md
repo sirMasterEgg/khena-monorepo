@@ -28,7 +28,7 @@ Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebe
 | 09 | [Roadmap Fase Lanjutan](09-roadmap-fase-lanjutan.md) | Sisa rencana setelah 10–17 (operasional, CI, deploy) | 17 | Rencana |
 | 10 | [Fondasi Paritas UI](10-fondasi-paritas-ui.md) | Repo lama sebagai saudara, harness screenshot banding, tema + layout + navigasi webadmin identik, halaman placeholder | 07, 08 | Selesai (2077a0b) |
 | 11 | [Backend: Katalog Lanjutan & Media Library](11-backend-katalog-lanjutan-media.md) | Media library (folder, multipart), room type, finish, care instruction, collection, field produk/varian/warna lama, API publik katalog versi lama | 10 | Selesai |
-| 12 | [Webadmin: Katalog Identik](12-webadmin-katalog-identik.md) | Media Library, Categories, Color, Products, Collections persis backpanel | 11 | Belum |
+| 12 | [Webadmin: Katalog Identik](12-webadmin-katalog-identik.md) | Media Library, Categories, Color, Products, Collections persis backpanel | 11 | Selesai (565047b) |
 | 13 | [Stok, Supplier & Purchase Order](13-stok-supplier-purchase-order.md) | Backend + webadmin: halaman Stocks, CSV stok, supplier, PO draft → received | 12 | Belum |
 | 14 | [Customer & Diskon](14-customer-diskon.md) | Backend + webadmin: customer + segmen, diskon/promo, validasi promo di checkout | 13 | Belum |
 | 15 | [Order Lanjutan: Order Sales, POS, Delivery, Marketplace](15-order-lanjutan.md) | Backend + webadmin: Orders identik, Order Sales, POS, packing, cetak dokumen, Deliveries, Marketplaces + CSV | 14 | Belum |
