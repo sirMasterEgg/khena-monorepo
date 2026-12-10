@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { NavCollection, NavRoomGroup } from "@/domain/entities/navigation";
 import { Icon } from "@/presentation/components/icon";
 import { ICONS } from "@/presentation/components/icons";
@@ -25,10 +25,14 @@ export function MobileMenu({
   const open = isOpen("mobileMenu");
   const pathname = usePathname();
 
-  // Menu otomatis tertutup saat route berubah.
+  // Menu otomatis tertutup saat route berubah. Hanya menu itu: overlay lain (mis. drawer akun yang
+  // dibuka setelah reset password lalu pindah ke "/") harus tetap terbuka.
+  const lastPathname = useRef(pathname);
   useEffect(() => {
-    if (pathname) close();
-  }, [pathname, close]);
+    if (lastPathname.current === pathname) return;
+    lastPathname.current = pathname;
+    if (open) close();
+  }, [pathname, open, close]);
 
   return (
     <Drawer open={open} onClose={close} ariaLabel="Menu" variant="full">

@@ -1,4 +1,5 @@
 import { both } from "./lib";
+import { accountGuestErrorFixtures, accountUserFixtures } from "./webclient-account";
 import {
   categoryCountFixtures,
   landingFallback,
@@ -27,4 +28,8 @@ export function generateWebclient(): void {
   both("wc-pdp-soldout", () => ({ ...webclientCommon(), ...pdpSoldOutFixtures() }));
   both("wc-pdp-noimage", () => ({ ...webclientCommon(), ...pdpNoImageFixtures() }));
   both("wc-pdp-notfound", (set) => ({ ...webclientCommon(), ...pdpNotFoundFixtures(set) }));
+
+  // Tahap 4: drawer keranjang/akun, halaman akun, lupa dan reset password.
+  both("wc-account-guest", () => ({ ...webclientCommon(), ...accountGuestErrorFixtures() }));
+  both("wc-account-user", () => ({ ...webclientCommon(), ...accountUserFixtures() }));
 }

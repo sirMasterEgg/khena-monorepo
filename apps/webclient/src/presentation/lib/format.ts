@@ -48,3 +48,12 @@ export function formatDimensions(dimensions: Record<string, string | number>): s
 
   return `${parts.join(" × ")} cm`;
 }
+
+/** Tanggal order untuk UI Inggris, waktu Asia/Jakarta (zona toko). */
+export function formatOrderDate(iso: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Jakarta",
+  }).format(new Date(iso));
+}

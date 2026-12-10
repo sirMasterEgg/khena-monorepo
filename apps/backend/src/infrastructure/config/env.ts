@@ -43,6 +43,14 @@ export interface AppConfig {
     /** Halaman webclient setelah bayar (callbacks.finish Snap). */
     finishRedirectUrl: string;
   };
+  mail: {
+    /** Satu-satunya driver saat ini: tulis email ke file (tanpa SMTP). */
+    driver: "outbox";
+    /** Header From email keluar. */
+    from: string;
+    /** Folder outbox (relatif terhadap apps/backend, di-.gitignore). */
+    outboxDir: string;
+  };
   auth: {
     /** Base URL server ini (dipakai kedua instance better-auth). */
     baseUrl: string;
@@ -152,6 +160,11 @@ export function loadConfig(): AppConfig {
     midtransIsProduction: process.env.MIDTRANS_IS_PRODUCTION === "true",
     finishRedirectUrl: required("MIDTRANS_FINISH_REDIRECT_URL"),
   };
+  const mail = {
+    driver: oneOf("MAILER_DRIVER", ["outbox"] as const, "outbox"),
+    from: required("MAIL_FROM"),
+    outboxDir: process.env.MAIL_OUTBOX_DIR ?? "./.mail-outbox",
+  };
   return {
     nodeEnv,
     port: Number(process.env.PORT ?? 5000),
@@ -163,6 +176,7 @@ export function loadConfig(): AppConfig {
     storage,
     shipping,
     payment,
+    mail,
     auth,
   };
 }

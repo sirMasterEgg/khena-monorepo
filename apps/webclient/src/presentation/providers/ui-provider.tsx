@@ -5,8 +5,14 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 
 export type OverlayKey = "cart" | "account" | "search" | "mobileMenu";
 
+/** Tab awal drawer akun saat dibuka (redirect /daftar membuka tab register). */
+export type AccountMode = "signin" | "register";
+
 type UiContextValue = {
   openOverlay: OverlayKey | null;
+  /** Mode awal drawer akun untuk pembukaan terakhir; direset ke "signin" oleh `open`. */
+  accountMode: AccountMode;
+  openAccount: (mode: AccountMode) => void;
   isOpen: (key: OverlayKey) => boolean;
   open: (key: OverlayKey) => void;
   close: () => void;
@@ -21,8 +27,16 @@ const UiContext = createContext<UiContextValue | null>(null);
  */
 export function UiProvider({ children }: { children: ReactNode }) {
   const [openOverlay, setOpenOverlay] = useState<OverlayKey | null>(null);
+  const [accountMode, setAccountMode] = useState<AccountMode>("signin");
 
-  const open = useCallback((key: OverlayKey) => setOpenOverlay(key), []);
+  const open = useCallback((key: OverlayKey) => {
+    setAccountMode("signin");
+    setOpenOverlay(key);
+  }, []);
+  const openAccount = useCallback((mode: AccountMode) => {
+    setAccountMode(mode);
+    setOpenOverlay("account");
+  }, []);
   const close = useCallback(() => setOpenOverlay(null), []);
   const toggle = useCallback((key: OverlayKey) => {
     setOpenOverlay((current) => (current === key ? null : key));
@@ -31,12 +45,14 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const value = useMemo<UiContextValue>(
     () => ({
       openOverlay,
+      accountMode,
+      openAccount,
       isOpen: (key: OverlayKey) => openOverlay === key,
       open,
       close,
       toggle,
     }),
-    [openOverlay, open, close, toggle],
+    [openOverlay, accountMode, openAccount, open, close, toggle],
   );
 
   return <UiContext.Provider value={value}>{children}</UiContext.Provider>;

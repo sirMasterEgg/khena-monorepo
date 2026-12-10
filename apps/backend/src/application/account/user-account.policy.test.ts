@@ -117,3 +117,15 @@ describe("UserAccountPolicy.validateProfileUpdate", () => {
     expect(error).toBeInstanceOf(ConflictError);
   });
 });
+
+describe("UserAccountPolicy.validateNewPassword", () => {
+  it("menerima password 8-128 karakter berisi huruf dan angka", () => {
+    const { policy } = setup();
+    expect(() => policy.validateNewPassword("abcd1234")).not.toThrow();
+  });
+
+  it.each(["abcdefgh", "12345678", "ab12", "", null, 12345678])("menolak %p", (value) => {
+    const { policy } = setup();
+    expect(() => policy.validateNewPassword(value)).toThrow(BusinessRuleError);
+  });
+});

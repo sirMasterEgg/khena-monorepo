@@ -33,13 +33,14 @@ export async function placeOrder(
 }
 
 /**
- * Detail order: kalau login dan milik user → endpoint `me`; selain itu bookmark → track. Mengembalikan null
- * kalau keduanya tidak bisa (order tidak ada di perangkat ini).
+ * Detail order: kalau login dan milik user → endpoint `me`; selain itu token dari tautan (`?token=`)
+ * atau bookmark → track. Mengembalikan null kalau semuanya tidak bisa (order tidak ada di perangkat ini).
  */
 export async function loadOrder(
   deps: { orders: OrderRepository; bookmarks: OrderBookmarkStorage },
   invoiceNumber: string,
   loggedIn: boolean,
+  linkToken?: string,
 ): Promise<MyOrderDetailDto | TrackOrderDto | null> {
   if (loggedIn) {
     try {
@@ -48,10 +49,10 @@ export async function loadOrder(
       if (!isAppError(error) || error.status !== 404) throw error;
     }
   }
-  const bookmark = deps.bookmarks.find(invoiceNumber);
-  if (!bookmark) return null;
+  const token = linkToken ?? deps.bookmarks.find(invoiceNumber)?.trackingToken;
+  if (!token) return null;
   try {
-    return await deps.orders.track(invoiceNumber, bookmark.trackingToken);
+    return await deps.orders.track(invoiceNumber, token);
   } catch (error) {
     if (isAppError(error) && error.status === 404) return null;
     throw error;

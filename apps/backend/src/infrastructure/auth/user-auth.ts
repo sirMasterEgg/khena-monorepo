@@ -2,6 +2,7 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import type { UserAccountPolicy } from "../../application/account/user-account.policy";
+import type { Mailer } from "../../application/ports/mailer.port";
 import { DomainError } from "../../domain/shared/errors";
 import type { AppConfig } from "../config/env";
 import type { Db } from "../db/client";
@@ -15,6 +16,10 @@ export const USER_ALLOWED_PATHS = new Set([
   "/get-session",
   "/update-user",
   "/change-password",
+  // Lupa password: minta tautan, buka tautan dari email (GET, redirect ke webclient), set password baru.
+  "/request-password-reset",
+  "/reset-password/:token",
+  "/reset-password",
 ]);
 
 /**
@@ -35,8 +40,13 @@ function toApiError(error: unknown): never {
  * Auth USER (pengguna webclient). Terpisah total dari auth admin: secret, cookie
  * (`khena.session_token`), tabel, basePath, dan trustedOrigins berbeda.
  */
-export function createUserAuth(deps: { db: Db; config: AppConfig; policy: UserAccountPolicy }) {
-  const { db, config, policy } = deps;
+export function createUserAuth(deps: {
+  db: Db;
+  config: AppConfig;
+  policy: UserAccountPolicy;
+  mailer: Mailer;
+}) {
+  const { db, config, policy, mailer } = deps;
   return betterAuth({
     appName: "Khena",
     secret: config.auth.userSecret,
@@ -64,13 +74,20 @@ export function createUserAuth(deps: { db: Db; config: AppConfig; policy: UserAc
     account: { modelName: "auth_accounts" },
     verification: { modelName: "auth_verifications" },
 
-    // Tanpa sendResetPassword: reset password = fase lanjutan (instruksi 09).
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8,
       maxPasswordLength: 128,
       autoSignIn: true,
       requireEmailVerification: false,
+      // Tautan reset dikirim lewat port Mailer. Token ada di `url`: jangan pernah dicatat ke logger.
+      sendResetPassword: async ({ user, url }) => {
+        await mailer.send({
+          to: user.email,
+          subject: "Reset your Khena password",
+          text: `Open this link to set a new password (valid for one hour): ${url}`,
+        });
+      },
     },
 
     advanced: {
@@ -86,6 +103,15 @@ export function createUserAuth(deps: { db: Db; config: AppConfig; policy: UserAc
         if (ctx.path === "/sign-up/email") {
           const normalized = await policy.validateSignUp(ctx.body).catch(toApiError);
           return { context: { ...ctx, body: { ...ctx.body, ...normalized } } };
+        }
+
+        if (ctx.path === "/reset-password") {
+          const body = ctx.body as { newPassword?: unknown } | undefined;
+          try {
+            policy.validateNewPassword(body?.newPassword);
+          } catch (error) {
+            toApiError(error);
+          }
         }
 
         if (ctx.path === "/update-user") {

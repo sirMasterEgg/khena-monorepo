@@ -32,6 +32,13 @@ const nextConfig: NextConfig = {
     return [
       { source: "/produk", destination: "/shop", permanent: true },
       { source: "/produk/:slug", destination: "/product/:slug", permanent: true },
+      // Sign in, sign up, dan keranjang kini berupa drawer; parameter dibaca UrlOverlayTrigger.
+      { source: "/masuk", destination: "/?auth=signin", permanent: true },
+      { source: "/daftar", destination: "/?auth=signup", permanent: true },
+      { source: "/keranjang", destination: "/?cart=open", permanent: true },
+      { source: "/akun", destination: "/account", permanent: true },
+      { source: "/pesanan", destination: "/account?tab=orders", permanent: true },
+      { source: "/pesanan/:invoice", destination: "/account/orders/:invoice", permanent: true },
     ];
   },
   turbopack: {

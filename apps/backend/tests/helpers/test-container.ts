@@ -274,6 +274,7 @@ export const TEST_CONFIG: AppConfig = {
     midtransIsProduction: false,
     finishRedirectUrl: "http://localhost:3100/checkout/selesai",
   },
+  mail: { driver: "outbox", from: "Khena <no-reply@khena.test>", outboxDir: "./.mail-outbox" },
   auth: {
     baseUrl: "http://localhost:5100",
     userSecret: "test-user-secret-dummy-0123456789abcdef",
