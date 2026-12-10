@@ -12,7 +12,7 @@ export const PERMISSION_REGISTRY = {
   color: ["create", "read", "update", "delete"],
   product: ["create", "read", "update", "delete"],
   stock: ["create", "read"],
-  order: ["read", "update"],
+  order: ["create", "read", "update"],
   role: ["create", "read", "update", "delete"],
   administrator: ["create", "read", "update", "delete"],
   permission: ["read"],

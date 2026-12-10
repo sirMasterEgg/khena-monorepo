@@ -1,4 +1,4 @@
-import type { OrderStatus, PaymentStatus } from "@khena/shared";
+import type { OrderChannel, OrderSort, OrderStatus, PaymentStatus } from "@khena/shared";
 import type { Actor } from "../shared/actor";
 import type { PageQuery, Paginated } from "../shared/pagination";
 import type { Order, OrderItem, OrderWithItems } from "./order";
@@ -19,8 +19,23 @@ export type OrderPatch = Partial<
     | "cancelledAt"
     | "cancelReason"
     | "adminNote"
+    | "deliveryDate"
+    | "deliveryTimeSlot"
+    | "deliveryNotes"
+    | "note"
   >
 >;
+
+export interface OrderItemPatch {
+  isPacked: boolean;
+}
+
+export interface OrderStatsRow {
+  totalOrders: number;
+  /** Σ total order non-cancelled yang sudah paid. */
+  totalRevenue: number;
+  countsByStatus: Record<OrderStatus, number>;
+}
 
 export interface OrderListRow {
   order: Order;
@@ -29,6 +44,10 @@ export interface OrderListRow {
 
 export interface AdminOrderListQuery extends PageQuery {
   status?: OrderStatus;
+  /** Beberapa status sekaligus (mis. awaiting_fulfillment = pending + processing). */
+  statuses?: OrderStatus[];
+  channel?: OrderChannel;
+  sort?: OrderSort;
   paymentStatus?: PaymentStatus;
   /** Cocokkan sebagian nomor invoice, nama, atau email pembeli. */
   search?: string;
@@ -45,6 +64,10 @@ export interface OrderRepository {
   /** `select ... for update`: wajib di dalam transaksi. Dipakai webhook dan perubahan status. */
   findByInvoiceForUpdate(invoiceNumber: string): Promise<OrderWithItems | null>;
   findByIdForUpdate(id: string): Promise<OrderWithItems | null>;
+  /** Urutan hasil sama dengan `ids` yang ditemukan; id yang tidak ada dilewati. */
+  findByIds(ids: string[]): Promise<OrderWithItems[]>;
+  stats(): Promise<OrderStatsRow>;
+  updateItem(itemId: string, patch: OrderItemPatch, actor: Actor): Promise<void>;
   listForAdmin(query: AdminOrderListQuery): Promise<Paginated<OrderListRow>>;
   listByUser(userId: string, query: PageQuery): Promise<Paginated<OrderListRow>>;
   listByCustomer(customerId: string, query: PageQuery): Promise<Paginated<OrderListRow>>;

@@ -113,6 +113,7 @@ export class InMemoryVariantRepository implements VariantRepository {
             productName: product.name,
             colorName: color?.name ?? null,
             price: v.price,
+            capitalPrice: v.capitalPrice ?? 0,
             weightGrams: product.boxWeightGrams ?? product.weightGrams,
           },
         ];

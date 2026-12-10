@@ -1,6 +1,8 @@
 import {
   DELIVERY_TIME_SLOTS,
   ORDER_CHANNELS,
+  ORDER_SORTS,
+  ORDER_STATUS_FILTERS,
   ORDER_STATUSES,
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
@@ -66,6 +68,20 @@ const orderItemSchema = t.Object({
   lineTotal: t.Number(),
 });
 
+const adminOrderItemSchema = t.Object({
+  id: t.String(),
+  sku: t.String(),
+  productName: t.String(),
+  colorName: nullable(t.String()),
+  unitPrice: t.Number(),
+  quantity: t.Number(),
+  lineTotal: t.Number(),
+  variantId: t.String(),
+  imageUrl: nullable(t.String()),
+  isPacked: nullable(t.Boolean()),
+  unitCost: nullable(t.Number()),
+});
+
 const shippingAddressSchema = t.Object({
   recipientName: t.String(),
   phone: t.String(),
@@ -114,6 +130,8 @@ export const adminOrderListItemSchema = t.Object({
   total: t.Number(),
   itemCount: t.Number(),
   isGuest: t.Boolean(),
+  marketplaceName: nullable(t.String()),
+  deliveryDate: nullable(t.String()),
 });
 
 export const adminOrderDetailSchema = t.Object({
@@ -150,9 +168,141 @@ export const adminOrderDetailSchema = t.Object({
   marketplaceName: nullable(t.String()),
   deliveryDate: nullable(t.String()),
   deliveryTimeSlot: nullable(literalUnion(DELIVERY_TIME_SLOTS)),
-  items: t.Array(orderItemSchema),
+  items: t.Array(adminOrderItemSchema),
   createdAt: t.String(),
   createdBy: t.String(),
   updatedAt: t.String(),
   updatedBy: t.String(),
+});
+
+export const orderStatusFilterSchema = literalUnion(ORDER_STATUS_FILTERS);
+export const orderSortSchema = literalUnion(ORDER_SORTS);
+export const paymentMethodSchema = literalUnion(PAYMENT_METHODS);
+export const deliveryTimeSlotSchema = literalUnion(DELIVERY_TIME_SLOTS);
+
+const day = t.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}$" });
+
+export const adminOrderStatsSchema = t.Object({
+  totalRevenue: t.Number(),
+  totalOrders: t.Number(),
+  averageOrderValue: t.Number(),
+  awaitingFulfillment: t.Number(),
+  total: t.Object({
+    allOrders: t.Number(),
+    awaitingFulfillment: t.Number(),
+    pending: t.Number(),
+    processing: t.Number(),
+    shipped: t.Number(),
+    completed: t.Number(),
+    cancelled: t.Number(),
+  }),
+});
+
+export const createManualOrderBody = t.Object({
+  customerId: t.String({ format: "uuid" }),
+  orderDate: day,
+  items: t.Array(checkoutItem, { minItems: 1, maxItems: 20 }),
+  shipping: t.Optional(
+    t.Object({
+      address: t.String({ minLength: 5, maxLength: 500 }),
+      city: t.String({ minLength: 2, maxLength: 100 }),
+      province: t.String({ minLength: 2, maxLength: 100 }),
+      postalCode: t.String({ pattern: "^[0-9]{5}$" }),
+    }),
+  ),
+  shippingAmount: t.Optional(t.Integer({ minimum: 0, maximum: 100_000_000 })),
+  paymentMethod: paymentMethodSchema,
+  deliveryDate: t.Optional(day),
+  deliveryTimeSlot: t.Optional(deliveryTimeSlotSchema),
+  deliveryNotes: t.Optional(t.String({ maxLength: 500 })),
+  note: t.Optional(t.String({ maxLength: 2000 })),
+  promoCode: t.Optional(t.String({ minLength: 1, maxLength: 50 })),
+});
+
+export const updateOrderDetailsBody = t.Object({
+  deliveryDate: t.Optional(nullable(day)),
+  deliveryTimeSlot: t.Optional(nullable(deliveryTimeSlotSchema)),
+  deliveryNotes: t.Optional(nullable(t.String({ maxLength: 500 }))),
+  note: t.Optional(nullable(t.String({ maxLength: 2000 }))),
+  adminNote: t.Optional(nullable(t.String({ maxLength: 1000 }))),
+});
+
+export const markPackedBody = t.Object({
+  itemId: t.String({ format: "uuid" }),
+  isPacked: t.Boolean(),
+});
+
+const companySchema = t.Object({
+  name: t.String(),
+  address: t.String(),
+  phone: t.String(),
+  email: t.String(),
+  zipCode: t.String(),
+});
+
+export const orderInvoiceSchema = t.Object({
+  invoiceNumber: t.String(),
+  orderDate: t.String(),
+  status: orderStatusSchema,
+  paymentStatus: paymentStatusSchema,
+  paymentMethod: nullable(paymentMethodSchema),
+  company: companySchema,
+  customer: t.Object({
+    name: t.String(),
+    email: nullable(t.String()),
+    phone: nullable(t.String()),
+  }),
+  shipping: nullable(
+    t.Object({
+      address: t.String(),
+      city: t.String(),
+      province: t.String(),
+      postalCode: t.String(),
+    }),
+  ),
+  items: t.Array(
+    t.Object({
+      sku: t.String(),
+      name: t.String(),
+      quantity: t.Number(),
+      unitPrice: t.Number(),
+      lineTotal: t.Number(),
+    }),
+  ),
+  subtotal: t.Number(),
+  shippingAmount: t.Number(),
+  discountCode: nullable(t.String()),
+  discountAmount: t.Number(),
+  total: t.Number(),
+  note: nullable(t.String()),
+});
+
+export const orderShippingLabelSchema = t.Object({
+  invoiceNumber: t.String(),
+  orderDate: t.String(),
+  sender: companySchema,
+  recipient: t.Object({
+    name: t.String(),
+    phone: nullable(t.String()),
+    address: nullable(t.String()),
+    city: nullable(t.String()),
+    province: nullable(t.String()),
+    postalCode: nullable(t.String()),
+  }),
+  courierCode: nullable(t.String()),
+  courierService: nullable(t.String()),
+  trackingNumber: nullable(t.String()),
+  deliveryNotes: nullable(t.String()),
+  items: t.Array(t.Object({ sku: t.String(), name: t.String(), quantity: t.Number() })),
+  totalItems: t.Number(),
+  totalWeightGram: t.Number(),
+});
+
+export const variantSearchItemSchema = t.Object({
+  variantId: t.String(),
+  sku: t.String(),
+  name: t.String(),
+  price: t.Number(),
+  stock: t.Number(),
+  imageUrl: nullable(t.String()),
 });

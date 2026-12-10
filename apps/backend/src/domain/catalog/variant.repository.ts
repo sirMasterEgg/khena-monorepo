@@ -37,6 +37,8 @@ export interface PurchasableVariant {
   productName: string;
   colorName: string | null;
   price: number;
+  /** HPP varian saat ini (snapshot ke order_items.unit_cost untuk order offline). */
+  capitalPrice: number;
   /** Berat kirim per unit: berat dus kalau ada, kalau tidak berat produk. */
   weightGrams: number;
 }

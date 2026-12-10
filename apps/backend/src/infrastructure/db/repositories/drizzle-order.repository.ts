@@ -1,12 +1,15 @@
-import { and, asc, desc, eq, gte, ilike, inArray, lte, or, sql } from "drizzle-orm";
+import { ORDER_STATUSES, type OrderStatus } from "@khena/shared";
+import { and, asc, desc, eq, gte, ilike, inArray, lte, ne, or, sql } from "drizzle-orm";
 import type { Order, OrderItem, OrderWithItems } from "../../../domain/order/order";
 import type {
   AdminOrderListQuery,
   NewOrder,
   NewOrderItem,
+  OrderItemPatch,
   OrderListRow,
   OrderPatch,
   OrderRepository,
+  OrderStatsRow,
 } from "../../../domain/order/order.repository";
 import type { Actor } from "../../../domain/shared/actor";
 import { NotFoundError } from "../../../domain/shared/errors";
@@ -129,10 +132,18 @@ export class DrizzleOrderRepository implements OrderRepository {
   }
 
   async listForAdmin(query: AdminOrderListQuery): Promise<Paginated<OrderListRow>> {
+    const orderBy =
+      query.sort === "oldest"
+        ? [asc(orders.orderDate), asc(orders.id)]
+        : query.sort === "total"
+          ? [desc(orders.total), desc(orders.id)]
+          : [desc(orders.orderDate), desc(orders.id)];
     const pattern = query.search ? `%${escapeLike(query.search)}%` : undefined;
     const where = and(
       notDeleted(orders),
       query.status ? eq(orders.status, query.status) : undefined,
+      query.statuses ? inArray(orders.status, query.statuses) : undefined,
+      query.channel ? eq(orders.channel, query.channel) : undefined,
       query.paymentStatus ? eq(orders.paymentStatus, query.paymentStatus) : undefined,
       query.dateFrom ? gte(orders.orderDate, query.dateFrom) : undefined,
       query.dateTo ? lte(orders.orderDate, query.dateTo) : undefined,
@@ -149,7 +160,7 @@ export class DrizzleOrderRepository implements OrderRepository {
         .select()
         .from(orders)
         .where(where)
-        .orderBy(desc(orders.orderDate), desc(orders.id))
+        .orderBy(...orderBy)
         .limit(query.limit)
         .offset(offsetOf(query)),
       this.db.select({ total: countAll }).from(orders).where(where),
@@ -160,6 +171,58 @@ export class DrizzleOrderRepository implements OrderRepository {
       page: query.page,
       limit: query.limit,
     };
+  }
+
+  async findByIds(ids: string[]): Promise<OrderWithItems[]> {
+    if (ids.length === 0) return [];
+    const rows = await this.db
+      .select()
+      .from(orders)
+      .where(and(inArray(orders.id, ids), notDeleted(orders)));
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    const result: OrderWithItems[] = [];
+    for (const id of ids) {
+      const found = await this.withItems(byId.get(id));
+      if (found) result.push(found);
+    }
+    return result;
+  }
+
+  async stats(): Promise<OrderStatsRow> {
+    const [rows, [revenue]] = await Promise.all([
+      this.db
+        .select({ status: orders.status, count: countAll })
+        .from(orders)
+        .where(notDeleted(orders))
+        .groupBy(orders.status),
+      this.db
+        .select({
+          total: sql<number>`cast(coalesce(sum(${orders.total}), 0) as bigint)`.mapWith(Number),
+        })
+        .from(orders)
+        .where(
+          and(notDeleted(orders), ne(orders.status, "cancelled"), eq(orders.paymentStatus, "paid")),
+        ),
+    ]);
+    const countsByStatus = Object.fromEntries(ORDER_STATUSES.map((s) => [s, 0])) as Record<
+      OrderStatus,
+      number
+    >;
+    for (const row of rows) countsByStatus[row.status] = row.count;
+    return {
+      totalOrders: Object.values(countsByStatus).reduce((sum, n) => sum + n, 0),
+      totalRevenue: revenue?.total ?? 0,
+      countsByStatus,
+    };
+  }
+
+  async updateItem(itemId: string, patch: OrderItemPatch, actor: Actor): Promise<void> {
+    const rows = await this.db
+      .update(orderItems)
+      .set({ ...patch, ...auditUpdate(actor) })
+      .where(and(eq(orderItems.id, itemId), notDeleted(orderItems)))
+      .returning({ id: orderItems.id });
+    if (rows.length === 0) throw new NotFoundError("order item not found");
   }
 
   async listByUser(userId: string, query: PageQuery): Promise<Paginated<OrderListRow>> {

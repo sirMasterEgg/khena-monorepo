@@ -125,6 +125,16 @@ import { GetMyOrderUseCase } from "../../src/application/order/get-my-order.use-
 import { HandlePaymentNotificationUseCase } from "../../src/application/order/handle-payment-notification.use-case";
 import { ListAdminOrdersUseCase } from "../../src/application/order/list-admin-orders.use-case";
 import { ListMyOrdersUseCase } from "../../src/application/order/list-my-orders.use-case";
+import {
+  CreateManualOrderUseCase,
+  ExportOrdersCsvUseCase,
+  MarkOrderPackedUseCase,
+  OrderInvoicesUseCase,
+  OrderShippingLabelsUseCase,
+  OrderStatsUseCase,
+  SearchOrderVariantsUseCase,
+  UpdateOrderDetailsUseCase,
+} from "../../src/application/order/order-admin-use-cases";
 import { TrackOrderUseCase } from "../../src/application/order/track-order.use-case";
 import { UpdateOrderStatusUseCase } from "../../src/application/order/update-order-status.use-case";
 import type { AdminAuthSession, UserSession } from "../../src/application/ports/auth-session.port";
@@ -159,6 +169,7 @@ import { FakePasswordHasher } from "../fakes/fake-password-hasher";
 import { FakeSessionReader } from "../fakes/fake-session-reader";
 import { InMemoryFileStorage } from "../fakes/in-memory-file-storage";
 import { InMemoryLogger } from "../fakes/in-memory-logger";
+import { InMemoryOrderCatalogQuery } from "../fakes/in-memory-order-catalog.query";
 import { InMemoryPublicCatalogQuery } from "../fakes/in-memory-public-catalog.query";
 import { InMemoryStockQuery } from "../fakes/in-memory-stock.query";
 import { createFakeAccess } from "./fake-access";
@@ -239,6 +250,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   });
   const publicCatalog = new InMemoryPublicCatalogQuery(access.catalogStore, access.mediaStore);
   const stockQuery = new InMemoryStockQuery(access.catalogStore);
+  const orderCatalog = new InMemoryOrderCatalogQuery(access.catalogStore);
   const csvCodec = new NodeCsvCodec();
   const catalogDeps = {
     products: access.products,
@@ -480,8 +492,38 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         listMyOrders: new ListMyOrdersUseCase({ orders: access.orders }),
         getMyOrder: new GetMyOrderUseCase({ orders: access.orders, clock }),
         listAdminOrders: new ListAdminOrdersUseCase({ orders: access.orders }),
-        getAdminOrder: new GetAdminOrderUseCase({ orders: access.orders }),
-        updateOrderStatus: new UpdateOrderStatusUseCase({ clock, ids, uow, logger }),
+        getAdminOrder: new GetAdminOrderUseCase({
+          orders: access.orders,
+          catalog: orderCatalog,
+          storage,
+        }),
+        updateOrderStatus: new UpdateOrderStatusUseCase({
+          clock,
+          ids,
+          uow,
+          logger,
+          catalog: orderCatalog,
+          storage,
+        }),
+        stats: new OrderStatsUseCase({ orders: access.orders }),
+        createManual: new CreateManualOrderUseCase({
+          variants: access.variants,
+          shipping: shipping,
+          clock,
+          ids,
+          uow,
+          catalog: orderCatalog,
+          storage,
+        }),
+        updateDetails: new UpdateOrderDetailsUseCase({ uow, catalog: orderCatalog, storage }),
+        markPacked: new MarkOrderPackedUseCase({ uow, catalog: orderCatalog, storage }),
+        exportCsv: new ExportOrdersCsvUseCase({ orders: access.orders, csv: csvCodec }),
+        invoices: new OrderInvoicesUseCase({ orders: access.orders }),
+        shippingLabels: new OrderShippingLabelsUseCase({
+          orders: access.orders,
+          catalog: orderCatalog,
+        }),
+        searchVariants: new SearchOrderVariantsUseCase({ catalog: orderCatalog, storage }),
       },
       collection: {
         listCollections: new ListCollectionsUseCase({

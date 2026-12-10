@@ -99,6 +99,7 @@ export class DrizzleVariantRepository implements VariantRepository {
         productName: products.name,
         colorName: colors.name,
         price: productVariants.price,
+        capitalPrice: productVariants.capitalPrice,
         weightGrams: sql<number>`coalesce(${products.boxWeightGrams}, ${products.weightGrams})`,
       })
       .from(productVariants)

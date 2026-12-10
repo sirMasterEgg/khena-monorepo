@@ -125,6 +125,16 @@ import { GetMyOrderUseCase } from "./application/order/get-my-order.use-case";
 import { HandlePaymentNotificationUseCase } from "./application/order/handle-payment-notification.use-case";
 import { ListAdminOrdersUseCase } from "./application/order/list-admin-orders.use-case";
 import { ListMyOrdersUseCase } from "./application/order/list-my-orders.use-case";
+import {
+  CreateManualOrderUseCase,
+  ExportOrdersCsvUseCase,
+  MarkOrderPackedUseCase,
+  OrderInvoicesUseCase,
+  OrderShippingLabelsUseCase,
+  OrderStatsUseCase,
+  SearchOrderVariantsUseCase,
+  UpdateOrderDetailsUseCase,
+} from "./application/order/order-admin-use-cases";
 import { TrackOrderUseCase } from "./application/order/track-order.use-case";
 import { UpdateOrderStatusUseCase } from "./application/order/update-order-status.use-case";
 import type {
@@ -167,6 +177,7 @@ import { NodeCsvCodec } from "./infrastructure/csv/csv-codec";
 import { createDb } from "./infrastructure/db/client";
 import { DrizzleHealth } from "./infrastructure/db/drizzle-health";
 import { DrizzleUnitOfWork } from "./infrastructure/db/drizzle-unit-of-work";
+import { DrizzleOrderCatalogQuery } from "./infrastructure/db/queries/drizzle-order-catalog.query";
 import { DrizzlePublicCatalogQuery } from "./infrastructure/db/queries/drizzle-public-catalog.query";
 import { DrizzleStockQuery } from "./infrastructure/db/queries/drizzle-stock.query";
 import { createRepositories } from "./infrastructure/db/repositories";
@@ -299,6 +310,14 @@ export interface Container {
       listAdminOrders: ListAdminOrdersUseCase;
       getAdminOrder: GetAdminOrderUseCase;
       updateOrderStatus: UpdateOrderStatusUseCase;
+      stats: OrderStatsUseCase;
+      createManual: CreateManualOrderUseCase;
+      updateDetails: UpdateOrderDetailsUseCase;
+      markPacked: MarkOrderPackedUseCase;
+      exportCsv: ExportOrdersCsvUseCase;
+      invoices: OrderInvoicesUseCase;
+      shippingLabels: OrderShippingLabelsUseCase;
+      searchVariants: SearchOrderVariantsUseCase;
     };
     collection: {
       listCollections: ListCollectionsUseCase;
@@ -372,6 +391,7 @@ export async function createContainer(config: AppConfig): Promise<Container> {
         });
   const publicCatalog = new DrizzlePublicCatalogQuery(db);
   const stockQuery = new DrizzleStockQuery(db);
+  const orderCatalog = new DrizzleOrderCatalogQuery(db);
   const csv = new NodeCsvCodec();
   const catalogDeps = {
     products: repos.products,
@@ -584,8 +604,38 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       listMyOrders: new ListMyOrdersUseCase({ orders: repos.orders }),
       getMyOrder: new GetMyOrderUseCase({ orders: repos.orders, clock }),
       listAdminOrders: new ListAdminOrdersUseCase({ orders: repos.orders }),
-      getAdminOrder: new GetAdminOrderUseCase({ orders: repos.orders }),
-      updateOrderStatus: new UpdateOrderStatusUseCase({ clock, ids, uow, logger }),
+      getAdminOrder: new GetAdminOrderUseCase({
+        orders: repos.orders,
+        catalog: orderCatalog,
+        storage,
+      }),
+      updateOrderStatus: new UpdateOrderStatusUseCase({
+        clock,
+        ids,
+        uow,
+        logger,
+        catalog: orderCatalog,
+        storage,
+      }),
+      stats: new OrderStatsUseCase({ orders: repos.orders }),
+      createManual: new CreateManualOrderUseCase({
+        variants: repos.variants,
+        shipping: shipping,
+        clock,
+        ids,
+        uow,
+        catalog: orderCatalog,
+        storage,
+      }),
+      updateDetails: new UpdateOrderDetailsUseCase({ uow, catalog: orderCatalog, storage }),
+      markPacked: new MarkOrderPackedUseCase({ uow, catalog: orderCatalog, storage }),
+      exportCsv: new ExportOrdersCsvUseCase({ orders: repos.orders, csv: csv }),
+      invoices: new OrderInvoicesUseCase({ orders: repos.orders }),
+      shippingLabels: new OrderShippingLabelsUseCase({
+        orders: repos.orders,
+        catalog: orderCatalog,
+      }),
+      searchVariants: new SearchOrderVariantsUseCase({ catalog: orderCatalog, storage }),
     },
     collection: {
       listCollections: new ListCollectionsUseCase({

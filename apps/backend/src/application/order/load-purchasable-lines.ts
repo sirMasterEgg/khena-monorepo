@@ -9,6 +9,7 @@ export interface PurchasableLine {
   productName: string;
   colorName: string | null;
   unitPrice: number;
+  capitalPrice: number;
   weightGrams: number;
   quantity: number;
 }
@@ -34,6 +35,7 @@ export async function loadPurchasableLines(
       productName: variant.productName,
       colorName: variant.colorName,
       unitPrice: variant.price,
+      capitalPrice: variant.capitalPrice,
       weightGrams: variant.weightGrams,
       quantity: item.quantity,
     };

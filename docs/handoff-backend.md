@@ -138,3 +138,40 @@ Perubahan DTO (efek ke webadmin):
 - `TrackOrderDto`/`MyOrderDetailDto` tidak berubah (hanya order online yang bisa dilacak).
 
 Aturan baru: pindah ke status yang sama ditolak 400 `order already in status <status>`. Pesan transisi lain tetap pesan 06 (lihat catatan laporan akhir).
+
+---
+
+## 15 Tahap 2 — Order admin, order sales, packing, cetak, ekspor
+
+Permission baru: `order: ["create","read","update"]` (menambah `create`). Enum baru: `ORDER_SORTS` (`newest|oldest|total`),
+`ORDER_STATUS_FILTERS` (= status + `awaiting_fulfillment`). DTO baru (`dto/order.ts`): `AdminOrderItemDto`, `AdminOrderStatsDto`,
+`CreateManualOrderRequest`, `UpdateOrderDetailsRequest`, `MarkOrderPackedRequest`, `OrderCompanyDto`, `OrderInvoiceDto`,
+`OrderShippingLabelDto`, `VariantSearchItemDto`. Perubahan: `AdminOrderListItemDto` + `marketplaceName`, `deliveryDate`;
+`AdminOrderDetailDto.items` sekarang `AdminOrderItemDto[]` (`variantId`, `imageUrl`, `isPacked`, `unitCost`).
+
+Semua di `/api/admin/orders`. Route statis terdaftar sebelum `/:id`.
+
+| Method & path | Permission | Respons / catatan |
+|---|---|---|
+| GET `/?channel=&status=&paymentStatus=&search=&dateFrom=&dateTo=&sort=&page=&limit=` | `order.read` | list `AdminOrderListItemDto`; `status` boleh `awaiting_fulfillment` (pending + processing); `sort` default `newest` |
+| GET `/stats` | `order.read` | `AdminOrderStatsDto`; revenue = Σ total order paid non-cancelled; `averageOrderValue` = revenue / totalOrders (0 kalau kosong) |
+| GET `/bulk?ids=a,b` | `order.read` | **CSV (bukan envelope)**, kolom `ORDER_CSV_COLUMNS`; `ids` dipisah koma, maks 50 |
+| GET `/invoice?ids=` | `order.read` | `{ data: OrderInvoiceDto[] }` (urutan = `ids`) |
+| GET `/shipping-label?ids=` | `order.read` | `{ data: OrderShippingLabelDto[] }` (`totalItems`, `totalWeightGram`) |
+| GET `/shipping-cost?postalCode=40115&items=SKU-A:2,SKU-B:1` | `order.create` | `{ data: { shippingCost, courierCode, courierService } }` |
+| GET `/product-variants?search=` | `order.create` | `{ data: VariantSearchItemDto[] }` maks 20; varian `visible` produk `published` |
+| POST `/` | `order.create` | 201 `AdminOrderDetailDto` (order sales). Body `CreateManualOrderRequest` |
+| GET `/:id` | `order.read` | `AdminOrderDetailDto` |
+| PATCH `/:id` | `order.update` | detail pengiriman/catatan; field yang tidak dikirim tidak berubah, `null` menghapus |
+| PATCH `/:id/status` | `order.update` | tetap sama seperti 06 (`{ status, trackingNumber?, adminNote? }`) |
+| PATCH `/:id/mark-as-packed` `{ itemId, isPacked }` | `order.update` | `AdminOrderDetailDto` |
+
+Aturan order sales: nomor `SO-YYYYMM-NNNN`, status `pending`, `paymentStatus` `paid`, `isPacked` false, ledger `order_sales`, HPP varian disalin ke
+`unitCost`. Ongkir: `shippingAmount` manual; kalau kosong dan `shipping.postalCode` ada, dihitung dari penyedia; selain itu 0. `promoCode` memakai
+mesin promo 14. Pembatalan mengembalikan stok dengan alasan `order_sales_cancel`; status `completed` memperbarui statistik customer.
+Error: 404 `customer not found`, `order not found`, `order item not found`; 400 `insufficient stock for <sku, sku>`, `items must not be empty`,
+`duplicate product in items`, `product not available: <sku>`, `invalid date`, `delivery date must not be before order date`,
+`cannot pack item on <status> order`, `cannot edit on <status> order`, `ids must not be empty`, `maximum 50 ids per request`, `invalid items`.
+Pindah ke status yang sama: 400 `order already in status <status>`.
+
+Catatan: order offline tidak punya alamat kirim, jadi `AdminOrderDetailDto.shipping` berisi string kosong; `buyer.email/phone` bisa `null`.

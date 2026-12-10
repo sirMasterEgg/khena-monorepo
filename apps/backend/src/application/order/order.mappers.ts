@@ -1,5 +1,6 @@
 import type {
   AdminOrderDetailDto,
+  AdminOrderItemDto,
   AdminOrderListItemDto,
   MyOrderDetailDto,
   MyOrderSummaryDto,
@@ -89,10 +90,26 @@ export function toAdminOrderListItemDto(row: OrderListRow): AdminOrderListItemDt
     total: order.total,
     itemCount: row.itemCount,
     isGuest: order.userId === null,
+    marketplaceName: order.marketplaceName,
+    deliveryDate: order.deliveryDate,
   };
 }
 
-export function toAdminOrderDetailDto(order: OrderWithItems): AdminOrderDetailDto {
+export function toAdminOrderItemDto(item: OrderItem, imageUrl: string | null): AdminOrderItemDto {
+  return {
+    ...toOrderItemDto(item),
+    variantId: item.variantId,
+    imageUrl,
+    isPacked: item.isPacked,
+    unitCost: item.unitCost,
+  };
+}
+
+/** `imageUrls`: variantId → URL gambar (kosong = tanpa gambar). */
+export function toAdminOrderDetailDto(
+  order: OrderWithItems,
+  imageUrls: ReadonlyMap<string, string> = new Map(),
+): AdminOrderDetailDto {
   return {
     id: order.id,
     invoiceNumber: order.invoiceNumber,
@@ -127,7 +144,9 @@ export function toAdminOrderDetailDto(order: OrderWithItems): AdminOrderDetailDt
     marketplaceName: order.marketplaceName,
     deliveryDate: order.deliveryDate,
     deliveryTimeSlot: order.deliveryTimeSlot,
-    items: order.items.map(toOrderItemDto),
+    items: order.items.map((item) =>
+      toAdminOrderItemDto(item, imageUrls.get(item.variantId) ?? null),
+    ),
     createdAt: order.createdAt.toISOString(),
     createdBy: order.createdBy,
     updatedAt: order.updatedAt.toISOString(),

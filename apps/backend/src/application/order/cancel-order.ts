@@ -1,11 +1,18 @@
-import type { PaymentStatus } from "@khena/shared";
+import type { OrderChannel, PaymentStatus, StockMovementReason } from "@khena/shared";
 import type { OrderWithItems } from "../../domain/order/order";
 import type { Actor } from "../../domain/shared/actor";
 import type { IdGenerator } from "../ports/id-generator.port";
 import type { Repositories } from "../ports/unit-of-work.port";
 
+/** Alasan ledger saat order dibatalkan, berpasangan dengan alasan pemotongan stok per kanal. */
+export function cancelReasonFor(channel: OrderChannel): StockMovementReason {
+  if (channel === "order_sales") return "order_sales_cancel";
+  if (channel === "marketplace") return "marketplace_cancel";
+  return "order_cancel";
+}
+
 /**
- * Membatalkan order dan mengembalikan stok (ledger `order_cancel`) di transaksi yang sama.
+ * Membatalkan order dan mengembalikan stok (ledger `order_cancel` / `order_sales_cancel` / `marketplace_cancel` sesuai kanal) di transaksi yang sama.
  * Dipanggil di dalam `uow.run`. `paymentStatus` hanya diisi kalau ikut berubah.
  */
 export async function cancelOrderAndRestoreStock(
@@ -29,7 +36,7 @@ export async function cancelOrderAndRestoreStock(
       id: ids.next(),
       variantId: item.variantId,
       quantity: item.quantity,
-      reason: "order_cancel" as const,
+      reason: cancelReasonFor(order.channel),
       referenceId: order.id,
       note: null,
     })),

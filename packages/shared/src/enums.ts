@@ -51,6 +51,14 @@ export type StockMovementReason = (typeof STOCK_MOVEMENT_REASONS)[number];
 export const ORDER_CHANNELS = ["online", "order_sales", "pos", "marketplace"] as const;
 export type OrderChannel = (typeof ORDER_CHANNELS)[number];
 
+/** Urutan list order admin. */
+export const ORDER_SORTS = ["newest", "oldest", "total"] as const;
+export type OrderSort = (typeof ORDER_SORTS)[number];
+
+/** Filter status list order: status asli + "awaiting_fulfillment" (pending + processing). */
+export const ORDER_STATUS_FILTERS = [...ORDER_STATUSES, "awaiting_fulfillment"] as const;
+export type OrderStatusFilter = (typeof ORDER_STATUS_FILTERS)[number];
+
 /** Metode bayar untuk order offline (order sales / POS). */
 export const PAYMENT_METHODS = ["cash", "transfer", "debit", "credit", "qris"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];

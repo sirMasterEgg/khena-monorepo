@@ -1,12 +1,15 @@
+import { ORDER_STATUSES, type OrderStatus } from "@khena/shared";
 import type { Order, OrderItem, OrderWithItems } from "../../src/domain/order/order";
 import type {
   AdminOrderListQuery,
   InvoiceSequenceRepository,
   NewOrder,
   NewOrderItem,
+  OrderItemPatch,
   OrderListRow,
   OrderPatch,
   OrderRepository,
+  OrderStatsRow,
 } from "../../src/domain/order/order.repository";
 import { type Actor, actorToAuditString } from "../../src/domain/shared/actor";
 import { offsetOf, type PageQuery, type Paginated } from "../../src/domain/shared/pagination";
@@ -69,9 +72,17 @@ export class InMemoryOrderRepository implements OrderRepository {
     return this.findById(id);
   }
 
-  private rows(list: StoredOrder[], query: PageQuery): Paginated<OrderListRow> {
-    const sorted = [...list].sort(
-      (a, b) => b.orderDate.getTime() - a.orderDate.getTime() || b.id.localeCompare(a.id),
+  private rows(
+    list: StoredOrder[],
+    query: PageQuery,
+    sort: "newest" | "oldest" | "total" = "newest",
+  ): Paginated<OrderListRow> {
+    const sorted = [...list].sort((a, b) =>
+      sort === "oldest"
+        ? a.orderDate.getTime() - b.orderDate.getTime() || a.id.localeCompare(b.id)
+        : sort === "total"
+          ? b.total - a.total || b.id.localeCompare(a.id)
+          : b.orderDate.getTime() - a.orderDate.getTime() || b.id.localeCompare(a.id),
     );
     return {
       items: sorted.slice(offsetOf(query), offsetOf(query) + query.limit).map((row) => {
@@ -89,6 +100,8 @@ export class InMemoryOrderRepository implements OrderRepository {
     return this.rows(
       this.orders
         .filter((o) => !query.status || o.status === query.status)
+        .filter((o) => !query.statuses || query.statuses.includes(o.status))
+        .filter((o) => !query.channel || o.channel === query.channel)
         .filter((o) => !query.paymentStatus || o.paymentStatus === query.paymentStatus)
         .filter((o) => !query.dateFrom || o.orderDate >= query.dateFrom)
         .filter((o) => !query.dateTo || o.orderDate <= query.dateTo)
@@ -100,7 +113,41 @@ export class InMemoryOrderRepository implements OrderRepository {
             ),
         ),
       query,
+      query.sort,
     );
+  }
+
+  async findByIds(ids: string[]) {
+    return ids.flatMap((id) => {
+      const found = this.view(this.orders.find((o) => o.id === id));
+      return found ? [found] : [];
+    });
+  }
+
+  async stats(): Promise<OrderStatsRow> {
+    const countsByStatus = Object.fromEntries(ORDER_STATUSES.map((s) => [s, 0])) as Record<
+      OrderStatus,
+      number
+    >;
+    for (const o of this.orders) countsByStatus[o.status] += 1;
+    return {
+      totalOrders: this.orders.length,
+      totalRevenue: this.orders
+        .filter((o) => o.status !== "cancelled" && o.paymentStatus === "paid")
+        .reduce((sum, o) => sum + o.total, 0),
+      countsByStatus,
+    };
+  }
+
+  async updateItem(itemId: string, patch: OrderItemPatch, _actor: Actor) {
+    for (const order of this.orders) {
+      const item = order.items.find((i) => i.id === itemId);
+      if (item) {
+        item.isPacked = patch.isPacked;
+        return;
+      }
+    }
+    throw new Error("order item not found");
   }
 
   async listByUser(userId: string, query: PageQuery) {

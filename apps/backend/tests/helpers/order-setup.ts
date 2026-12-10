@@ -5,6 +5,16 @@ import { GetMyOrderUseCase } from "../../src/application/order/get-my-order.use-
 import { HandlePaymentNotificationUseCase } from "../../src/application/order/handle-payment-notification.use-case";
 import { ListAdminOrdersUseCase } from "../../src/application/order/list-admin-orders.use-case";
 import { ListMyOrdersUseCase } from "../../src/application/order/list-my-orders.use-case";
+import {
+  CreateManualOrderUseCase,
+  ExportOrdersCsvUseCase,
+  MarkOrderPackedUseCase,
+  OrderInvoicesUseCase,
+  OrderShippingLabelsUseCase,
+  OrderStatsUseCase,
+  SearchOrderVariantsUseCase,
+  UpdateOrderDetailsUseCase,
+} from "../../src/application/order/order-admin-use-cases";
 import { TrackOrderUseCase } from "../../src/application/order/track-order.use-case";
 import { UpdateOrderStatusUseCase } from "../../src/application/order/update-order-status.use-case";
 import type {
@@ -13,11 +23,14 @@ import type {
   PaymentGateway,
   PaymentNotificationSignature,
 } from "../../src/application/ports/payment-gateway.port";
+import { NodeCsvCodec } from "../../src/infrastructure/csv/csv-codec";
 import { FakePaymentGateway } from "../../src/infrastructure/payment/fake-payment-gateway";
 import { computeMidtransSignature } from "../../src/infrastructure/payment/midtrans-signature";
 import { CryptoSecureTokens } from "../../src/infrastructure/security/crypto-secure-tokens";
 import { FakeShippingRateProvider } from "../../src/infrastructure/shipping/fake-shipping-rate-provider";
 import { FakeClock } from "../fakes/fake-clock";
+import { InMemoryFileStorage } from "../fakes/in-memory-file-storage";
+import { InMemoryOrderCatalogQuery } from "../fakes/in-memory-order-catalog.query";
 import { productInput, setupCatalog } from "./catalog-setup";
 import { adminCtx } from "./contexts";
 
@@ -49,6 +62,8 @@ export async function setupOrders() {
   const gateway = new RecordingGateway();
   const tokens = new CryptoSecureTokens();
   const shipping = new FakeShippingRateProvider();
+  const storage = new InMemoryFileStorage();
+  const orderCatalog = new InMemoryOrderCatalogQuery(access.catalogStore);
 
   const kursi = await catalog.createProduct.execute(
     productInput(catalog, {
@@ -146,12 +161,37 @@ export async function setupOrders() {
     myList: new ListMyOrdersUseCase({ orders: access.orders }),
     myGet: new GetMyOrderUseCase({ orders: access.orders, clock }),
     adminList: new ListAdminOrdersUseCase({ orders: access.orders }),
-    adminGet: new GetAdminOrderUseCase({ orders: access.orders }),
+    adminGet: new GetAdminOrderUseCase({ orders: access.orders, catalog: orderCatalog, storage }),
+    stats: new OrderStatsUseCase({ orders: access.orders }),
+    createManual: new CreateManualOrderUseCase({
+      variants: access.variants,
+      shipping,
+      clock,
+      ids,
+      uow: access.uow,
+      catalog: orderCatalog,
+      storage,
+    }),
+    updateDetails: new UpdateOrderDetailsUseCase({
+      uow: access.uow,
+      catalog: orderCatalog,
+      storage,
+    }),
+    markPacked: new MarkOrderPackedUseCase({ uow: access.uow, catalog: orderCatalog, storage }),
+    exportCsv: new ExportOrdersCsvUseCase({ orders: access.orders, csv: new NodeCsvCodec() }),
+    invoices: new OrderInvoicesUseCase({ orders: access.orders }),
+    shippingLabels: new OrderShippingLabelsUseCase({
+      orders: access.orders,
+      catalog: orderCatalog,
+    }),
+    searchVariants: new SearchOrderVariantsUseCase({ catalog: orderCatalog, storage }),
     updateStatus: new UpdateOrderStatusUseCase({
       clock,
       ids,
       uow: access.uow,
       logger: catalog.logger,
+      catalog: orderCatalog,
+      storage,
     }),
   };
 }

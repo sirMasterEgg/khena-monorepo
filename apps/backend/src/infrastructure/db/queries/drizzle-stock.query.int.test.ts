@@ -23,9 +23,14 @@ const move = (
   note: null,
 });
 
+/** Semua halaman: DB test dipakai bersama, jumlah varian habis stok terus bertambah antar test. */
 async function reorderRows() {
-  const result = await query.listReorder({ page: 1, limit: 100 });
-  return result.items;
+  const items = [];
+  for (let page = 1; ; page += 1) {
+    const result = await query.listReorder({ page, limit: 100 });
+    items.push(...result.items);
+    if (items.length >= result.total) return items;
+  }
 }
 
 describe("DrizzleStockQuery (DB)", () => {

@@ -94,6 +94,121 @@ export interface TrackOrderDto {
   items: OrderItemDto[];
 }
 
+/** Baris order untuk admin: ditambah gambar varian, status packing, dan snapshot HPP. */
+export interface AdminOrderItemDto extends OrderItemDto {
+  variantId: string;
+  imageUrl: string | null;
+  /** Hanya order sales: true/false. Null = tidak relevan (online, POS, marketplace). */
+  isPacked: boolean | null;
+  unitCost: number | null;
+}
+
+export interface AdminOrderStatsDto {
+  totalRevenue: number;
+  totalOrders: number;
+  averageOrderValue: number;
+  /** pending + processing. */
+  awaitingFulfillment: number;
+  total: {
+    allOrders: number;
+    awaitingFulfillment: number;
+    pending: number;
+    processing: number;
+    shipped: number;
+    completed: number;
+    cancelled: number;
+  };
+}
+
+export interface CreateManualOrderRequest {
+  customerId: string;
+  /** `YYYY-MM-DD`. */
+  orderDate: string;
+  items: CheckoutItemInput[];
+  shipping?: { address: string; city: string; province: string; postalCode: string };
+  /** Ongkir manual; kalau kosong dan `shipping.postalCode` ada, dihitung dari penyedia ongkir. */
+  shippingAmount?: number;
+  paymentMethod: PaymentMethod;
+  deliveryDate?: string;
+  deliveryTimeSlot?: DeliveryTimeSlot;
+  deliveryNotes?: string;
+  note?: string;
+  promoCode?: string;
+}
+
+export interface UpdateOrderDetailsRequest {
+  deliveryDate?: string | null;
+  deliveryTimeSlot?: DeliveryTimeSlot | null;
+  deliveryNotes?: string | null;
+  note?: string | null;
+  adminNote?: string | null;
+}
+
+export interface MarkOrderPackedRequest {
+  itemId: string;
+  isPacked: boolean;
+}
+
+export interface OrderCompanyDto {
+  name: string;
+  address: string;
+  phone: string;
+  email: string;
+  zipCode: string;
+}
+
+/** Data cetak invoice; render dilakukan di frontend. */
+export interface OrderInvoiceDto {
+  invoiceNumber: string;
+  orderDate: string;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  paymentMethod: PaymentMethod | null;
+  company: OrderCompanyDto;
+  customer: { name: string; email: string | null; phone: string | null };
+  shipping: { address: string; city: string; province: string; postalCode: string } | null;
+  items: { sku: string; name: string; quantity: number; unitPrice: number; lineTotal: number }[];
+  subtotal: number;
+  shippingAmount: number;
+  discountCode: string | null;
+  discountAmount: number;
+  total: number;
+  note: string | null;
+}
+
+/** Data cetak label pengiriman. */
+export interface OrderShippingLabelDto {
+  invoiceNumber: string;
+  orderDate: string;
+  sender: OrderCompanyDto;
+  recipient: {
+    name: string;
+    phone: string | null;
+    address: string | null;
+    city: string | null;
+    province: string | null;
+    postalCode: string | null;
+  };
+  courierCode: string | null;
+  courierService: string | null;
+  trackingNumber: string | null;
+  deliveryNotes: string | null;
+  items: { sku: string; name: string; quantity: number }[];
+  totalItems: number;
+  totalWeightGram: number;
+}
+
+/** Hasil pencarian varian untuk form order sales dan POS. */
+export interface VariantSearchItemDto {
+  variantId: string;
+  sku: string;
+  /** "Produk - Warna". */
+  name: string;
+  price: number;
+  stock: number;
+  imageUrl: string | null;
+}
+
 export interface MyOrderSummaryDto {
   invoiceNumber: string;
   orderDate: string;
@@ -119,6 +234,8 @@ export interface AdminOrderListItemDto {
   total: number;
   itemCount: number;
   isGuest: boolean;
+  marketplaceName: string | null;
+  deliveryDate: string | null;
 }
 
 export interface AdminOrderDetailDto extends AuditDto {
@@ -151,5 +268,5 @@ export interface AdminOrderDetailDto extends AuditDto {
   marketplaceName: string | null;
   deliveryDate: string | null;
   deliveryTimeSlot: DeliveryTimeSlot | null;
-  items: OrderItemDto[];
+  items: AdminOrderItemDto[];
 }
