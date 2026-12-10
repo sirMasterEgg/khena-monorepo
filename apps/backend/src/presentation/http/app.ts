@@ -37,6 +37,7 @@ import { publicProductController } from "./modules/catalog/public-product.contro
 import { adminPageController, publicPageController } from "./modules/cms/admin-page.controller";
 import { adminCollectionController } from "./modules/collection/admin-collection.controller";
 import { adminCustomerController } from "./modules/customer/admin-customer.controller";
+import { adminDashboardController } from "./modules/dashboard/admin-dashboard.controller";
 import { adminDiscountController } from "./modules/discount/admin-discount.controller";
 import { promoController } from "./modules/discount/promo.controller";
 import { clientLogController } from "./modules/logging/client-log.controller";
@@ -118,6 +119,11 @@ function engagementModules(container: Container) {
     .use(publicNewsletterController(container));
 }
 
+/** Dashboard admin (16). */
+function dashboardModules(container: Container) {
+  return new Elysia({ name: "dashboard-modules" }).use(adminDashboardController(container));
+}
+
 /** CMS halaman storefront (16). */
 function cmsModules(container: Container) {
   return new Elysia({ name: "cms-modules" })
@@ -165,6 +171,7 @@ export function createApp(container: Container) {
     .use(storefrontModules(container))
     .use(adminSalesModules(container))
     .use(cmsModules(container))
+    .use(dashboardModules(container))
     .use(engagementModules(container));
 }
 

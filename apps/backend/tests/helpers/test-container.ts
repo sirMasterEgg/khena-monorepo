@@ -114,6 +114,10 @@ import {
   UpdateCustomerUseCase,
 } from "../../src/application/customer/customer-use-cases";
 import {
+  GetDashboardUseCase,
+  GetPendingTasksUseCase,
+} from "../../src/application/dashboard/dashboard-use-cases";
+import {
   CreateDiscountUseCase,
   DeleteDiscountUseCase,
   DiscountStatsUseCase,
@@ -220,6 +224,7 @@ import { FakeCsrfTokens } from "../fakes/fake-csrf-tokens";
 import { FakeFileTypeDetector } from "../fakes/fake-file-type-detector";
 import { FakePasswordHasher } from "../fakes/fake-password-hasher";
 import { FakeSessionReader } from "../fakes/fake-session-reader";
+import { InMemoryDashboardQuery } from "../fakes/in-memory-dashboard.query";
 import { InMemoryFileStorage } from "../fakes/in-memory-file-storage";
 import { InMemoryLogger } from "../fakes/in-memory-logger";
 import { InMemoryOrderCatalogQuery } from "../fakes/in-memory-order-catalog.query";
@@ -310,6 +315,14 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   });
   const publicCatalog = new InMemoryPublicCatalogQuery(access.catalogStore, access.mediaStore);
   const stockQuery = new InMemoryStockQuery(access.catalogStore);
+  const dashboardQuery = new InMemoryDashboardQuery();
+  const dashboardDeps = {
+    dashboard: dashboardQuery,
+    stock: stockQuery,
+    orders: access.orders,
+    storage,
+    clock,
+  };
   const orderCatalog = new InMemoryOrderCatalogQuery(access.catalogStore);
   const csvCodec = new NodeCsvCodec();
   const catalogDeps = {
@@ -536,6 +549,10 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         listSubscribers: new ListNewsletterSubscribersUseCase({ newsletter: access.newsletter }),
         deleteSubscriber: new DeleteNewsletterSubscriberUseCase({ newsletter: access.newsletter }),
       },
+      dashboard: {
+        getDashboard: new GetDashboardUseCase(dashboardDeps),
+        getPending: new GetPendingTasksUseCase(dashboardDeps),
+      },
       cms: {
         createPage: new CreatePageUseCase({ pages: access.pages, storage, detector, ids, logger }),
         updatePage: new UpdatePageUseCase({ pages: access.pages, storage, detector, ids, logger }),
@@ -739,7 +756,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   return {
     ...container,
     logger,
-    fakes: { access, adminSession, userSession, handlers, csrf, storage, clock },
+    fakes: { access, adminSession, userSession, handlers, csrf, storage, clock, dashboardQuery },
   };
 }
 

@@ -114,6 +114,10 @@ import {
   UpdateCustomerUseCase,
 } from "./application/customer/customer-use-cases";
 import {
+  GetDashboardUseCase,
+  GetPendingTasksUseCase,
+} from "./application/dashboard/dashboard-use-cases";
+import {
   CreateDiscountUseCase,
   DeleteDiscountUseCase,
   DiscountStatsUseCase,
@@ -230,6 +234,7 @@ import { NodeCsvCodec } from "./infrastructure/csv/csv-codec";
 import { createDb } from "./infrastructure/db/client";
 import { DrizzleHealth } from "./infrastructure/db/drizzle-health";
 import { DrizzleUnitOfWork } from "./infrastructure/db/drizzle-unit-of-work";
+import { DrizzleDashboardQuery } from "./infrastructure/db/queries/drizzle-dashboard.query";
 import { DrizzleOrderCatalogQuery } from "./infrastructure/db/queries/drizzle-order-catalog.query";
 import { DrizzlePublicCatalogQuery } from "./infrastructure/db/queries/drizzle-public-catalog.query";
 import { DrizzleStockQuery } from "./infrastructure/db/queries/drizzle-stock.query";
@@ -378,6 +383,10 @@ export interface Container {
       listSubscribers: ListNewsletterSubscribersUseCase;
       deleteSubscriber: DeleteNewsletterSubscriberUseCase;
     };
+    dashboard: {
+      getDashboard: GetDashboardUseCase;
+      getPending: GetPendingTasksUseCase;
+    };
     cms: {
       createPage: CreatePageUseCase;
       updatePage: UpdatePageUseCase;
@@ -508,6 +517,13 @@ export async function createContainer(config: AppConfig): Promise<Container> {
         });
   const publicCatalog = new DrizzlePublicCatalogQuery(db);
   const stockQuery = new DrizzleStockQuery(db);
+  const dashboardDeps = {
+    dashboard: new DrizzleDashboardQuery(db),
+    stock: stockQuery,
+    orders: repos.orders,
+    storage,
+    clock,
+  };
   const orderCatalog = new DrizzleOrderCatalogQuery(db);
   const csv = new NodeCsvCodec();
   const catalogDeps = {
@@ -712,6 +728,10 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       subscribe: new SubscribeNewsletterUseCase({ newsletter: repos.newsletter, ids }),
       listSubscribers: new ListNewsletterSubscribersUseCase({ newsletter: repos.newsletter }),
       deleteSubscriber: new DeleteNewsletterSubscriberUseCase({ newsletter: repos.newsletter }),
+    },
+    dashboard: {
+      getDashboard: new GetDashboardUseCase(dashboardDeps),
+      getPending: new GetPendingTasksUseCase(dashboardDeps),
     },
     cms: {
       createPage: new CreatePageUseCase({ pages: repos.pages, storage, detector, ids, logger }),

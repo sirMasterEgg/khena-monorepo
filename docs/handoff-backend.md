@@ -304,3 +304,21 @@ Semua POST publik dibatasi 120 permintaan/menit per IP (429), sama dengan `/api/
 
 Error upload: 413 `file too large`, 415 `unsupported file type`, 400 `file is empty`. Catatan Elysia: ukuran file > 5 MB yang melewati skema multipart dijawab 422 oleh lapis skema
 (`t.File maxSize`); 413 berasal dari pemeriksaan domain.
+
+## 16.3 Dashboard dan tugas tertunda
+
+Tanpa migration. Permission baru: `dashboard.read`. Enum baru di `@khena/shared`: `DASHBOARD_PERIODS` (`week|month|quarter|year`), `DASHBOARD_GROUPS` (`day|week|month`). DTO baru (`dto/dashboard.ts`): `DashboardDto`, `DashboardPendingDto`, `PendingBucketDto<T>` dan turunannya.
+
+| Method & path | Permission | Respons / catatan |
+|---|---|---|
+| GET `/api/admin/dashboard?period=&startDate=&endDate=&groupBy=` | `dashboard.read` | `{ data: DashboardDto }`: `period` (rentang terpakai), `totalRevenue`, `totalOrders`, `totalNewCustomers`, `totalContactMessages`, `salesOverview` (SEMUA bucket terisi, kosong = 0), `recentOrders` (5), `topProducts` (5, `imageUrl`), `lowStock` (5, paling kritis), `pendingTasks` (hitungan) |
+| GET `/api/admin/dashboard/pending?limit=` | `dashboard.read` | `{ data: DashboardPendingDto }`: enam bucket `{ total, items }` (`limit` 1-50, bawaan 5) |
+
+Catatan kontrak:
+- Query param camelCase (API lama snake_case `start_date`, `end_date`, `group_by`). Tanpa parameter = `period=week`. `startDate`+`endDate` (`YYYY-MM-DD`, keduanya wajib) mengalahkan `period`. `groupBy` bawaan: `month` untuk year, selain itu `day`. Rentang terbalik / tanggal invalid / > 400 bucket = 400.
+- Minggu mulai Senin (dayjs lama: Minggu). Semua tanggal kalender Asia/Jakarta, memakai `Clock`.
+- Pendapatan = order TIDAK cancelled DAN `paymentStatus = paid` menurut `order_date` (lama: hanya `completed`).
+- `salesOverview[].period`: tanggal hari / Senin minggu / tanggal 1 bulan (`YYYY-MM-DD`).
+- `recentOrders` semua status, tanpa kanal pos/marketplace.
+- "Perlu diproses" vs "perlu dikirim": dibedakan dari `status` item `orderAwaitingAction` (`pending` vs `processing`).
+- Bucket tambahan `overdueDeliveries` (`daysOverdue`); `pendingTasks` di respons utama tidak mengikuti filter tanggal.

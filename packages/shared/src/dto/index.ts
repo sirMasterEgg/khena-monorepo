@@ -4,6 +4,7 @@ export * from "./career";
 export * from "./catalog";
 export * from "./collection";
 export * from "./customer";
+export * from "./dashboard";
 export * from "./discount";
 export * from "./inquiry";
 export * from "./media";
