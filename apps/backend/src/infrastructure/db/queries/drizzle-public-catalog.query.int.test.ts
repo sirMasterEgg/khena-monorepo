@@ -81,7 +81,7 @@ describe("DrizzlePublicCatalogQuery (DB)", () => {
     const pricey = await createProductFixture(ctx, { variants: [{ price: 900 }] });
     for (const sort of ["price_asc", "price_desc"] as const) {
       const prices = (
-        await query.listProducts({ sort, page: 1, limit: 48, search: "Produk" })
+        await query.listProducts({ sort, page: 1, limit: 10_000, search: "Produk" })
       ).items
         .filter((i) => [cheap.product.id, pricey.product.id].includes(i.id))
         .map((i) => i.price);

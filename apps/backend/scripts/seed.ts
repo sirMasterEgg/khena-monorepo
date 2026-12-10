@@ -95,11 +95,24 @@ const SAMPLE_CATEGORIES = [
   { name: "Lemari", slug: "lemari", status: "draft", sortOrder: 4, roomType: "bedroom" },
 ] as const;
 
+const SAMPLE_FINISHES = ["Wood", "Fabric"] as const;
+
 const SAMPLE_COLORS = [
-  { name: "Hitam", hexCode: "#000000" },
-  { name: "Putih", hexCode: "#FFFFFF" },
-  { name: "Natural Oak", hexCode: "#C8A165" },
+  { name: "Hitam", hexCode: "#000000", finish: "Fabric" },
+  { name: "Putih", hexCode: "#FFFFFF", finish: "Fabric" },
+  { name: "Natural Oak", hexCode: "#C8A165", finish: "Wood" },
 ] as const;
+
+/** Collection contoh: berisi varian (SKU) yang sudah ada di SAMPLE_PRODUCTS. */
+const SAMPLE_COLLECTION = {
+  name: "Signature",
+  slug: "signature",
+  status: "published",
+  skus: ["SOFA-001-BLK", "MEJA-001-OAK"],
+} as const;
+
+/** Harga modal contoh: 60% dari harga jual. */
+const capitalPriceOf = (price: number) => Math.round(price * 0.6);
 
 const SAMPLE_PRODUCTS = [
   {
@@ -114,7 +127,8 @@ const SAMPLE_PRODUCTS = [
         sku: "SOFA-001-BLK",
         color: "Hitam",
         price: 4_500_000,
-        compareAtPrice: 5_000_000,
+        // Diskon 10% dari harga coret Rp 5.000.000 → harga bayar Rp 4.500.000 (nilai e2e 07/08).
+        discountPercent: 10,
         visibility: "visible",
         initialStock: 7,
       },
@@ -213,10 +227,25 @@ async function seedSampleCatalog(
     categoryIds.set(category.slug, id);
   }
 
+  const finishIds = new Map<string, string>();
+  for (const name of SAMPLE_FINISHES) {
+    const existing = await repos.finishes.findByName(name);
+    finishIds.set(name, existing?.id ?? (await run(uc.createFinish, { name })).id);
+  }
+
   const colorIds = new Map<string, string>();
-  for (const color of SAMPLE_COLORS) {
+  for (const { finish, ...color } of SAMPLE_COLORS) {
+    const finishId = finishIds.get(finish) ?? null;
     const existing = await repos.colors.findByName(color.name);
-    colorIds.set(color.name, existing?.id ?? (await run(uc.createColor, color)).id);
+    if (existing) {
+      // Warna lama (sebelum instruksi 11) dikaitkan ke finish tanpa mengubah nama/hex.
+      if ((existing.finish?.id ?? null) !== finishId) {
+        await run(uc.updateColor, { id: existing.id, finishId });
+      }
+      colorIds.set(color.name, existing.id);
+    } else {
+      colorIds.set(color.name, (await run(uc.createColor, { ...color, finishId })).id);
+    }
   }
 
   let created = 0;
@@ -233,15 +262,30 @@ async function seedSampleCatalog(
         sku: variant.sku,
         colorId: colorIds.get(variant.color) ?? null,
         price: variant.price,
-        compareAtPrice: "compareAtPrice" in variant ? variant.compareAtPrice : null,
+        discountPercent: "discountPercent" in variant ? variant.discountPercent : undefined,
+        capitalPrice: capitalPriceOf(variant.price),
         visibility: variant.visibility,
         initialStock: variant.initialStock,
       })),
     });
     created += 1;
   }
+
+  if (!(await repos.collections.findBySlug(SAMPLE_COLLECTION.slug))) {
+    const found = await repos.variants.findBySkus([...SAMPLE_COLLECTION.skus]);
+    const variantIds = SAMPLE_COLLECTION.skus.flatMap((sku) => {
+      const variant = found.find((v) => v.sku === sku);
+      return variant ? [variant.id] : [];
+    });
+    await run(container.useCases.collection.createCollection, {
+      name: SAMPLE_COLLECTION.name,
+      slug: SAMPLE_COLLECTION.slug,
+      status: SAMPLE_COLLECTION.status,
+      variantIds,
+    });
+  }
   log(
-    `contoh katalog: ${SAMPLE_CATEGORIES.length} kategori, ${SAMPLE_COLORS.length} warna, ${created} produk baru`,
+    `contoh katalog: ${SAMPLE_CATEGORIES.length} kategori, ${SAMPLE_COLORS.length} warna, ${SAMPLE_FINISHES.length} finish, 1 collection, ${created} produk baru`,
   );
 }
 

@@ -210,50 +210,109 @@ dicatat sebagai action. Password, token, cookie, dan isi body **tidak pernah** d
 
 ```mermaid
 erDiagram
+  room_types ||--o{ categories : memiliki
   categories ||--o{ products : memiliki
   products ||--|{ product_variants : varian
+  finishes |o--o{ colors : finish
   colors |o--o{ product_variants : warna
   products ||--o{ product_images : galeri
-  product_variants |o--o{ product_images : "gambar varian (opsional)"
+  products ||--o{ product_media : showcase
+  products ||--o{ product_care_instructions : perawatan
+  care_instructions ||--o{ product_care_instructions : dipakai
+  collections ||--o{ collection_items : isi
+  product_variants ||--o{ collection_items : anggota
   product_variants ||--o{ stock_movements : ledger
+  media |o--o{ product_images : "media library"
 ```
 
-Kategori → produk → varian (SKU, harga, warna) + gambar + stok. Semua tabel punya kolom audit dan soft delete.
+Room type → kategori → produk → varian (SKU, harga, warna) + gambar + showcase + care instruction + stok.
+Semua tabel punya kolom audit dan soft delete.
 
 | Aturan | Isi |
 |---|---|
-| Slug | Kategori dan produk: huruf kecil, angka, tanda hubung, maks 120. Kosong → dari nama |
-| Unik | Slug, base SKU, SKU varian, nama warna, nama kategori-slug. Unik **parsial** (yang di-soft delete boleh dipakai lagi) |
+| Slug | Kategori, room type, dan produk: huruf kecil, angka, tanda hubung, maks 120. Kosong → dari nama |
+| Unik | Slug, base SKU, SKU varian, nama warna, nama finish. Unik **parsial** (yang di-soft delete boleh dipakai lagi) |
 | Base SKU | `^[A-Z0-9]+(-[A-Z0-9]+)*$`, maks 40. Tidak bisa diubah setelah produk punya varian |
-| SKU varian | Harus diawali `<baseSku>-`, maks 64. **Tidak bisa diubah** (kirim `sku` ke PATCH → 422) |
-| Harga | Rupiah bulat 1..1.000.000.000. `compareAtPrice` (harga coret) kosong atau > harga |
-| Berat | Gram, integer 1..1.000.000 |
+| SKU varian | Harus diawali `<baseSku>-`, maks 64. Tidak bisa diubah lewat `PATCH /admin/variants/:id` |
+| Harga | Rupiah bulat 1..1.000.000.000. `price` = harga bayar. Klien mengirim `discountPercent` (0..99), **bukan** harga coret: `compareAtPrice` (harga sebelum diskon) dihitung server |
+| Harga modal | `capitalPrice` (default 0) dan `marketplacePrice` hanya terlihat di admin, tidak pernah di API publik |
+| Berat | Gram, integer 1..1.000.000. Kalau `boxWeightGrams` terisi, ongkir memakai berat kardus |
+| Dimensi | `productDimension` dan `boxDimension` (lebar/dalam/tinggi/berat + gambar dimensi dari media library). `lengthCm` lama sudah menjadi `depthCm` |
 | Produk `published` | Wajib punya ≥ 1 varian `visible`. Berlaku saat publish, menyembunyikan, dan menghapus varian |
-| Hapus | Kategori yang punya produk aktif dan warna yang dipakai varian aktif ditolak (409). Hapus produk = soft delete produk + varian + gambar dalam satu transaksi |
+| Hapus | Kategori berisi produk aktif, warna yang dipakai varian aktif, dan media yang dipakai ditolak (409) |
+
+`PATCH /admin/products/:id` menerima `variants`: elemen ber-`id` = update, tanpa `id` = varian baru, varian
+aktif yang tidak disebut = di-soft delete. Seluruh perubahan produk + varian divalidasi lalu ditulis dalam satu
+transaksi (gagal satu = tidak ada yang tersimpan).
 
 Endpoint admin (semua butuh login + permission, mutasi butuh CSRF):
 
 | Path | Permission |
 |---|---|
-| `GET/POST /admin/categories`, `GET/PATCH/DELETE /admin/categories/:id` | `category.*` |
-| `GET/POST /admin/colors`, `GET/PATCH/DELETE /admin/colors/:id` | `color.*` |
-| `GET/POST /admin/products`, `GET/PATCH/DELETE /admin/products/:id` | `product.*` |
+| `GET/POST /admin/room-types`, `GET/PATCH/DELETE /admin/room-types/:id` | `room_type.*` |
+| `GET/POST /admin/finishes`, `PATCH/DELETE /admin/finishes/:id` | `finish.*` |
+| `GET /admin/care-instructions` | `care_instruction.read` |
+| `GET/POST /admin/categories`, `GET/PATCH/DELETE /admin/categories/:id`, `GET /admin/categories/stats` | `category.*` |
+| `GET/POST /admin/colors`, `GET/PATCH/DELETE /admin/colors/:id` (finish, swatch, catatan) | `color.*` |
+| `GET/POST /admin/collections`, `GET/PATCH/DELETE /admin/collections/:id`, `GET /admin/collections/stats` | `collection.*` |
+| `GET/POST /admin/products`, `GET/PATCH/DELETE /admin/products/:id`, `GET /admin/products/stats` | `product.*` |
+| `GET /admin/products/bulk` (ekspor CSV), `POST /admin/products/bulk` (impor CSV) | `product.read` / `product.create` |
 | `POST /admin/products/:id/variants` | `product.update` |
 | `PATCH/DELETE /admin/variants/:id` | `product.update` |
 | `POST /admin/variants/:id/stock-adjustments` | `stock.create` |
 | `GET /admin/variants/:id/stock-movements` | `stock.read` |
 | `POST /admin/products/:id/images` (multipart), `PATCH/DELETE /admin/product-images/:id` | `product.update` |
 
-Endpoint publik (tanpa login, tanpa kolom audit/data internal):
+### Media library (`/admin/media`)
+
+Perpustakaan file bersama (gambar, video, dokumen) dengan folder bertingkat. Detail:
+
+- Folder: `POST/PATCH/DELETE /admin/media/folder`. Path folder disimpan penuh; **rename folder memperbarui path
+  seluruh turunan** dalam satu transaksi. Folder hanya bisa dihapus kalau kosong.
+- Upload kecil: `POST /admin/media/upload-direct` (multipart). Upload besar (video): `upload-multipart/init` →
+  `part` (berulang) → `complete` (atau `abort`), memakai multipart upload S3. Tipe file dideteksi dari **isi**.
+- Download: `GET /admin/media/files/:id/download` (file mentah, tanpa envelope). `GET /admin/media/files/:id`
+  mengembalikan metadata + URL publik.
+- Media yang masih dipakai (gambar produk, swatch warna, cover/banner collection, gambar dimensi, showcase)
+  tidak bisa dihapus: **409 `media is in use`**.
+- Menaruh media di produk/warna/collection mensyaratkan media berstatus `ready` dan bertipe gambar.
+
+### Taksonomi dan collection
+
+- **Room type** (Living Room, Dining Room, ...) membungkus kategori; kategori wajib punya `roomTypeId`.
+- **Finish** (Wood, Fabric, ...) dipakai warna, bersama swatch (media) dan catatan.
+- **Care instruction** adalah daftar teks perawatan yang dipilih per produk (`careInstructionIds`).
+- **Collection** = kumpulan **varian** (bukan produk) dengan cover/banner dari media library, status
+  `draft`/`published`, urutan item mengikuti `variantIds`. `PATCH` dengan `variantIds` mengganti seluruh isi.
+
+### Impor/ekspor CSV produk
+
+`GET /admin/products/bulk` mengunduh `products.csv` (satu baris per varian). `POST /admin/products/bulk`
+(multipart, field `file`) membaca CSV dengan format yang sama dan mengembalikan
+`{ total, success, failed, results: [{ row, baseSku, status, productId?, error? }] }`. Setiap produk diproses
+dalam transaksinya sendiri: baris yang gagal tidak membatalkan produk lain. Hasil ekspor bisa diimpor kembali
+(round trip identik). Parser/serializer CSV ada di belakang port `CsvCodec` (`csv-parse`, `csv-stringify`).
+
+### Endpoint publik
+
+Tanpa login, tanpa kolom audit atau data internal. Bentuk respons mengikuti storefront lama (`Public*Dto`
+di `@khena/shared`) di dalam envelope monorepo.
 
 | Path | Isi |
 |---|---|
-| `GET /api/categories` | Kategori `published` |
-| `GET /api/products` | `search`, `category` (slug), `sort` (`newest` default, `price_asc`, `price_desc`, `name`), `page`, `limit` (default **12**, maks 48) |
-| `GET /api/products/:slug` | Detail. 404 kalau tidak tayang |
+| `GET /api/categories` | Room type aktif beserta kategori `published`-nya (`page`, `limit` per room type; `roomType` = slug) |
+| `GET /api/collections` | Collection `published`: `coverImage`, `heroImage`, `totalProducts`, `hasSoldOutProduct` |
+| `GET /api/products` | `search`, `room`, `category`, `collection` (slug), `color` (id), `minPrice`, `maxPrice`, `sort` (`newest` default, `price_asc`, `price_desc`, `name`, atau gaya lama `price`/`name` + `orderDir`), `page`, `limit` (default **12**, maks 48) |
+| `GET /api/products/:key` | Detail. `:key` dicari sebagai **base SKU** (huruf besar) dulu, lalu slug. 404 kalau tidak tayang |
+| `GET /api/products/id/:id` | Detail yang sama, dicari dengan id |
+| `GET /api/products/:key/related` | Maks 8 produk: satu collection `published` yang sama dulu, lalu kategori yang sama |
 
-Produk tayang kalau: produk `published`, kategori `published`, dan punya ≥ 1 varian `visible` aktif.
-Harga di daftar = varian visible termurah. `inStock` = ada varian visible dengan stok > 0.
+Item daftar: `sku`/`baseSku`, `price` (harga **sebelum** diskon), `discountPercent`, `priceAfterDiscount`
+(dibayar), `stock` (angka), `inStock`, `image`. Detail memuat `dimensions.product/box` (+ gambar), `materialAndCare`,
+`media` (showcase), dan varian (warna + hex + swatch, `images`, harga, stok).
+
+Produk tayang kalau: produk `published`, kategori `published`, room type aktif, dan punya ≥ 1 varian `visible`
+aktif. Harga di daftar = varian visible termurah. Collection hanya tampil kalau `published`.
 
 ## Stok (ledger)
 
