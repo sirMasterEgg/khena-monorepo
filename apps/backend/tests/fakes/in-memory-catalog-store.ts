@@ -97,6 +97,7 @@ export interface StoredMovement {
   reason: StockMovementReason;
   referenceId: string | null;
   note: string | null;
+  unitCost?: number | null;
   createdAt: Date;
   createdBy: string;
 }

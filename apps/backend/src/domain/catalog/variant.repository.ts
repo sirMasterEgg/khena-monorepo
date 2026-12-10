@@ -31,10 +31,14 @@ export interface VariantPatch {
 /** Varian yang boleh dibeli, lengkap dengan data untuk snapshot order dan ongkir. */
 export interface PurchasableVariant {
   variantId: string;
+  productId: string;
+  categoryId: string;
   sku: string;
   productName: string;
   colorName: string | null;
   price: number;
+  /** HPP varian saat ini (snapshot ke order_items.unit_cost untuk order offline). */
+  capitalPrice: number;
   /** Berat kirim per unit: berat dus kalau ada, kalau tidak berat produk. */
   weightGrams: number;
 }
@@ -45,11 +49,18 @@ export interface VariantRepository {
   listByProduct(productId: string): Promise<VariantWithColor[]>;
   findById(id: string): Promise<VariantWithColor | null>;
   findBySkus(skus: string[]): Promise<Variant[]>;
+  /** Subset `ids` yang masih varian aktif (varian dan produknya belum di-soft delete). */
+  findActiveByIds(ids: string[]): Promise<Variant[]>;
   /**
    * Varian aktif `visible` dari produk aktif `published` dengan kategori tidak terhapus. SKU yang
    * tidak memenuhi syarat tidak dikembalikan.
    */
   findPurchasableBySkus(skus: string[]): Promise<PurchasableVariant[]>;
+  /**
+   * Varian aktif apa pun statusnya (hidden/draft pun boleh): untuk pencatatan penjualan
+   * marketplace, di mana barang sudah terjual di luar sistem.
+   */
+  findSellableBySkus(skus: string[]): Promise<PurchasableVariant[]>;
   createMany(data: NewVariant[], actor: Actor): Promise<Variant[]>;
   update(id: string, patch: VariantPatch, actor: Actor): Promise<Variant>;
   softDelete(id: string, actor: Actor): Promise<void>;

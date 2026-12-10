@@ -3,10 +3,13 @@ import { BusinessRuleError } from "../../domain/shared/errors";
 
 export interface PurchasableLine {
   variantId: string;
+  productId: string;
+  categoryId: string;
   sku: string;
   productName: string;
   colorName: string | null;
   unitPrice: number;
+  capitalPrice: number;
   weightGrams: number;
   quantity: number;
 }
@@ -26,10 +29,13 @@ export async function loadPurchasableLines(
     if (!variant) throw new BusinessRuleError(`product not available: ${item.sku}`);
     return {
       variantId: variant.variantId,
+      productId: variant.productId,
+      categoryId: variant.categoryId,
       sku: variant.sku,
       productName: variant.productName,
       colorName: variant.colorName,
       unitPrice: variant.price,
+      capitalPrice: variant.capitalPrice,
       weightGrams: variant.weightGrams,
       quantity: item.quantity,
     };

@@ -165,6 +165,8 @@ export const stockMovements = pgTable(
     reason: varchar("reason", { length: 30 }).notNull().$type<StockMovementReason>(),
     referenceId: uuid("reference_id"),
     note: varchar("note", { length: 500 }),
+    // Harga modal per unit saat baris dibuat (snapshot). Null untuk baris sebelum kolom ini ada.
+    unitCost: bigint("unit_cost", { mode: "number" }),
     ...auditColumns,
   },
   (t) => [index("stock_movements_variant_created_idx").on(t.variantId, t.createdAt)],

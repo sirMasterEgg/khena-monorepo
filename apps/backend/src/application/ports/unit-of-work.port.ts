@@ -3,6 +3,13 @@ import type { AdministratorRepository } from "../../domain/access/administrator.
 import type { PermissionRepository } from "../../domain/access/permission.repository";
 import type { RoleRepository } from "../../domain/access/role.repository";
 import type { UserAccountRepository } from "../../domain/account/user-account.repository";
+import type {
+  ApplicantRepository,
+  AttachmentRepository,
+  DepartmentRepository,
+  EmploymentTypeRepository,
+  JobRepository,
+} from "../../domain/career/career.repository";
 import type { CareInstructionRepository } from "../../domain/catalog/care-instruction";
 import type { CategoryRepository } from "../../domain/catalog/category.repository";
 import type { ColorRepository } from "../../domain/catalog/color.repository";
@@ -12,13 +19,23 @@ import type { ProductImageRepository } from "../../domain/catalog/product-image.
 import type { RoomTypeRepository } from "../../domain/catalog/room-type.repository";
 import type { StockRepository } from "../../domain/catalog/stock.repository";
 import type { VariantRepository } from "../../domain/catalog/variant.repository";
+import type { PageRepository } from "../../domain/cms/page.repository";
 import type { CollectionRepository } from "../../domain/collection/collection.repository";
+import type { CustomerRepository } from "../../domain/customer/customer.repository";
+import type { DiscountRepository } from "../../domain/discount/discount.repository";
+import type {
+  InquiryRepository,
+  LeadRepository,
+  NewsletterRepository,
+} from "../../domain/inquiry/inquiry.repository";
 import type { FolderRepository } from "../../domain/media/folder.repository";
 import type { MediaRepository } from "../../domain/media/media.repository";
 import type {
   InvoiceSequenceRepository,
   OrderRepository,
 } from "../../domain/order/order.repository";
+import type { PurchaseOrderRepository } from "../../domain/purchasing/purchase-order.repository";
+import type { SupplierRepository } from "../../domain/purchasing/supplier.repository";
 
 /**
  * Kumpulan semua repository. Bertambah di setiap instruksi:
@@ -45,6 +62,19 @@ export interface Repositories {
   finishes: FinishRepository;
   careInstructions: CareInstructionRepository;
   collections: CollectionRepository;
+  suppliers: SupplierRepository;
+  purchaseOrders: PurchaseOrderRepository;
+  customers: CustomerRepository;
+  discounts: DiscountRepository;
+  pages: PageRepository;
+  departments: DepartmentRepository;
+  employmentTypes: EmploymentTypeRepository;
+  jobs: JobRepository;
+  attachments: AttachmentRepository;
+  applicants: ApplicantRepository;
+  inquiries: InquiryRepository;
+  leads: LeadRepository;
+  newsletter: NewsletterRepository;
 }
 
 /**

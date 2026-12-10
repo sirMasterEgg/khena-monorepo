@@ -1,6 +1,23 @@
 import { describe, expect, it } from "bun:test";
 import { BusinessRuleError } from "./errors";
-import { assertValidSlug, slugify } from "./slug";
+import { assertValidSlug, slugify, uniqueSlug } from "./slug";
+
+describe("uniqueSlug", () => {
+  it("memakai slug polos bila belum dipakai, lalu sufiks -2, -3 saat bentrok", async () => {
+    const taken = new Set(["staff-gudang", "staff-gudang-2"]);
+    const isTaken = async (slug: string) => taken.has(slug);
+    expect(await uniqueSlug("Barista Senior", isTaken)).toBe("barista-senior");
+    expect(await uniqueSlug("Staff Gudang", isTaken)).toBe("staff-gudang-3");
+  });
+
+  it("jatuh ke fallback bila teks tidak punya karakter valid", async () => {
+    expect(await uniqueSlug("!!!", async () => false, "job")).toBe("job");
+  });
+
+  it("menyerah setelah 100 percobaan", async () => {
+    await expect(uniqueSlug("x", async () => true)).rejects.toThrow("failed to generate");
+  });
+});
 
 describe("slugify", () => {
   it("mengubah simbol dan spasi menjadi satu tanda hubung", () => {

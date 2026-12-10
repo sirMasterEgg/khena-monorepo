@@ -14,6 +14,22 @@ import { SyncPermissionsUseCase } from "./application/access/sync-permissions.us
 import { UpdateAdministratorUseCase } from "./application/access/update-administrator.use-case";
 import { UpdateRoleUseCase } from "./application/access/update-role.use-case";
 import { UserAccountPolicy } from "./application/account/user-account.policy";
+import {
+  ApplyToJobUseCase,
+  CreateJobUseCase,
+  DeleteApplicantUseCase,
+  DeleteJobUseCase,
+  DownloadApplicantCvUseCase,
+  GetJobUseCase,
+  GetPublicJobUseCase,
+  JobSummaryUseCase,
+  ListApplicantsUseCase,
+  ListDepartmentsUseCase,
+  ListEmploymentTypesUseCase,
+  ListJobsUseCase,
+  ListPublicJobsUseCase,
+  UpdateJobUseCase,
+} from "./application/career/career-use-cases";
 import { AdjustStockUseCase } from "./application/catalog/adjust-stock.use-case";
 import { CategoryStatsUseCase } from "./application/catalog/category-stats.use-case";
 import { CreateCategoryUseCase } from "./application/catalog/create-category.use-case";
@@ -57,12 +73,30 @@ import {
   ListRoomTypesUseCase,
   UpdateRoomTypeUseCase,
 } from "./application/catalog/room-type-use-cases";
+import {
+  GetStockSkuStatusUseCase,
+  ListStockActivityUseCase,
+  ListStockReorderUseCase,
+  StockStatsUseCase,
+} from "./application/catalog/stock-report-use-cases";
+import {
+  AdjustStockBySkuUseCase,
+  BulkAdjustExampleUseCase,
+  BulkAdjustStockUseCase,
+} from "./application/catalog/stock-sku-use-cases";
 import { UpdateCategoryUseCase } from "./application/catalog/update-category.use-case";
 import { UpdateColorUseCase } from "./application/catalog/update-color.use-case";
 import { UpdateProductUseCase } from "./application/catalog/update-product.use-case";
 import { UpdateProductImageUseCase } from "./application/catalog/update-product-image.use-case";
 import { UpdateVariantUseCase } from "./application/catalog/update-variant.use-case";
 import { UploadProductImagesUseCase } from "./application/catalog/upload-product-images.use-case";
+import {
+  CreatePageUseCase,
+  GetPageUseCase,
+  ListPagesUseCase,
+  ListPublicPagesUseCase,
+  UpdatePageUseCase,
+} from "./application/cms/page-use-cases";
 import {
   CollectionStatsUseCase,
   CreateCollectionUseCase,
@@ -71,6 +105,38 @@ import {
   ListCollectionsUseCase,
   UpdateCollectionUseCase,
 } from "./application/collection/collection-use-cases";
+import {
+  CreateCustomerUseCase,
+  CustomerStatsUseCase,
+  ExportCustomersCsvUseCase,
+  GetCustomerUseCase,
+  ListCustomersUseCase,
+  UpdateCustomerUseCase,
+} from "./application/customer/customer-use-cases";
+import {
+  CreateDiscountUseCase,
+  DeleteDiscountUseCase,
+  DiscountStatsUseCase,
+  GetDiscountUseCase,
+  ListDiscountsUseCase,
+  UpdateDiscountUseCase,
+} from "./application/discount/discount-use-cases";
+import {
+  CreateLeadUseCase,
+  DeleteInquiryUseCase,
+  DeleteLeadUseCase,
+  DeleteNewsletterSubscriberUseCase,
+  DownloadInquiryAttachmentUseCase,
+  GetInquiryUseCase,
+  ListInquiriesUseCase,
+  ListLeadsUseCase,
+  ListNewsletterSubscribersUseCase,
+  MarkInquiryReadUseCase,
+  MarkInquiryRepliedUseCase,
+  SubmitInquiryUseCase,
+  SubscribeNewsletterUseCase,
+  ToggleInquiryStarUseCase,
+} from "./application/inquiry/inquiry-use-cases";
 import { RecordClientLogsUseCase } from "./application/logging/record-client-logs.use-case";
 import {
   BrowseMediaUseCase,
@@ -93,11 +159,35 @@ import {
 } from "./application/media/upload-use-cases";
 import { CalculateShippingUseCase } from "./application/order/calculate-shipping.use-case";
 import { CheckoutUseCase } from "./application/order/checkout.use-case";
+import {
+  DeliveryStatsUseCase,
+  ListDeliveriesUseCase,
+  ListOverdueDeliveriesUseCase,
+} from "./application/order/delivery-use-cases";
 import { GetAdminOrderUseCase } from "./application/order/get-admin-order.use-case";
 import { GetMyOrderUseCase } from "./application/order/get-my-order.use-case";
 import { HandlePaymentNotificationUseCase } from "./application/order/handle-payment-notification.use-case";
 import { ListAdminOrdersUseCase } from "./application/order/list-admin-orders.use-case";
 import { ListMyOrdersUseCase } from "./application/order/list-my-orders.use-case";
+import {
+  DeleteMarketplaceOrderUseCase,
+  ImportMarketplaceCsvUseCase,
+  ListMarketplaceOrdersUseCase,
+  LogMarketplaceOrderUseCase,
+  MarketplaceStatsUseCase,
+  MarketplaceTemplateUseCase,
+} from "./application/order/marketplace-use-cases";
+import {
+  CreateManualOrderUseCase,
+  ExportOrdersCsvUseCase,
+  MarkOrderPackedUseCase,
+  OrderInvoicesUseCase,
+  OrderShippingLabelsUseCase,
+  OrderStatsUseCase,
+  SearchOrderVariantsUseCase,
+  UpdateOrderDetailsUseCase,
+} from "./application/order/order-admin-use-cases";
+import { CreatePosOrderUseCase } from "./application/order/pos-use-cases";
 import { TrackOrderUseCase } from "./application/order/track-order.use-case";
 import { UpdateOrderStatusUseCase } from "./application/order/update-order-status.use-case";
 import type {
@@ -108,6 +198,23 @@ import type {
 import type { CsrfTokens } from "./application/ports/csrf-token.port";
 import type { FileStorage } from "./application/ports/file-storage.port";
 import type { AppLogger } from "./application/ports/logger.port";
+import { ValidatePromoUseCase } from "./application/promo/evaluate-promo-for-cart";
+import {
+  CreatePurchaseOrderDraftUseCase,
+  CreatePurchaseOrderUseCase,
+  DeletePurchaseOrderUseCase,
+  GetPurchaseOrderUseCase,
+  ListPurchaseOrdersUseCase,
+  PurchaseOrderStatsUseCase,
+  UpdatePurchaseOrderUseCase,
+} from "./application/purchasing/purchase-order-use-cases";
+import {
+  CreateSupplierUseCase,
+  DeleteSupplierUseCase,
+  GetSupplierUseCase,
+  ListSuppliersUseCase,
+  UpdateSupplierUseCase,
+} from "./application/purchasing/supplier-use-cases";
 import { CheckHealthUseCase } from "./application/system/check-health.use-case";
 import { SYSTEM_ACTOR } from "./domain/shared/actor";
 import { createAdminAuth } from "./infrastructure/auth/admin-auth";
@@ -123,7 +230,9 @@ import { NodeCsvCodec } from "./infrastructure/csv/csv-codec";
 import { createDb } from "./infrastructure/db/client";
 import { DrizzleHealth } from "./infrastructure/db/drizzle-health";
 import { DrizzleUnitOfWork } from "./infrastructure/db/drizzle-unit-of-work";
+import { DrizzleOrderCatalogQuery } from "./infrastructure/db/queries/drizzle-order-catalog.query";
 import { DrizzlePublicCatalogQuery } from "./infrastructure/db/queries/drizzle-public-catalog.query";
+import { DrizzleStockQuery } from "./infrastructure/db/queries/drizzle-stock.query";
 import { createRepositories } from "./infrastructure/db/repositories";
 import { createPinoLogger } from "./infrastructure/logging/pino-logger";
 import { FakePaymentGateway } from "./infrastructure/payment/fake-payment-gateway";
@@ -202,6 +311,105 @@ export interface Container {
       listRelatedPublicProducts: ListRelatedPublicProductsUseCase;
       listPublicCollections: ListPublicCollectionsUseCase;
     };
+    purchasing: {
+      createSupplier: CreateSupplierUseCase;
+      listSuppliers: ListSuppliersUseCase;
+      getSupplier: GetSupplierUseCase;
+      updateSupplier: UpdateSupplierUseCase;
+      deleteSupplier: DeleteSupplierUseCase;
+      createPurchaseOrder: CreatePurchaseOrderUseCase;
+      createPurchaseOrderDraft: CreatePurchaseOrderDraftUseCase;
+      listPurchaseOrders: ListPurchaseOrdersUseCase;
+      purchaseOrderStats: PurchaseOrderStatsUseCase;
+      getPurchaseOrder: GetPurchaseOrderUseCase;
+      updatePurchaseOrder: UpdatePurchaseOrderUseCase;
+      deletePurchaseOrder: DeletePurchaseOrderUseCase;
+    };
+    discount: {
+      createDiscount: CreateDiscountUseCase;
+      listDiscounts: ListDiscountsUseCase;
+      discountStats: DiscountStatsUseCase;
+      getDiscount: GetDiscountUseCase;
+      updateDiscount: UpdateDiscountUseCase;
+      deleteDiscount: DeleteDiscountUseCase;
+    };
+    promo: {
+      validate: ValidatePromoUseCase;
+    };
+    pos: {
+      create: CreatePosOrderUseCase;
+    };
+    delivery: {
+      stats: DeliveryStatsUseCase;
+      list: ListDeliveriesUseCase;
+      overdue: ListOverdueDeliveriesUseCase;
+    };
+    career: {
+      listDepartments: ListDepartmentsUseCase;
+      listEmploymentTypes: ListEmploymentTypesUseCase;
+      createJob: CreateJobUseCase;
+      updateJob: UpdateJobUseCase;
+      listJobs: ListJobsUseCase;
+      jobSummary: JobSummaryUseCase;
+      getJob: GetJobUseCase;
+      deleteJob: DeleteJobUseCase;
+      listPublicJobs: ListPublicJobsUseCase;
+      getPublicJob: GetPublicJobUseCase;
+      apply: ApplyToJobUseCase;
+      listApplicants: ListApplicantsUseCase;
+      deleteApplicant: DeleteApplicantUseCase;
+      downloadApplicantCv: DownloadApplicantCvUseCase;
+    };
+    inquiry: {
+      submit: SubmitInquiryUseCase;
+      list: ListInquiriesUseCase;
+      get: GetInquiryUseCase;
+      markRead: MarkInquiryReadUseCase;
+      toggleStar: ToggleInquiryStarUseCase;
+      markReplied: MarkInquiryRepliedUseCase;
+      delete: DeleteInquiryUseCase;
+      downloadAttachment: DownloadInquiryAttachmentUseCase;
+    };
+    marketing: {
+      createLead: CreateLeadUseCase;
+      listLeads: ListLeadsUseCase;
+      deleteLead: DeleteLeadUseCase;
+      subscribe: SubscribeNewsletterUseCase;
+      listSubscribers: ListNewsletterSubscribersUseCase;
+      deleteSubscriber: DeleteNewsletterSubscriberUseCase;
+    };
+    cms: {
+      createPage: CreatePageUseCase;
+      updatePage: UpdatePageUseCase;
+      listPages: ListPagesUseCase;
+      getPage: GetPageUseCase;
+      listPublicPages: ListPublicPagesUseCase;
+    };
+    marketplace: {
+      template: MarketplaceTemplateUseCase;
+      stats: MarketplaceStatsUseCase;
+      list: ListMarketplaceOrdersUseCase;
+      log: LogMarketplaceOrderUseCase;
+      importCsv: ImportMarketplaceCsvUseCase;
+      delete: DeleteMarketplaceOrderUseCase;
+    };
+    customer: {
+      createCustomer: CreateCustomerUseCase;
+      listCustomers: ListCustomersUseCase;
+      exportCustomersCsv: ExportCustomersCsvUseCase;
+      customerStats: CustomerStatsUseCase;
+      getCustomer: GetCustomerUseCase;
+      updateCustomer: UpdateCustomerUseCase;
+    };
+    stock: {
+      adjustBySku: AdjustStockBySkuUseCase;
+      bulkAdjust: BulkAdjustStockUseCase;
+      bulkExample: BulkAdjustExampleUseCase;
+      activity: ListStockActivityUseCase;
+      stats: StockStatsUseCase;
+      reorderList: ListStockReorderUseCase;
+      skuStatus: GetStockSkuStatusUseCase;
+    };
     order: {
       calculateShipping: CalculateShippingUseCase;
       checkout: CheckoutUseCase;
@@ -212,6 +420,14 @@ export interface Container {
       listAdminOrders: ListAdminOrdersUseCase;
       getAdminOrder: GetAdminOrderUseCase;
       updateOrderStatus: UpdateOrderStatusUseCase;
+      stats: OrderStatsUseCase;
+      createManual: CreateManualOrderUseCase;
+      updateDetails: UpdateOrderDetailsUseCase;
+      markPacked: MarkOrderPackedUseCase;
+      exportCsv: ExportOrdersCsvUseCase;
+      invoices: OrderInvoicesUseCase;
+      shippingLabels: OrderShippingLabelsUseCase;
+      searchVariants: SearchOrderVariantsUseCase;
     };
     collection: {
       listCollections: ListCollectionsUseCase;
@@ -271,6 +487,13 @@ export async function createContainer(config: AppConfig): Promise<Container> {
   const storage = new BunS3FileStorage(config.storage);
   const detector = new MagicBytesFileTypeDetector();
   const clock = new SystemClock();
+  const privateDeps = { storage, detector, ids, logger };
+  const jobDeps = {
+    jobs: repos.jobs,
+    departments: repos.departments,
+    employmentTypes: repos.employmentTypes,
+    ids,
+  };
   const tokens = new CryptoSecureTokens();
   const shipping =
     config.shipping.provider === "biteship"
@@ -284,6 +507,9 @@ export async function createContainer(config: AppConfig): Promise<Container> {
           finishRedirectUrl: config.payment.finishRedirectUrl,
         });
   const publicCatalog = new DrizzlePublicCatalogQuery(db);
+  const stockQuery = new DrizzleStockQuery(db);
+  const orderCatalog = new DrizzleOrderCatalogQuery(db);
+  const csv = new NodeCsvCodec();
   const catalogDeps = {
     products: repos.products,
     variants: repos.variants,
@@ -407,11 +633,133 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       }),
       listPublicCollections: new ListPublicCollectionsUseCase({ catalog: publicCatalog, storage }),
     },
+    purchasing: {
+      createSupplier: new CreateSupplierUseCase({ suppliers: repos.suppliers, ids }),
+      listSuppliers: new ListSuppliersUseCase({ suppliers: repos.suppliers }),
+      getSupplier: new GetSupplierUseCase({ suppliers: repos.suppliers }),
+      updateSupplier: new UpdateSupplierUseCase({ suppliers: repos.suppliers }),
+      deleteSupplier: new DeleteSupplierUseCase({
+        suppliers: repos.suppliers,
+        purchaseOrders: repos.purchaseOrders,
+      }),
+      createPurchaseOrder: new CreatePurchaseOrderUseCase({ ids, uow }),
+      createPurchaseOrderDraft: new CreatePurchaseOrderDraftUseCase({ ids, uow }),
+      listPurchaseOrders: new ListPurchaseOrdersUseCase({ purchaseOrders: repos.purchaseOrders }),
+      purchaseOrderStats: new PurchaseOrderStatsUseCase({
+        purchaseOrders: repos.purchaseOrders,
+        suppliers: repos.suppliers,
+      }),
+      getPurchaseOrder: new GetPurchaseOrderUseCase({ purchaseOrders: repos.purchaseOrders }),
+      updatePurchaseOrder: new UpdatePurchaseOrderUseCase({ ids, uow, clock }),
+      deletePurchaseOrder: new DeletePurchaseOrderUseCase({ uow }),
+    },
+    discount: {
+      createDiscount: new CreateDiscountUseCase({ discounts: repos.discounts, ids, clock }),
+      listDiscounts: new ListDiscountsUseCase({ discounts: repos.discounts, clock }),
+      discountStats: new DiscountStatsUseCase({ discounts: repos.discounts, clock }),
+      getDiscount: new GetDiscountUseCase({ discounts: repos.discounts, clock }),
+      updateDiscount: new UpdateDiscountUseCase({ discounts: repos.discounts, clock }),
+      deleteDiscount: new DeleteDiscountUseCase({ discounts: repos.discounts }),
+    },
+    promo: {
+      validate: new ValidatePromoUseCase({
+        variants: repos.variants,
+        discounts: repos.discounts,
+        customers: repos.customers,
+        clock,
+      }),
+    },
+    pos: {
+      create: new CreatePosOrderUseCase({ variants: repos.variants, clock, ids, uow }),
+    },
+    delivery: {
+      stats: new DeliveryStatsUseCase({ orders: repos.orders, clock }),
+      list: new ListDeliveriesUseCase({ orders: repos.orders, clock }),
+      overdue: new ListOverdueDeliveriesUseCase({ orders: repos.orders, clock }),
+    },
+    career: {
+      listDepartments: new ListDepartmentsUseCase({ departments: repos.departments }),
+      listEmploymentTypes: new ListEmploymentTypesUseCase({
+        employmentTypes: repos.employmentTypes,
+      }),
+      createJob: new CreateJobUseCase(jobDeps),
+      updateJob: new UpdateJobUseCase(jobDeps),
+      listJobs: new ListJobsUseCase({ jobs: repos.jobs }),
+      jobSummary: new JobSummaryUseCase({ jobs: repos.jobs }),
+      getJob: new GetJobUseCase({ jobs: repos.jobs }),
+      deleteJob: new DeleteJobUseCase({ jobs: repos.jobs }),
+      listPublicJobs: new ListPublicJobsUseCase({ jobs: repos.jobs }),
+      getPublicJob: new GetPublicJobUseCase({ jobs: repos.jobs }),
+      apply: new ApplyToJobUseCase({ ...privateDeps, jobs: repos.jobs, uow: uow }),
+      listApplicants: new ListApplicantsUseCase({ uow: uow }),
+      deleteApplicant: new DeleteApplicantUseCase({ ...privateDeps, uow: uow }),
+      downloadApplicantCv: new DownloadApplicantCvUseCase({ storage, uow: uow }),
+    },
+    inquiry: {
+      submit: new SubmitInquiryUseCase({ ...privateDeps, uow: uow, clock }),
+      list: new ListInquiriesUseCase({ uow: uow }),
+      get: new GetInquiryUseCase({ uow: uow }),
+      markRead: new MarkInquiryReadUseCase({ uow: uow, clock }),
+      toggleStar: new ToggleInquiryStarUseCase({ uow: uow, clock }),
+      markReplied: new MarkInquiryRepliedUseCase({ uow: uow, clock }),
+      delete: new DeleteInquiryUseCase({ ...privateDeps, uow: uow }),
+      downloadAttachment: new DownloadInquiryAttachmentUseCase({ storage, uow: uow }),
+    },
+    marketing: {
+      createLead: new CreateLeadUseCase({ leads: repos.leads, ids }),
+      listLeads: new ListLeadsUseCase({ leads: repos.leads }),
+      deleteLead: new DeleteLeadUseCase({ leads: repos.leads }),
+      subscribe: new SubscribeNewsletterUseCase({ newsletter: repos.newsletter, ids }),
+      listSubscribers: new ListNewsletterSubscribersUseCase({ newsletter: repos.newsletter }),
+      deleteSubscriber: new DeleteNewsletterSubscriberUseCase({ newsletter: repos.newsletter }),
+    },
+    cms: {
+      createPage: new CreatePageUseCase({ pages: repos.pages, storage, detector, ids, logger }),
+      updatePage: new UpdatePageUseCase({ pages: repos.pages, storage, detector, ids, logger }),
+      listPages: new ListPagesUseCase({ pages: repos.pages, storage }),
+      getPage: new GetPageUseCase({ pages: repos.pages, storage }),
+      listPublicPages: new ListPublicPagesUseCase({ pages: repos.pages, storage }),
+    },
+    marketplace: {
+      template: new MarketplaceTemplateUseCase({ csv: csv }),
+      stats: new MarketplaceStatsUseCase({ orders: repos.orders }),
+      list: new ListMarketplaceOrdersUseCase({ orders: repos.orders }),
+      log: new LogMarketplaceOrderUseCase({ clock, ids, uow }),
+      importCsv: new ImportMarketplaceCsvUseCase({ clock, ids, uow, csv: csv }),
+      delete: new DeleteMarketplaceOrderUseCase({ ids, uow }),
+    },
+    customer: {
+      createCustomer: new CreateCustomerUseCase({ customers: repos.customers, ids, clock }),
+      listCustomers: new ListCustomersUseCase({ customers: repos.customers, clock }),
+      exportCustomersCsv: new ExportCustomersCsvUseCase({
+        customers: repos.customers,
+        clock,
+        csv: csv,
+      }),
+      customerStats: new CustomerStatsUseCase({ customers: repos.customers, clock }),
+      getCustomer: new GetCustomerUseCase({
+        customers: repos.customers,
+        orders: repos.orders,
+        clock,
+      }),
+      updateCustomer: new UpdateCustomerUseCase({ customers: repos.customers }),
+    },
+    stock: {
+      adjustBySku: new AdjustStockBySkuUseCase({ ids, uow }),
+      bulkAdjust: new BulkAdjustStockUseCase({ ids, uow, csv }),
+      bulkExample: new BulkAdjustExampleUseCase({ csv }),
+      activity: new ListStockActivityUseCase({ stockQuery }),
+      stats: new StockStatsUseCase({ stockQuery }),
+      reorderList: new ListStockReorderUseCase({ stockQuery, storage }),
+      skuStatus: new GetStockSkuStatusUseCase({ stockQuery }),
+    },
     order: {
       calculateShipping: new CalculateShippingUseCase({ variants: repos.variants, shipping }),
       checkout: new CheckoutUseCase({
         variants: repos.variants,
         stock: repos.stock,
+        customers: repos.customers,
+        discounts: repos.discounts,
         shipping,
         payments,
         tokens,
@@ -432,8 +780,38 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       listMyOrders: new ListMyOrdersUseCase({ orders: repos.orders }),
       getMyOrder: new GetMyOrderUseCase({ orders: repos.orders, clock }),
       listAdminOrders: new ListAdminOrdersUseCase({ orders: repos.orders }),
-      getAdminOrder: new GetAdminOrderUseCase({ orders: repos.orders }),
-      updateOrderStatus: new UpdateOrderStatusUseCase({ clock, ids, uow, logger }),
+      getAdminOrder: new GetAdminOrderUseCase({
+        orders: repos.orders,
+        catalog: orderCatalog,
+        storage,
+      }),
+      updateOrderStatus: new UpdateOrderStatusUseCase({
+        clock,
+        ids,
+        uow,
+        logger,
+        catalog: orderCatalog,
+        storage,
+      }),
+      stats: new OrderStatsUseCase({ orders: repos.orders }),
+      createManual: new CreateManualOrderUseCase({
+        variants: repos.variants,
+        shipping: shipping,
+        clock,
+        ids,
+        uow,
+        catalog: orderCatalog,
+        storage,
+      }),
+      updateDetails: new UpdateOrderDetailsUseCase({ uow, catalog: orderCatalog, storage }),
+      markPacked: new MarkOrderPackedUseCase({ uow, catalog: orderCatalog, storage }),
+      exportCsv: new ExportOrdersCsvUseCase({ orders: repos.orders, csv: csv }),
+      invoices: new OrderInvoicesUseCase({ orders: repos.orders }),
+      shippingLabels: new OrderShippingLabelsUseCase({
+        orders: repos.orders,
+        catalog: orderCatalog,
+      }),
+      searchVariants: new SearchOrderVariantsUseCase({ catalog: orderCatalog, storage }),
     },
     collection: {
       listCollections: new ListCollectionsUseCase({

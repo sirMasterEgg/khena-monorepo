@@ -1,0 +1,209 @@
+import { PAGE_SECTIONS, type PageStatus } from "@khena/shared";
+import { BusinessRuleError } from "../shared/errors";
+
+export interface Page {
+  id: string;
+  page: string;
+  section: string;
+  status: PageStatus;
+  /** Bentuk mengikuti `PageContentMap`; gambar/file tersimpan sebagai `storage:<objectKey>`. */
+  data: unknown;
+  createdAt: Date;
+  createdBy: string;
+  updatedAt: Date;
+  updatedBy: string;
+}
+
+/** Penanda upload di dalam `data` yang dikirim admin: `@file:<namaFieldMultipart>`. */
+export const FILE_MARKER = "@file:";
+/** Penanda object key di dalam `data` yang tersimpan: `storage:<objectKey>`. */
+export const STORAGE_MARKER = "storage:";
+
+const MAX_JSON_DEPTH = 20;
+
+export const MAX_PAGE_IMAGE_BYTES = 5 * 1024 * 1024;
+export const MAX_PAGE_PDF_BYTES = 20 * 1024 * 1024;
+export const PAGE_IMAGE_MIMES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const PAGE_PDF_MIME = "application/pdf";
+
+export function isKnownPageSection(page: string, section: string): boolean {
+  if (!Object.hasOwn(PAGE_SECTIONS, page)) return false;
+  const sections: readonly string[] =
+    (PAGE_SECTIONS as Record<string, readonly string[]>)[page] ?? [];
+  return sections.includes(section);
+}
+
+export function assertKnownPageSection(page: string, section: string): void {
+  if (!isKnownPageSection(page, section)) throw new BusinessRuleError("unknown page section");
+}
+
+/** Hanya section assembly/manuals yang menerima PDF. */
+export function allowsPdf(page: string, section: string): boolean {
+  return page === "assembly" && section === "manuals";
+}
+
+/** Batas ukuran per tipe terdeteksi, atau null kalau tipe tidak diizinkan untuk section ini. */
+export function maxBytesFor(page: string, section: string, mime: string): number | null {
+  if ((PAGE_IMAGE_MIMES as readonly string[]).includes(mime)) return MAX_PAGE_IMAGE_BYTES;
+  if (mime === PAGE_PDF_MIME && allowsPdf(page, section)) return MAX_PAGE_PDF_BYTES;
+  return null;
+}
+
+export function pageObjectKey(page: string, section: string, id: string, ext: string): string {
+  return `pages/${page}/${section}/${id}.${ext}`;
+}
+
+/** Menerapkan `fn` ke setiap string di dalam JSON (objek/array bersarang), mengembalikan salinan. */
+export function mapStrings(value: unknown, fn: (s: string) => string, depth = 0): unknown {
+  if (depth > MAX_JSON_DEPTH) throw new BusinessRuleError("data is nested too deeply");
+  if (typeof value === "string") return fn(value);
+  if (Array.isArray(value)) return value.map((item) => mapStrings(item, fn, depth + 1));
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, mapStrings(item, fn, depth + 1)]),
+    );
+  }
+  return value;
+}
+
+/** Nama field upload yang dirujuk `data`, unik, urut kemunculan. */
+export function collectFileMarkers(data: unknown): string[] {
+  const found: string[] = [];
+  mapStrings(data, (s) => {
+    if (s.startsWith(FILE_MARKER)) {
+      const name = s.slice(FILE_MARKER.length);
+      if (!found.includes(name)) found.push(name);
+    }
+    return s;
+  });
+  return found;
+}
+
+/** `@file:<nama>` → `storage:<objectKey>` memakai peta hasil upload. */
+export function replaceFileMarkers(data: unknown, keys: ReadonlyMap<string, string>): unknown {
+  return mapStrings(data, (s) => {
+    if (!s.startsWith(FILE_MARKER)) return s;
+    const key = keys.get(s.slice(FILE_MARKER.length));
+    if (!key) throw new BusinessRuleError(`no file uploaded for ${s.slice(FILE_MARKER.length)}`);
+    return `${STORAGE_MARKER}${key}`;
+  });
+}
+
+/** `storage:<objectKey>` → URL publik (dibaca admin dan storefront). */
+export function resolveStorageMarkers(data: unknown, urlFor: (key: string) => string): unknown {
+  return mapStrings(data, (s) =>
+    s.startsWith(STORAGE_MARKER) ? urlFor(s.slice(STORAGE_MARKER.length)) : s,
+  );
+}
+
+/**
+ * Kebalikan `resolveStorageMarkers`: admin mengirim balik URL gambar lama saat menyimpan ulang,
+ * jadi URL milik storage kita dikembalikan menjadi penanda `storage:` supaya data tersimpan
+ * tidak bergantung pada domain/CDN.
+ */
+export function normalizeStorageUrls(data: unknown, urlPrefix: string): unknown {
+  return mapStrings(data, (s) =>
+    urlPrefix && s.startsWith(`${urlPrefix}pages/`)
+      ? `${STORAGE_MARKER}${s.slice(urlPrefix.length)}`
+      : s,
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Validasi bentuk `data` per kombinasi page + section (PageContentMap).
+
+type Shape =
+  | { kind: "string" }
+  | { kind: "number" }
+  | { kind: "status" }
+  | { kind: "array"; of: Shape }
+  | { kind: "object"; fields: Record<string, Shape> };
+
+const str: Shape = { kind: "string" };
+const num: Shape = { kind: "number" };
+const obj = (fields: Record<string, Shape>): Shape => ({ kind: "object", fields });
+const arr = (of: Shape): Shape => ({ kind: "array", of });
+
+const HERO = obj({ eyebrow: str, headline: str, image: str, ctaLabel: str, ctaHref: str });
+const QNA = obj({
+  items: arr(obj({ id: str, question: str, answer: str, category: str, updatedAt: str })),
+});
+
+const SHAPES: Record<string, Record<string, Shape>> = {
+  home: {
+    mainHero: HERO,
+    bottomHero: HERO,
+    craftmanship: obj({
+      eyebrow: str,
+      slides: arr(obj({ title: str, body: str, image: str })),
+      intervalMs: num,
+      ctaLabel: str,
+      ctaHref: str,
+    }),
+    signatureCollection: obj({ title: str, image: obj({ url: str, alt: str }) }),
+    designedForLife: obj({ productIds: arr(str) }),
+  },
+  faq: { items: QNA },
+  care: { items: QNA },
+  shipping: { items: QNA },
+  returns: { items: QNA },
+  assembly: {
+    manuals: obj({
+      manuals: arr(
+        obj({
+          id: str,
+          fileUrl: str,
+          fileName: str,
+          fileSize: str,
+          productSku: str,
+          productName: str,
+          updatedAt: str,
+        }),
+      ),
+    }),
+  },
+  contract: {
+    projects: obj({
+      projects: arr(
+        obj({ id: str, field: str, description: str, status: { kind: "status" }, updatedAt: str }),
+      ),
+    }),
+  },
+};
+
+function check(shape: Shape, value: unknown, path: string): string | null {
+  switch (shape.kind) {
+    case "string":
+      return typeof value === "string" ? null : path;
+    case "number":
+      return typeof value === "number" && Number.isFinite(value) && value > 0 ? null : path;
+    case "status":
+      return value === "draft" || value === "published" ? null : path;
+    case "array": {
+      if (!Array.isArray(value)) return path;
+      for (const [index, item] of value.entries()) {
+        const bad = check(shape.of, item, `${path}[${index}]`);
+        if (bad) return bad;
+      }
+      return null;
+    }
+    case "object": {
+      if (value === null || typeof value !== "object" || Array.isArray(value)) return path;
+      const record = value as Record<string, unknown>;
+      for (const [key, fieldShape] of Object.entries(shape.fields)) {
+        const bad = check(fieldShape, record[key], path ? `${path}.${key}` : key);
+        if (bad) return bad;
+      }
+      return null;
+    }
+  }
+}
+
+/** Memastikan `data` sesuai bentuk section; melempar 400 `invalid page data: <path>`. */
+export function assertValidPageContent(page: string, section: string, data: unknown): void {
+  assertKnownPageSection(page, section);
+  const shape = SHAPES[page]?.[section];
+  if (!shape) throw new BusinessRuleError("unknown page section");
+  const bad = check(shape, data, "");
+  if (bad !== null) throw new BusinessRuleError(`invalid page data: ${bad || "data"}`);
+}

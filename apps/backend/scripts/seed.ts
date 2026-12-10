@@ -76,7 +76,10 @@ export async function seed(options: { sample: boolean }): Promise<void> {
 
     // 4. --sample: data contoh katalog (dipakai e2e instruksi 07/08; jangan ubah nama/SKU/harga
     // tanpa memperbarui e2e). Idempoten berdasarkan slug / nama / base SKU.
-    if (options.sample) await seedSampleCatalog(container, repos, db, ctx, log);
+    if (options.sample) {
+      await seedSampleCatalog(container, repos, db, ctx, log);
+      await seedSamplePages(container, repos, ctx, log);
+    }
   } finally {
     await container.shutdown();
     await pool.end();
@@ -214,6 +217,105 @@ const SAMPLE_PRODUCTS = [
     ],
   },
 ] as const;
+
+const EMPTY_QNA = { items: [] };
+
+/** Teks home disalin dari LANDING_FALLBACK website lama; tanpa gambar (url kosong). */
+const SAMPLE_PAGES: { page: string; section: string; data: unknown }[] = [
+  {
+    page: "home",
+    section: "mainHero",
+    data: {
+      eyebrow: "Spring / Summer 2026",
+      headline: "Timeless Living",
+      image: "",
+      ctaLabel: "Discover Collection",
+      ctaHref: "/collections",
+    },
+  },
+  {
+    page: "home",
+    section: "craftmanship",
+    data: {
+      eyebrow: "Craftsmanship",
+      slides: [
+        {
+          title: "Our Materials",
+          body: "Every piece begins with material chosen for how it ages, not just how it looks on day one.",
+          image: "",
+        },
+        {
+          title: "Solid Timber",
+          body: "Kiln-dried teak and oak, joined with traditional techniques built to outlast trends.",
+          image: "",
+        },
+        {
+          title: "Hand-Loomed Textile",
+          body: "Woven by artisan partners using natural fibres, dyed in small, considered batches.",
+          image: "",
+        },
+        {
+          title: "Natural Stone",
+          body: "Quarried stone surfaces, each with its own grain — no two pieces are ever identical.",
+          image: "",
+        },
+      ],
+      intervalMs: 1000,
+      ctaLabel: "DISCOVER THE MATERIALS",
+      ctaHref: "/about",
+    },
+  },
+  {
+    page: "home",
+    section: "signatureCollection",
+    data: { title: "Signature Collection", image: { url: "", alt: "Signature Collection" } },
+  },
+  {
+    page: "home",
+    section: "bottomHero",
+    data: {
+      eyebrow: "Premium Panels · Refined Finishes · Wood Accents",
+      headline: "Every Piece",
+      image: "",
+      ctaLabel: "EXPLORE THE RANGE",
+      ctaHref: "/shop",
+    },
+  },
+  { page: "home", section: "designedForLife", data: { productIds: [] } },
+  { page: "faq", section: "items", data: EMPTY_QNA },
+  { page: "care", section: "items", data: EMPTY_QNA },
+  { page: "shipping", section: "items", data: EMPTY_QNA },
+  { page: "returns", section: "items", data: EMPTY_QNA },
+  { page: "assembly", section: "manuals", data: { manuals: [] } },
+  { page: "contract", section: "projects", data: { projects: [] } },
+];
+
+/** Isi CMS halaman contoh (instruksi 16): semua section `published`, tanpa gambar. Idempoten. */
+async function seedSamplePages(
+  container: Container,
+  repos: Repositories,
+  ctx: ActionContext,
+  log: Log,
+): Promise<void> {
+  let created = 0;
+  for (const sample of SAMPLE_PAGES) {
+    if (await repos.pages.findByPageSection(sample.page, sample.section)) continue;
+    await runAction(
+      container.logger,
+      container.useCases.cms.createPage,
+      {
+        page: sample.page,
+        section: sample.section,
+        status: "published",
+        data: JSON.stringify(sample.data),
+        files: [],
+      },
+      ctx,
+    );
+    created += 1;
+  }
+  log(`contoh halaman CMS: ${created} section baru dari ${SAMPLE_PAGES.length}`);
+}
 
 async function seedSampleCatalog(
   container: Container,

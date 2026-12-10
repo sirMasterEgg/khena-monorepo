@@ -1,5 +1,6 @@
 import type {
   AdminOrderDetailDto,
+  AdminOrderItemDto,
   AdminOrderListItemDto,
   MyOrderDetailDto,
   MyOrderSummaryDto,
@@ -25,11 +26,12 @@ export function toOrderItemDto(item: OrderItem): OrderItemDto {
 export function toShippingAddressDto(order: Order): ShippingAddressDto {
   return {
     recipientName: order.buyerName,
-    phone: order.buyerPhone,
-    address: order.shippingAddress,
-    city: order.shippingCity,
-    province: order.shippingProvince,
-    postalCode: order.shippingPostalCode,
+    // Order offline tidak punya alamat kirim: dikirim sebagai string kosong.
+    phone: order.buyerPhone ?? "",
+    address: order.shippingAddress ?? "",
+    city: order.shippingCity ?? "",
+    province: order.shippingProvince ?? "",
+    postalCode: order.shippingPostalCode ?? "",
     notes: order.deliveryNotes,
   };
 }
@@ -50,6 +52,7 @@ export function toTrackOrderDto(order: OrderWithItems, now: Date): TrackOrderDto
     paymentStatus: order.paymentStatus,
     subtotal: order.subtotal,
     shippingAmount: order.shippingAmount,
+    discountAmount: order.discountAmount,
     total: order.total,
     trackingNumber: order.trackingNumber,
     paidAt: order.paidAt?.toISOString() ?? null,
@@ -87,10 +90,26 @@ export function toAdminOrderListItemDto(row: OrderListRow): AdminOrderListItemDt
     total: order.total,
     itemCount: row.itemCount,
     isGuest: order.userId === null,
+    marketplaceName: order.marketplaceName,
+    deliveryDate: order.deliveryDate,
   };
 }
 
-export function toAdminOrderDetailDto(order: OrderWithItems): AdminOrderDetailDto {
+export function toAdminOrderItemDto(item: OrderItem, imageUrl: string | null): AdminOrderItemDto {
+  return {
+    ...toOrderItemDto(item),
+    variantId: item.variantId,
+    imageUrl,
+    isPacked: item.isPacked,
+    unitCost: item.unitCost,
+  };
+}
+
+/** `imageUrls`: variantId → URL gambar (kosong = tanpa gambar). */
+export function toAdminOrderDetailDto(
+  order: OrderWithItems,
+  imageUrls: ReadonlyMap<string, string> = new Map(),
+): AdminOrderDetailDto {
   return {
     id: order.id,
     invoiceNumber: order.invoiceNumber,
@@ -110,6 +129,8 @@ export function toAdminOrderDetailDto(order: OrderWithItems): AdminOrderDetailDt
     trackingNumber: order.trackingNumber,
     subtotal: order.subtotal,
     shippingAmount: order.shippingAmount,
+    discountCode: order.discountCode,
+    discountAmount: order.discountAmount,
     total: order.total,
     paymentType: order.paymentType,
     paymentExpiresAt: order.paymentExpiresAt?.toISOString() ?? null,
@@ -117,7 +138,15 @@ export function toAdminOrderDetailDto(order: OrderWithItems): AdminOrderDetailDt
     cancelledAt: order.cancelledAt?.toISOString() ?? null,
     cancelReason: order.cancelReason,
     adminNote: order.adminNote,
-    items: order.items.map(toOrderItemDto),
+    paymentMethod: order.paymentMethod,
+    cashierName: order.cashierName,
+    note: order.note,
+    marketplaceName: order.marketplaceName,
+    deliveryDate: order.deliveryDate,
+    deliveryTimeSlot: order.deliveryTimeSlot,
+    items: order.items.map((item) =>
+      toAdminOrderItemDto(item, imageUrls.get(item.variantId) ?? null),
+    ),
     createdAt: order.createdAt.toISOString(),
     createdBy: order.createdBy,
     updatedAt: order.updatedAt.toISOString(),

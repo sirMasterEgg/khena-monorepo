@@ -4,10 +4,21 @@ import { FakeUnitOfWork } from "../fakes/fake-unit-of-work";
 import { InMemoryAccessStore } from "../fakes/in-memory-access-store";
 import { InMemoryAdminLoginRepository } from "../fakes/in-memory-admin-login.repository";
 import { InMemoryAdministratorRepository } from "../fakes/in-memory-administrator.repository";
+import {
+  InMemoryApplicantRepository,
+  InMemoryAttachmentRepository,
+  InMemoryInquiryRepository,
+  InMemoryJobRepository,
+  InMemoryLeadRepository,
+  InMemoryNamedRefRepository,
+  InMemoryNewsletterRepository,
+} from "../fakes/in-memory-career.repositories";
 import { InMemoryCatalogStore } from "../fakes/in-memory-catalog-store";
 import { InMemoryCategoryRepository } from "../fakes/in-memory-category.repository";
 import { InMemoryCollectionRepository } from "../fakes/in-memory-collection.repository";
 import { InMemoryColorRepository } from "../fakes/in-memory-color.repository";
+import { InMemoryCustomerRepository } from "../fakes/in-memory-customer.repository";
+import { InMemoryDiscountRepository } from "../fakes/in-memory-discount.repository";
 import {
   InMemoryFolderRepository,
   InMemoryMediaRepository,
@@ -17,11 +28,14 @@ import {
   InMemoryInvoiceSequenceRepository,
   InMemoryOrderRepository,
 } from "../fakes/in-memory-order.repository";
+import { InMemoryPageRepository } from "../fakes/in-memory-page.repository";
 import { InMemoryPermissionRepository } from "../fakes/in-memory-permission.repository";
 import { InMemoryProductRepository } from "../fakes/in-memory-product.repository";
 import { InMemoryProductImageRepository } from "../fakes/in-memory-product-image.repository";
+import { InMemoryPurchaseOrderRepository } from "../fakes/in-memory-purchase-order.repository";
 import { InMemoryRoleRepository } from "../fakes/in-memory-role.repository";
 import { InMemoryStockRepository } from "../fakes/in-memory-stock.repository";
+import { InMemorySupplierRepository } from "../fakes/in-memory-supplier.repository";
 import {
   InMemoryCareInstructionRepository,
   InMemoryFinishRepository,
@@ -47,8 +61,21 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
   const variants = new InMemoryVariantRepository(catalogStore);
   const stock = new InMemoryStockRepository(catalogStore);
   const productImages = new InMemoryProductImageRepository(catalogStore);
+  const suppliers = new InMemorySupplierRepository();
+  const purchaseOrders = new InMemoryPurchaseOrderRepository(catalogStore, suppliers);
   const orders = new InMemoryOrderRepository();
+  const customers = new InMemoryCustomerRepository(orders);
+  const discounts = new InMemoryDiscountRepository(catalogStore, customers, orders);
   const invoiceSequences = new InMemoryInvoiceSequenceRepository();
+  const pages = new InMemoryPageRepository();
+  const departments = new InMemoryNamedRefRepository();
+  const employmentTypes = new InMemoryNamedRefRepository();
+  const jobs = new InMemoryJobRepository(departments, employmentTypes);
+  const attachments = new InMemoryAttachmentRepository();
+  const applicants = new InMemoryApplicantRepository(jobs, attachments);
+  const inquiries = new InMemoryInquiryRepository(attachments);
+  const leads = new InMemoryLeadRepository();
+  const newsletter = new InMemoryNewsletterRepository();
   const mediaStore = new InMemoryMediaStore();
   const folders = new InMemoryFolderRepository(mediaStore);
   const media = new InMemoryMediaRepository(mediaStore);
@@ -72,6 +99,19 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     invoiceSequences,
     folders,
     media,
+    suppliers,
+    purchaseOrders,
+    customers,
+    discounts,
+    pages,
+    departments,
+    employmentTypes,
+    jobs,
+    attachments,
+    applicants,
+    inquiries,
+    leads,
+    newsletter,
   };
   if (options.syncedPermissions ?? true) {
     for (const code of ALL_PERMISSION_CODES) {
@@ -111,5 +151,18 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     productImages,
     orders,
     invoiceSequences,
+    suppliers,
+    purchaseOrders,
+    customers,
+    discounts,
+    pages,
+    departments,
+    employmentTypes,
+    jobs,
+    attachments,
+    applicants,
+    inquiries,
+    leads,
+    newsletter,
   };
 }

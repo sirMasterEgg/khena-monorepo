@@ -7,8 +7,8 @@ import type { AppLogger } from "../ports/logger.port";
 import type { UnitOfWork } from "../ports/unit-of-work.port";
 import type { ActionContext } from "../shared/action-context";
 import type { UseCase } from "../shared/use-case";
+import { type AdminOrderDetailDeps, buildAdminOrderDetail } from "./admin-order-detail";
 import { cancelOrderAndRestoreStock } from "./cancel-order";
-import { toAdminOrderDetailDto } from "./order.mappers";
 
 export interface UpdateOrderStatusInput {
   id: string;
@@ -23,7 +23,12 @@ export class UpdateOrderStatusUseCase
   readonly name = "order.admin.update_status";
 
   constructor(
-    private readonly deps: { clock: Clock; ids: IdGenerator; uow: UnitOfWork; logger: AppLogger },
+    private readonly deps: {
+      clock: Clock;
+      ids: IdGenerator;
+      uow: UnitOfWork;
+      logger: AppLogger;
+    } & AdminOrderDetailDeps,
   ) {}
 
   async execute(input: UpdateOrderStatusInput, ctx: ActionContext): Promise<AdminOrderDetailDto> {
@@ -50,6 +55,15 @@ export class UpdateOrderStatusUseCase
         if (input.adminNote !== undefined)
           await repos.orders.update(order.id, adminNote, ctx.actor);
       } else {
+        if (input.status === "completed" && order.customerId) {
+          // Statistik customer diperbarui sekali, di transaksi yang sama (completed adalah status akhir).
+          await repos.customers.recordCompletedOrder(
+            order.customerId,
+            order.total,
+            order.orderDate,
+            ctx.actor,
+          );
+        }
         await repos.orders.update(
           order.id,
           {
@@ -65,6 +79,6 @@ export class UpdateOrderStatusUseCase
       return repos.orders.findById(order.id);
     });
     if (!updated) throw new NotFoundError("order not found");
-    return toAdminOrderDetailDto(updated);
+    return buildAdminOrderDetail(this.deps, updated);
   }
 }

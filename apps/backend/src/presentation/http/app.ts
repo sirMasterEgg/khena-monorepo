@@ -6,6 +6,20 @@ import { adminAdministratorController } from "./modules/access/admin-administrat
 import { adminAuthController } from "./modules/access/admin-auth.controller";
 import { adminPermissionController } from "./modules/access/admin-permission.controller";
 import { adminRoleController } from "./modules/access/admin-role.controller";
+import {
+  adminApplicantController,
+  adminJobController,
+  adminReferenceController,
+  publicCareerController,
+} from "./modules/career/career.controllers";
+import {
+  adminInquiryController,
+  adminLeadController,
+  adminNewsletterController,
+  publicInquiryController,
+  publicLeadController,
+  publicNewsletterController,
+} from "./modules/career/inquiry.controllers";
 import { adminCategoryController } from "./modules/catalog/admin-category.controller";
 import { adminColorController } from "./modules/catalog/admin-color.controller";
 import {
@@ -15,17 +29,29 @@ import {
 import { adminProductController } from "./modules/catalog/admin-product.controller";
 import { adminProductImageController } from "./modules/catalog/admin-product-image.controller";
 import { adminRoomTypeController } from "./modules/catalog/admin-room-type.controller";
+import { adminStockController } from "./modules/catalog/admin-stock.controller";
 import { adminVariantController } from "./modules/catalog/admin-variant.controller";
 import { publicCategoryController } from "./modules/catalog/public-category.controller";
 import { publicCollectionController } from "./modules/catalog/public-collection.controller";
 import { publicProductController } from "./modules/catalog/public-product.controller";
+import { adminPageController, publicPageController } from "./modules/cms/admin-page.controller";
 import { adminCollectionController } from "./modules/collection/admin-collection.controller";
+import { adminCustomerController } from "./modules/customer/admin-customer.controller";
+import { adminDiscountController } from "./modules/discount/admin-discount.controller";
+import { promoController } from "./modules/discount/promo.controller";
 import { clientLogController } from "./modules/logging/client-log.controller";
 import { adminMediaController } from "./modules/media/admin-media.controller";
 import { adminOrderController } from "./modules/order/admin-order.controller";
+import {
+  adminDeliveryController,
+  adminMarketplaceController,
+  adminPosController,
+} from "./modules/order/channel.controllers";
 import { checkoutController } from "./modules/order/checkout.controller";
 import { orderPublicController } from "./modules/order/order-public.controller";
 import { paymentWebhookController } from "./modules/order/payment-webhook.controller";
+import { adminPurchaseOrderController } from "./modules/purchasing/admin-purchase-order.controller";
+import { adminSupplierController } from "./modules/purchasing/admin-supplier.controller";
 import { healthController } from "./modules/system/health.controller";
 import { adminSessionPlugin } from "./plugins/admin-session.plugin";
 import { errorHandlerPlugin } from "./plugins/error-handler.plugin";
@@ -38,6 +64,67 @@ import { userSessionPlugin } from "./plugins/user-session.plugin";
  * dan test (container berisi fake). Urutan .use() penting: plugin global dulu,
  * baru controller.
  */
+/**
+ * Modul admin lanjutan (13+) dikelompokkan dalam sub-instance supaya tipe Elysia tidak melewati
+ * batas kedalaman instansiasi TypeScript pada rantai .use() utama.
+ */
+function adminInventoryModules(container: Container) {
+  return new Elysia({ name: "admin-inventory-modules" })
+    .use(adminStockController(container))
+    .use(adminSupplierController(container))
+    .use(adminPurchaseOrderController(container));
+}
+
+/** Modul customer dan diskon (14). */
+function adminCustomerModules(container: Container) {
+  return new Elysia({ name: "admin-customer-modules" })
+    .use(adminCustomerController(container))
+    .use(adminDiscountController(container))
+    .use(promoController(container));
+}
+
+/** Order admin dan kanal penjualan offline: POS, delivery, marketplace (15). */
+function adminSalesModules(container: Container) {
+  return new Elysia({ name: "admin-sales-modules" })
+    .use(adminOrderController(container))
+    .use(adminPosController(container))
+    .use(adminDeliveryController(container))
+    .use(adminMarketplaceController(container));
+}
+
+/** Endpoint publik storefront (katalog, checkout, order, webhook pembayaran). */
+function storefrontModules(container: Container) {
+  return new Elysia({ name: "storefront-modules" })
+    .use(publicCategoryController(container))
+    .use(publicCollectionController(container))
+    .use(publicProductController(container))
+    .use(checkoutController(container))
+    .use(orderPublicController(container))
+    .use(paymentWebhookController(container));
+}
+
+/** Karier, pesan kontak, lead, dan newsletter: admin dan publik (16). */
+function engagementModules(container: Container) {
+  return new Elysia({ name: "engagement-modules" })
+    .use(adminReferenceController(container))
+    .use(adminJobController(container))
+    .use(adminApplicantController(container))
+    .use(publicCareerController(container))
+    .use(adminInquiryController(container))
+    .use(publicInquiryController(container))
+    .use(adminLeadController(container))
+    .use(publicLeadController(container))
+    .use(adminNewsletterController(container))
+    .use(publicNewsletterController(container));
+}
+
+/** CMS halaman storefront (16). */
+function cmsModules(container: Container) {
+  return new Elysia({ name: "cms-modules" })
+    .use(adminPageController(container))
+    .use(publicPageController(container));
+}
+
 export function createApp(container: Container) {
   const { config, logger } = container;
   return new Elysia({ prefix: "/api" })
@@ -72,14 +159,13 @@ export function createApp(container: Container) {
     .use(adminCareInstructionController(container))
     .use(adminProductController(container))
     .use(adminVariantController(container))
+    .use(adminInventoryModules(container))
+    .use(adminCustomerModules(container))
     .use(adminProductImageController(container))
-    .use(publicCategoryController(container))
-    .use(publicCollectionController(container))
-    .use(publicProductController(container))
-    .use(checkoutController(container))
-    .use(orderPublicController(container))
-    .use(paymentWebhookController(container))
-    .use(adminOrderController(container));
+    .use(storefrontModules(container))
+    .use(adminSalesModules(container))
+    .use(cmsModules(container))
+    .use(engagementModules(container));
 }
 
 export type App = ReturnType<typeof createApp>;

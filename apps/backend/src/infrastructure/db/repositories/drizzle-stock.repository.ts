@@ -6,7 +6,7 @@ import { offsetOf, type PageQuery, type Paginated } from "../../../domain/shared
 import { auditInsert } from "../audit";
 import type { DbExecutor } from "../executor";
 import { countAll } from "../query-helpers";
-import { stockMovements } from "../schema";
+import { productVariants, stockMovements } from "../schema";
 
 /** Repository ledger: sengaja HANYA append dan baca (tidak ada update/delete). */
 export class DrizzleStockRepository implements StockRepository {
@@ -15,7 +15,17 @@ export class DrizzleStockRepository implements StockRepository {
   async append(entries: NewStockMovement[], actor: Actor) {
     if (entries.length === 0) return;
     const audit = auditInsert(actor);
-    await this.db.insert(stockMovements).values(entries.map((entry) => ({ ...entry, ...audit })));
+    await this.db.insert(stockMovements).values(
+      entries.map((entry) => ({
+        ...entry,
+        // Tanpa unitCost eksplisit: snapshot harga modal varian pada saat insert.
+        unitCost:
+          entry.unitCost === undefined
+            ? sql<number>`(select ${productVariants.capitalPrice} from ${productVariants} where ${productVariants.id} = ${entry.variantId})`
+            : entry.unitCost,
+        ...audit,
+      })),
+    );
   }
 
   async balances(variantIds: string[]) {

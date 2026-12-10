@@ -1,12 +1,17 @@
+import { ORDER_STATUSES, type OrderStatus } from "@khena/shared";
 import type { Order, OrderItem, OrderWithItems } from "../../src/domain/order/order";
 import type {
   AdminOrderListQuery,
+  DeliveryFilter,
   InvoiceSequenceRepository,
+  MarketplaceStatsRow,
   NewOrder,
   NewOrderItem,
+  OrderItemPatch,
   OrderListRow,
   OrderPatch,
   OrderRepository,
+  OrderStatsRow,
 } from "../../src/domain/order/order.repository";
 import { type Actor, actorToAuditString } from "../../src/domain/shared/actor";
 import { offsetOf, type PageQuery, type Paginated } from "../../src/domain/shared/pagination";
@@ -69,9 +74,17 @@ export class InMemoryOrderRepository implements OrderRepository {
     return this.findById(id);
   }
 
-  private rows(list: StoredOrder[], query: PageQuery): Paginated<OrderListRow> {
-    const sorted = [...list].sort(
-      (a, b) => b.orderDate.getTime() - a.orderDate.getTime() || b.id.localeCompare(a.id),
+  private rows(
+    list: StoredOrder[],
+    query: PageQuery,
+    sort: "newest" | "oldest" | "total" = "newest",
+  ): Paginated<OrderListRow> {
+    const sorted = [...list].sort((a, b) =>
+      sort === "oldest"
+        ? a.orderDate.getTime() - b.orderDate.getTime() || a.id.localeCompare(b.id)
+        : sort === "total"
+          ? b.total - a.total || b.id.localeCompare(a.id)
+          : b.orderDate.getTime() - a.orderDate.getTime() || b.id.localeCompare(a.id),
     );
     return {
       items: sorted.slice(offsetOf(query), offsetOf(query) + query.limit).map((row) => {
@@ -89,6 +102,9 @@ export class InMemoryOrderRepository implements OrderRepository {
     return this.rows(
       this.orders
         .filter((o) => !query.status || o.status === query.status)
+        .filter((o) => !query.statuses || query.statuses.includes(o.status))
+        .filter((o) => !query.channel || o.channel === query.channel)
+        .filter((o) => !query.marketplaceName || o.marketplaceName === query.marketplaceName)
         .filter((o) => !query.paymentStatus || o.paymentStatus === query.paymentStatus)
         .filter((o) => !query.dateFrom || o.orderDate >= query.dateFrom)
         .filter((o) => !query.dateTo || o.orderDate <= query.dateTo)
@@ -96,16 +112,114 @@ export class InMemoryOrderRepository implements OrderRepository {
           (o) =>
             !search ||
             [o.invoiceNumber, o.buyerName, o.buyerEmail].some((v) =>
-              v.toLowerCase().includes(search),
+              v?.toLowerCase().includes(search),
             ),
         ),
       query,
+      query.sort,
     );
+  }
+
+  async findByIds(ids: string[]) {
+    return ids.flatMap((id) => {
+      const found = this.view(this.orders.find((o) => o.id === id));
+      return found ? [found] : [];
+    });
+  }
+
+  async stats(): Promise<OrderStatsRow> {
+    const countsByStatus = Object.fromEntries(ORDER_STATUSES.map((s) => [s, 0])) as Record<
+      OrderStatus,
+      number
+    >;
+    for (const o of this.orders) countsByStatus[o.status] += 1;
+    return {
+      totalOrders: this.orders.length,
+      totalRevenue: this.orders
+        .filter((o) => o.status !== "cancelled" && o.paymentStatus === "paid")
+        .reduce((sum, o) => sum + o.total, 0),
+      countsByStatus,
+    };
+  }
+
+  async marketplaceStats(): Promise<MarketplaceStatsRow> {
+    const rows = this.orders.filter((o) => o.channel === "marketplace" && o.status !== "cancelled");
+    const names = [...new Set(rows.map((o) => o.marketplaceName ?? ""))];
+    const channels = names
+      .map((marketplace) => {
+        const mine = rows.filter((o) => o.marketplaceName === marketplace);
+        return {
+          marketplace,
+          revenue: mine.reduce((sum, o) => sum + o.total, 0),
+          orders: mine.length,
+          skus: new Set(mine.flatMap((o) => o.items.map((i) => i.sku))).size,
+        };
+      })
+      .sort((a, b) => b.revenue - a.revenue || a.marketplace.localeCompare(b.marketplace));
+    return {
+      totalRevenue: channels.reduce((sum, c) => sum + c.revenue, 0),
+      totalOrders: rows.length,
+      uniqueSkus: new Set(rows.flatMap((o) => o.items.map((i) => i.sku))).size,
+      channels,
+    };
+  }
+
+  async findMarketplaceOrder(marketplaceName: string, invoiceNumber: string) {
+    const row = this.orders.find(
+      (o) =>
+        o.channel === "marketplace" &&
+        o.marketplaceName === marketplaceName &&
+        o.invoiceNumber === invoiceNumber,
+    );
+    if (!row) return null;
+    const { items: _i, createdByActor: _c, ...order } = row;
+    return order;
+  }
+
+  async listDeliveries(filter: DeliveryFilter) {
+    return this.orders
+      .filter((o) => o.deliveryDate !== null && filter.statuses.includes(o.status))
+      .filter((o) => !filter.fromDay || (o.deliveryDate ?? "") >= filter.fromDay)
+      .filter((o) => !filter.toDay || (o.deliveryDate ?? "") <= filter.toDay)
+      .filter((o) => !filter.beforeDay || (o.deliveryDate ?? "") < filter.beforeDay)
+      .sort(
+        (a, b) =>
+          (a.deliveryDate ?? "").localeCompare(b.deliveryDate ?? "") ||
+          a.invoiceNumber.localeCompare(b.invoiceNumber),
+      )
+      .map(({ items: _i, createdByActor: _c, ...order }) => order);
+  }
+
+  readonly deleted: StoredOrder[] = [];
+
+  async softDelete(id: string, _actor: Actor) {
+    const index = this.orders.findIndex((o) => o.id === id);
+    const [row] = index >= 0 ? this.orders.splice(index, 1) : [];
+    if (!row) throw new Error("order not found");
+    this.deleted.push(row);
+  }
+
+  async updateItem(itemId: string, patch: OrderItemPatch, _actor: Actor) {
+    for (const order of this.orders) {
+      const item = order.items.find((i) => i.id === itemId);
+      if (item) {
+        item.isPacked = patch.isPacked;
+        return;
+      }
+    }
+    throw new Error("order item not found");
   }
 
   async listByUser(userId: string, query: PageQuery) {
     return this.rows(
       this.orders.filter((o) => o.userId === userId),
+      query,
+    );
+  }
+
+  async listByCustomer(customerId: string, query: PageQuery) {
+    return this.rows(
+      this.orders.filter((o) => o.customerId === customerId),
       query,
     );
   }

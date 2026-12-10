@@ -1,8 +1,12 @@
 import { describe, expect, it } from "bun:test";
 import { BusinessRuleError } from "../shared/errors";
 import {
+  assertCanEditDetails,
+  assertCanPackItem,
   assertCanTransition,
   assertCheckoutItems,
+  assertOfflineItems,
+  assertOnlineOrderFields,
   buildInvoiceNumber,
   calculateTotals,
   invoicePeriod,
@@ -75,6 +79,24 @@ describe("calculateTotals", () => {
     ).toEqual({ subtotal: 3_750_000, total: 3_765_000 });
     expect(calculateTotals([], 0)).toEqual({ subtotal: 0, total: 0 });
   });
+
+  it("total = subtotal - potongan + ongkir; potongan 0 sama dengan tanpa promo", () => {
+    const lines = [{ unitPrice: 500_000, quantity: 2 }];
+    expect(calculateTotals(lines, 20_000, 100_000)).toEqual({
+      subtotal: 1_000_000,
+      total: 920_000,
+    });
+    expect(calculateTotals(lines, 20_000, 0)).toEqual(calculateTotals(lines, 20_000));
+    // Free shipping: potongan = ongkir.
+    expect(calculateTotals(lines, 20_000, 20_000).total).toBe(1_000_000);
+  });
+
+  it("potongan negatif atau melebihi subtotal + ongkir ditolak", () => {
+    const lines = [{ unitPrice: 100, quantity: 1 }];
+    expect(() => calculateTotals(lines, 10, 111)).toThrow("invalid discount amount");
+    expect(() => calculateTotals(lines, 10, -1)).toThrow("invalid discount amount");
+    expect(calculateTotals(lines, 10, 110).total).toBe(0);
+  });
 });
 
 describe("nomor invoice", () => {
@@ -140,5 +162,86 @@ describe("mapMidtransStatus", () => {
     expect(mapMidtransStatus("expire")).toBe("expired");
     for (const other of ["pending", "refund", "authorize", "apa-saja"])
       expect(mapMidtransStatus(other)).toBe("ignore");
+  });
+});
+
+describe("assertCanTransition status sama", () => {
+  it("menolak pindah ke status yang sama", () => {
+    expect(() =>
+      assertCanTransition({ status: "processing", paymentStatus: "paid" }, "processing", {}),
+    ).toThrow("order already in status processing");
+  });
+});
+
+describe("assertCanPackItem / assertCanEditDetails", () => {
+  it("menolak order completed dan cancelled", () => {
+    expect(() => assertCanPackItem({ status: "completed" })).toThrow(
+      "cannot pack item on completed order",
+    );
+    expect(() => assertCanPackItem({ status: "cancelled" })).toThrow(
+      "cannot pack item on cancelled order",
+    );
+    expect(() => assertCanEditDetails({ status: "completed" })).toThrow(
+      "cannot edit on completed order",
+    );
+    expect(() => assertCanEditDetails({ status: "cancelled" })).toThrow(
+      "cannot edit on cancelled order",
+    );
+  });
+
+  it("mengizinkan order pending, processing, dan shipped", () => {
+    for (const status of ["pending", "processing", "shipped"] as const) {
+      expect(() => assertCanPackItem({ status })).not.toThrow();
+      expect(() => assertCanEditDetails({ status })).not.toThrow();
+    }
+  });
+});
+
+describe("assertOfflineItems", () => {
+  it("menolak daftar kosong dan SKU ganda", () => {
+    expect(() => assertOfflineItems([])).toThrow("items must not be empty");
+    expect(() => assertOfflineItems([{ sku: "A" }, { sku: "A" }])).toThrow(
+      "duplicate product in items",
+    );
+    expect(() => assertOfflineItems([{ sku: "A" }, { sku: "B" }])).not.toThrow();
+  });
+});
+
+describe("assertOnlineOrderFields", () => {
+  const complete = {
+    buyerEmail: "a@b.id",
+    buyerPhone: "0812",
+    shippingAddress: "Jl. A",
+    shippingCity: "Bandung",
+    shippingProvince: "Jawa Barat",
+    shippingPostalCode: "40111",
+    paymentProvider: "midtrans",
+    trackingTokenHash: "hash",
+  };
+
+  it("order online wajib lengkap", () => {
+    expect(() => assertOnlineOrderFields({ channel: "online", ...complete })).not.toThrow();
+    expect(() =>
+      assertOnlineOrderFields({ channel: "online", ...complete, shippingCity: null }),
+    ).toThrow("online order requires");
+    expect(() =>
+      assertOnlineOrderFields({ channel: "online", ...complete, buyerEmail: "" }),
+    ).toThrow(BusinessRuleError);
+  });
+
+  it("kanal offline boleh kosong", () => {
+    const empty = {
+      buyerEmail: null,
+      buyerPhone: null,
+      shippingAddress: null,
+      shippingCity: null,
+      shippingProvince: null,
+      shippingPostalCode: null,
+      paymentProvider: null,
+      trackingTokenHash: null,
+    };
+    for (const channel of ["order_sales", "pos", "marketplace"] as const) {
+      expect(() => assertOnlineOrderFields({ channel, ...empty })).not.toThrow();
+    }
   });
 });

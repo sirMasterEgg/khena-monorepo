@@ -78,15 +78,39 @@ export class DrizzleVariantRepository implements VariantRepository {
     return rows.map(toVariant);
   }
 
-  async findPurchasableBySkus(skus: string[]): Promise<PurchasableVariant[]> {
+  async findActiveByIds(ids: string[]) {
+    if (ids.length === 0) return [];
+    const rows = await this.db
+      .select({ variant: productVariants })
+      .from(productVariants)
+      .innerJoin(products, and(eq(products.id, productVariants.productId), notDeleted(products)))
+      .where(and(inArray(productVariants.id, ids), notDeleted(productVariants)));
+    return rows.map((row) => toVariant(row.variant));
+  }
+
+  findPurchasableBySkus(skus: string[]): Promise<PurchasableVariant[]> {
+    return this.findBySkusWith(skus, true);
+  }
+
+  findSellableBySkus(skus: string[]): Promise<PurchasableVariant[]> {
+    return this.findBySkusWith(skus, false);
+  }
+
+  private async findBySkusWith(
+    skus: string[],
+    visibleOnly: boolean,
+  ): Promise<PurchasableVariant[]> {
     if (skus.length === 0) return [];
     const rows = await this.db
       .select({
         variantId: productVariants.id,
+        productId: products.id,
+        categoryId: products.categoryId,
         sku: productVariants.sku,
         productName: products.name,
         colorName: colors.name,
         price: productVariants.price,
+        capitalPrice: productVariants.capitalPrice,
         weightGrams: sql<number>`coalesce(${products.boxWeightGrams}, ${products.weightGrams})`,
       })
       .from(productVariants)
@@ -96,9 +120,9 @@ export class DrizzleVariantRepository implements VariantRepository {
       .where(
         and(
           inArray(productVariants.sku, skus),
-          eq(productVariants.visibility, "visible"),
+          visibleOnly ? eq(productVariants.visibility, "visible") : undefined,
           notDeleted(productVariants),
-          eq(products.status, "published"),
+          visibleOnly ? eq(products.status, "published") : undefined,
           notDeleted(products),
           notDeleted(categories),
         ),

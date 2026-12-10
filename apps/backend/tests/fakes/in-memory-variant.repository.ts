@@ -85,22 +85,47 @@ export class InMemoryVariantRepository implements VariantRepository {
       .map((v) => this.toVariant(v));
   }
 
-  async findPurchasableBySkus(skus: string[]): Promise<PurchasableVariant[]> {
+  async findActiveByIds(ids: string[]) {
     return this.active()
-      .filter((v) => skus.includes(v.sku) && v.visibility === "visible")
+      .filter(
+        (v) =>
+          ids.includes(v.id) &&
+          this.store.products.some((p) => p.id === v.productId && p.deletedBy === null),
+      )
+      .map((v) => this.toVariant(v));
+  }
+
+  findPurchasableBySkus(skus: string[]): Promise<PurchasableVariant[]> {
+    return this.findBySkusWith(skus, true);
+  }
+
+  findSellableBySkus(skus: string[]): Promise<PurchasableVariant[]> {
+    return this.findBySkusWith(skus, false);
+  }
+
+  private async findBySkusWith(
+    skus: string[],
+    visibleOnly: boolean,
+  ): Promise<PurchasableVariant[]> {
+    return this.active()
+      .filter((v) => skus.includes(v.sku) && (!visibleOnly || v.visibility === "visible"))
       .flatMap((v) => {
         const product = this.store.products.find((p) => p.id === v.productId);
-        if (!product || product.deletedBy !== null || product.status !== "published") return [];
+        if (!product || product.deletedBy !== null) return [];
+        if (visibleOnly && product.status !== "published") return [];
         const category = this.store.categories.find((c) => c.id === product.categoryId);
         if (!category || category.deletedBy !== null) return [];
         const color = v.colorId ? this.store.colors.find((c) => c.id === v.colorId) : undefined;
         return [
           {
             variantId: v.id,
+            productId: product.id,
+            categoryId: product.categoryId,
             sku: v.sku,
             productName: product.name,
             colorName: color?.name ?? null,
             price: v.price,
+            capitalPrice: v.capitalPrice ?? 0,
             weightGrams: product.boxWeightGrams ?? product.weightGrams,
           },
         ];
