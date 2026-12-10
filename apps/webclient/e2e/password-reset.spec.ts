@@ -57,7 +57,9 @@ test("lupa password: minta tautan, buka dari email, set password baru, masuk lag
   await expect(page.getByText("Password updated.")).toBeVisible();
 
   // Setelah reset, app kembali ke "/" dan drawer akun terbuka sendiri. Password lama ditolak,
-  // password baru diterima.
+  // password baru diterima. Tunggu form reset benar-benar hilang (navigasi rute selesai) agar
+  // label "Password" hanya cocok dengan form drawer.
+  await expect(page.getByLabel("New Password")).toHaveCount(0);
   await page.getByLabel("Email", { exact: true }).fill(user.email);
   await page.getByLabel("Password").fill(user.password);
   await page.getByRole("button", { name: "Sign In", exact: true }).click();
