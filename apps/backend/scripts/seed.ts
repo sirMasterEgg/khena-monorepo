@@ -10,9 +10,12 @@ import type { Container } from "../src/container";
 import { createContainer } from "../src/container";
 import { SYSTEM_ACTOR } from "../src/domain/shared/actor";
 import { loadConfig } from "../src/infrastructure/config/env";
+import { auditInsert } from "../src/infrastructure/db/audit";
 import { createDb } from "../src/infrastructure/db/client";
 import { DrizzleUnitOfWork } from "../src/infrastructure/db/drizzle-unit-of-work";
+import type { DbExecutor } from "../src/infrastructure/db/executor";
 import { createRepositories } from "../src/infrastructure/db/repositories";
+import { careInstructions } from "../src/infrastructure/db/schema";
 import { runAction } from "../src/presentation/http/run-action";
 
 const OWNER_ROLE_NAME = "Owner";
@@ -73,7 +76,7 @@ export async function seed(options: { sample: boolean }): Promise<void> {
 
     // 4. --sample: data contoh katalog (dipakai e2e instruksi 07/08; jangan ubah nama/SKU/harga
     // tanpa memperbarui e2e). Idempoten berdasarkan slug / nama / base SKU.
-    if (options.sample) await seedSampleCatalog(container, repos, ctx, log);
+    if (options.sample) await seedSampleCatalog(container, repos, db, ctx, log);
   } finally {
     await container.shutdown();
     await pool.end();
@@ -110,6 +113,17 @@ const SAMPLE_COLLECTION = {
   status: "published",
   skus: ["SOFA-001-BLK", "MEJA-001-OAK"],
 } as const;
+
+/**
+ * Teks perawatan DUMMY (data asli hanya ada di DB lama). Ganti lewat DB/import saat data
+ * sungguhan tersedia; seed tidak menimpa teks yang sudah ada.
+ */
+const SAMPLE_CARE_INSTRUCTIONS = [
+  "Bersihkan dengan kain lembap dan lembut.",
+  "Hindari paparan sinar matahari langsung.",
+  "Jauhkan dari sumber panas dan api.",
+  "Hindari bahan kimia keras atau pemutih.",
+] as const;
 
 /** Harga modal contoh: 60% dari harga jual. */
 const capitalPriceOf = (price: number) => Math.round(price * 0.6);
@@ -204,6 +218,7 @@ const SAMPLE_PRODUCTS = [
 async function seedSampleCatalog(
   container: Container,
   repos: Repositories,
+  db: DbExecutor,
   ctx: ActionContext,
   log: Log,
 ): Promise<void> {
@@ -248,6 +263,19 @@ async function seedSampleCatalog(
     }
   }
 
+  const existingCare = new Map(
+    (await repos.careInstructions.listAll()).map((c) => [c.instruction, c.id]),
+  );
+  for (const [index, instruction] of SAMPLE_CARE_INSTRUCTIONS.entries()) {
+    if (existingCare.has(instruction)) continue;
+    const id = Bun.randomUUIDv7();
+    await db
+      .insert(careInstructions)
+      .values({ id, instruction, sortOrder: index + 1, ...auditInsert(SYSTEM_ACTOR) });
+    existingCare.set(instruction, id);
+  }
+  const careIds = SAMPLE_CARE_INSTRUCTIONS.flatMap((text) => existingCare.get(text) ?? []);
+
   let created = 0;
   for (const product of SAMPLE_PRODUCTS) {
     if (await repos.products.findByBaseSku(product.baseSku)) continue;
@@ -258,6 +286,7 @@ async function seedSampleCatalog(
       description: product.description,
       status: product.status,
       weightGrams: product.weightGrams,
+      careInstructionIds: careIds,
       variants: product.variants.map((variant) => ({
         sku: variant.sku,
         colorId: colorIds.get(variant.color) ?? null,
@@ -285,7 +314,7 @@ async function seedSampleCatalog(
     });
   }
   log(
-    `contoh katalog: ${SAMPLE_CATEGORIES.length} kategori, ${SAMPLE_COLORS.length} warna, ${SAMPLE_FINISHES.length} finish, 1 collection, ${created} produk baru`,
+    `contoh katalog: ${SAMPLE_CATEGORIES.length} kategori, ${SAMPLE_COLORS.length} warna, ${SAMPLE_FINISHES.length} finish, ${SAMPLE_CARE_INSTRUCTIONS.length} care instruction, 1 collection, ${created} produk baru`,
   );
 }
 
