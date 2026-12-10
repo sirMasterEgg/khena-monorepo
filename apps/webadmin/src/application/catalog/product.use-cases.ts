@@ -1,73 +1,69 @@
-import { validateUploadFiles } from "../../domain/catalog/variant-rules";
-import type {
-  CreateProductInput,
-  ImageUploadInput,
-  ProductInfoInput,
-  ProductListQuery,
-  ProductRepository,
-  VariantInput,
-  VariantPatchInput,
-} from "../ports/product-repository.port";
-import { AppError } from "../shared/app-error";
+import type { ProductStatus } from "@khena/shared";
+import type { CareInstructionRepository } from "../ports/care-instruction-repository.port";
+import type { ProductListQuery, ProductRepository } from "../ports/product-repository.port";
+import {
+  buildCreatePayload,
+  buildUpdatePayload,
+  type ProductFormValues,
+} from "../product/build-product-payload";
+
+export type { ProductFormValues };
+
+/** Pilihan sort di UI lama -> pasangan `sort` + `order` API. */
+export const PRODUCT_SORT_OPTIONS = {
+  newest: { sort: "createdAt", order: "desc" },
+  oldest: { sort: "createdAt", order: "asc" },
+  "name-az": { sort: "name", order: "asc" },
+  "name-za": { sort: "name", order: "desc" },
+} as const;
 
 export const listProducts = (repo: ProductRepository, query: ProductListQuery) =>
   repo.list({ ...query, search: query.search?.trim() || undefined });
 
+export const getProductStats = (repo: ProductRepository) => repo.stats();
+
 export const getProduct = (repo: ProductRepository, id: string) => repo.get(id);
 
-const cleanVariant = (variant: VariantInput): VariantInput => ({
-  ...variant,
-  sku: variant.sku.trim().toUpperCase(),
-  colorId: variant.colorId || null,
-  compareAtPrice: variant.compareAtPrice ?? null,
-});
+export const createProduct = (repo: ProductRepository, values: ProductFormValues) =>
+  repo.create(buildCreatePayload(values));
 
-export const createProduct = (repo: ProductRepository, input: CreateProductInput) =>
-  repo.create({
-    ...input,
-    name: input.name.trim(),
-    slug: input.slug?.trim() || undefined,
-    baseSku: input.baseSku.trim().toUpperCase(),
-    variants: input.variants.map(cleanVariant),
-  });
-
-export const updateProduct = (
-  repo: ProductRepository,
-  id: string,
-  input: Partial<ProductInfoInput>,
-) =>
-  repo.update(id, {
-    ...input,
-    slug: input.slug?.trim() || undefined,
-    baseSku: input.baseSku?.trim().toUpperCase(),
-  });
+export const updateProduct = (repo: ProductRepository, id: string, values: ProductFormValues) =>
+  repo.update(id, buildUpdatePayload(values));
 
 export const deleteProduct = (repo: ProductRepository, id: string) => repo.remove(id);
-export const createVariant = (repo: ProductRepository, productId: string, input: VariantInput) =>
-  repo.createVariant(productId, cleanVariant(input));
-export const updateVariant = (repo: ProductRepository, id: string, input: VariantPatchInput) =>
-  repo.updateVariant(id, input);
-export const deleteVariant = (repo: ProductRepository, id: string) => repo.removeVariant(id);
-export const adjustStock = (
-  repo: ProductRepository,
-  variantId: string,
-  input: { quantity: number; note: string },
-) => repo.adjustStock(variantId, { quantity: input.quantity, note: input.note.trim() });
-export const listMovements = (
-  repo: ProductRepository,
-  variantId: string,
-  query: { page: number; limit: number },
-) => repo.listMovements(variantId, query);
 
-export function uploadImages(repo: ProductRepository, productId: string, input: ImageUploadInput) {
-  // Validasi sisi klien (batas backend dicerminkan supaya tidak mengunggah file yang pasti ditolak).
-  const problem = validateUploadFiles(input.files);
-  if (problem) throw new AppError(422, "VALIDATION_ERROR", problem);
-  return repo.uploadImages(productId, input);
+export interface BulkResult {
+  ok: number;
+  failed: number;
 }
-export const updateImage = (
-  repo: ProductRepository,
-  id: string,
-  input: { altText?: string | null; sortOrder?: number; variantId?: string | null },
-) => repo.updateImage(id, input);
-export const deleteImage = (repo: ProductRepository, id: string) => repo.removeImage(id);
+
+/** Tidak ada endpoint bulk untuk status/hapus: dijalankan berurutan per item lalu dirangkum. */
+async function runSequentially(
+  ids: string[],
+  action: (id: string) => Promise<unknown>,
+): Promise<BulkResult> {
+  let ok = 0;
+  let failed = 0;
+  for (const id of ids) {
+    try {
+      await action(id);
+      ok++;
+    } catch {
+      failed++;
+    }
+  }
+  return { ok, failed };
+}
+
+export const deleteProducts = (repo: ProductRepository, ids: string[]) =>
+  runSequentially(ids, (id) => repo.remove(id));
+
+/** PATCH parsial: cukup kirim status. */
+export const setProductsStatus = (repo: ProductRepository, ids: string[], status: ProductStatus) =>
+  runSequentially(ids, (id) => repo.update(id, { status }));
+
+export const exportProducts = (repo: ProductRepository) => repo.exportCsv();
+
+export const importProducts = (repo: ProductRepository, file: File) => repo.importCsv(file);
+
+export const listCareInstructions = (repo: CareInstructionRepository) => repo.list();

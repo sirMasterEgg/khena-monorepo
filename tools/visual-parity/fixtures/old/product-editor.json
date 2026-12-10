@@ -1,0 +1,409 @@
+{
+  "GET /api/categories": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "cat-1",
+          "category": "Sofas",
+          "order": 1,
+          "roomTypeId": "rt-1",
+          "status": "published",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "cat-2",
+          "category": "Coffee Tables",
+          "order": 2,
+          "roomTypeId": "rt-1",
+          "status": "published",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "cat-3",
+          "category": "Storage",
+          "order": 3,
+          "roomTypeId": "rt-1",
+          "status": "draft",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "cat-4",
+          "category": "Beds",
+          "order": 1,
+          "roomTypeId": "rt-2",
+          "status": "published",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "cat-5",
+          "category": "Wardrobes",
+          "order": 2,
+          "roomTypeId": "rt-2",
+          "status": "draft",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 5,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/colors": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "col-1",
+          "name": "Sand Linen",
+          "hexCode": "d8c3a5",
+          "swatchPhoto": null,
+          "notes": "Supplier code SL-01",
+          "finishesId": "fin-1",
+          "finishes": {
+            "id": "fin-1",
+            "name": "Matte",
+            "createdAt": "2026-11-20T03:00:00.000Z",
+            "updatedAt": "2026-11-20T03:00:00.000Z"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "col-2",
+          "name": "Charcoal",
+          "hexCode": "36454f",
+          "swatchPhoto": null,
+          "notes": null,
+          "finishesId": "fin-1",
+          "finishes": {
+            "id": "fin-1",
+            "name": "Matte",
+            "createdAt": "2026-11-20T03:00:00.000Z",
+            "updatedAt": "2026-11-20T03:00:00.000Z"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "col-3",
+          "name": "Ivory",
+          "hexCode": "fffff0",
+          "swatchPhoto": null,
+          "notes": null,
+          "finishesId": "fin-2",
+          "finishes": {
+            "id": "fin-2",
+            "name": "Gloss",
+            "createdAt": "2026-11-20T03:00:00.000Z",
+            "updatedAt": "2026-11-20T03:00:00.000Z"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "col-4",
+          "name": "Terracotta",
+          "hexCode": "b23a2f",
+          "swatchPhoto": null,
+          "notes": "Photo swatch",
+          "finishesId": "fin-2",
+          "finishes": {
+            "id": "fin-2",
+            "name": "Gloss",
+            "createdAt": "2026-11-20T03:00:00.000Z",
+            "updatedAt": "2026-11-20T03:00:00.000Z"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 4,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/care-instructions": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "care-1",
+          "instruction": "Wipe with a soft dry cloth",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "care-2",
+          "instruction": "Avoid direct sunlight",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "care-3",
+          "instruction": "Do not use abrasive cleaners",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/products/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "prod-1",
+        "name": "Aurora Sofa",
+        "baseSku": "SOFA001",
+        "description": "A deep, comfortable three-seater sofa with a solid wood frame.",
+        "materials": "Solid oak frame, linen blend upholstery",
+        "status": "published",
+        "lowStockAlert": 5,
+        "category": {
+          "id": "cat-1",
+          "name": "Sofas"
+        },
+        "productDimension": {
+          "width": 210,
+          "depth": 95,
+          "height": 80,
+          "weight": 42.5,
+          "media": {
+            "id": "med-1",
+            "folderId": "fld-0",
+            "name": "sofa-front.png",
+            "originalName": "sofa-front.png",
+            "type": "image",
+            "mimeType": "image/png",
+            "extension": "png",
+            "sizeBytes": 245760,
+            "storageProvider": "s3",
+            "bucket": "khena-media",
+            "objectKey": "produk/sofa-front.png",
+            "url": "http://localhost:9000/assets/sofa-1.png",
+            "width": 1200,
+            "height": 800,
+            "duration": null,
+            "thumbnailKey": null,
+            "altText": "Sofa tampak depan",
+            "metadata": null,
+            "status": "ready",
+            "createdAt": "2026-11-22T05:15:00.000Z",
+            "updatedAt": "2026-11-22T05:15:00.000Z"
+          }
+        },
+        "boxDimension": {
+          "width": 220,
+          "depth": 100,
+          "height": 90,
+          "weight": 48,
+          "media": {
+            "id": "med-2",
+            "folderId": "fld-0",
+            "name": "sofa-side.png",
+            "originalName": "sofa-side.png",
+            "type": "image",
+            "mimeType": "image/png",
+            "extension": "png",
+            "sizeBytes": 1258291,
+            "storageProvider": "s3",
+            "bucket": "khena-media",
+            "objectKey": "produk/sofa-side.png",
+            "url": "http://localhost:9000/assets/sofa-1.png",
+            "width": 1200,
+            "height": 800,
+            "duration": null,
+            "thumbnailKey": null,
+            "altText": null,
+            "metadata": null,
+            "status": "ready",
+            "createdAt": "2026-11-21T04:30:00.000Z",
+            "updatedAt": "2026-11-21T04:30:00.000Z"
+          }
+        },
+        "careInstructions": [
+          {
+            "id": "care-1",
+            "instruction": "Wipe with a soft dry cloth"
+          },
+          {
+            "id": "care-2",
+            "instruction": "Avoid direct sunlight"
+          }
+        ],
+        "media": [
+          {
+            "id": "med-1",
+            "folderId": "fld-0",
+            "name": "sofa-front.png",
+            "originalName": "sofa-front.png",
+            "type": "image",
+            "mimeType": "image/png",
+            "extension": "png",
+            "sizeBytes": 245760,
+            "storageProvider": "s3",
+            "bucket": "khena-media",
+            "objectKey": "produk/sofa-front.png",
+            "url": "http://localhost:9000/assets/sofa-1.png",
+            "width": 1200,
+            "height": 800,
+            "duration": null,
+            "thumbnailKey": null,
+            "altText": "Sofa tampak depan",
+            "metadata": null,
+            "status": "ready",
+            "createdAt": "2026-11-22T05:15:00.000Z",
+            "updatedAt": "2026-11-22T05:15:00.000Z"
+          },
+          {
+            "id": "med-2",
+            "folderId": "fld-0",
+            "name": "sofa-side.png",
+            "originalName": "sofa-side.png",
+            "type": "image",
+            "mimeType": "image/png",
+            "extension": "png",
+            "sizeBytes": 1258291,
+            "storageProvider": "s3",
+            "bucket": "khena-media",
+            "objectKey": "produk/sofa-side.png",
+            "url": "http://localhost:9000/assets/sofa-1.png",
+            "width": 1200,
+            "height": 800,
+            "duration": null,
+            "thumbnailKey": null,
+            "altText": null,
+            "metadata": null,
+            "status": "ready",
+            "createdAt": "2026-11-21T04:30:00.000Z",
+            "updatedAt": "2026-11-21T04:30:00.000Z"
+          }
+        ],
+        "variants": [
+          {
+            "id": "var-1",
+            "colorId": "col-1",
+            "detailProductSku": "SOFA001-SAND",
+            "price": 4200000,
+            "discountPercent": 10,
+            "capitalPrice": 3000000,
+            "marketplacePrice": 4400000,
+            "visibility": "visible",
+            "images": [
+              {
+                "id": "med-1",
+                "folderId": "fld-0",
+                "name": "sofa-front.png",
+                "originalName": "sofa-front.png",
+                "type": "image",
+                "mimeType": "image/png",
+                "extension": "png",
+                "sizeBytes": 245760,
+                "storageProvider": "s3",
+                "bucket": "khena-media",
+                "objectKey": "produk/sofa-front.png",
+                "url": "http://localhost:9000/assets/sofa-1.png",
+                "width": 1200,
+                "height": 800,
+                "duration": null,
+                "thumbnailKey": null,
+                "altText": "Sofa tampak depan",
+                "metadata": null,
+                "status": "ready",
+                "createdAt": "2026-11-22T05:15:00.000Z",
+                "updatedAt": "2026-11-22T05:15:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "var-2",
+            "colorId": "col-2",
+            "detailProductSku": "SOFA001-CHAR",
+            "price": 3900000,
+            "discountPercent": 0,
+            "capitalPrice": 2800000,
+            "marketplacePrice": null,
+            "visibility": "visible",
+            "images": [
+              {
+                "id": "med-2",
+                "folderId": "fld-0",
+                "name": "sofa-side.png",
+                "originalName": "sofa-side.png",
+                "type": "image",
+                "mimeType": "image/png",
+                "extension": "png",
+                "sizeBytes": 1258291,
+                "storageProvider": "s3",
+                "bucket": "khena-media",
+                "objectKey": "produk/sofa-side.png",
+                "url": "http://localhost:9000/assets/sofa-1.png",
+                "width": 1200,
+                "height": 800,
+                "duration": null,
+                "thumbnailKey": null,
+                "altText": null,
+                "metadata": null,
+                "status": "ready",
+                "createdAt": "2026-11-21T04:30:00.000Z",
+                "updatedAt": "2026-11-21T04:30:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "var-3",
+            "colorId": "col-3",
+            "detailProductSku": "SOFA001-IVORY",
+            "price": 4500000,
+            "discountPercent": 5,
+            "capitalPrice": 3200000,
+            "marketplacePrice": null,
+            "visibility": "hidden",
+            "images": [
+              {
+                "id": "med-1",
+                "folderId": "fld-0",
+                "name": "sofa-front.png",
+                "originalName": "sofa-front.png",
+                "type": "image",
+                "mimeType": "image/png",
+                "extension": "png",
+                "sizeBytes": 245760,
+                "storageProvider": "s3",
+                "bucket": "khena-media",
+                "objectKey": "produk/sofa-front.png",
+                "url": "http://localhost:9000/assets/sofa-1.png",
+                "width": 1200,
+                "height": 800,
+                "duration": null,
+                "thumbnailKey": null,
+                "altText": "Sofa tampak depan",
+                "metadata": null,
+                "status": "ready",
+                "createdAt": "2026-11-22T05:15:00.000Z",
+                "updatedAt": "2026-11-22T05:15:00.000Z"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

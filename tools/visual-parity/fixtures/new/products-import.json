@@ -1,0 +1,421 @@
+{
+  "GET /api/admin/categories": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "cat-1",
+          "name": "Sofas",
+          "slug": "sofas",
+          "status": "published",
+          "sortOrder": 1,
+          "productCount": 3,
+          "roomType": {
+            "id": "rt-1",
+            "name": "Living Room"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "cat-2",
+          "name": "Coffee Tables",
+          "slug": "coffee-tables",
+          "status": "published",
+          "sortOrder": 2,
+          "productCount": 3,
+          "roomType": {
+            "id": "rt-1",
+            "name": "Living Room"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "cat-3",
+          "name": "Storage",
+          "slug": "storage",
+          "status": "draft",
+          "sortOrder": 3,
+          "productCount": 3,
+          "roomType": {
+            "id": "rt-1",
+            "name": "Living Room"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "cat-4",
+          "name": "Beds",
+          "slug": "beds",
+          "status": "published",
+          "sortOrder": 1,
+          "productCount": 3,
+          "roomType": {
+            "id": "rt-2",
+            "name": "Bedroom"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "cat-5",
+          "name": "Wardrobes",
+          "slug": "wardrobes",
+          "status": "draft",
+          "sortOrder": 2,
+          "productCount": 3,
+          "roomType": {
+            "id": "rt-2",
+            "name": "Bedroom"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 5,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/admin/colors": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "col-1",
+          "name": "Sand Linen",
+          "hexCode": "#D8C3A5",
+          "finish": {
+            "id": "fin-1",
+            "name": "Matte"
+          },
+          "swatch": null,
+          "notes": "Supplier code SL-01",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "col-2",
+          "name": "Charcoal",
+          "hexCode": "#36454F",
+          "finish": {
+            "id": "fin-1",
+            "name": "Matte"
+          },
+          "swatch": null,
+          "notes": null,
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "col-3",
+          "name": "Ivory",
+          "hexCode": "#FFFFF0",
+          "finish": {
+            "id": "fin-2",
+            "name": "Gloss"
+          },
+          "swatch": null,
+          "notes": null,
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "col-4",
+          "name": "Terracotta",
+          "hexCode": "#B23A2F",
+          "finish": {
+            "id": "fin-2",
+            "name": "Gloss"
+          },
+          "swatch": null,
+          "notes": "Photo swatch",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 4,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/admin/care-instructions": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "care-1",
+          "instruction": "Wipe with a soft dry cloth",
+          "sortOrder": 0
+        },
+        {
+          "id": "care-2",
+          "instruction": "Avoid direct sunlight",
+          "sortOrder": 1
+        },
+        {
+          "id": "care-3",
+          "instruction": "Do not use abrasive cleaners",
+          "sortOrder": 2
+        }
+      ]
+    }
+  },
+  "GET /api/admin/products": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "prod-1",
+          "name": "Aurora Sofa",
+          "slug": "sofa001",
+          "baseSku": "SOFA001",
+          "status": "published",
+          "category": {
+            "id": "cat-1",
+            "name": "Sofas"
+          },
+          "variantCount": 3,
+          "totalStock": 20,
+          "minPrice": 2500000,
+          "maxPrice": 4200000,
+          "thumbnailUrl": null,
+          "updatedAt": "2026-12-01T02:00:00.000Z",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "prod-2",
+          "name": "Nordic Coffee Table",
+          "slug": "table001",
+          "baseSku": "TABLE001",
+          "status": "published",
+          "category": {
+            "id": "cat-2",
+            "name": "Coffee Tables"
+          },
+          "variantCount": 3,
+          "totalStock": 20,
+          "minPrice": 2500000,
+          "maxPrice": 4200000,
+          "thumbnailUrl": null,
+          "updatedAt": "2026-11-30T02:00:00.000Z",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "prod-3",
+          "name": "Oslo Storage Cabinet",
+          "slug": "stor001",
+          "baseSku": "STOR001",
+          "status": "draft",
+          "category": {
+            "id": "cat-3",
+            "name": "Storage"
+          },
+          "variantCount": 3,
+          "totalStock": 20,
+          "minPrice": 2500000,
+          "maxPrice": 4200000,
+          "thumbnailUrl": null,
+          "updatedAt": "2026-11-29T02:00:00.000Z",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "prod-4",
+          "name": "Luna Bed Frame",
+          "slug": "bed001",
+          "baseSku": "BED001",
+          "status": "published",
+          "category": {
+            "id": "cat-4",
+            "name": "Beds"
+          },
+          "variantCount": 3,
+          "totalStock": 20,
+          "minPrice": 2500000,
+          "maxPrice": 4200000,
+          "thumbnailUrl": null,
+          "updatedAt": "2026-11-28T02:00:00.000Z",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "prod-5",
+          "name": "Haven Wardrobe",
+          "slug": "ward001",
+          "baseSku": "WARD001",
+          "status": "scheduled",
+          "category": {
+            "id": "cat-5",
+            "name": "Wardrobes"
+          },
+          "variantCount": 3,
+          "totalStock": 20,
+          "minPrice": 2500000,
+          "maxPrice": 4200000,
+          "thumbnailUrl": null,
+          "updatedAt": "2026-11-26T02:00:00.000Z",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "prod-6",
+          "name": "Cloud Sofa",
+          "slug": "sofa002",
+          "baseSku": "SOFA002",
+          "status": "published",
+          "category": {
+            "id": "cat-1",
+            "name": "Sofas"
+          },
+          "variantCount": 3,
+          "totalStock": 20,
+          "minPrice": 2500000,
+          "maxPrice": 4200000,
+          "thumbnailUrl": null,
+          "updatedAt": "2026-11-24T02:00:00.000Z",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "prod-7",
+          "name": "Pine Coffee Table",
+          "slug": "table002",
+          "baseSku": "TABLE002",
+          "status": "archived",
+          "category": {
+            "id": "cat-2",
+            "name": "Coffee Tables"
+          },
+          "variantCount": 3,
+          "totalStock": 20,
+          "minPrice": 2500000,
+          "maxPrice": 4200000,
+          "thumbnailUrl": null,
+          "updatedAt": "2026-11-22T02:00:00.000Z",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "prod-8",
+          "name": "Birch Cabinet",
+          "slug": "stor002",
+          "baseSku": "STOR002",
+          "status": "draft",
+          "category": {
+            "id": "cat-3",
+            "name": "Storage"
+          },
+          "variantCount": 3,
+          "totalStock": 20,
+          "minPrice": 2500000,
+          "maxPrice": 4200000,
+          "thumbnailUrl": null,
+          "updatedAt": "2026-11-19T02:00:00.000Z",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "prod-9",
+          "name": "Willow Bed Frame",
+          "slug": "bed002",
+          "baseSku": "BED002",
+          "status": "published",
+          "category": {
+            "id": "cat-4",
+            "name": "Beds"
+          },
+          "variantCount": 3,
+          "totalStock": 20,
+          "minPrice": 2500000,
+          "maxPrice": 4200000,
+          "thumbnailUrl": null,
+          "updatedAt": "2026-11-16T02:00:00.000Z",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "prod-10",
+          "name": "Cedar Wardrobe",
+          "slug": "ward002",
+          "baseSku": "WARD002",
+          "status": "published",
+          "category": {
+            "id": "cat-5",
+            "name": "Wardrobes"
+          },
+          "variantCount": 3,
+          "totalStock": 20,
+          "minPrice": 2500000,
+          "maxPrice": 4200000,
+          "thumbnailUrl": null,
+          "updatedAt": "2026-11-11T02:00:00.000Z",
+          "updatedBy": "admin:adm-1"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 14,
+        "totalPages": 2
+      }
+    }
+  },
+  "GET /api/admin/products/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalProducts": 14,
+        "totalInventory": 230,
+        "totalOutOfStock": 2,
+        "totalPublished": 8,
+        "totalDraft": 3,
+        "totalScheduled": 1,
+        "totalArchived": 2
+      }
+    }
+  },
+  "POST /api/admin/products/bulk": {
+    "status": 200,
+    "body": {
+      "data": {
+        "total": 2,
+        "success": 1,
+        "failed": 1,
+        "results": [
+          {
+            "row": 2,
+            "baseSku": "SOFA100",
+            "status": "success",
+            "productId": "prod-100"
+          },
+          {
+            "row": 3,
+            "baseSku": "CHAIR200",
+            "status": "failed",
+            "error": "base sku already exists"
+          }
+        ]
+      }
+    }
+  }
+}

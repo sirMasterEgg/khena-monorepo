@@ -2,6 +2,7 @@
 import { BetterAuthAdminGateway } from "./infrastructure/auth/better-auth-admin-gateway";
 import { HttpActionLogger } from "./infrastructure/logging/http-action-logger";
 import { HttpAccessRepository } from "./infrastructure/repositories/http-access.repository";
+import { HttpCareInstructionRepository } from "./infrastructure/repositories/http-care-instruction.repository";
 import { HttpCategoryRepository } from "./infrastructure/repositories/http-category.repository";
 import { HttpColorRepository } from "./infrastructure/repositories/http-color.repository";
 import { HttpFinishRepository } from "./infrastructure/repositories/http-finish.repository";
@@ -16,6 +17,7 @@ export { setUnauthorizedHandler } from "./infrastructure/http/api-client";
 export const container = {
   logger: new HttpActionLogger(),
   auth: new BetterAuthAdminGateway(),
+  careInstructions: new HttpCareInstructionRepository(),
   categories: new HttpCategoryRepository(),
   colors: new HttpColorRepository(),
   finishes: new HttpFinishRepository(),

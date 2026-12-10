@@ -5,6 +5,19 @@ export const STATUS = [
   { label: "Draft", value: "draft" },
 ] as const;
 
+/** Opsi status produk di editor (nilai sama dengan enum API). */
+export const STATUS_OPTIONS = [
+  { label: "Published", value: "published" },
+  { label: "Draft", value: "draft" },
+  { label: "Scheduled", value: "scheduled" },
+  { label: "Archived", value: "archived" },
+] as const;
+
+export const VISIBILITY_OPTIONS = [
+  { value: "visible", label: "Visible" },
+  { value: "hidden", label: "Hidden" },
+];
+
 /** Palet brand terkunci di halaman Color (konstanta desain, bukan data backend). */
 export const BRAND_COLOR = {
   name: "Brand",

@@ -1,13 +1,14 @@
 import type {
   AdminProductDetailDto,
   AdminProductListItemDto,
-  AdminVariantDto,
   ListEnvelope,
-  ProductImageDto,
+  ProductImportResultDto,
+  ProductStatsDto,
   ProductStatus,
-  StockMovementDto,
   VariantVisibility,
 } from "@khena/shared";
+
+export type ProductSortField = "name" | "createdAt" | "status";
 
 export interface ProductListQuery {
   page: number;
@@ -15,71 +16,61 @@ export interface ProductListQuery {
   search?: string;
   categoryId?: string;
   status?: ProductStatus;
+  sort?: ProductSortField;
+  order?: "asc" | "desc";
 }
 
-export interface VariantInput {
+/** Dimensi (produk atau dus) dalam satuan API: cm bulat dan gram bulat. */
+export interface DimensionBody {
+  widthCm: number | null;
+  depthCm: number | null;
+  heightCm: number | null;
+  weightGrams: number | null;
+  mediaId: string | null;
+}
+
+/** Varian pada body POST/PATCH. `id` terisi = ubah, kosong = baru; varian yang hilang dihapus backend. */
+export interface VariantBody {
+  id?: string;
   sku: string;
-  colorId?: string | null;
+  colorId: string | null;
   price: number;
-  compareAtPrice?: number | null;
+  discountPercent: number | null;
+  capitalPrice: number;
+  marketplacePrice: number | null;
   visibility: VariantVisibility;
-  initialStock?: number;
+  initialStock: number;
+  imageMediaIds: string[];
 }
 
-export interface ProductInfoInput {
-  categoryId: string;
+export interface ProductBody {
   name: string;
-  slug?: string;
   baseSku: string;
-  description: string;
-  materials?: string | null;
+  categoryId: string;
   status: ProductStatus;
-  weightGrams: number;
-  depthCm?: number | null;
-  widthCm?: number | null;
-  heightCm?: number | null;
+  description: string;
+  materials: string | null;
   minStockAlert?: number;
+  productDimension: DimensionBody;
+  boxDimension: DimensionBody;
+  careInstructionIds: string[];
+  mediaIds: string[];
+  variants: VariantBody[];
 }
 
-export interface CreateProductInput extends ProductInfoInput {
-  variants: VariantInput[];
-}
-
-export interface VariantPatchInput {
-  colorId?: string | null;
-  price?: number;
-  compareAtPrice?: number | null;
-  visibility?: VariantVisibility;
-  sortOrder?: number;
-}
-
-export interface ImageUploadInput {
-  files: File[];
-  variantId?: string;
-  altText?: string;
+export interface CsvFile {
+  blob: Blob;
+  filename: string;
 }
 
 export interface ProductRepository {
   list(query: ProductListQuery): Promise<ListEnvelope<AdminProductListItemDto>>;
+  stats(): Promise<ProductStatsDto>;
   get(id: string): Promise<AdminProductDetailDto>;
-  create(input: CreateProductInput): Promise<AdminProductDetailDto>;
-  update(id: string, input: Partial<ProductInfoInput>): Promise<AdminProductDetailDto>;
+  create(body: ProductBody): Promise<AdminProductDetailDto>;
+  /** PATCH parsial: ubah status saja atau seluruh body (dengan semantik varian). */
+  update(id: string, body: Partial<ProductBody>): Promise<AdminProductDetailDto>;
   remove(id: string): Promise<void>;
-  createVariant(productId: string, input: VariantInput): Promise<AdminVariantDto>;
-  updateVariant(id: string, input: VariantPatchInput): Promise<AdminVariantDto>;
-  removeVariant(id: string): Promise<void>;
-  adjustStock(
-    variantId: string,
-    input: { quantity: number; note: string },
-  ): Promise<{ variantId: string; stock: number }>;
-  listMovements(
-    variantId: string,
-    query: { page: number; limit: number },
-  ): Promise<ListEnvelope<StockMovementDto>>;
-  uploadImages(productId: string, input: ImageUploadInput): Promise<ProductImageDto[]>;
-  updateImage(
-    id: string,
-    input: { altText?: string | null; sortOrder?: number; variantId?: string | null },
-  ): Promise<ProductImageDto>;
-  removeImage(id: string): Promise<void>;
+  exportCsv(): Promise<CsvFile>;
+  importCsv(file: File): Promise<ProductImportResultDto>;
 }

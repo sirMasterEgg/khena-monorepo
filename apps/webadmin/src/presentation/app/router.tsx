@@ -13,9 +13,9 @@ import { MediaLibrary } from "../pages/media/MediaLibrary";
 import { OrderDetailPage } from "../pages/orders/OrderDetailPage";
 import { OrdersPage } from "../pages/orders/OrdersPage";
 import { PlaceholderPage } from "../pages/placeholder/PlaceholderPage";
-import { ProductDetailPage } from "../pages/products/ProductDetailPage";
-import { ProductFormPage } from "../pages/products/ProductFormPage";
-import { ProductsPage } from "../pages/products/ProductsPage";
+import { ProductDetail } from "../pages/products/ProductDetail";
+import { ProductEditor } from "../pages/products/ProductEditor";
+import { ProductsList } from "../pages/products/ProductsList";
 import { AdministratorsPage } from "../pages/settings/AdministratorsPage";
 import { RolesPage } from "../pages/settings/RolesPage";
 import { GuestOnly, RequireAuth } from "./guards";
@@ -124,7 +124,7 @@ export const router = createBrowserRouter([
             path: "/products",
             element: (
               <RequirePermission code="product.read">
-                <ProductsPage />
+                <ProductsList />
               </RequirePermission>
             ),
           },
@@ -133,7 +133,7 @@ export const router = createBrowserRouter([
             path: "/products/new",
             element: (
               <RequirePermission code="product.create">
-                <ProductFormPage />
+                <ProductEditor />
               </RequirePermission>
             ),
           },
@@ -142,7 +142,16 @@ export const router = createBrowserRouter([
             path: "/products/:id",
             element: (
               <RequirePermission code="product.read">
-                <ProductDetailPage />
+                <ProductDetail />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/products/:id/edit",
+            path: "/products/:id/edit",
+            element: (
+              <RequirePermission code="product.update">
+                <ProductEditor />
               </RequirePermission>
             ),
           },

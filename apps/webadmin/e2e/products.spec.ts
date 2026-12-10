@@ -1,60 +1,153 @@
-import path from "node:path";
-import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { expect, type Page, test } from "@playwright/test";
 import { choose, loginAsOwner } from "./helpers/auth";
 
-const fixture = (name: string) => path.join(import.meta.dirname, "fixtures", name);
+const CHAIR = `${import.meta.dirname}/fixtures/chair.png`;
 
-test("produk: tambah, validasi SKU, stok, riwayat, dan upload gambar", async ({ page }) => {
+/** Unggah gambar uji ke Media Library (butuh object storage: MinIO via docker-compose). */
+async function uploadChair(page: Page) {
+  await page.goto("/media");
+  await page.locator('input[type="file"]').setInputFiles(CHAIR);
+  await expect(page.getByText("1 file diunggah")).toBeVisible();
+}
+
+/** Buka picker lewat `trigger`, lalu pilih gambar pertama bernama chair.png. */
+async function pickChair(page: Page, trigger: () => Promise<void>) {
+  await trigger();
+  await page.getByRole("dialog").getByTitle("chair.png").first().click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+}
+
+/** Isi satu varian di tab General; `index` = urutan varian (mulai 0). */
+async function fillVariant(page: Page, base: string, index: number, suffix: string) {
+  // Label opsi warna berbentuk "Warna - Finish", jadi dicocokkan per awalan.
+  await page.getByRole("combobox", { name: "Color / Finish" }).nth(index).click();
+  await page
+    .getByRole("option", { name: new RegExp(`^${index === 0 ? "Hitam" : "Putih"} - `) })
+    .click();
+  // SKU produk dihitung sebagai field pertama, jadi SKU varian dimulai dari indeks 1.
+  await page
+    .getByLabel("SKU", { exact: true })
+    .nth(index + 1)
+    .fill(suffix);
+  await page.getByLabel("Price", { exact: true }).nth(index).fill("1500000");
+  await page.getByLabel("Cost", { exact: true }).nth(index).fill("1000000");
+  await pickChair(page, () =>
+    page.getByText("Select", { exact: true }).nth(index).click({ force: true }),
+  );
+  await expect(page.getByLabel("SKU", { exact: true }).nth(index + 1)).toHaveValue(suffix);
+  void base;
+}
+
+test("produk: buat 2 varian dengan gambar dari media library, edit hapus satu varian, export CSV", async ({
+  page,
+}) => {
   await loginAsOwner(page);
+  await uploadChair(page);
+
   const tag = Date.now();
   const name = `E2E Produk ${tag}`;
   const base = `E2E${tag}`;
 
   await page.goto("/products/new");
-  await page.getByLabel("Nama produk").fill(name);
-  await page.getByLabel("Base SKU").fill(base);
-  await choose(page, "Kategori", "Kursi");
-  await page.getByLabel("Berat (gram)").fill("5000");
-  await page.getByLabel("SKU varian").first().fill(`${base}-A`);
-  await page.getByLabel("Harga (Rp)").first().fill("100000");
-  await page.getByLabel("Stok awal").first().fill("5");
-  await page.getByRole("button", { name: "Tambah varian" }).click();
-  await page.getByLabel("SKU varian").nth(1).fill("SALAH-B");
-  await page.getByLabel("Harga (Rp)").nth(1).fill("200000");
-  await page.getByRole("button", { name: "Simpan produk" }).click();
-  await expect(page.getByText(/SKU harus diawali/)).toBeVisible();
+  await page.getByLabel("Product Name").fill(name);
+  await page.getByLabel("SKU", { exact: true }).first().fill(base);
+  await choose(page, "Category", "Kursi");
+  await fillVariant(page, base, 0, "A");
+  await page.getByRole("button", { name: "Add Variant" }).click();
+  await fillVariant(page, base, 1, "B");
 
-  await page.getByLabel("SKU varian").nth(1).fill(`${base}-B`);
-  await page.getByRole("button", { name: "Simpan produk" }).click();
-  await expect(page).toHaveURL(/\/products\/[0-9a-f-]{36}$/);
-  await expect(page.getByRole("heading", { name })).toBeVisible();
+  await page.getByRole("tab", { name: "Materials & Care" }).click();
+  await page.getByPlaceholder("Enter material information").fill("Kayu jati");
+  await page.getByLabel("Bersihkan dengan kain lembap dan lembut.").check();
 
-  await page.getByRole("tab", { name: "Varian" }).click();
-  const row = page.getByRole("row", { name: new RegExp(`${base}-A`) });
-  await expect(row).toContainText("5");
+  await page.getByRole("tab", { name: "Dimension" }).click();
+  await page.getByLabel("Width (cm)", { exact: true }).fill("100");
+  await page.getByLabel("Depth (cm)", { exact: true }).fill("50");
+  await page.getByLabel("Height (cm)", { exact: true }).fill("80");
+  await page.getByLabel("Weight (kg)", { exact: true }).fill("5");
+  await page.getByLabel("Box W (cm)").fill("110");
+  await page.getByLabel("Box D (cm)").fill("60");
+  await page.getByLabel("Box H (cm)").fill("90");
+  await page.getByLabel("Box Weight (kg)").fill("6");
+  await pickChair(page, () => page.getByText("Select dimension diagram").click({ force: true }));
+  await pickChair(page, () => page.getByText("Select box diagram").click({ force: true }));
 
-  await row.getByRole("button", { name: "Atur stok" }).click();
-  await page.getByLabel(/Perubahan/).fill("-999");
-  await page.getByLabel("Catatan").fill("uji terlalu banyak");
-  await page.getByRole("button", { name: "Simpan" }).click();
-  await expect(page.getByText(`Stok tidak mencukupi untuk ${base}-A.`)).toBeVisible();
+  await page.getByRole("tab", { name: "Media" }).click();
+  await pickChair(page, () =>
+    page.getByText("Click to select images from the media library").click(),
+  );
 
-  await page.getByLabel(/Perubahan/).fill("3");
-  await page.getByRole("button", { name: "Simpan" }).click();
-  await expect(page.getByText("Stok diperbarui")).toBeVisible();
-  await expect(row).toContainText("8");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Product dibuat")).toBeVisible();
+  await expect(page).toHaveURL(/\/products$/);
 
-  await row.getByRole("button", { name: `Riwayat ${base}-A` }).click();
-  await expect(page.getByRole("dialog").getByText("Penyesuaian")).toBeVisible();
-  await page.keyboard.press("Escape");
+  // Edit: hapus varian B lalu simpan; daftar varian di detail tinggal satu.
+  await page.getByPlaceholder("Search products...").fill(base);
+  await page.getByText(name).click();
+  await expect(page.getByLabel("Product Name")).toHaveValue(name);
+  await page.getByRole("button", { name: "Remove Variant" }).last().click();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Product diperbarui")).toBeVisible();
 
-  await page.getByRole("tab", { name: "Gambar" }).click();
-  await page.locator('input[type="file"]').setInputFiles(fixture("chair.png"));
-  await page.getByRole("button", { name: "Unggah", exact: true }).click();
-  await expect(page.getByText("Gambar diunggah")).toBeVisible();
-  await expect(page.getByTestId("product-image")).toHaveCount(1);
+  await page.getByPlaceholder("Search products...").fill(base);
+  await page.getByText(name).click();
+  await expect(page.getByRole("button", { name: "Remove Variant" })).toHaveCount(1, {
+    timeout: 10_000,
+  });
 
-  await page.locator('input[type="file"]').setInputFiles(fixture("fake-image.png"));
-  await page.getByRole("button", { name: "Unggah", exact: true }).click();
-  await expect(page.getByText("Format file harus JPG, PNG, atau WebP.")).toBeVisible();
+  // Export CSV terunduh dan memuat base SKU produk uji.
+  await page.goto("/products");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("products.csv");
+  const path = await download.path();
+  expect(await readFile(path, "utf8")).toContain(base);
+});
+
+test("produk: base SKU yang sudah dipakai ditolak dan pesannya muncul di field SKU", async ({
+  page,
+}) => {
+  await loginAsOwner(page);
+  await uploadChair(page);
+
+  await page.goto("/products/new");
+  await page.getByLabel("Product Name").fill(`E2E Duplikat ${Date.now()}`);
+  // SOFA-001 sudah ada di data seed.
+  await page.getByLabel("SKU", { exact: true }).first().fill("SOFA-001");
+  await choose(page, "Category", "Sofa");
+  await fillVariant(page, "SOFA-001", 0, "DUP");
+
+  await page.getByRole("tab", { name: "Materials & Care" }).click();
+  await page.getByPlaceholder("Enter material information").fill("Kayu");
+  await page.getByLabel("Bersihkan dengan kain lembap dan lembut.").check();
+  await page.getByRole("tab", { name: "Dimension" }).click();
+  await page.getByLabel("Width (cm)", { exact: true }).fill("10");
+  await page.getByLabel("Depth (cm)", { exact: true }).fill("10");
+  await page.getByLabel("Height (cm)", { exact: true }).fill("10");
+  await page.getByLabel("Weight (kg)", { exact: true }).fill("1");
+  await page.getByLabel("Box W (cm)").fill("10");
+  await page.getByLabel("Box D (cm)").fill("10");
+  await page.getByLabel("Box H (cm)").fill("10");
+  await page.getByLabel("Box Weight (kg)").fill("1");
+  await pickChair(page, () => page.getByText("Select dimension diagram").click({ force: true }));
+  await pickChair(page, () => page.getByText("Select box diagram").click({ force: true }));
+  await page.getByRole("tab", { name: "Media" }).click();
+  await pickChair(page, () =>
+    page.getByText("Click to select images from the media library").click(),
+  );
+
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("tab", { name: "General" }).click();
+  await expect(page.getByText("Base SKU sudah dipakai produk lain.")).toBeVisible();
+});
+
+test("produk: simpan form kosong menampilkan error validasi per field", async ({ page }) => {
+  await loginAsOwner(page);
+  await page.goto("/products/new");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Product name is required")).toBeVisible();
+  await expect(page.getByText("Category is required")).toBeVisible();
 });

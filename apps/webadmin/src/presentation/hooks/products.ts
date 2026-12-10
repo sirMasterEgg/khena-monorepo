@@ -1,35 +1,27 @@
+import type { ProductStatus } from "@khena/shared";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  adjustStock,
   createProduct,
-  createVariant,
-  deleteImage,
   deleteProduct,
-  deleteVariant,
+  deleteProducts,
+  exportProducts,
   getProduct,
-  listMovements,
+  getProductStats,
+  importProducts,
+  listCareInstructions,
   listProducts,
-  updateImage,
+  type ProductFormValues,
+  setProductsStatus,
   updateProduct,
-  updateVariant,
-  uploadImages,
 } from "../../application/catalog/product.use-cases";
-import type {
-  CreateProductInput,
-  ImageUploadInput,
-  ProductInfoInput,
-  ProductListQuery,
-  VariantInput,
-  VariantPatchInput,
-} from "../../application/ports/product-repository.port";
+import type { ProductListQuery } from "../../application/ports/product-repository.port";
 import { container } from "../../container";
 
 export const productKeys = {
   all: ["products"] as const,
   list: (q: ProductListQuery) => ["products", "list", q] as const,
+  stats: ["products", "stats"] as const,
   detail: (id: string) => ["products", "detail", id] as const,
-  movements: (variantId: string, page: number) =>
-    ["products", "movements", variantId, page] as const,
 };
 
 export function useProducts(query: ProductListQuery) {
@@ -40,78 +32,92 @@ export function useProducts(query: ProductListQuery) {
   });
 }
 
-export function useProduct(id: string) {
+/** Angka tile dan badge tab selalu total keseluruhan, bukan hitungan halaman aktif. */
+export function useProductStats() {
   return useQuery({
-    queryKey: productKeys.detail(id),
-    queryFn: () => getProduct(container.products, id),
+    queryKey: productKeys.stats,
+    queryFn: () => getProductStats(container.products),
   });
 }
 
-export function useStockMovements(variantId: string | null, page: number) {
+export function useProduct(id: string | undefined) {
   return useQuery({
-    queryKey: productKeys.movements(variantId ?? "", page),
-    queryFn: () => listMovements(container.products, variantId ?? "", { page, limit: 10 }),
-    enabled: variantId !== null,
+    queryKey: productKeys.detail(id ?? ""),
+    queryFn: () => getProduct(container.products, id as string),
+    enabled: Boolean(id),
   });
 }
 
-/** Mutation yang mengubah data produk menyegarkan semua query produk (stok, daftar, detail). */
-function useProductMutation<TVars, TData>(action: string, fn: (vars: TVars) => Promise<TData>) {
+/** Master data checkbox care instructions di form produk. */
+export function useCareInstructions() {
+  return useQuery({
+    queryKey: ["care-instructions"] as const,
+    queryFn: () => listCareInstructions(container.careInstructions),
+  });
+}
+
+export function useCreateProduct() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: fn,
-    meta: { action },
+    mutationFn: (values: ProductFormValues) => createProduct(container.products, values),
+    meta: { action: "catalog.product.create" },
     onSuccess: () => qc.invalidateQueries({ queryKey: productKeys.all }),
   });
 }
 
-export const useCreateProduct = () =>
-  useProductMutation("catalog.product.create", (input: CreateProductInput) =>
-    createProduct(container.products, input),
-  );
-export const useUpdateProduct = () =>
-  useProductMutation(
-    "catalog.product.update",
-    (v: { id: string; input: Partial<ProductInfoInput> }) =>
-      updateProduct(container.products, v.id, v.input),
-  );
-export const useDeleteProduct = () =>
-  useProductMutation("catalog.product.delete", (id: string) =>
-    deleteProduct(container.products, id),
-  );
-export const useCreateVariant = () =>
-  useProductMutation("catalog.variant.create", (v: { productId: string; input: VariantInput }) =>
-    createVariant(container.products, v.productId, v.input),
-  );
-export const useUpdateVariant = () =>
-  useProductMutation("catalog.variant.update", (v: { id: string; input: VariantPatchInput }) =>
-    updateVariant(container.products, v.id, v.input),
-  );
-export const useDeleteVariant = () =>
-  useProductMutation("catalog.variant.delete", (id: string) =>
-    deleteVariant(container.products, id),
-  );
-export const useAdjustStock = () =>
-  useProductMutation(
-    "catalog.stock.adjust",
-    (v: { variantId: string; quantity: number; note: string }) =>
-      adjustStock(container.products, v.variantId, { quantity: v.quantity, note: v.note }),
-  );
-export const useUploadImages = () =>
-  useProductMutation(
-    "catalog.product_image.upload",
-    (v: { productId: string; input: ImageUploadInput }) =>
-      uploadImages(container.products, v.productId, v.input),
-  );
-export const useUpdateImage = () =>
-  useProductMutation(
-    "catalog.product_image.update",
-    (v: {
-      id: string;
-      input: { altText?: string | null; sortOrder?: number; variantId?: string | null };
-    }) => updateImage(container.products, v.id, v.input),
-  );
-export const useDeleteImage = () =>
-  useProductMutation("catalog.product_image.delete", (id: string) =>
-    deleteImage(container.products, id),
-  );
+export function useUpdateProduct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, values }: { id: string; values: ProductFormValues }) =>
+      updateProduct(container.products, id, values),
+    meta: { action: "catalog.product.update" },
+    onSuccess: () => qc.invalidateQueries({ queryKey: productKeys.all }),
+  });
+}
+
+export function useDeleteProduct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteProduct(container.products, id),
+    meta: { action: "catalog.product.delete" },
+    onSuccess: () => qc.invalidateQueries({ queryKey: productKeys.all }),
+  });
+}
+
+export function useBulkDeleteProducts() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (ids: string[]) => deleteProducts(container.products, ids),
+    meta: { action: "catalog.product.bulk_delete" },
+    onSuccess: () => qc.invalidateQueries({ queryKey: productKeys.all }),
+  });
+}
+
+export function useBulkProductStatus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ids, status }: { ids: string[]; status: ProductStatus }) =>
+      setProductsStatus(container.products, ids, status),
+    meta: { action: "catalog.product.bulk_update" },
+    onSuccess: () => qc.invalidateQueries({ queryKey: productKeys.all }),
+  });
+}
+
+export function useExportProducts() {
+  return useMutation({
+    mutationFn: () => exportProducts(container.products),
+    meta: { action: "catalog.product.export" },
+  });
+}
+
+export function useImportProducts() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => importProducts(container.products, file),
+    meta: { action: "catalog.product.import" },
+    onSuccess: (result) => {
+      // Satu invalidate cukup untuk daftar dan statistik: keduanya diawali "products".
+      if (result.success > 0) qc.invalidateQueries({ queryKey: productKeys.all });
+    },
+  });
+}

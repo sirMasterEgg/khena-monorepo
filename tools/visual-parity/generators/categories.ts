@@ -15,7 +15,7 @@ export const CATEGORIES = [
   { id: "cat-5", name: "Wardrobes", roomType: 1, sortOrder: 2, status: "draft" },
 ] as const;
 
-type Category = (typeof CATEGORIES)[number];
+export type Category = (typeof CATEGORIES)[number];
 
 function roomTypeItem(set: FixtureSet, rt: (typeof ROOM_TYPES)[number], index: number) {
   return set === "old"
@@ -32,7 +32,7 @@ function roomTypeItem(set: FixtureSet, rt: (typeof ROOM_TYPES)[number], index: n
       };
 }
 
-function categoryItem(set: FixtureSet, c: Category) {
+export function categoryItem(set: FixtureSet, c: Category) {
   const rt = ROOM_TYPES[c.roomType];
   if (!rt) throw new Error("room type tidak ada");
   return set === "old"

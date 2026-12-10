@@ -1,0 +1,216 @@
+{
+  "GET /api/admin/categories": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "cat-1",
+          "name": "Sofas",
+          "slug": "sofas",
+          "status": "published",
+          "sortOrder": 1,
+          "productCount": 3,
+          "roomType": {
+            "id": "rt-1",
+            "name": "Living Room"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "cat-2",
+          "name": "Coffee Tables",
+          "slug": "coffee-tables",
+          "status": "published",
+          "sortOrder": 2,
+          "productCount": 3,
+          "roomType": {
+            "id": "rt-1",
+            "name": "Living Room"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "cat-3",
+          "name": "Storage",
+          "slug": "storage",
+          "status": "draft",
+          "sortOrder": 3,
+          "productCount": 3,
+          "roomType": {
+            "id": "rt-1",
+            "name": "Living Room"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "cat-4",
+          "name": "Beds",
+          "slug": "beds",
+          "status": "published",
+          "sortOrder": 1,
+          "productCount": 3,
+          "roomType": {
+            "id": "rt-2",
+            "name": "Bedroom"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "cat-5",
+          "name": "Wardrobes",
+          "slug": "wardrobes",
+          "status": "draft",
+          "sortOrder": 2,
+          "productCount": 3,
+          "roomType": {
+            "id": "rt-2",
+            "name": "Bedroom"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 5,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/admin/colors": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "col-1",
+          "name": "Sand Linen",
+          "hexCode": "#D8C3A5",
+          "finish": {
+            "id": "fin-1",
+            "name": "Matte"
+          },
+          "swatch": null,
+          "notes": "Supplier code SL-01",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "col-2",
+          "name": "Charcoal",
+          "hexCode": "#36454F",
+          "finish": {
+            "id": "fin-1",
+            "name": "Matte"
+          },
+          "swatch": null,
+          "notes": null,
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "col-3",
+          "name": "Ivory",
+          "hexCode": "#FFFFF0",
+          "finish": {
+            "id": "fin-2",
+            "name": "Gloss"
+          },
+          "swatch": null,
+          "notes": null,
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "col-4",
+          "name": "Terracotta",
+          "hexCode": "#B23A2F",
+          "finish": {
+            "id": "fin-2",
+            "name": "Gloss"
+          },
+          "swatch": null,
+          "notes": "Photo swatch",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 4,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/admin/care-instructions": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "care-1",
+          "instruction": "Wipe with a soft dry cloth",
+          "sortOrder": 0
+        },
+        {
+          "id": "care-2",
+          "instruction": "Avoid direct sunlight",
+          "sortOrder": 1
+        },
+        {
+          "id": "care-3",
+          "instruction": "Do not use abrasive cleaners",
+          "sortOrder": 2
+        }
+      ]
+    }
+  },
+  "GET /api/admin/products": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/admin/products/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalProducts": 0,
+        "totalInventory": 0,
+        "totalOutOfStock": 0,
+        "totalPublished": 0,
+        "totalDraft": 0,
+        "totalScheduled": 0,
+        "totalArchived": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "GET /api/categories": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "cat-1",
+          "category": "Sofas",
+          "order": 1,
+          "roomTypeId": "rt-1",
+          "status": "published",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "cat-2",
+          "category": "Coffee Tables",
+          "order": 2,
+          "roomTypeId": "rt-1",
+          "status": "published",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "cat-3",
+          "category": "Storage",
+          "order": 3,
+          "roomTypeId": "rt-1",
+          "status": "draft",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "cat-4",
+          "category": "Beds",
+          "order": 1,
+          "roomTypeId": "rt-2",
+          "status": "published",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "cat-5",
+          "category": "Wardrobes",
+          "order": 2,
+          "roomTypeId": "rt-2",
+          "status": "draft",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 5,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/colors": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "col-1",
+          "name": "Sand Linen",
+          "hexCode": "d8c3a5",
+          "swatchPhoto": null,
+          "notes": "Supplier code SL-01",
+          "finishesId": "fin-1",
+          "finishes": {
+            "id": "fin-1",
+            "name": "Matte",
+            "createdAt": "2026-11-20T03:00:00.000Z",
+            "updatedAt": "2026-11-20T03:00:00.000Z"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "col-2",
+          "name": "Charcoal",
+          "hexCode": "36454f",
+          "swatchPhoto": null,
+          "notes": null,
+          "finishesId": "fin-1",
+          "finishes": {
+            "id": "fin-1",
+            "name": "Matte",
+            "createdAt": "2026-11-20T03:00:00.000Z",
+            "updatedAt": "2026-11-20T03:00:00.000Z"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "col-3",
+          "name": "Ivory",
+          "hexCode": "fffff0",
+          "swatchPhoto": null,
+          "notes": null,
+          "finishesId": "fin-2",
+          "finishes": {
+            "id": "fin-2",
+            "name": "Gloss",
+            "createdAt": "2026-11-20T03:00:00.000Z",
+            "updatedAt": "2026-11-20T03:00:00.000Z"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "col-4",
+          "name": "Terracotta",
+          "hexCode": "b23a2f",
+          "swatchPhoto": null,
+          "notes": "Photo swatch",
+          "finishesId": "fin-2",
+          "finishes": {
+            "id": "fin-2",
+            "name": "Gloss",
+            "createdAt": "2026-11-20T03:00:00.000Z",
+            "updatedAt": "2026-11-20T03:00:00.000Z"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 4,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/care-instructions": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "care-1",
+          "instruction": "Wipe with a soft dry cloth",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "care-2",
+          "instruction": "Avoid direct sunlight",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "care-3",
+          "instruction": "Do not use abrasive cleaners",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/products": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/products/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalProducts": 0,
+        "totalInventory": 0,
+        "totalOutOfStock": 0,
+        "totalPublished": 0,
+        "totalDraft": 0,
+        "totalScheduled": 0,
+        "totalArchived": 0
+      }
+    }
+  }
+}

@@ -45,8 +45,8 @@ test("role terbatas: menu terbatas, /orders 403, tombol tambah produk tidak ada"
   }
 
   await staffPage.goto("/products");
-  await expect(staffPage.getByRole("heading", { name: "Produk" })).toBeVisible();
-  await expect(staffPage.getByRole("link", { name: "Tambah produk" })).toHaveCount(0);
+  await expect(staffPage.getByRole("heading", { name: "Products", exact: true })).toBeVisible();
+  await expect(staffPage.getByRole("button", { name: "Add New Product" })).toHaveCount(0);
 
   await staffPage.goto("/orders");
   await expect(staffPage.getByTestId("forbidden-page")).toBeVisible();
