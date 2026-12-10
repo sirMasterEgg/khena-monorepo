@@ -82,6 +82,14 @@ import {
   ListCollectionsUseCase,
   UpdateCollectionUseCase,
 } from "../../src/application/collection/collection-use-cases";
+import {
+  CreateCustomerUseCase,
+  CustomerStatsUseCase,
+  ExportCustomersCsvUseCase,
+  GetCustomerUseCase,
+  ListCustomersUseCase,
+  UpdateCustomerUseCase,
+} from "../../src/application/customer/customer-use-cases";
 import { RecordClientLogsUseCase } from "../../src/application/logging/record-client-logs.use-case";
 import {
   BrowseMediaUseCase,
@@ -394,6 +402,22 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         getPurchaseOrder: new GetPurchaseOrderUseCase({ purchaseOrders: access.purchaseOrders }),
         updatePurchaseOrder: new UpdatePurchaseOrderUseCase({ ids, uow, clock }),
         deletePurchaseOrder: new DeletePurchaseOrderUseCase({ uow }),
+      },
+      customer: {
+        createCustomer: new CreateCustomerUseCase({ customers: access.customers, ids, clock }),
+        listCustomers: new ListCustomersUseCase({ customers: access.customers, clock }),
+        exportCustomersCsv: new ExportCustomersCsvUseCase({
+          customers: access.customers,
+          clock,
+          csv: csvCodec,
+        }),
+        customerStats: new CustomerStatsUseCase({ customers: access.customers, clock }),
+        getCustomer: new GetCustomerUseCase({
+          customers: access.customers,
+          orders: access.orders,
+          clock,
+        }),
+        updateCustomer: new UpdateCustomerUseCase({ customers: access.customers }),
       },
       stock: {
         adjustBySku: new AdjustStockBySkuUseCase({ ids, uow }),

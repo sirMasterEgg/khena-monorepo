@@ -6,6 +6,7 @@ import { DrizzleCareInstructionRepository } from "./drizzle-care-instruction.rep
 import { DrizzleCategoryRepository } from "./drizzle-category.repository";
 import { DrizzleCollectionRepository } from "./drizzle-collection.repository";
 import { DrizzleColorRepository } from "./drizzle-color.repository";
+import { DrizzleCustomerRepository } from "./drizzle-customer.repository";
 import { DrizzleFinishRepository } from "./drizzle-finish.repository";
 import { DrizzleFolderRepository } from "./drizzle-folder.repository";
 import { DrizzleInvoiceSequenceRepository } from "./drizzle-invoice-sequence.repository";
@@ -50,5 +51,6 @@ export function createRepositories(executor: DbExecutor): Repositories {
     media: new DrizzleMediaRepository(executor),
     suppliers: new DrizzleSupplierRepository(executor),
     purchaseOrders: new DrizzlePurchaseOrderRepository(executor),
+    customers: new DrizzleCustomerRepository(executor),
   };
 }

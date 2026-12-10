@@ -67,3 +67,27 @@ Error 400 yang perlu ditampilkan: `invalid status transition`, `purchase order c
 `products must not be empty`, `duplicate product in items`, `invalid quantity`, `invalid unit cost`,
 `draft must have at least one product before ordering`, `expected delivery date must not be before order date`.
 `DELETE /admin/suppliers/:id` kini 409 `supplier still has purchase orders` bila supplier punya PO.
+
+---
+
+## 14 Tahap 1 — Customer
+
+Permission baru: `customer: ["create","read","update"]` (tanpa delete). Enum/tipe: `CUSTOMER_SEGMENTS`
+(`vip|loyal|new|regular`), `CUSTOMER_SEGMENT_FILTERS` (`vip|loyal|new|all`), `CUSTOMER_SORTS`
+(`ltv|totalOrder|lastOrderAt|joinedAt|name`). DTO (`dto/customer.ts`): `CustomerDto`, `CustomerListItemDto`,
+`CustomerDetailDto`, `CustomerStatsDto`, `CreateCustomerRequest`, `UpdateCustomerRequest`.
+Segmen dihitung saat dibaca (bukan kolom). `user_id` customer tidak pernah muncul di DTO.
+
+| Method & path | Permission | Catatan |
+|---|---|---|
+| POST `/admin/customers` `{ name, email, phone }` | `customer.create` | 201 `CustomerDto`. Email disimpan lowercase. Duplikat → 409 `email already exists` / `phone already exists`. `name` pola `^[a-zA-Z][a-zA-Z .,'-]*$`, `phone` pola `^\+?[0-9][0-9 -]{6,18}$` (422 kalau salah) |
+| GET `/admin/customers?search=&segment=&sort=&orderDir=&page=&limit=` | `customer.read` | list `CustomerListItemDto` (memuat `segment`). `segment` = `vip\|loyal\|new\|all` (nilai lain 422); default sort `joinedAt desc` |
+| GET `/admin/customers/bulk` | `customer.read` | File CSV (bukan envelope), kolom `name,email,phone,total_order,lifetime_value,average_order,customer_segment,joined_at` |
+| GET `/admin/customers/stats` | `customer.read` | `{ totalCustomers, vipCustomers, newThisMonth, avgLifetimeValue }` |
+| GET `/admin/customers/:id?ordersPage=` | `customer.read` | `CustomerDetailDto` dengan `orders: { items: AdminOrderListItemDto[], meta }` (10 per halaman, terbaru dulu); 404 `customer not found` |
+| PATCH `/admin/customers/:id` (min. 1 field; `internalNotes` boleh `null`) | `customer.update` | `CustomerDto`; duplikat 409 |
+
+Perubahan order: `orders.customer_id` (nullable). Checkout user login menautkan/membuat customer di dalam transaksi
+checkout (guest: `customer_id` null). Order menjadi `completed` menambah `total_order`, `lifetime_value`, `last_order_at`.
+Catatan perilaku: kalau email/telepon checkout sudah dimiliki customer yang tertaut ke akun lain, order tetap dibuat
+tanpa customer (backend lama akan error).

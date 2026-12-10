@@ -14,6 +14,7 @@ import {
 import { auditColumns } from "./audit-columns";
 import { auth_users } from "./auth-user";
 import { productVariants } from "./catalog";
+import { customers } from "./customer";
 
 export const orders = pgTable(
   "orders",
@@ -25,6 +26,7 @@ export const orders = pgTable(
     status: varchar("status", { length: 30 }).notNull().$type<OrderStatus>(),
     paymentStatus: varchar("payment_status", { length: 30 }).notNull().$type<PaymentStatus>(),
     userId: text("user_id").references(() => auth_users.id, { onDelete: "set null" }),
+    customerId: uuid("customer_id").references(() => customers.id),
     buyerName: varchar("buyer_name", { length: 255 }).notNull(),
     buyerEmail: varchar("buyer_email", { length: 320 }).notNull(),
     buyerPhone: varchar("buyer_phone", { length: 20 }).notNull(),
@@ -57,6 +59,7 @@ export const orders = pgTable(
       .on(t.invoiceNumber)
       .where(sql`${t.deletedAt} is null`),
     index("orders_user_id_idx").on(t.userId),
+    index("orders_customer_id_idx").on(t.customerId),
     index("orders_status_idx").on(t.status),
     index("orders_payment_status_idx").on(t.paymentStatus),
     index("orders_order_date_idx").on(t.orderDate),

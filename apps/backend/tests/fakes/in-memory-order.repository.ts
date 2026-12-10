@@ -110,6 +110,13 @@ export class InMemoryOrderRepository implements OrderRepository {
     );
   }
 
+  async listByCustomer(customerId: string, query: PageQuery) {
+    return this.rows(
+      this.orders.filter((o) => o.customerId === customerId),
+      query,
+    );
+  }
+
   async update(id: string, patch: OrderPatch, actor: Actor) {
     const row = this.orders.find((o) => o.id === id);
     if (!row) throw new Error("order not found");

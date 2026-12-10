@@ -47,6 +47,7 @@ export interface OrderRepository {
   findByIdForUpdate(id: string): Promise<OrderWithItems | null>;
   listForAdmin(query: AdminOrderListQuery): Promise<Paginated<OrderListRow>>;
   listByUser(userId: string, query: PageQuery): Promise<Paginated<OrderListRow>>;
+  listByCustomer(customerId: string, query: PageQuery): Promise<Paginated<OrderListRow>>;
   update(id: string, patch: OrderPatch, actor: Actor): Promise<Order>;
 }
 

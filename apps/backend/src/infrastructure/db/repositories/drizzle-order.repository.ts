@@ -180,6 +180,26 @@ export class DrizzleOrderRepository implements OrderRepository {
     };
   }
 
+  async listByCustomer(customerId: string, query: PageQuery): Promise<Paginated<OrderListRow>> {
+    const where = and(eq(orders.customerId, customerId), notDeleted(orders));
+    const [rows, [counted]] = await Promise.all([
+      this.db
+        .select()
+        .from(orders)
+        .where(where)
+        .orderBy(desc(orders.orderDate), desc(orders.id))
+        .limit(query.limit)
+        .offset(offsetOf(query)),
+      this.db.select({ total: countAll }).from(orders).where(where),
+    ]);
+    return {
+      items: await this.rowsWithCounts(rows),
+      total: counted?.total ?? 0,
+      page: query.page,
+      limit: query.limit,
+    };
+  }
+
   async update(id: string, patch: OrderPatch, actor: Actor) {
     const [row] = await this.db
       .update(orders)

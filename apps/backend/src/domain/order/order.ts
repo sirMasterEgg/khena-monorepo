@@ -9,6 +9,7 @@ export interface Order {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   userId: string | null;
+  customerId: string | null;
   buyerName: string;
   buyerEmail: string;
   buyerPhone: string;

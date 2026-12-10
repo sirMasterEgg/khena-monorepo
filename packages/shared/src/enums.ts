@@ -49,3 +49,14 @@ export type StockMovementReason = (typeof STOCK_MOVEMENT_REASONS)[number];
 
 export const PURCHASE_ORDER_STATUSES = ["draft", "ordered", "received", "cancelled"] as const;
 export type PurchaseOrderStatus = (typeof PURCHASE_ORDER_STATUSES)[number];
+
+/** Segmen customer, dihitung saat dibaca (tidak disimpan). */
+export const CUSTOMER_SEGMENTS = ["vip", "loyal", "new", "regular"] as const;
+export type CustomerSegment = (typeof CUSTOMER_SEGMENTS)[number];
+
+/** Filter segmen di list customer ("regular" tidak bisa difilter, sama dengan backend lama). */
+export const CUSTOMER_SEGMENT_FILTERS = ["vip", "loyal", "new", "all"] as const;
+export type CustomerSegmentFilter = (typeof CUSTOMER_SEGMENT_FILTERS)[number];
+
+export const CUSTOMER_SORTS = ["ltv", "totalOrder", "lastOrderAt", "joinedAt", "name"] as const;
+export type CustomerSort = (typeof CUSTOMER_SORTS)[number];

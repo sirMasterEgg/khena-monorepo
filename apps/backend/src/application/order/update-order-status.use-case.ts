@@ -50,6 +50,15 @@ export class UpdateOrderStatusUseCase
         if (input.adminNote !== undefined)
           await repos.orders.update(order.id, adminNote, ctx.actor);
       } else {
+        if (input.status === "completed" && order.customerId) {
+          // Statistik customer diperbarui sekali, di transaksi yang sama (completed adalah status akhir).
+          await repos.customers.recordCompletedOrder(
+            order.customerId,
+            order.total,
+            order.orderDate,
+            ctx.actor,
+          );
+        }
         await repos.orders.update(
           order.id,
           {

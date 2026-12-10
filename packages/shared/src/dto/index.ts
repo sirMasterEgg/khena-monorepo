@@ -2,6 +2,7 @@
 export * from "./access";
 export * from "./catalog";
 export * from "./collection";
+export * from "./customer";
 export * from "./media";
 export * from "./order";
 export * from "./purchasing";

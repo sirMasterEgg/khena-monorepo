@@ -9,6 +9,7 @@ import {
   normalizePostalCode,
 } from "../../domain/order/order";
 import { BusinessRuleError, PaymentProviderError } from "../../domain/shared/errors";
+import { resolveCustomerForUser } from "../customer/resolve-customer";
 import type { Clock } from "../ports/clock.port";
 import type { IdGenerator } from "../ports/id-generator.port";
 import type { AppLogger } from "../ports/logger.port";
@@ -82,6 +83,16 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
         invoicePeriod(now),
         ctx.actor,
       );
+      // Customer: hanya untuk user login (guest tanpa customer), di dalam transaksi yang sama.
+      const customerId = input.userId
+        ? await resolveCustomerForUser(
+            repos.customers,
+            this.deps.ids,
+            { id: input.userId, name: input.name, email, phone: input.phone },
+            now,
+            ctx.actor,
+          )
+        : null;
       const created = await repos.orders.create(
         {
           id: orderId,
@@ -91,6 +102,7 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
           status: "pending",
           paymentStatus: "unpaid",
           userId: input.userId,
+          customerId,
           buyerName: input.name.trim(),
           buyerEmail: email,
           buyerPhone: input.phone.trim(),

@@ -82,6 +82,14 @@ import {
   ListCollectionsUseCase,
   UpdateCollectionUseCase,
 } from "./application/collection/collection-use-cases";
+import {
+  CreateCustomerUseCase,
+  CustomerStatsUseCase,
+  ExportCustomersCsvUseCase,
+  GetCustomerUseCase,
+  ListCustomersUseCase,
+  UpdateCustomerUseCase,
+} from "./application/customer/customer-use-cases";
 import { RecordClientLogsUseCase } from "./application/logging/record-client-logs.use-case";
 import {
   BrowseMediaUseCase,
@@ -243,6 +251,14 @@ export interface Container {
       getPurchaseOrder: GetPurchaseOrderUseCase;
       updatePurchaseOrder: UpdatePurchaseOrderUseCase;
       deletePurchaseOrder: DeletePurchaseOrderUseCase;
+    };
+    customer: {
+      createCustomer: CreateCustomerUseCase;
+      listCustomers: ListCustomersUseCase;
+      exportCustomersCsv: ExportCustomersCsvUseCase;
+      customerStats: CustomerStatsUseCase;
+      getCustomer: GetCustomerUseCase;
+      updateCustomer: UpdateCustomerUseCase;
     };
     stock: {
       adjustBySku: AdjustStockBySkuUseCase;
@@ -479,6 +495,22 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       getPurchaseOrder: new GetPurchaseOrderUseCase({ purchaseOrders: repos.purchaseOrders }),
       updatePurchaseOrder: new UpdatePurchaseOrderUseCase({ ids, uow, clock }),
       deletePurchaseOrder: new DeletePurchaseOrderUseCase({ uow }),
+    },
+    customer: {
+      createCustomer: new CreateCustomerUseCase({ customers: repos.customers, ids, clock }),
+      listCustomers: new ListCustomersUseCase({ customers: repos.customers, clock }),
+      exportCustomersCsv: new ExportCustomersCsvUseCase({
+        customers: repos.customers,
+        clock,
+        csv: csv,
+      }),
+      customerStats: new CustomerStatsUseCase({ customers: repos.customers, clock }),
+      getCustomer: new GetCustomerUseCase({
+        customers: repos.customers,
+        orders: repos.orders,
+        clock,
+      }),
+      updateCustomer: new UpdateCustomerUseCase({ customers: repos.customers }),
     },
     stock: {
       adjustBySku: new AdjustStockBySkuUseCase({ ids, uow }),
