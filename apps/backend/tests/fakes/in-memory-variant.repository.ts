@@ -85,6 +85,16 @@ export class InMemoryVariantRepository implements VariantRepository {
       .map((v) => this.toVariant(v));
   }
 
+  async findActiveByIds(ids: string[]) {
+    return this.active()
+      .filter(
+        (v) =>
+          ids.includes(v.id) &&
+          this.store.products.some((p) => p.id === v.productId && p.deletedBy === null),
+      )
+      .map((v) => this.toVariant(v));
+  }
+
   async findPurchasableBySkus(skus: string[]): Promise<PurchasableVariant[]> {
     return this.active()
       .filter((v) => skus.includes(v.sku) && v.visibility === "visible")

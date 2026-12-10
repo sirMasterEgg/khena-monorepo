@@ -78,6 +78,16 @@ export class DrizzleVariantRepository implements VariantRepository {
     return rows.map(toVariant);
   }
 
+  async findActiveByIds(ids: string[]) {
+    if (ids.length === 0) return [];
+    const rows = await this.db
+      .select({ variant: productVariants })
+      .from(productVariants)
+      .innerJoin(products, and(eq(products.id, productVariants.productId), notDeleted(products)))
+      .where(and(inArray(productVariants.id, ids), notDeleted(productVariants)));
+    return rows.map((row) => toVariant(row.variant));
+  }
+
   async findPurchasableBySkus(skus: string[]): Promise<PurchasableVariant[]> {
     if (skus.length === 0) return [];
     const rows = await this.db

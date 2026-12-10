@@ -19,6 +19,7 @@ import type {
   InvoiceSequenceRepository,
   OrderRepository,
 } from "../../domain/order/order.repository";
+import type { PurchaseOrderRepository } from "../../domain/purchasing/purchase-order.repository";
 import type { SupplierRepository } from "../../domain/purchasing/supplier.repository";
 
 /**
@@ -47,6 +48,7 @@ export interface Repositories {
   careInstructions: CareInstructionRepository;
   collections: CollectionRepository;
   suppliers: SupplierRepository;
+  purchaseOrders: PurchaseOrderRepository;
 }
 
 /**

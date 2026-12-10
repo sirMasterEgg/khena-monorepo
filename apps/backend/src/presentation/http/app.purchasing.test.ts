@@ -18,6 +18,10 @@ function setup() {
     "supplier.read",
     "supplier.update",
     "supplier.delete",
+    "purchase_order.create",
+    "purchase_order.read",
+    "purchase_order.update",
+    "purchase_order.delete",
   ]);
   const call = async (method: string, path: string, body?: unknown, headers = admin.write) => {
     const res = await app.handle(
@@ -65,5 +69,46 @@ describe("/api/admin/suppliers", () => {
     const limited = signInAdmin(container, ["product.read"]);
     const res = await app.handle(new Request(`${BASE}/suppliers`, { headers: limited.read }));
     expect(res.status).toBe(403);
+  });
+});
+
+describe("/api/admin/purchase-orders", () => {
+  it("buat PO, terima (stok bertambah), PATCH kedua 400, hapus received 409, stats", async () => {
+    const { container, call } = setup();
+    const { access } = container.fakes;
+    const product = access.products.seed({ categoryId: "c", name: "Kursi", baseSku: "K" });
+    const variant = access.variants.seed({
+      id: crypto.randomUUID(),
+      productId: product.id,
+      sku: "K-A",
+    });
+    const supplier = access.suppliers.seed({ id: crypto.randomUUID(), name: "CV A" });
+    const created = await call("POST", "/purchase-orders", {
+      supplierId: supplier.id,
+      orderDate: "2026-12-05",
+      products: [{ variantId: variant.id, quantity: 3, unitCost: 100 }],
+    });
+    expect(created.res.status).toBe(201);
+    const id = created.body.data?.id as string;
+    expect(created.body.data).toMatchObject({ invoiceNumber: "PO-202612-0001", totalAmount: 300 });
+
+    const received = await call("PATCH", `/purchase-orders/${id}`, { status: "received" });
+    expect(received.body.data).toMatchObject({ status: "received" });
+    expect((await access.stock.balances([variant.id])).get(variant.id)).toBe(3);
+    const again = await call("PATCH", `/purchase-orders/${id}`, { status: "received" });
+    expect(again.res.status).toBe(400);
+    expect((await call("DELETE", `/purchase-orders/${id}`)).res.status).toBe(409);
+    expect((await call("GET", "/purchase-orders/stats")).body.data).toMatchObject({ onOrder: 0 });
+    const empty = await call("POST", "/purchase-orders", {
+      supplierId: supplier.id,
+      orderDate: "2026-12-05",
+      products: [],
+    });
+    expect(empty.res.status).toBe(422);
+    const draft = await call("POST", "/purchase-orders/draft", {
+      supplierId: supplier.id,
+      orderDate: "2026-12-05",
+    });
+    expect(draft.res.status).toBe(201);
   });
 });

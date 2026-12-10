@@ -1,4 +1,6 @@
 import { describe, expect, it } from "bun:test";
+import { InMemoryCatalogStore } from "../../../tests/fakes/in-memory-catalog-store";
+import { InMemoryPurchaseOrderRepository } from "../../../tests/fakes/in-memory-purchase-order.repository";
 import { InMemorySupplierRepository } from "../../../tests/fakes/in-memory-supplier.repository";
 import { adminCtx } from "../../../tests/helpers/contexts";
 import { ConflictError, NotFoundError } from "../../domain/shared/errors";
@@ -12,15 +14,17 @@ import {
 
 function setup() {
   const suppliers = new InMemorySupplierRepository();
+  const purchaseOrders = new InMemoryPurchaseOrderRepository(new InMemoryCatalogStore(), suppliers);
   let n = 0;
   const ids = { next: () => `sup-new-${++n}` };
   return {
     suppliers,
+    purchaseOrders,
     create: new CreateSupplierUseCase({ suppliers, ids }),
     list: new ListSuppliersUseCase({ suppliers }),
     get: new GetSupplierUseCase({ suppliers }),
     update: new UpdateSupplierUseCase({ suppliers }),
-    remove: new DeleteSupplierUseCase({ suppliers }),
+    remove: new DeleteSupplierUseCase({ suppliers, purchaseOrders }),
   };
 }
 

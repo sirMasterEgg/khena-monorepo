@@ -45,6 +45,8 @@ export interface VariantRepository {
   listByProduct(productId: string): Promise<VariantWithColor[]>;
   findById(id: string): Promise<VariantWithColor | null>;
   findBySkus(skus: string[]): Promise<Variant[]>;
+  /** Subset `ids` yang masih varian aktif (varian dan produknya belum di-soft delete). */
+  findActiveByIds(ids: string[]): Promise<Variant[]>;
   /**
    * Varian aktif `visible` dari produk aktif `published` dengan kategori tidak terhapus. SKU yang
    * tidak memenuhi syarat tidak dikembalikan.

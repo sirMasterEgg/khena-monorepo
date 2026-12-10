@@ -120,6 +120,15 @@ import type { CsrfTokens } from "./application/ports/csrf-token.port";
 import type { FileStorage } from "./application/ports/file-storage.port";
 import type { AppLogger } from "./application/ports/logger.port";
 import {
+  CreatePurchaseOrderDraftUseCase,
+  CreatePurchaseOrderUseCase,
+  DeletePurchaseOrderUseCase,
+  GetPurchaseOrderUseCase,
+  ListPurchaseOrdersUseCase,
+  PurchaseOrderStatsUseCase,
+  UpdatePurchaseOrderUseCase,
+} from "./application/purchasing/purchase-order-use-cases";
+import {
   CreateSupplierUseCase,
   DeleteSupplierUseCase,
   GetSupplierUseCase,
@@ -227,6 +236,13 @@ export interface Container {
       getSupplier: GetSupplierUseCase;
       updateSupplier: UpdateSupplierUseCase;
       deleteSupplier: DeleteSupplierUseCase;
+      createPurchaseOrder: CreatePurchaseOrderUseCase;
+      createPurchaseOrderDraft: CreatePurchaseOrderDraftUseCase;
+      listPurchaseOrders: ListPurchaseOrdersUseCase;
+      purchaseOrderStats: PurchaseOrderStatsUseCase;
+      getPurchaseOrder: GetPurchaseOrderUseCase;
+      updatePurchaseOrder: UpdatePurchaseOrderUseCase;
+      deletePurchaseOrder: DeletePurchaseOrderUseCase;
     };
     stock: {
       adjustBySku: AdjustStockBySkuUseCase;
@@ -449,7 +465,20 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       listSuppliers: new ListSuppliersUseCase({ suppliers: repos.suppliers }),
       getSupplier: new GetSupplierUseCase({ suppliers: repos.suppliers }),
       updateSupplier: new UpdateSupplierUseCase({ suppliers: repos.suppliers }),
-      deleteSupplier: new DeleteSupplierUseCase({ suppliers: repos.suppliers }),
+      deleteSupplier: new DeleteSupplierUseCase({
+        suppliers: repos.suppliers,
+        purchaseOrders: repos.purchaseOrders,
+      }),
+      createPurchaseOrder: new CreatePurchaseOrderUseCase({ ids, uow }),
+      createPurchaseOrderDraft: new CreatePurchaseOrderDraftUseCase({ ids, uow }),
+      listPurchaseOrders: new ListPurchaseOrdersUseCase({ purchaseOrders: repos.purchaseOrders }),
+      purchaseOrderStats: new PurchaseOrderStatsUseCase({
+        purchaseOrders: repos.purchaseOrders,
+        suppliers: repos.suppliers,
+      }),
+      getPurchaseOrder: new GetPurchaseOrderUseCase({ purchaseOrders: repos.purchaseOrders }),
+      updatePurchaseOrder: new UpdatePurchaseOrderUseCase({ ids, uow, clock }),
+      deletePurchaseOrder: new DeletePurchaseOrderUseCase({ uow }),
     },
     stock: {
       adjustBySku: new AdjustStockBySkuUseCase({ ids, uow }),

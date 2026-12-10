@@ -114,6 +114,15 @@ import { UpdateOrderStatusUseCase } from "../../src/application/order/update-ord
 import type { AdminAuthSession, UserSession } from "../../src/application/ports/auth-session.port";
 import type { DatabaseHealth } from "../../src/application/ports/health.port";
 import {
+  CreatePurchaseOrderDraftUseCase,
+  CreatePurchaseOrderUseCase,
+  DeletePurchaseOrderUseCase,
+  GetPurchaseOrderUseCase,
+  ListPurchaseOrdersUseCase,
+  PurchaseOrderStatsUseCase,
+  UpdatePurchaseOrderUseCase,
+} from "../../src/application/purchasing/purchase-order-use-cases";
+import {
   CreateSupplierUseCase,
   DeleteSupplierUseCase,
   GetSupplierUseCase,
@@ -369,7 +378,22 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         listSuppliers: new ListSuppliersUseCase({ suppliers: access.suppliers }),
         getSupplier: new GetSupplierUseCase({ suppliers: access.suppliers }),
         updateSupplier: new UpdateSupplierUseCase({ suppliers: access.suppliers }),
-        deleteSupplier: new DeleteSupplierUseCase({ suppliers: access.suppliers }),
+        deleteSupplier: new DeleteSupplierUseCase({
+          suppliers: access.suppliers,
+          purchaseOrders: access.purchaseOrders,
+        }),
+        createPurchaseOrder: new CreatePurchaseOrderUseCase({ ids, uow }),
+        createPurchaseOrderDraft: new CreatePurchaseOrderDraftUseCase({ ids, uow }),
+        listPurchaseOrders: new ListPurchaseOrdersUseCase({
+          purchaseOrders: access.purchaseOrders,
+        }),
+        purchaseOrderStats: new PurchaseOrderStatsUseCase({
+          purchaseOrders: access.purchaseOrders,
+          suppliers: access.suppliers,
+        }),
+        getPurchaseOrder: new GetPurchaseOrderUseCase({ purchaseOrders: access.purchaseOrders }),
+        updatePurchaseOrder: new UpdatePurchaseOrderUseCase({ ids, uow, clock }),
+        deletePurchaseOrder: new DeletePurchaseOrderUseCase({ uow }),
       },
       stock: {
         adjustBySku: new AdjustStockBySkuUseCase({ ids, uow }),

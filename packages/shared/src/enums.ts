@@ -46,3 +46,6 @@ export const STOCK_MOVEMENT_REASONS = [
   "order_sales_cancel", // dikembalikan saat order sales dibatalkan (15)
 ] as const;
 export type StockMovementReason = (typeof STOCK_MOVEMENT_REASONS)[number];
+
+export const PURCHASE_ORDER_STATUSES = ["draft", "ordered", "received", "cancelled"] as const;
+export type PurchaseOrderStatus = (typeof PURCHASE_ORDER_STATUSES)[number];

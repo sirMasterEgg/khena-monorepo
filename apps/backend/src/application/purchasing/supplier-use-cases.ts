@@ -1,4 +1,5 @@
 import type { CreateSupplierRequest, UpdateSupplierRequest } from "@khena/shared";
+import type { PurchaseOrderRepository } from "../../domain/purchasing/purchase-order.repository";
 import {
   normalizeEmail,
   normalizeOptionalText,
@@ -88,11 +89,20 @@ export class UpdateSupplierUseCase
 
 export class DeleteSupplierUseCase implements UseCase<{ id: string }, { id: string }> {
   readonly name = "purchasing.supplier.delete";
-  constructor(private readonly deps: { suppliers: SupplierRepository }) {}
+  constructor(
+    private readonly deps: {
+      suppliers: SupplierRepository;
+      purchaseOrders: PurchaseOrderRepository;
+    },
+  ) {}
 
   async execute(input: { id: string }, ctx: ActionContext) {
     const existing = await this.deps.suppliers.findById(input.id);
     if (!existing) throw new NotFoundError("supplier not found");
+    // Mengikuti service lama: PO apa pun yang belum dihapus memblokir (bukan hanya draft/ordered).
+    if ((await this.deps.purchaseOrders.countBySupplier(existing.id)) > 0) {
+      throw new ConflictError("supplier still has purchase orders");
+    }
     await this.deps.suppliers.softDelete(existing.id, ctx.actor);
     return { id: existing.id };
   }

@@ -42,3 +42,28 @@ DTO: `SupplierDto`, `CreateSupplierRequest`, `UpdateSupplierRequest` (`dto/purch
 | GET `/admin/suppliers/:id` | `supplier.read` | `SupplierDto`; 404 |
 | PATCH `/admin/suppliers/:id` (min. 1 field; field nullable boleh `null`) | `supplier.update` | `SupplierDto` |
 | DELETE `/admin/suppliers/:id` | `supplier.delete` | `{ data: { id } }` |
+
+---
+
+## 13 Tahap 3 — Purchase Order
+
+Permission baru: `purchase_order: ["create","read","update","delete"]`. Enum: `PURCHASE_ORDER_STATUSES`
+(`draft|ordered|received|cancelled`). DTO (`dto/purchasing.ts`): `PurchaseOrderDto`, `PurchaseOrderListItemDto`,
+`PurchaseOrderItemDto`, `PurchaseOrderStatsDto`, `CreatePurchaseOrderRequest`,
+`CreatePurchaseOrderDraftRequest`, `UpdatePurchaseOrderRequest`, `PurchaseOrderItemInput`.
+Tanggal selalu string `YYYY-MM-DD`. Item memakai `variantId` (lama: `detailProductId`); array item tetap bernama `products`.
+
+| Method & path | Permission | Catatan |
+|---|---|---|
+| POST `/admin/purchase-orders` `{ supplierId, orderDate, expectedDeliveryDate?, note?, products[≥1] }` | `purchase_order.create` | 201 `PurchaseOrderDto`, status awal `ordered`, nomor `PO-YYYYMM-NNNN` dari `orderDate` |
+| POST `/admin/purchase-orders/draft` (sama, `products` opsional) | `purchase_order.create` | 201, status `draft` |
+| GET `/admin/purchase-orders?search=&status=` | `purchase_order.read` | list `PurchaseOrderListItemDto` (terbaru dulu) |
+| GET `/admin/purchase-orders/stats` | `purchase_order.read` | `{ onOrder, onOrderValue, totalSuppliers }` |
+| GET `/admin/purchase-orders/:id` | `purchase_order.read` | `PurchaseOrderDto` (dengan `products[]`) |
+| PATCH `/admin/purchase-orders/:id` | `purchase_order.update` | Ubah status dan/atau isi. `products` mengganti seluruh item. Status `received` menambah stok sekali (ledger `purchase_order`). Mengirim status yang sama pada draft/ordered dianggap edit biasa; pada received/cancelled → 400 `invalid status transition` |
+| DELETE `/admin/purchase-orders/:id` | `purchase_order.delete` | `{ data: { id } }`; PO received → 409 `received purchase order cannot be deleted` |
+
+Error 400 yang perlu ditampilkan: `invalid status transition`, `purchase order can no longer be edited`,
+`products must not be empty`, `duplicate product in items`, `invalid quantity`, `invalid unit cost`,
+`draft must have at least one product before ordering`, `expected delivery date must not be before order date`.
+`DELETE /admin/suppliers/:id` kini 409 `supplier still has purchase orders` bila supplier punya PO.

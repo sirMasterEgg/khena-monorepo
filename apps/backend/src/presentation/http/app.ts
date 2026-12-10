@@ -27,6 +27,7 @@ import { adminOrderController } from "./modules/order/admin-order.controller";
 import { checkoutController } from "./modules/order/checkout.controller";
 import { orderPublicController } from "./modules/order/order-public.controller";
 import { paymentWebhookController } from "./modules/order/payment-webhook.controller";
+import { adminPurchaseOrderController } from "./modules/purchasing/admin-purchase-order.controller";
 import { adminSupplierController } from "./modules/purchasing/admin-supplier.controller";
 import { healthController } from "./modules/system/health.controller";
 import { adminSessionPlugin } from "./plugins/admin-session.plugin";
@@ -40,6 +41,17 @@ import { userSessionPlugin } from "./plugins/user-session.plugin";
  * dan test (container berisi fake). Urutan .use() penting: plugin global dulu,
  * baru controller.
  */
+/**
+ * Modul admin lanjutan (13+) dikelompokkan dalam sub-instance supaya tipe Elysia tidak melewati
+ * batas kedalaman instansiasi TypeScript pada rantai .use() utama.
+ */
+function adminInventoryModules(container: Container) {
+  return new Elysia({ name: "admin-inventory-modules" })
+    .use(adminStockController(container))
+    .use(adminSupplierController(container))
+    .use(adminPurchaseOrderController(container));
+}
+
 export function createApp(container: Container) {
   const { config, logger } = container;
   return new Elysia({ prefix: "/api" })
@@ -74,8 +86,7 @@ export function createApp(container: Container) {
     .use(adminCareInstructionController(container))
     .use(adminProductController(container))
     .use(adminVariantController(container))
-    .use(adminStockController(container))
-    .use(adminSupplierController(container))
+    .use(adminInventoryModules(container))
     .use(adminProductImageController(container))
     .use(publicCategoryController(container))
     .use(publicCollectionController(container))
