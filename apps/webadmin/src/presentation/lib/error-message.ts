@@ -23,8 +23,8 @@ const BAD_REQUEST_MESSAGES: Record<string, string> = {
   "product must have at least one variant": "Produk harus punya minimal satu varian.",
   "published product requires a visible variant":
     "Produk yang dipublikasikan wajib punya minimal satu varian yang tampil.",
-  "unpaid order can only be cancelled": "Order yang belum dibayar hanya bisa dibatalkan.",
-  "tracking number is required": "Nomor resi wajib diisi untuk status Dikirim.",
+  "online order has not been paid": "Order online yang belum dibayar hanya bisa dibatalkan.",
+  "tracking number is required to ship order": "Nomor resi wajib diisi untuk status Dikirim.",
   "system role cannot be modified": "Role sistem tidak bisa diubah atau dihapus.",
   "cannot delete your own account": "Anda tidak bisa menghapus akun sendiri.",
   "invalid email or password": "Email atau password salah.",
