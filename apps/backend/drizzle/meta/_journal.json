@@ -113,6 +113,13 @@
       "when": 1796883803841,
       "tag": "0015_discounts",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796884471802,
+      "tag": "0016_orders_channels",
+      "breakpoints": true
     }
   ]
 }

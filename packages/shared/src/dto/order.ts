@@ -1,4 +1,10 @@
-import type { OrderStatus, PaymentStatus } from "../enums";
+import type {
+  DeliveryTimeSlot,
+  OrderChannel,
+  OrderStatus,
+  PaymentMethod,
+  PaymentStatus,
+} from "../enums";
 import type { AuditDto } from "./access";
 
 export interface CheckoutItemInput {
@@ -105,11 +111,11 @@ export interface AdminOrderListItemDto {
   id: string;
   invoiceNumber: string;
   orderDate: string;
-  channel: "online";
+  channel: OrderChannel;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   buyerName: string;
-  buyerEmail: string;
+  buyerEmail: string | null;
   total: number;
   itemCount: number;
   isGuest: boolean;
@@ -119,10 +125,10 @@ export interface AdminOrderDetailDto extends AuditDto {
   id: string;
   invoiceNumber: string;
   orderDate: string;
-  channel: "online";
+  channel: OrderChannel;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
-  buyer: { name: string; email: string; phone: string; userId: string | null };
+  buyer: { name: string; email: string | null; phone: string | null; userId: string | null };
   shipping: ShippingAddressDto;
   courierCode: string | null;
   courierService: string | null;
@@ -138,5 +144,12 @@ export interface AdminOrderDetailDto extends AuditDto {
   cancelledAt: string | null;
   cancelReason: string | null;
   adminNote: string | null;
+  /** Hanya terisi untuk order offline (order sales / POS / marketplace). */
+  paymentMethod: PaymentMethod | null;
+  cashierName: string | null;
+  note: string | null;
+  marketplaceName: string | null;
+  deliveryDate: string | null;
+  deliveryTimeSlot: DeliveryTimeSlot | null;
   items: OrderItemDto[];
 }

@@ -20,6 +20,7 @@ export class TrackOrderUseCase
     const order = await this.deps.orders.findByInvoice(input.invoiceNumber);
     if (
       !order ||
+      !order.trackingTokenHash ||
       !this.deps.tokens.equals(this.deps.tokens.hash(input.token), order.trackingTokenHash)
     ) {
       throw new NotFoundError("order not found");

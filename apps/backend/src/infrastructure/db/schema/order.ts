@@ -1,7 +1,15 @@
-import type { OrderStatus, PaymentStatus } from "@khena/shared";
+import type {
+  DeliveryTimeSlot,
+  OrderChannel,
+  OrderStatus,
+  PaymentMethod,
+  PaymentStatus,
+} from "@khena/shared";
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
+  date,
   index,
   integer,
   pgTable,
@@ -22,19 +30,19 @@ export const orders = pgTable(
   {
     id: uuid("id").primaryKey(),
     invoiceNumber: varchar("invoice_number", { length: 30 }).notNull(),
-    channel: varchar("channel", { length: 30 }).notNull().default("online"),
+    channel: varchar("channel", { length: 30 }).notNull().default("online").$type<OrderChannel>(),
     orderDate: timestamp("order_date", { withTimezone: true }).notNull(),
     status: varchar("status", { length: 30 }).notNull().$type<OrderStatus>(),
     paymentStatus: varchar("payment_status", { length: 30 }).notNull().$type<PaymentStatus>(),
     userId: text("user_id").references(() => auth_users.id, { onDelete: "set null" }),
     customerId: uuid("customer_id").references(() => customers.id),
     buyerName: varchar("buyer_name", { length: 255 }).notNull(),
-    buyerEmail: varchar("buyer_email", { length: 320 }).notNull(),
-    buyerPhone: varchar("buyer_phone", { length: 20 }).notNull(),
-    shippingAddress: text("shipping_address").notNull(),
-    shippingCity: varchar("shipping_city", { length: 100 }).notNull(),
-    shippingProvince: varchar("shipping_province", { length: 100 }).notNull(),
-    shippingPostalCode: varchar("shipping_postal_code", { length: 5 }).notNull(),
+    buyerEmail: varchar("buyer_email", { length: 320 }),
+    buyerPhone: varchar("buyer_phone", { length: 20 }),
+    shippingAddress: text("shipping_address"),
+    shippingCity: varchar("shipping_city", { length: 100 }),
+    shippingProvince: varchar("shipping_province", { length: 100 }),
+    shippingPostalCode: varchar("shipping_postal_code", { length: 5 }),
     deliveryNotes: varchar("delivery_notes", { length: 500 }),
     courierCode: varchar("courier_code", { length: 30 }),
     courierService: varchar("courier_service", { length: 50 }),
@@ -46,7 +54,7 @@ export const orders = pgTable(
     discountCode: varchar("discount_code", { length: 50 }),
     discountAmount: bigint("discount_amount", { mode: "number" }).notNull().default(0),
     total: bigint("total", { mode: "number" }).notNull(),
-    paymentProvider: varchar("payment_provider", { length: 30 }).notNull(),
+    paymentProvider: varchar("payment_provider", { length: 30 }),
     paymentToken: text("payment_token"),
     paymentUrl: text("payment_url"),
     paymentType: varchar("payment_type", { length: 50 }),
@@ -56,7 +64,14 @@ export const orders = pgTable(
     cancelReason: varchar("cancel_reason", { length: 200 }),
     adminNote: varchar("admin_note", { length: 1000 }),
     // Hanya hash (sha256) token pelacakan yang disimpan; token asli hanya dikirim sekali ke pembeli.
-    trackingTokenHash: varchar("tracking_token_hash", { length: 64 }).notNull(),
+    trackingTokenHash: varchar("tracking_token_hash", { length: 64 }),
+    // Kolom untuk kanal offline (order sales / POS / marketplace); null untuk order online.
+    paymentMethod: varchar("payment_method", { length: 30 }).$type<PaymentMethod>(),
+    cashierName: varchar("cashier_name", { length: 255 }),
+    note: text("note"),
+    marketplaceName: varchar("marketplace_name", { length: 50 }),
+    deliveryDate: date("delivery_date", { mode: "string" }),
+    deliveryTimeSlot: varchar("delivery_time_slot", { length: 30 }).$type<DeliveryTimeSlot>(),
     ...auditColumns,
   },
   (t) => [
@@ -70,6 +85,11 @@ export const orders = pgTable(
     index("orders_payment_status_idx").on(t.paymentStatus),
     index("orders_order_date_idx").on(t.orderDate),
     index("orders_deleted_at_idx").on(t.deletedAt),
+    index("orders_channel_order_date_idx").on(t.channel, t.orderDate),
+    index("orders_delivery_date_idx").on(t.deliveryDate).where(sql`${t.deliveryDate} is not null`),
+    uniqueIndex("orders_marketplace_invoice_unique")
+      .on(t.marketplaceName, t.invoiceNumber)
+      .where(sql`${t.channel} = 'marketplace' and ${t.deletedAt} is null`),
   ],
 );
 
@@ -90,6 +110,9 @@ export const orderItems = pgTable(
     unitPrice: bigint("unit_price", { mode: "number" }).notNull(),
     quantity: integer("quantity").notNull(),
     lineTotal: bigint("line_total", { mode: "number" }).notNull(),
+    // Hanya order sales: null = tidak relevan. unit_cost = snapshot HPP varian saat order dibuat.
+    isPacked: boolean("is_packed"),
+    unitCost: bigint("unit_cost", { mode: "number" }),
     ...auditColumns,
   },
   (t) => [

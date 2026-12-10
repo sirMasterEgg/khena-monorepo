@@ -20,8 +20,8 @@ type OrderRow = typeof orders.$inferSelect;
 type ItemRow = typeof orderItems.$inferSelect;
 
 function toOrder(row: OrderRow): Order {
-  const { deletedAt: _deletedAt, deletedBy: _deletedBy, channel: _channel, ...rest } = row;
-  return { ...rest, channel: "online" };
+  const { deletedAt: _deletedAt, deletedBy: _deletedBy, ...rest } = row;
+  return rest;
 }
 
 function toItem(row: ItemRow): OrderItem {
@@ -35,6 +35,8 @@ function toItem(row: ItemRow): OrderItem {
     unitPrice: row.unitPrice,
     quantity: row.quantity,
     lineTotal: row.lineTotal,
+    isPacked: row.isPacked,
+    unitCost: row.unitCost,
   };
 }
 

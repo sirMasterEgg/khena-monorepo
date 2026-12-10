@@ -5,6 +5,7 @@ import type { CustomerRepository } from "../../domain/customer/customer.reposito
 import type { DiscountRepository } from "../../domain/discount/discount.repository";
 import {
   assertCheckoutItems,
+  assertOnlineOrderFields,
   buildInvoiceNumber,
   calculateTotals,
   invoicePeriod,
@@ -129,6 +130,17 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
         : null;
       const discountAmount = promo ? (promo.freeShipping ? rate.price : promo.discountAmount) : 0;
       const { total } = calculateTotals(lines, rate.price, discountAmount);
+      assertOnlineOrderFields({
+        channel: "online",
+        buyerEmail: email,
+        buyerPhone: input.phone.trim(),
+        shippingAddress: input.address.trim(),
+        shippingCity: input.city.trim(),
+        shippingProvince: input.province.trim(),
+        shippingPostalCode: postalCode,
+        paymentProvider: this.deps.paymentProvider,
+        trackingTokenHash: this.deps.tokens.hash(trackingToken),
+      });
       const created = await repos.orders.create(
         {
           id: orderId,
@@ -166,6 +178,12 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
           cancelReason: null,
           adminNote: null,
           trackingTokenHash: this.deps.tokens.hash(trackingToken),
+          paymentMethod: null,
+          cashierName: null,
+          note: null,
+          marketplaceName: null,
+          deliveryDate: null,
+          deliveryTimeSlot: null,
         },
         lines.map((line) => ({
           id: this.deps.ids.next(),
@@ -177,6 +195,8 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
           unitPrice: line.unitPrice,
           quantity: line.quantity,
           lineTotal: line.unitPrice * line.quantity,
+          isPacked: null,
+          unitCost: null,
         })),
         ctx.actor,
       );
@@ -219,12 +239,12 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
               ]
             : []),
         ],
-        customer: { name: order.buyerName, email, phone: order.buyerPhone },
+        customer: { name: order.buyerName, email, phone: input.phone.trim() },
         shippingAddress: {
           name: order.buyerName,
-          phone: order.buyerPhone,
-          address: order.shippingAddress,
-          city: order.shippingCity,
+          phone: input.phone.trim(),
+          address: input.address.trim(),
+          city: input.city.trim(),
           postalCode,
         },
         expiryHours: PAYMENT_EXPIRY_HOURS,

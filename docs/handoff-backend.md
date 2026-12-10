@@ -122,3 +122,19 @@ Error 400 promo: `promo code not found`, `promo code is not active`, `promo code
 Checkout (`POST /checkout`): `promoCode` opsional. `used` = jumlah order non-cancelled yang memakai kode (membatalkan order mengurangi `used`).
 Free shipping: `discountAmount` = ongkir. Item Midtrans mendapat baris `PROMO-<KODE>` bernilai negatif (sama dengan backend lama).
 Sasaran `vip_customer` dan `newsletter_subscribers` bisa dipilih tetapi selalu "not applicable".
+
+---
+
+## 15 Tahap 1 — Perluasan schema order untuk semua kanal
+
+Tidak ada endpoint baru. Enum baru di `@khena/shared`: `ORDER_CHANNELS` (`online|order_sales|pos|marketplace`), `PAYMENT_METHODS`
+(`cash|transfer|debit|credit|qris`), `DELIVERY_TIME_SLOTS` (`morning|afternoon|evening`) beserta tipenya (`OrderChannel`, `PaymentMethod`, `DeliveryTimeSlot`).
+
+Perubahan DTO (efek ke webadmin):
+- `AdminOrderListItemDto.channel` dan `AdminOrderDetailDto.channel` sekarang `OrderChannel` (bukan literal `"online"`).
+- `AdminOrderListItemDto.buyerEmail` dan `AdminOrderDetailDto.buyer.email/phone` bisa `null` (order POS/marketplace tanpa pembeli lengkap).
+- `AdminOrderDetailDto` bertambah: `paymentMethod`, `cashierName`, `note`, `marketplaceName`, `deliveryDate` (`YYYY-MM-DD`), `deliveryTimeSlot`; semuanya `null` untuk order online.
+- `AdminOrderDetailDto.shipping` tetap objek; untuk order tanpa alamat isinya string kosong.
+- `TrackOrderDto`/`MyOrderDetailDto` tidak berubah (hanya order online yang bisa dilacak).
+
+Aturan baru: pindah ke status yang sama ditolak 400 `order already in status <status>`. Pesan transisi lain tetap pesan 06 (lihat catatan laporan akhir).

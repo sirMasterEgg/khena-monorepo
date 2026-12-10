@@ -47,6 +47,18 @@ export const STOCK_MOVEMENT_REASONS = [
 ] as const;
 export type StockMovementReason = (typeof STOCK_MOVEMENT_REASONS)[number];
 
+/** Kanal penjualan sebuah order. */
+export const ORDER_CHANNELS = ["online", "order_sales", "pos", "marketplace"] as const;
+export type OrderChannel = (typeof ORDER_CHANNELS)[number];
+
+/** Metode bayar untuk order offline (order sales / POS). */
+export const PAYMENT_METHODS = ["cash", "transfer", "debit", "credit", "qris"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+/** Slot waktu pengiriman order sales. */
+export const DELIVERY_TIME_SLOTS = ["morning", "afternoon", "evening"] as const;
+export type DeliveryTimeSlot = (typeof DELIVERY_TIME_SLOTS)[number];
+
 export const PURCHASE_ORDER_STATUSES = ["draft", "ordered", "received", "cancelled"] as const;
 export type PurchaseOrderStatus = (typeof PURCHASE_ORDER_STATUSES)[number];
 

@@ -1,22 +1,29 @@
-import type { OrderStatus, PaymentStatus } from "@khena/shared";
+import type {
+  DeliveryTimeSlot,
+  OrderChannel,
+  OrderStatus,
+  PaymentMethod,
+  PaymentStatus,
+} from "@khena/shared";
 import { BusinessRuleError } from "../shared/errors";
 
 export interface Order {
   id: string;
   invoiceNumber: string;
-  channel: "online";
+  channel: OrderChannel;
   orderDate: Date;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   userId: string | null;
   customerId: string | null;
   buyerName: string;
-  buyerEmail: string;
-  buyerPhone: string;
-  shippingAddress: string;
-  shippingCity: string;
-  shippingProvince: string;
-  shippingPostalCode: string;
+  // Null hanya untuk kanal offline (lihat assertOnlineOrderFields).
+  buyerEmail: string | null;
+  buyerPhone: string | null;
+  shippingAddress: string | null;
+  shippingCity: string | null;
+  shippingProvince: string | null;
+  shippingPostalCode: string | null;
   deliveryNotes: string | null;
   courierCode: string | null;
   courierService: string | null;
@@ -28,7 +35,7 @@ export interface Order {
   discountCode: string | null;
   discountAmount: number;
   total: number;
-  paymentProvider: string;
+  paymentProvider: string | null;
   paymentToken: string | null;
   paymentUrl: string | null;
   paymentType: string | null;
@@ -37,7 +44,14 @@ export interface Order {
   cancelledAt: Date | null;
   cancelReason: string | null;
   adminNote: string | null;
-  trackingTokenHash: string;
+  trackingTokenHash: string | null;
+  paymentMethod: PaymentMethod | null;
+  cashierName: string | null;
+  note: string | null;
+  marketplaceName: string | null;
+  /** Tanggal kirim (YYYY-MM-DD, kalender Jakarta). */
+  deliveryDate: string | null;
+  deliveryTimeSlot: DeliveryTimeSlot | null;
   createdAt: Date;
   createdBy: string;
   updatedAt: Date;
@@ -54,6 +68,10 @@ export interface OrderItem {
   unitPrice: number;
   quantity: number;
   lineTotal: number;
+  /** Hanya order sales: sudah dipacking atau belum. Null = tidak relevan. */
+  isPacked: boolean | null;
+  /** Snapshot HPP varian saat order dibuat; null untuk order lama / online. */
+  unitCost: number | null;
 }
 
 export interface OrderWithItems extends Order {
@@ -74,6 +92,9 @@ export function assertCanTransition(
   to: OrderStatus,
   input: { trackingNumber?: string | null },
 ): void {
+  if (order.status === to) {
+    throw new BusinessRuleError(`order already in status ${to}`);
+  }
   if (!ORDER_TRANSITIONS[order.status].includes(to)) {
     throw new BusinessRuleError(`cannot change status from ${order.status} to ${to}`);
   }
@@ -82,6 +103,59 @@ export function assertCanTransition(
   }
   if (to === "shipped" && !input.trackingNumber?.trim()) {
     throw new BusinessRuleError("tracking number is required");
+  }
+}
+
+/** Kolom yang wajib terisi untuk order online (di DB semuanya nullable demi kanal offline). */
+export function assertOnlineOrderFields(order: {
+  channel: OrderChannel;
+  buyerEmail: string | null;
+  buyerPhone: string | null;
+  shippingAddress: string | null;
+  shippingCity: string | null;
+  shippingProvince: string | null;
+  shippingPostalCode: string | null;
+  paymentProvider: string | null;
+  trackingTokenHash: string | null;
+}): void {
+  if (order.channel !== "online") return;
+  const required = [
+    order.buyerEmail,
+    order.buyerPhone,
+    order.shippingAddress,
+    order.shippingCity,
+    order.shippingProvince,
+    order.shippingPostalCode,
+    order.paymentProvider,
+    order.trackingTokenHash,
+  ];
+  if (required.some((v) => v === null || v === "")) {
+    throw new BusinessRuleError("online order requires buyer, shipping, and payment fields");
+  }
+}
+
+/** Order yang sudah selesai / dibatalkan tidak boleh diubah lagi. */
+function assertEditable(status: OrderStatus, action: "pack item" | "edit"): void {
+  if (status === "completed" || status === "cancelled") {
+    throw new BusinessRuleError(`cannot ${action} on ${status} order`);
+  }
+}
+
+export function assertCanPackItem(order: { status: OrderStatus }): void {
+  assertEditable(order.status, "pack item");
+}
+
+export function assertCanEditDetails(order: { status: OrderStatus }): void {
+  assertEditable(order.status, "edit");
+}
+
+/** Baris order offline: tidak kosong dan tidak ada SKU ganda. */
+export function assertOfflineItems(items: readonly { sku: string }[]): void {
+  if (items.length < 1) throw new BusinessRuleError("items must not be empty");
+  const seen = new Set<string>();
+  for (const item of items) {
+    if (seen.has(item.sku)) throw new BusinessRuleError("duplicate product in items");
+    seen.add(item.sku);
   }
 }
 

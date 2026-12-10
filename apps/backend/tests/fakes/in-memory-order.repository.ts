@@ -96,7 +96,7 @@ export class InMemoryOrderRepository implements OrderRepository {
           (o) =>
             !search ||
             [o.invoiceNumber, o.buyerName, o.buyerEmail].some((v) =>
-              v.toLowerCase().includes(search),
+              v?.toLowerCase().includes(search),
             ),
         ),
       query,

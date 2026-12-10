@@ -1,9 +1,16 @@
-import { ORDER_STATUSES, PAYMENT_STATUSES } from "@khena/shared";
+import {
+  DELIVERY_TIME_SLOTS,
+  ORDER_CHANNELS,
+  ORDER_STATUSES,
+  PAYMENT_METHODS,
+  PAYMENT_STATUSES,
+} from "@khena/shared";
 import { type TSchema, t } from "elysia";
 import { literalUnion } from "../../schemas/common";
 
 const nullable = <T extends TSchema>(schema: T) => t.Union([schema, t.Null()]);
 
+export const orderChannelSchema = literalUnion(ORDER_CHANNELS);
 export const orderStatusSchema = literalUnion(ORDER_STATUSES);
 export const paymentStatusSchema = literalUnion(PAYMENT_STATUSES);
 
@@ -99,11 +106,11 @@ export const adminOrderListItemSchema = t.Object({
   id: t.String(),
   invoiceNumber: t.String(),
   orderDate: t.String(),
-  channel: t.Literal("online"),
+  channel: orderChannelSchema,
   status: orderStatusSchema,
   paymentStatus: paymentStatusSchema,
   buyerName: t.String(),
-  buyerEmail: t.String(),
+  buyerEmail: nullable(t.String()),
   total: t.Number(),
   itemCount: t.Number(),
   isGuest: t.Boolean(),
@@ -113,13 +120,13 @@ export const adminOrderDetailSchema = t.Object({
   id: t.String(),
   invoiceNumber: t.String(),
   orderDate: t.String(),
-  channel: t.Literal("online"),
+  channel: orderChannelSchema,
   status: orderStatusSchema,
   paymentStatus: paymentStatusSchema,
   buyer: t.Object({
     name: t.String(),
-    email: t.String(),
-    phone: t.String(),
+    email: nullable(t.String()),
+    phone: nullable(t.String()),
     userId: nullable(t.String()),
   }),
   shipping: shippingAddressSchema,
@@ -137,6 +144,12 @@ export const adminOrderDetailSchema = t.Object({
   cancelledAt: nullable(t.String()),
   cancelReason: nullable(t.String()),
   adminNote: nullable(t.String()),
+  paymentMethod: nullable(literalUnion(PAYMENT_METHODS)),
+  cashierName: nullable(t.String()),
+  note: nullable(t.String()),
+  marketplaceName: nullable(t.String()),
+  deliveryDate: nullable(t.String()),
+  deliveryTimeSlot: nullable(literalUnion(DELIVERY_TIME_SLOTS)),
   items: t.Array(orderItemSchema),
   createdAt: t.String(),
   createdBy: t.String(),

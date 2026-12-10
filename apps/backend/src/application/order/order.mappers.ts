@@ -25,11 +25,12 @@ export function toOrderItemDto(item: OrderItem): OrderItemDto {
 export function toShippingAddressDto(order: Order): ShippingAddressDto {
   return {
     recipientName: order.buyerName,
-    phone: order.buyerPhone,
-    address: order.shippingAddress,
-    city: order.shippingCity,
-    province: order.shippingProvince,
-    postalCode: order.shippingPostalCode,
+    // Order offline tidak punya alamat kirim: dikirim sebagai string kosong.
+    phone: order.buyerPhone ?? "",
+    address: order.shippingAddress ?? "",
+    city: order.shippingCity ?? "",
+    province: order.shippingProvince ?? "",
+    postalCode: order.shippingPostalCode ?? "",
     notes: order.deliveryNotes,
   };
 }
@@ -120,6 +121,12 @@ export function toAdminOrderDetailDto(order: OrderWithItems): AdminOrderDetailDt
     cancelledAt: order.cancelledAt?.toISOString() ?? null,
     cancelReason: order.cancelReason,
     adminNote: order.adminNote,
+    paymentMethod: order.paymentMethod,
+    cashierName: order.cashierName,
+    note: order.note,
+    marketplaceName: order.marketplaceName,
+    deliveryDate: order.deliveryDate,
+    deliveryTimeSlot: order.deliveryTimeSlot,
     items: order.items.map(toOrderItemDto),
     createdAt: order.createdAt.toISOString(),
     createdBy: order.createdBy,
