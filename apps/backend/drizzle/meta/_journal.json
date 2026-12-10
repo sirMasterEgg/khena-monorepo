@@ -64,6 +64,13 @@
       "when": 1796873747952,
       "tag": "0008_catalog_taxonomy",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796874162935,
+      "tag": "0009_catalog_collections",
+      "breakpoints": true
     }
   ]
 }

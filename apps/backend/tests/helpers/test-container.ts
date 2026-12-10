@@ -53,6 +53,14 @@ import { UpdateProductUseCase } from "../../src/application/catalog/update-produ
 import { UpdateProductImageUseCase } from "../../src/application/catalog/update-product-image.use-case";
 import { UpdateVariantUseCase } from "../../src/application/catalog/update-variant.use-case";
 import { UploadProductImagesUseCase } from "../../src/application/catalog/upload-product-images.use-case";
+import {
+  CollectionStatsUseCase,
+  CreateCollectionUseCase,
+  DeleteCollectionUseCase,
+  GetCollectionUseCase,
+  ListCollectionsUseCase,
+  UpdateCollectionUseCase,
+} from "../../src/application/collection/collection-use-cases";
 import { RecordClientLogsUseCase } from "../../src/application/logging/record-client-logs.use-case";
 import {
   BrowseMediaUseCase,
@@ -334,6 +342,30 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         listAdminOrders: new ListAdminOrdersUseCase({ orders: access.orders }),
         getAdminOrder: new GetAdminOrderUseCase({ orders: access.orders }),
         updateOrderStatus: new UpdateOrderStatusUseCase({ clock, ids, uow, logger }),
+      },
+      collection: {
+        listCollections: new ListCollectionsUseCase({
+          collections: access.collections,
+          media: access.media,
+        }),
+        getCollection: new GetCollectionUseCase({
+          collections: access.collections,
+          media: access.media,
+        }),
+        collectionStats: new CollectionStatsUseCase({ collections: access.collections }),
+        createCollection: new CreateCollectionUseCase({
+          collections: access.collections,
+          media: access.media,
+          uow,
+          ids,
+        }),
+        updateCollection: new UpdateCollectionUseCase({
+          collections: access.collections,
+          media: access.media,
+          uow,
+          ids,
+        }),
+        deleteCollection: new DeleteCollectionUseCase({ collections: access.collections }),
       },
       media: {
         createFolder: new CreateFolderUseCase({ folders: access.folders, ids }),

@@ -6,6 +6,7 @@ import { InMemoryAdminLoginRepository } from "../fakes/in-memory-admin-login.rep
 import { InMemoryAdministratorRepository } from "../fakes/in-memory-administrator.repository";
 import { InMemoryCatalogStore } from "../fakes/in-memory-catalog-store";
 import { InMemoryCategoryRepository } from "../fakes/in-memory-category.repository";
+import { InMemoryCollectionRepository } from "../fakes/in-memory-collection.repository";
 import { InMemoryColorRepository } from "../fakes/in-memory-color.repository";
 import {
   InMemoryFolderRepository,
@@ -38,6 +39,7 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
   const catalogStore = new InMemoryCatalogStore();
   const categories = new InMemoryCategoryRepository(catalogStore);
   const colors = new InMemoryColorRepository(catalogStore);
+  const collections = new InMemoryCollectionRepository(catalogStore);
   const roomTypes = new InMemoryRoomTypeRepository(catalogStore);
   const finishes = new InMemoryFinishRepository(catalogStore);
   const careInstructions = new InMemoryCareInstructionRepository(catalogStore);
@@ -61,6 +63,7 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     roomTypes,
     finishes,
     careInstructions,
+    collections,
     products,
     variants,
     stock,
@@ -101,6 +104,7 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     roomTypes,
     finishes,
     careInstructions,
+    collections,
     products,
     variants,
     stock,

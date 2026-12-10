@@ -53,6 +53,14 @@ import { UpdateProductUseCase } from "./application/catalog/update-product.use-c
 import { UpdateProductImageUseCase } from "./application/catalog/update-product-image.use-case";
 import { UpdateVariantUseCase } from "./application/catalog/update-variant.use-case";
 import { UploadProductImagesUseCase } from "./application/catalog/upload-product-images.use-case";
+import {
+  CollectionStatsUseCase,
+  CreateCollectionUseCase,
+  DeleteCollectionUseCase,
+  GetCollectionUseCase,
+  ListCollectionsUseCase,
+  UpdateCollectionUseCase,
+} from "./application/collection/collection-use-cases";
 import { RecordClientLogsUseCase } from "./application/logging/record-client-logs.use-case";
 import {
   BrowseMediaUseCase,
@@ -187,6 +195,14 @@ export interface Container {
       listAdminOrders: ListAdminOrdersUseCase;
       getAdminOrder: GetAdminOrderUseCase;
       updateOrderStatus: UpdateOrderStatusUseCase;
+    };
+    collection: {
+      listCollections: ListCollectionsUseCase;
+      getCollection: GetCollectionUseCase;
+      collectionStats: CollectionStatsUseCase;
+      createCollection: CreateCollectionUseCase;
+      updateCollection: UpdateCollectionUseCase;
+      deleteCollection: DeleteCollectionUseCase;
     };
     media: {
       createFolder: CreateFolderUseCase;
@@ -387,6 +403,30 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       listAdminOrders: new ListAdminOrdersUseCase({ orders: repos.orders }),
       getAdminOrder: new GetAdminOrderUseCase({ orders: repos.orders }),
       updateOrderStatus: new UpdateOrderStatusUseCase({ clock, ids, uow, logger }),
+    },
+    collection: {
+      listCollections: new ListCollectionsUseCase({
+        collections: repos.collections,
+        media: repos.media,
+      }),
+      getCollection: new GetCollectionUseCase({
+        collections: repos.collections,
+        media: repos.media,
+      }),
+      collectionStats: new CollectionStatsUseCase({ collections: repos.collections }),
+      createCollection: new CreateCollectionUseCase({
+        collections: repos.collections,
+        media: repos.media,
+        uow,
+        ids,
+      }),
+      updateCollection: new UpdateCollectionUseCase({
+        collections: repos.collections,
+        media: repos.media,
+        uow,
+        ids,
+      }),
+      deleteCollection: new DeleteCollectionUseCase({ collections: repos.collections }),
     },
     media: {
       createFolder: new CreateFolderUseCase({ folders: repos.folders, ids }),

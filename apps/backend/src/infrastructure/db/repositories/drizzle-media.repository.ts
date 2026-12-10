@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, isNull, or } from "drizzle-orm";
 import type { MediaFile } from "../../../domain/media/media";
 import { ROOT_PATH } from "../../../domain/media/media";
 import type {
@@ -12,7 +12,7 @@ import { offsetOf, type Paginated } from "../../../domain/shared/pagination";
 import { auditDelete, auditInsert, auditUpdate } from "../audit";
 import type { DbExecutor } from "../executor";
 import { countAll, escapeLike, notDeleted } from "../query-helpers";
-import { colors, folders, media } from "../schema";
+import { collections, colors, folders, media } from "../schema";
 
 type Row = typeof media.$inferSelect;
 
@@ -118,12 +118,22 @@ export class DrizzleMediaRepository implements MediaRepository {
       .where(and(inArray(media.folderId, folderIds), notDeleted(media)));
   }
 
-  /** Rujukan: swatch warna. Tahap berikutnya menambah produk, gambar varian, dan collection. */
+  /** Rujukan: swatch warna, cover/banner collection. Tahap 5 menambah produk dan gambar varian. */
   async isInUse(id: string) {
     const [swatch] = await this.db
       .select({ total: countAll })
       .from(colors)
       .where(and(eq(colors.swatchMediaId, id), notDeleted(colors)));
-    return (swatch?.total ?? 0) > 0;
+    if ((swatch?.total ?? 0) > 0) return true;
+    const [cover] = await this.db
+      .select({ total: countAll })
+      .from(collections)
+      .where(
+        and(
+          or(eq(collections.coverMediaId, id), eq(collections.bannerMediaId, id)),
+          notDeleted(collections),
+        ),
+      );
+    return (cover?.total ?? 0) > 0;
   }
 }

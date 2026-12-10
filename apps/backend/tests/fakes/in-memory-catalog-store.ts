@@ -1,5 +1,6 @@
 import type {
   CategoryStatus,
+  CollectionStatus,
   ProductStatus,
   StockMovementReason,
   VariantVisibility,
@@ -64,6 +65,21 @@ export interface StoredVariant extends CatalogAudit {
   visibility: VariantVisibility;
   sortOrder: number;
 }
+export interface StoredCollection extends CatalogAudit {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  coverMediaId: string | null;
+  bannerMediaId: string | null;
+  status: CollectionStatus;
+}
+export interface StoredCollectionItem extends CatalogAudit {
+  id: string;
+  collectionId: string;
+  variantId: string;
+  sortOrder: number;
+}
 /** Ledger: append-only, tanpa updatedAt/deletedBy. */
 export interface StoredMovement {
   id: string;
@@ -99,6 +115,8 @@ export class InMemoryCatalogStore {
   readonly products: StoredProduct[] = [];
   readonly variants: StoredVariant[] = [];
   readonly movements: StoredMovement[] = [];
+  readonly collections: StoredCollection[] = [];
+  readonly collectionItems: StoredCollectionItem[] = [];
   readonly images: StoredImage[] = [];
   /** Waktu tetap; ditambah 1 ms setiap pemanggilan supaya urutan kronologis tetap terjaga. */
   private tick = Date.parse("2026-01-01T00:00:00.000Z");

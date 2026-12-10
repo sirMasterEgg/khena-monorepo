@@ -1,5 +1,6 @@
 import type {
   CategoryStatus,
+  CollectionStatus,
   ProductStatus,
   StockMovementReason,
   VariantVisibility,
@@ -180,5 +181,44 @@ export const productImages = pgTable(
     index("product_images_product_id_idx").on(t.productId),
     index("product_images_variant_id_idx").on(t.variantId),
     index("product_images_deleted_at_idx").on(t.deletedAt),
+  ],
+);
+
+export const collections = pgTable(
+  "collections",
+  {
+    id: uuid("id").primaryKey(),
+    name: varchar("name", { length: 200 }).notNull(),
+    slug: varchar("slug", { length: 200 }).notNull(),
+    description: text("description"),
+    coverMediaId: uuid("cover_media_id").references(() => media.id),
+    bannerMediaId: uuid("banner_media_id").references(() => media.id),
+    status: varchar("status", { length: 30 }).notNull().default("draft").$type<CollectionStatus>(),
+    ...auditColumns,
+  },
+  (t) => [
+    uniqueIndex("collections_slug_unique").on(t.slug).where(sql`${t.deletedAt} is null`),
+    index("collections_status_idx").on(t.status),
+  ],
+);
+
+export const collectionItems = pgTable(
+  "collection_items",
+  {
+    id: uuid("id").primaryKey(),
+    collectionId: uuid("collection_id")
+      .notNull()
+      .references(() => collections.id),
+    variantId: uuid("variant_id")
+      .notNull()
+      .references(() => productVariants.id),
+    sortOrder: integer("sort_order").notNull().default(0),
+    ...auditColumns,
+  },
+  (t) => [
+    uniqueIndex("collection_items_unique")
+      .on(t.collectionId, t.variantId)
+      .where(sql`${t.deletedAt} is null`),
+    index("collection_items_variant_id_idx").on(t.variantId),
   ],
 );

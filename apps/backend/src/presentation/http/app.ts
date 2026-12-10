@@ -18,6 +18,7 @@ import { adminRoomTypeController } from "./modules/catalog/admin-room-type.contr
 import { adminVariantController } from "./modules/catalog/admin-variant.controller";
 import { publicCategoryController } from "./modules/catalog/public-category.controller";
 import { publicProductController } from "./modules/catalog/public-product.controller";
+import { adminCollectionController } from "./modules/collection/admin-collection.controller";
 import { clientLogController } from "./modules/logging/client-log.controller";
 import { adminMediaController } from "./modules/media/admin-media.controller";
 import { adminOrderController } from "./modules/order/admin-order.controller";
@@ -62,6 +63,7 @@ export function createApp(container: Container) {
     .use(adminRoleController(container))
     .use(adminPermissionController(container))
     .use(adminMediaController(container))
+    .use(adminCollectionController(container))
     .use(adminCategoryController(container))
     .use(adminColorController(container))
     .use(adminRoomTypeController(container))

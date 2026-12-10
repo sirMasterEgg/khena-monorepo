@@ -4,6 +4,7 @@ import { DrizzleAdminLoginRepository } from "./drizzle-admin-login.repository";
 import { DrizzleAdministratorRepository } from "./drizzle-administrator.repository";
 import { DrizzleCareInstructionRepository } from "./drizzle-care-instruction.repository";
 import { DrizzleCategoryRepository } from "./drizzle-category.repository";
+import { DrizzleCollectionRepository } from "./drizzle-collection.repository";
 import { DrizzleColorRepository } from "./drizzle-color.repository";
 import { DrizzleFinishRepository } from "./drizzle-finish.repository";
 import { DrizzleFolderRepository } from "./drizzle-folder.repository";
@@ -43,6 +44,7 @@ export function createRepositories(executor: DbExecutor): Repositories {
     roomTypes: new DrizzleRoomTypeRepository(executor),
     finishes: new DrizzleFinishRepository(executor),
     careInstructions: new DrizzleCareInstructionRepository(executor),
+    collections: new DrizzleCollectionRepository(executor),
     media: new DrizzleMediaRepository(executor),
   };
 }
