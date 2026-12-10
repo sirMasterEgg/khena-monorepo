@@ -123,3 +123,11 @@ export type DiscountDisplayStatus = (typeof DISCOUNT_DISPLAY_STATUSES)[number];
 /** Status lowongan; hanya `open` yang tampil di halaman karier publik. */
 export const JOB_STATUSES = ["open", "closed"] as const;
 export type JobStatus = (typeof JOB_STATUSES)[number];
+
+/** Preset periode dashboard (rentang dihitung server dari hari ini, kalender Asia/Jakarta). */
+export const DASHBOARD_PERIODS = ["week", "month", "quarter", "year"] as const;
+export type DashboardPeriod = (typeof DASHBOARD_PERIODS)[number];
+
+/** Granularitas bucket grafik penjualan. */
+export const DASHBOARD_GROUPS = ["day", "week", "month"] as const;
+export type DashboardGroupBy = (typeof DASHBOARD_GROUPS)[number];

@@ -36,6 +36,7 @@ export const PERMISSION_REGISTRY = {
   inquiry: ["read", "update", "delete"],
   lead: ["read", "delete"],
   newsletter: ["read", "delete"],
+  dashboard: ["read"],
 } as const;
 
 type Registry = typeof PERMISSION_REGISTRY;
