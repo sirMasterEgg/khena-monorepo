@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { uniqueIdentity } from "./helpers/api";
-import { fillBuyer, fillShipping } from "./helpers/ui";
+import { fillCheckoutDetails, reviewOrder } from "./helpers/ui";
 
-test("log aksi webclient dikirim tanpa tracking token dan telepon", async ({ page }) => {
+test("log aksi webclient dikirim tanpa tracking token, telepon, dan email", async ({ page }) => {
   const batches: string[] = [];
   page.on("request", (request) => {
     if (request.url().endsWith("/api/logs") && request.method() === "POST")
@@ -10,29 +10,27 @@ test("log aksi webclient dikirim tanpa tracking token dan telepon", async ({ pag
   });
 
   const buyer = { name: "Dewi Log", ...uniqueIdentity("log") };
-  await page.goto("/");
-  await expect(page.getByTestId("product-card").first()).toBeVisible();
-  // Navigasi lewat menu/klik (tanpa reload) supaya batch tidak hanya terkirim saat pagehide.
-  await page.getByTestId("product-card").first().click();
-  await page.getByRole("button", { name: "Tambah ke keranjang" }).click();
-  await expect(page.getByText("Ditambahkan ke keranjang")).toBeVisible();
-  await page.getByRole("link", { name: "Keranjang" }).click();
-  // Batch dikirim tiap 5 detik; tunggu sebelum checkout karena redirect pembayaran memuat ulang halaman penuh.
-  await expect.poll(() => batches.join(""), { timeout: 15_000 }).toContain("ui.add_to_cart.click");
-  await page.getByRole("link", { name: "Lanjut ke checkout" }).click();
-  await fillBuyer(page, buyer);
-  await fillShipping(page);
-  await expect(page.getByRole("button", { name: "Bayar sekarang" })).toBeEnabled({
-    timeout: 15_000,
-  });
-  await page.getByRole("button", { name: "Bayar sekarang" }).click();
-  await page.waitForURL(/\/checkout\/selesai/);
+  await page.goto("/shop");
+  // Navigasi lewat klik (tanpa reload) supaya batch tidak hanya terkirim saat pagehide.
+  await page.getByRole("link", { name: /Kursi Gamma/ }).click();
+  await page.getByRole("button", { name: "Add to Cart" }).click();
+  await expect(page.getByText(/added to bag/)).toBeVisible();
+  // Batch dikirim tiap 5 detik; tunggu sebelum checkout karena redirect pembayaran memuat ulang halaman.
+  await expect.poll(() => batches.join(""), { timeout: 15_000 }).toContain("page.view");
+
+  await page.goto("/checkout");
+  await fillCheckoutDetails(page, buyer);
+  await reviewOrder(page);
+  const pay = page.getByRole("button", { name: "Continue to Payment" });
+  await expect(pay).toBeEnabled({ timeout: 15_000 });
+  await pay.click();
+  await page.waitForURL(/\/checkout\/finish/);
   const trackingToken = await page.evaluate(
     () => JSON.parse(localStorage.getItem("khena.orders.v1") ?? "[]")[0]?.trackingToken as string,
   );
   expect(trackingToken).toBeTruthy();
 
-  await page.waitForTimeout(6_000); // beri kesempatan batch terakhir (halaman selesai) terkirim
+  await page.waitForTimeout(6_000); // beri kesempatan batch terakhir (halaman finish) terkirim
   const all = batches.join("");
   expect(all).toContain("page.view");
   expect(all).toContain('"source":"webclient"');

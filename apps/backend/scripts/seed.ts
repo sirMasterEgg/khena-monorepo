@@ -79,6 +79,7 @@ export async function seed(options: { sample: boolean }): Promise<void> {
     if (options.sample) {
       await seedSampleCatalog(container, repos, db, ctx, log);
       await seedSamplePages(container, repos, ctx, log);
+      await seedSamplePromo(container, repos, ctx, log);
     }
   } finally {
     await container.shutdown();
@@ -315,6 +316,34 @@ async function seedSamplePages(
     created += 1;
   }
   log(`contoh halaman CMS: ${created} section baru dari ${SAMPLE_PAGES.length}`);
+}
+
+/** Kode promo contoh untuk e2e checkout (PROMO10 = 10% untuk semua produk). Jangan ubah tanpa memperbarui e2e. */
+async function seedSamplePromo(
+  container: Container,
+  repos: Repositories,
+  ctx: ActionContext,
+  log: Log,
+): Promise<void> {
+  if (await repos.discounts.findByCode("PROMO10")) {
+    log("promo PROMO10 sudah ada, dilewati");
+    return;
+  }
+  await runAction(
+    container.logger,
+    container.useCases.discount.createDiscount,
+    {
+      code: "PROMO10",
+      discountType: "percentage",
+      discountValue: 10,
+      appliesToType: "all_products",
+      startDate: "2020-01-01T00:00:00.000Z",
+      endDate: "2099-12-31T00:00:00.000Z",
+      status: "active",
+    },
+    ctx,
+  );
+  log("promo PROMO10 dibuat");
 }
 
 async function seedSampleCatalog(

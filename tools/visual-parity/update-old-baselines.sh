@@ -6,13 +6,21 @@
 # Playwright mematikan server yang ia nyalakan di akhir tiap proses, sehingga tiap test mulai dari
 # cache kosong.
 #
+# Test yang gagal tidak menghentikan skrip (dilaporkan di akhir dengan kode keluar 1), supaya satu
+# spec yang salah tidak membuat baseline lain tertinggal.
+#
 # Pemakaian: ./update-old-baselines.sh [pola-grep]   (default: semua test webclient)
-set -euo pipefail
+set -uo pipefail
 cd "$(dirname "$0")"
 pattern="${1:-webclient/}"
 mapfile -t titles < <(bunx playwright test --project=old --list --grep "$pattern" 2>/dev/null \
   | sed -n 's/^.*parity\.ts:[0-9]*:[0-9]* › //p')
+failed=0
 for title in "${titles[@]}"; do
   echo "== $title"
-  bunx playwright test --project=old --update-snapshots=all --grep "${title}\$" >/dev/null
+  if ! bunx playwright test --project=old --update-snapshots=all --grep "${title}\$" >/dev/null; then
+    echo "GAGAL: $title"
+    failed=1
+  fi
 done
+exit "$failed"

@@ -2,6 +2,7 @@ import type {
   CheckoutRequest,
   CheckoutResultDto,
   MyOrderDetailDto,
+  PromoValidationResultDto,
   ShippingQuoteRequest,
   TrackOrderDto,
 } from "@khena/shared";
@@ -9,8 +10,18 @@ import type { OrderBookmarkStorage } from "../ports/order-bookmark-storage.port"
 import type { OrderRepository } from "../ports/order-repository.port";
 import { isAppError } from "../shared/app-error";
 
-export const quoteShipping = (repo: OrderRepository, input: ShippingQuoteRequest) =>
-  repo.quoteShipping(input);
+/** Validasi kode promo untuk isi keranjang; kode dinormalisasi (trim) sebelum dikirim. */
+export const validatePromo = (
+  repo: OrderRepository,
+  code: string,
+  items: { sku: string; quantity: number }[],
+): Promise<PromoValidationResultDto> => repo.validatePromo({ code: code.trim(), items });
+
+export const quoteShipping = (
+  repo: OrderRepository,
+  input: ShippingQuoteRequest,
+  signal?: AbortSignal,
+) => repo.quoteShipping(input, signal);
 
 /** Checkout, lalu simpan bookmark pelacakan order (token hanya terlihat sekali di respons ini). */
 export async function placeOrder(

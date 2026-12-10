@@ -36,6 +36,7 @@ const nextConfig: NextConfig = {
       { source: "/masuk", destination: "/?auth=signin", permanent: true },
       { source: "/daftar", destination: "/?auth=signup", permanent: true },
       { source: "/keranjang", destination: "/?cart=open", permanent: true },
+      { source: "/checkout/selesai", destination: "/checkout/finish", permanent: true },
       { source: "/akun", destination: "/account", permanent: true },
       { source: "/pesanan", destination: "/account?tab=orders", permanent: true },
       { source: "/pesanan/:invoice", destination: "/account/orders/:invoice", permanent: true },

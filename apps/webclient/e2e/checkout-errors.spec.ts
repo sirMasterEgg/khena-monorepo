@@ -1,17 +1,21 @@
 import { expect, test } from "@playwright/test";
 import { uniqueIdentity } from "./helpers/api";
-import { addToCart, fillBuyer, fillShipping } from "./helpers/ui";
+import { addToCart, fillCheckoutDetails, reviewOrder } from "./helpers/ui";
 
-test("kode pos tidak valid dan ongkir tidak tersedia", async ({ page }) => {
-  await addToCart(page, "kursi-gamma", 1);
+test("keranjang kosong, kode pos tidak valid, dan ongkir tidak tersedia", async ({ page }) => {
   await page.goto("/checkout");
-  await fillBuyer(page, { name: "Budi", ...uniqueIdentity("err") });
-  await fillShipping(page, "123");
-  await expect(page.getByText("Kode pos harus 5 digit")).toBeVisible();
+  await expect(page.getByText("Your bag is empty")).toBeVisible();
 
-  await page.getByLabel("Kode pos").fill("99999");
-  await expect(page.getByText("Ongkir ke kode pos ini tidak tersedia.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Bayar sekarang" })).toBeDisabled();
+  await addToCart(page, "KURSI-001", 1);
+  await page.goto("/checkout");
+  await fillCheckoutDetails(page, { name: "Budi", ...uniqueIdentity("err") }, "123");
+  await page.getByRole("button", { name: /Review Order/ }).click();
+  await expect(page.getByText("Postal code must be 5 digits")).toBeVisible();
+
+  // Kode pos 99999 selalu gagal di provider ongkir fake.
+  await page.getByLabel("Postal Code").fill("99999");
+  await reviewOrder(page);
+  await expect(page.getByText("Unavailable")).toBeVisible();
 });
 
 test("jumlah melebihi stok: pesan stok dan keranjang tidak dikosongkan", async ({ page }) => {
@@ -23,12 +27,13 @@ test("jumlah melebihi stok: pesan stok dan keranjang tidak dikosongkan", async (
         lines: [
           {
             sku: "MEJA-001-OAK",
-            slug: "meja-beta",
+            slug: "MEJA-001",
             productName: "Meja Beta",
             variantLabel: null,
             unitPrice: 2250000,
             imageUrl: null,
             quantity: 50,
+            stock: 99,
           },
         ],
         updatedAt: new Date().toISOString(),
@@ -36,13 +41,14 @@ test("jumlah melebihi stok: pesan stok dan keranjang tidak dikosongkan", async (
     );
   });
   await page.goto("/checkout");
-  await fillBuyer(page, { name: "Budi", ...uniqueIdentity("stok") });
-  await fillShipping(page);
-  await expect(page.getByTestId("shipping-line")).toContainText(/Rp|Ongkir/);
-  const pay = page.getByRole("button", { name: "Bayar sekarang" });
+  await fillCheckoutDetails(page, { name: "Budi", ...uniqueIdentity("stok") });
+  await reviewOrder(page);
+  const pay = page.getByRole("button", { name: "Continue to Payment" });
   await expect(pay).toBeEnabled({ timeout: 15_000 });
   await pay.click();
-  await expect(page.getByText(/Stok tidak mencukupi untuk/)).toBeVisible();
+  await expect(
+    page.getByText(/Some items are no longer available in the requested quantity: Meja Beta/),
+  ).toBeVisible();
   expect(
     await page.evaluate(
       () => JSON.parse(localStorage.getItem("khena.cart.v1") ?? "{}").lines.length,

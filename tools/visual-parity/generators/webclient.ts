@@ -10,6 +10,12 @@ import {
   pdpSoldOutFixtures,
   shopFixtures,
 } from "./webclient-catalog";
+import {
+  checkoutPromoInvalidFixtures,
+  checkoutPromoOkFixtures,
+  checkoutShippingFailsFixtures,
+  checkoutShippingFixtures,
+} from "./webclient-checkout";
 import { webclientCommon } from "./webclient-data";
 
 /** Skenario webclient. Tiap tahap instruksi 17 menambah skenarionya di sini. */
@@ -32,4 +38,16 @@ export function generateWebclient(): void {
   // Tahap 4: drawer keranjang/akun, halaman akun, lupa dan reset password.
   both("wc-account-guest", () => ({ ...webclientCommon(), ...accountGuestErrorFixtures() }));
   both("wc-account-user", () => ({ ...webclientCommon(), ...accountUserFixtures() }));
+
+  // Tahap 5: checkout (ongkir, promo valid/invalid, ongkir gagal). Halaman finish tidak memanggil API.
+  both("wc-checkout", () => ({ ...webclientCommon(), ...checkoutShippingFixtures() }));
+  both("wc-checkout-promo-ok", () => ({ ...webclientCommon(), ...checkoutPromoOkFixtures() }));
+  both("wc-checkout-promo-invalid", () => ({
+    ...webclientCommon(),
+    ...checkoutPromoInvalidFixtures(),
+  }));
+  both("wc-checkout-shipping-fails", () => ({
+    ...webclientCommon(),
+    ...checkoutShippingFailsFixtures(),
+  }));
 }

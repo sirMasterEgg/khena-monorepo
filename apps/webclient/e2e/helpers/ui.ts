@@ -11,17 +11,25 @@ export async function addToCart(page: Page, sku: string, quantity = 1) {
   await expect(page.getByText(/added to bag/)).toBeVisible();
 }
 
-export async function fillShipping(page: Page, postalCode = "40115") {
-  await page.getByLabel("Alamat", { exact: true }).fill("Jl. Mawar No. 1");
-  await page.getByLabel("Kota").fill("Bandung");
-  await page.getByLabel("Provinsi").fill("Jawa Barat");
-  await page.getByLabel("Kode pos").fill(postalCode);
+/** Mengisi seluruh langkah Details di /checkout (tanpa menekan Review Order). */
+export async function fillCheckoutDetails(
+  page: Page,
+  buyer: { name: string; email: string; phone: string },
+  postalCode = "40115",
+) {
+  await page.getByLabel("Full Name").fill(buyer.name);
+  await page.getByLabel("Phone (WhatsApp)").fill(buyer.phone);
+  await page.getByLabel("Email", { exact: true }).fill(buyer.email);
+  await page.getByLabel("Street Address").fill("Jl. Mawar No. 1");
+  await page.getByLabel("City").fill("Bandung");
+  await page.getByLabel("Province").fill("Jawa Barat");
+  await page.getByLabel("Postal Code").fill(postalCode);
 }
 
-export async function fillBuyer(page: Page, buyer: { name: string; email: string; phone: string }) {
-  await page.getByLabel("Nama", { exact: true }).fill(buyer.name);
-  await page.getByLabel("Email", { exact: true }).fill(buyer.email);
-  await page.getByLabel("Telepon").fill(buyer.phone);
+/** Dari Details ke Review, menunggu ongkir selesai dihitung (tombol bayar aktif). */
+export async function reviewOrder(page: Page) {
+  await page.getByRole("button", { name: /Review Order/ }).click();
+  await expect(page.getByRole("heading", { name: /Review/ })).toBeVisible();
 }
 
 /** Daftar lewat drawer akun (ikon Account di navbar → Create an account). */

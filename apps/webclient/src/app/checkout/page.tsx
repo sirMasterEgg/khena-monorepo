@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { CheckoutView } from "@/presentation/views/CheckoutView";
+import { CheckoutFlow } from "@/presentation/components/checkout/checkout-flow";
 
-export const metadata: Metadata = { title: "Checkout" };
+export const metadata: Metadata = {
+  title: "Checkout",
+  description: "Complete your Khena order.",
+};
 
 export default function CheckoutPage() {
-  return (
-    <>
-      <h1 className="mb-4 text-2xl font-bold">Checkout</h1>
-      <Suspense fallback={<p className="py-10 text-center text-stone-500">Memuat…</p>}>
-        <CheckoutView />
-      </Suspense>
-    </>
-  );
+  return <CheckoutFlow />;
 }
