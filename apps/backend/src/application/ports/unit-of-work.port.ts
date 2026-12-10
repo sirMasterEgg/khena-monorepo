@@ -14,6 +14,7 @@ import type { StockRepository } from "../../domain/catalog/stock.repository";
 import type { VariantRepository } from "../../domain/catalog/variant.repository";
 import type { CollectionRepository } from "../../domain/collection/collection.repository";
 import type { CustomerRepository } from "../../domain/customer/customer.repository";
+import type { DiscountRepository } from "../../domain/discount/discount.repository";
 import type { FolderRepository } from "../../domain/media/folder.repository";
 import type { MediaRepository } from "../../domain/media/media.repository";
 import type {
@@ -51,6 +52,7 @@ export interface Repositories {
   suppliers: SupplierRepository;
   purchaseOrders: PurchaseOrderRepository;
   customers: CustomerRepository;
+  discounts: DiscountRepository;
 }
 
 /**

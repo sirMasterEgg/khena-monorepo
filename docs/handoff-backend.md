@@ -91,3 +91,34 @@ Perubahan order: `orders.customer_id` (nullable). Checkout user login menautkan/
 checkout (guest: `customer_id` null). Order menjadi `completed` menambah `total_order`, `lifetime_value`, `last_order_at`.
 Catatan perilaku: kalau email/telepon checkout sudah dimiliki customer yang tertaut ke akun lain, order tetap dibuat
 tanpa customer (backend lama akan error).
+
+---
+
+## 14 Tahap 2 — Diskon, validasi promo, checkout dengan promo
+
+Permission baru: `discount: ["create","read","update","delete"]`. Enum: `DISCOUNT_TYPES` (`percentage|fixed_amount|free_shipping`),
+`DISCOUNT_TARGETS` (8 nilai: `all_products|vip_customer|newsletter_subscribers|orders_over_10_million|collection|product|category|customer`),
+`DISCOUNT_STATUSES` (disimpan: `active|inactive`), `DISCOUNT_DISPLAY_STATUSES` (tampil/filter: + `scheduled|expired`).
+DTO (`dto/discount.ts`): `DiscountDto`, `DiscountListItemDto`, `DiscountStatsDto`, `CreateDiscountRequest`, `UpdateDiscountRequest`,
+`PromoValidateRequest`, `PromoValidationResultDto`.
+Perubahan DTO order: `CheckoutRequest.promoCode?`, `CheckoutResultDto.discountAmount`, `TrackOrderDto.discountAmount` (dan turunannya),
+`AdminOrderDetailDto.discountCode` + `discountAmount`. Rumus: `total = subtotal - discountAmount + shippingAmount`.
+
+| Method & path | Permission | Catatan |
+|---|---|---|
+| POST `/admin/discounts` | `discount.create` | 201 `DiscountDto`. Body: `code, discountType, discountValue, appliesToType, appliesToId?, startDate, endDate` (ISO date-time), `usageLimit?`, `status`. Kode disimpan uppercase + trim; duplikat 409 `discount code already exists`. `appliesToId` harus uuid |
+| GET `/admin/discounts?search=&status=&page=&limit=` | `discount.read` | list `DiscountListItemDto`; `status` = `active\|inactive\|scheduled\|expired` (dihitung dari tanggal) |
+| GET `/admin/discounts/stats` | `discount.read` | `{ totalActiveDiscounts, totalExpiringSoon (7 hari), totalRedemptions, totalRevenueImpact (Σ potongan order non-cancelled, 30 hari), statusCounts }` |
+| GET `/admin/discounts/:id` | `discount.read` | `DiscountDto` (dengan `targetName`, `used`) |
+| PATCH `/admin/discounts/:id` | `discount.update` | Merge: field yang tidak dikirim memakai nilai lama; aturan dicek terhadap hasil merge. Mengganti ke sasaran scope wajib mengirim `appliesToId: null` |
+| DELETE `/admin/discounts/:id` | `discount.delete` | soft delete, `{ data: { id } }` |
+| POST `/promo/validate` `{ code, items:[{sku, quantity}] }` | publik (guest/user) | `PromoValidationResultDto`; rate limit 30/menit/IP (429). Tidak membuat customer |
+
+Error 400 promo: `promo code not found`, `promo code is not active`, `promo code is not yet valid`, `promo code has expired`,
+`promo code usage limit reached`, `promo code is not applicable to this order`. Error 400 admin: `end date must be after start date`,
+`percentage value must be between 1 and 100`, `fixed amount value must be greater than 0`, `applies_to_id is required for this target type`,
+`applies_to_id is not allowed for this target type`; 404 `<product|category|collection|customer> not found`.
+
+Checkout (`POST /checkout`): `promoCode` opsional. `used` = jumlah order non-cancelled yang memakai kode (membatalkan order mengurangi `used`).
+Free shipping: `discountAmount` = ongkir. Item Midtrans mendapat baris `PROMO-<KODE>` bernilai negatif (sama dengan backend lama).
+Sasaran `vip_customer` dan `newsletter_subscribers` bisa dipilih tetapi selalu "not applicable".

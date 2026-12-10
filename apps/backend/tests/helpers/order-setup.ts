@@ -79,6 +79,8 @@ export async function setupOrders() {
   const deps = {
     variants: access.variants,
     stock: access.stock,
+    customers: access.customers,
+    discounts: access.discounts,
     shipping,
     payments: gateway,
     tokens,

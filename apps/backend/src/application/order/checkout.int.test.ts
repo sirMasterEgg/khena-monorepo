@@ -26,6 +26,8 @@ const clock = new SystemClock();
 const checkout = new CheckoutUseCase({
   variants: ctx.repos.variants,
   stock: ctx.repos.stock,
+  customers: ctx.repos.customers,
+  discounts: ctx.repos.discounts,
   shipping: new FakeShippingRateProvider(),
   payments,
   tokens: new CryptoSecureTokens(),

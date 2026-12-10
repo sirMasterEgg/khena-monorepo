@@ -23,6 +23,10 @@ export interface Order {
   trackingNumber: string | null;
   subtotal: number;
   shippingAmount: number;
+  discountId: string | null;
+  /** Snapshot kode promo saat checkout. */
+  discountCode: string | null;
+  discountAmount: number;
   total: number;
   paymentProvider: string;
   paymentToken: string | null;
@@ -81,12 +85,17 @@ export function assertCanTransition(
   }
 }
 
+/** total = subtotal - potongan + ongkir. Potongan tidak boleh melebihi subtotal + ongkir. */
 export function calculateTotals(
   lines: { unitPrice: number; quantity: number }[],
   shippingAmount: number,
+  discountAmount = 0,
 ): { subtotal: number; total: number } {
   const subtotal = lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
-  return { subtotal, total: subtotal + shippingAmount };
+  if (discountAmount < 0 || discountAmount > subtotal + shippingAmount) {
+    throw new BusinessRuleError("invalid discount amount");
+  }
+  return { subtotal, total: subtotal - discountAmount + shippingAmount };
 }
 
 /** Periode nomor invoice (UTC), mis. "202612". */

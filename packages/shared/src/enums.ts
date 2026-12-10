@@ -60,3 +60,27 @@ export type CustomerSegmentFilter = (typeof CUSTOMER_SEGMENT_FILTERS)[number];
 
 export const CUSTOMER_SORTS = ["ltv", "totalOrder", "lastOrderAt", "joinedAt", "name"] as const;
 export type CustomerSort = (typeof CUSTOMER_SORTS)[number];
+
+export const DISCOUNT_TYPES = ["percentage", "fixed_amount", "free_shipping"] as const;
+export type DiscountType = (typeof DISCOUNT_TYPES)[number];
+
+/** Empat pertama = sasaran scope (tanpa applies_to_id), empat terakhir = entitas (applies_to_id wajib). */
+export const DISCOUNT_TARGETS = [
+  "all_products",
+  "vip_customer",
+  "newsletter_subscribers",
+  "orders_over_10_million",
+  "collection",
+  "product",
+  "category",
+  "customer",
+] as const;
+export type DiscountTarget = (typeof DISCOUNT_TARGETS)[number];
+
+/** Status yang disimpan. */
+export const DISCOUNT_STATUSES = ["active", "inactive"] as const;
+export type DiscountStatus = (typeof DISCOUNT_STATUSES)[number];
+
+/** Status yang tampil/bisa difilter: scheduled dan expired dihitung dari tanggal saat dibaca. */
+export const DISCOUNT_DISPLAY_STATUSES = ["active", "inactive", "scheduled", "expired"] as const;
+export type DiscountDisplayStatus = (typeof DISCOUNT_DISPLAY_STATUSES)[number];

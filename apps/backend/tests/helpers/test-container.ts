@@ -90,6 +90,14 @@ import {
   ListCustomersUseCase,
   UpdateCustomerUseCase,
 } from "../../src/application/customer/customer-use-cases";
+import {
+  CreateDiscountUseCase,
+  DeleteDiscountUseCase,
+  DiscountStatsUseCase,
+  GetDiscountUseCase,
+  ListDiscountsUseCase,
+  UpdateDiscountUseCase,
+} from "../../src/application/discount/discount-use-cases";
 import { RecordClientLogsUseCase } from "../../src/application/logging/record-client-logs.use-case";
 import {
   BrowseMediaUseCase,
@@ -121,6 +129,7 @@ import { TrackOrderUseCase } from "../../src/application/order/track-order.use-c
 import { UpdateOrderStatusUseCase } from "../../src/application/order/update-order-status.use-case";
 import type { AdminAuthSession, UserSession } from "../../src/application/ports/auth-session.port";
 import type { DatabaseHealth } from "../../src/application/ports/health.port";
+import { ValidatePromoUseCase } from "../../src/application/promo/evaluate-promo-for-cart";
 import {
   CreatePurchaseOrderDraftUseCase,
   CreatePurchaseOrderUseCase,
@@ -403,6 +412,22 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         updatePurchaseOrder: new UpdatePurchaseOrderUseCase({ ids, uow, clock }),
         deletePurchaseOrder: new DeletePurchaseOrderUseCase({ uow }),
       },
+      discount: {
+        createDiscount: new CreateDiscountUseCase({ discounts: access.discounts, ids, clock }),
+        listDiscounts: new ListDiscountsUseCase({ discounts: access.discounts, clock }),
+        discountStats: new DiscountStatsUseCase({ discounts: access.discounts, clock }),
+        getDiscount: new GetDiscountUseCase({ discounts: access.discounts, clock }),
+        updateDiscount: new UpdateDiscountUseCase({ discounts: access.discounts, clock }),
+        deleteDiscount: new DeleteDiscountUseCase({ discounts: access.discounts }),
+      },
+      promo: {
+        validate: new ValidatePromoUseCase({
+          variants: access.variants,
+          discounts: access.discounts,
+          customers: access.customers,
+          clock,
+        }),
+      },
       customer: {
         createCustomer: new CreateCustomerUseCase({ customers: access.customers, ids, clock }),
         listCustomers: new ListCustomersUseCase({ customers: access.customers, clock }),
@@ -433,6 +458,8 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         checkout: new CheckoutUseCase({
           variants: access.variants,
           stock: access.stock,
+          customers: access.customers,
+          discounts: access.discounts,
           shipping,
           payments,
           tokens,

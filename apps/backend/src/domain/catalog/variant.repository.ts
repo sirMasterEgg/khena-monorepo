@@ -31,6 +31,8 @@ export interface VariantPatch {
 /** Varian yang boleh dibeli, lengkap dengan data untuk snapshot order dan ongkir. */
 export interface PurchasableVariant {
   variantId: string;
+  productId: string;
+  categoryId: string;
   sku: string;
   productName: string;
   colorName: string | null;

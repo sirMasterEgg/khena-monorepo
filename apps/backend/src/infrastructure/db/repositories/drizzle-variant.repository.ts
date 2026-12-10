@@ -93,6 +93,8 @@ export class DrizzleVariantRepository implements VariantRepository {
     const rows = await this.db
       .select({
         variantId: productVariants.id,
+        productId: products.id,
+        categoryId: products.categoryId,
         sku: productVariants.sku,
         productName: products.name,
         colorName: colors.name,

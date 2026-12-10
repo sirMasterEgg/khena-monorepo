@@ -90,6 +90,14 @@ import {
   ListCustomersUseCase,
   UpdateCustomerUseCase,
 } from "./application/customer/customer-use-cases";
+import {
+  CreateDiscountUseCase,
+  DeleteDiscountUseCase,
+  DiscountStatsUseCase,
+  GetDiscountUseCase,
+  ListDiscountsUseCase,
+  UpdateDiscountUseCase,
+} from "./application/discount/discount-use-cases";
 import { RecordClientLogsUseCase } from "./application/logging/record-client-logs.use-case";
 import {
   BrowseMediaUseCase,
@@ -127,6 +135,7 @@ import type {
 import type { CsrfTokens } from "./application/ports/csrf-token.port";
 import type { FileStorage } from "./application/ports/file-storage.port";
 import type { AppLogger } from "./application/ports/logger.port";
+import { ValidatePromoUseCase } from "./application/promo/evaluate-promo-for-cart";
 import {
   CreatePurchaseOrderDraftUseCase,
   CreatePurchaseOrderUseCase,
@@ -251,6 +260,17 @@ export interface Container {
       getPurchaseOrder: GetPurchaseOrderUseCase;
       updatePurchaseOrder: UpdatePurchaseOrderUseCase;
       deletePurchaseOrder: DeletePurchaseOrderUseCase;
+    };
+    discount: {
+      createDiscount: CreateDiscountUseCase;
+      listDiscounts: ListDiscountsUseCase;
+      discountStats: DiscountStatsUseCase;
+      getDiscount: GetDiscountUseCase;
+      updateDiscount: UpdateDiscountUseCase;
+      deleteDiscount: DeleteDiscountUseCase;
+    };
+    promo: {
+      validate: ValidatePromoUseCase;
     };
     customer: {
       createCustomer: CreateCustomerUseCase;
@@ -496,6 +516,22 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       updatePurchaseOrder: new UpdatePurchaseOrderUseCase({ ids, uow, clock }),
       deletePurchaseOrder: new DeletePurchaseOrderUseCase({ uow }),
     },
+    discount: {
+      createDiscount: new CreateDiscountUseCase({ discounts: repos.discounts, ids, clock }),
+      listDiscounts: new ListDiscountsUseCase({ discounts: repos.discounts, clock }),
+      discountStats: new DiscountStatsUseCase({ discounts: repos.discounts, clock }),
+      getDiscount: new GetDiscountUseCase({ discounts: repos.discounts, clock }),
+      updateDiscount: new UpdateDiscountUseCase({ discounts: repos.discounts, clock }),
+      deleteDiscount: new DeleteDiscountUseCase({ discounts: repos.discounts }),
+    },
+    promo: {
+      validate: new ValidatePromoUseCase({
+        variants: repos.variants,
+        discounts: repos.discounts,
+        customers: repos.customers,
+        clock,
+      }),
+    },
     customer: {
       createCustomer: new CreateCustomerUseCase({ customers: repos.customers, ids, clock }),
       listCustomers: new ListCustomersUseCase({ customers: repos.customers, clock }),
@@ -526,6 +562,8 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       checkout: new CheckoutUseCase({
         variants: repos.variants,
         stock: repos.stock,
+        customers: repos.customers,
+        discounts: repos.discounts,
         shipping,
         payments,
         tokens,

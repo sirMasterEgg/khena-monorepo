@@ -119,6 +119,8 @@ describe("customer (DB)", () => {
     const checkout = new CheckoutUseCase({
       variants: ctx.repos.variants,
       stock: ctx.repos.stock,
+      customers: ctx.repos.customers,
+      discounts: ctx.repos.discounts,
       shipping: new FakeShippingRateProvider(),
       payments: new FakePaymentGateway({
         serverKey: "test-server-key",

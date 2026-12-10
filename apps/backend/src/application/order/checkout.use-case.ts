@@ -1,6 +1,8 @@
 import type { CheckoutRequest, CheckoutResultDto } from "@khena/shared";
 import type { StockRepository } from "../../domain/catalog/stock.repository";
 import type { VariantRepository } from "../../domain/catalog/variant.repository";
+import type { CustomerRepository } from "../../domain/customer/customer.repository";
+import type { DiscountRepository } from "../../domain/discount/discount.repository";
 import {
   assertCheckoutItems,
   buildInvoiceNumber,
@@ -17,6 +19,7 @@ import type { PaymentGateway } from "../ports/payment-gateway.port";
 import type { SecureTokens } from "../ports/secure-token.port";
 import type { ShippingRateProvider } from "../ports/shipping-rate-provider.port";
 import type { UnitOfWork } from "../ports/unit-of-work.port";
+import { evaluatePromoForCart } from "../promo/evaluate-promo-for-cart";
 import type { ActionContext } from "../shared/action-context";
 import type { UseCase } from "../shared/use-case";
 import { cancelOrderAndRestoreStock } from "./cancel-order";
@@ -36,6 +39,8 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
     private readonly deps: {
       variants: VariantRepository;
       stock: StockRepository;
+      customers: CustomerRepository;
+      discounts: DiscountRepository;
       shipping: ShippingRateProvider;
       payments: PaymentGateway;
       tokens: SecureTokens;
@@ -57,6 +62,24 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
     // 3. Cek stok tanpa lock supaya gagal cepat (belum menahan koneksi atau memanggil layanan luar).
     await this.assertStock(lines, await this.deps.stock.balances(lines.map((l) => l.variantId)));
 
+    // 3b. Promo: cek awal tanpa kunci supaya kode yang salah gagal sebelum memanggil layanan luar.
+    // Evaluasi yang mengikat dilakukan ulang di dalam transaksi (dengan kunci baris diskon).
+    const promoCode = input.promoCode?.trim() || null;
+    const subtotal = calculateTotals(lines, 0).subtotal;
+    if (promoCode) {
+      const linkedCustomer = input.userId
+        ? await this.deps.customers.findByUserId(input.userId)
+        : null;
+      await evaluatePromoForCart(this.deps.discounts, {
+        code: promoCode,
+        lines,
+        subtotal,
+        customerId: linkedCustomer?.id ?? null,
+        now: this.deps.clock.now(),
+        lock: false,
+      });
+    }
+
     // 4. Ongkir (HTTP ke luar, di luar transaksi).
     const rate = await this.deps.shipping.cheapestRate({
       destinationPostalCode: postalCode,
@@ -67,7 +90,6 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
         quantity: l.quantity,
       })),
     });
-    const { subtotal, total } = calculateTotals(lines, rate.price);
 
     // 5. Satu transaksi: kunci varian → cek stok ulang → nomor invoice → order + item → ledger.
     const now = this.deps.clock.now();
@@ -93,6 +115,20 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
             ctx.actor,
           )
         : null;
+      // Promo dievaluasi setelah varian dikunci dan sebelum total dihitung. Baris diskon dikunci
+      // (select for update) supaya batas pemakaian tidak terlampaui oleh checkout bersamaan.
+      const promo = promoCode
+        ? await evaluatePromoForCart(repos.discounts, {
+            code: promoCode,
+            lines,
+            subtotal,
+            customerId,
+            now,
+            lock: true,
+          })
+        : null;
+      const discountAmount = promo ? (promo.freeShipping ? rate.price : promo.discountAmount) : 0;
+      const { total } = calculateTotals(lines, rate.price, discountAmount);
       const created = await repos.orders.create(
         {
           id: orderId,
@@ -116,6 +152,9 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
           trackingNumber: null,
           subtotal,
           shippingAmount: rate.price,
+          discountId: promo?.discountId ?? null,
+          discountCode: promo?.code ?? null,
+          discountAmount,
           total,
           paymentProvider: this.deps.paymentProvider,
           paymentToken: null,
@@ -159,7 +198,7 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
     try {
       const payment = await this.deps.payments.createPayment({
         invoiceNumber: order.invoiceNumber,
-        grossAmount: total,
+        grossAmount: order.total,
         items: [
           ...lines.map((line) => ({
             id: line.sku,
@@ -168,6 +207,17 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
             quantity: line.quantity,
           })),
           { id: "SHIPPING", name: "Ongkos kirim", price: rate.price, quantity: 1 },
+          // Potongan promo sebagai baris bernilai negatif supaya jumlah item = gross amount.
+          ...(order.discountAmount > 0 && order.discountCode
+            ? [
+                {
+                  id: `PROMO-${order.discountCode}`,
+                  name: `Promo ${order.discountCode}`,
+                  price: -order.discountAmount,
+                  quantity: 1,
+                },
+              ]
+            : []),
         ],
         customer: { name: order.buyerName, email, phone: order.buyerPhone },
         shippingAddress: {
@@ -192,7 +242,8 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
         invoiceNumber: order.invoiceNumber,
         subtotal,
         shippingAmount: rate.price,
-        total,
+        discountAmount: order.discountAmount,
+        total: order.total,
         paymentStatus: "unpaid",
         redirectUrl: payment.redirectUrl,
         trackingToken,

@@ -15,6 +15,7 @@ import { auditColumns } from "./audit-columns";
 import { auth_users } from "./auth-user";
 import { productVariants } from "./catalog";
 import { customers } from "./customer";
+import { discounts } from "./discount";
 
 export const orders = pgTable(
   "orders",
@@ -40,6 +41,10 @@ export const orders = pgTable(
     trackingNumber: varchar("tracking_number", { length: 100 }),
     subtotal: bigint("subtotal", { mode: "number" }).notNull(),
     shippingAmount: bigint("shipping_amount", { mode: "number" }).notNull(),
+    discountId: uuid("discount_id").references(() => discounts.id),
+    // Snapshot kode promo saat checkout.
+    discountCode: varchar("discount_code", { length: 50 }),
+    discountAmount: bigint("discount_amount", { mode: "number" }).notNull().default(0),
     total: bigint("total", { mode: "number" }).notNull(),
     paymentProvider: varchar("payment_provider", { length: 30 }).notNull(),
     paymentToken: text("payment_token"),
@@ -60,6 +65,7 @@ export const orders = pgTable(
       .where(sql`${t.deletedAt} is null`),
     index("orders_user_id_idx").on(t.userId),
     index("orders_customer_id_idx").on(t.customerId),
+    index("orders_discount_id_idx").on(t.discountId),
     index("orders_status_idx").on(t.status),
     index("orders_payment_status_idx").on(t.paymentStatus),
     index("orders_order_date_idx").on(t.orderDate),

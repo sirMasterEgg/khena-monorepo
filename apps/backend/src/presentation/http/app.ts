@@ -22,6 +22,8 @@ import { publicCollectionController } from "./modules/catalog/public-collection.
 import { publicProductController } from "./modules/catalog/public-product.controller";
 import { adminCollectionController } from "./modules/collection/admin-collection.controller";
 import { adminCustomerController } from "./modules/customer/admin-customer.controller";
+import { adminDiscountController } from "./modules/discount/admin-discount.controller";
+import { promoController } from "./modules/discount/promo.controller";
 import { clientLogController } from "./modules/logging/client-log.controller";
 import { adminMediaController } from "./modules/media/admin-media.controller";
 import { adminOrderController } from "./modules/order/admin-order.controller";
@@ -53,9 +55,12 @@ function adminInventoryModules(container: Container) {
     .use(adminPurchaseOrderController(container));
 }
 
-/** Modul admin customer dan diskon (14). */
+/** Modul customer dan diskon (14). */
 function adminCustomerModules(container: Container) {
-  return new Elysia({ name: "admin-customer-modules" }).use(adminCustomerController(container));
+  return new Elysia({ name: "admin-customer-modules" })
+    .use(adminCustomerController(container))
+    .use(adminDiscountController(container))
+    .use(promoController(container));
 }
 
 export function createApp(container: Container) {

@@ -75,6 +75,24 @@ describe("calculateTotals", () => {
     ).toEqual({ subtotal: 3_750_000, total: 3_765_000 });
     expect(calculateTotals([], 0)).toEqual({ subtotal: 0, total: 0 });
   });
+
+  it("total = subtotal - potongan + ongkir; potongan 0 sama dengan tanpa promo", () => {
+    const lines = [{ unitPrice: 500_000, quantity: 2 }];
+    expect(calculateTotals(lines, 20_000, 100_000)).toEqual({
+      subtotal: 1_000_000,
+      total: 920_000,
+    });
+    expect(calculateTotals(lines, 20_000, 0)).toEqual(calculateTotals(lines, 20_000));
+    // Free shipping: potongan = ongkir.
+    expect(calculateTotals(lines, 20_000, 20_000).total).toBe(1_000_000);
+  });
+
+  it("potongan negatif atau melebihi subtotal + ongkir ditolak", () => {
+    const lines = [{ unitPrice: 100, quantity: 1 }];
+    expect(() => calculateTotals(lines, 10, 111)).toThrow("invalid discount amount");
+    expect(() => calculateTotals(lines, 10, -1)).toThrow("invalid discount amount");
+    expect(calculateTotals(lines, 10, 110).total).toBe(0);
+  });
 });
 
 describe("nomor invoice", () => {

@@ -107,6 +107,8 @@ export class InMemoryVariantRepository implements VariantRepository {
         return [
           {
             variantId: v.id,
+            productId: product.id,
+            categoryId: product.categoryId,
             sku: v.sku,
             productName: product.name,
             colorName: color?.name ?? null,

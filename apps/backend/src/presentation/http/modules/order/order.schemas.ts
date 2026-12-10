@@ -21,6 +21,7 @@ export const checkoutBody = t.Object({
   province: t.String({ minLength: 2, maxLength: 100 }),
   postalCode: t.String({ pattern: "^[0-9]{5}$" }),
   deliveryNotes: t.Optional(t.String({ maxLength: 500 })),
+  promoCode: t.Optional(t.String({ minLength: 1, maxLength: 50 })),
   items: t.Array(checkoutItem, { minItems: 1, maxItems: 20 }),
 });
 
@@ -40,6 +41,7 @@ export const checkoutResultSchema = t.Object({
   invoiceNumber: t.String(),
   subtotal: t.Number(),
   shippingAmount: t.Number(),
+  discountAmount: t.Number(),
   total: t.Number(),
   paymentStatus: paymentStatusSchema,
   redirectUrl: t.String(),
@@ -74,6 +76,7 @@ const trackFields = {
   paymentStatus: paymentStatusSchema,
   subtotal: t.Number(),
   shippingAmount: t.Number(),
+  discountAmount: t.Number(),
   total: t.Number(),
   trackingNumber: nullable(t.String()),
   paidAt: nullable(t.String()),
@@ -125,6 +128,8 @@ export const adminOrderDetailSchema = t.Object({
   trackingNumber: nullable(t.String()),
   subtotal: t.Number(),
   shippingAmount: t.Number(),
+  discountCode: nullable(t.String()),
+  discountAmount: t.Number(),
   total: t.Number(),
   paymentType: nullable(t.String()),
   paymentExpiresAt: nullable(t.String()),

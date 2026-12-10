@@ -24,6 +24,7 @@ export const PERMISSION_REGISTRY = {
   supplier: ["create", "read", "update", "delete"],
   purchase_order: ["create", "read", "update", "delete"],
   customer: ["create", "read", "update"],
+  discount: ["create", "read", "update", "delete"],
 } as const;
 
 type Registry = typeof PERMISSION_REGISTRY;

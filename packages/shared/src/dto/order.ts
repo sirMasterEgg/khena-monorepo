@@ -15,6 +15,8 @@ export interface CheckoutRequest {
   province: string;
   postalCode: string;
   deliveryNotes?: string;
+  /** Kode promo (opsional); dinormalisasi ke uppercase. */
+  promoCode?: string;
   items: CheckoutItemInput[];
 }
 
@@ -34,6 +36,8 @@ export interface CheckoutResultDto {
   invoiceNumber: string;
   subtotal: number;
   shippingAmount: number;
+  /** Potongan promo (0 kalau tanpa promo). total = subtotal - discountAmount + shippingAmount. */
+  discountAmount: number;
   total: number;
   paymentStatus: PaymentStatus;
   /** Halaman bayar Midtrans Snap. */
@@ -71,6 +75,7 @@ export interface TrackOrderDto {
   paymentStatus: PaymentStatus;
   subtotal: number;
   shippingAmount: number;
+  discountAmount: number;
   total: number;
   trackingNumber: string | null;
   paidAt: string | null;
@@ -124,6 +129,8 @@ export interface AdminOrderDetailDto extends AuditDto {
   trackingNumber: string | null;
   subtotal: number;
   shippingAmount: number;
+  discountCode: string | null;
+  discountAmount: number;
   total: number;
   paymentType: string | null;
   paymentExpiresAt: string | null;
