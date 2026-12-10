@@ -32,6 +32,20 @@ const BAD_REQUEST_MESSAGES: Record<string, string> = {
   "variant does not belong to product": "Varian bukan milik produk ini.",
   "duplicate variant sku in request": "SKU varian tidak boleh dobel.",
   "administrator has no login": "Administrator ini belum punya akun login.",
+  "supplier already exists": "Nama supplier sudah dipakai.",
+  "supplier still has purchase orders":
+    "Supplier masih punya purchase order. Hapus atau batalkan PO-nya dulu.",
+  "received purchase order cannot be deleted":
+    "Purchase order yang sudah diterima tidak bisa dihapus.",
+  "invalid status transition": "Perubahan status tersebut tidak diizinkan.",
+  "purchase order can no longer be edited": "Purchase order ini tidak bisa diubah lagi.",
+  "products must not be empty": "Item purchase order tidak boleh kosong.",
+  "duplicate product in items": "Ada produk yang ditambahkan dua kali.",
+  "invalid unit cost": "Harga modal tidak valid.",
+  "draft must have at least one product before ordering":
+    "Draft harus punya minimal 1 item sebelum di-order.",
+  "expected delivery date must not be before order date":
+    "Tanggal pengiriman tidak boleh lebih awal dari tanggal order.",
 };
 
 const PREFIX_MESSAGES: [string, (rest: string) => string][] = [

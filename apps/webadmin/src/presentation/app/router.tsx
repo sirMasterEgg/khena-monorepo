@@ -19,6 +19,7 @@ import { PlaceholderPage } from "../pages/placeholder/PlaceholderPage";
 import { ProductDetail } from "../pages/products/ProductDetail";
 import { ProductEditor } from "../pages/products/ProductEditor";
 import { ProductsList } from "../pages/products/ProductsList";
+import { PurchasingPage } from "../pages/purchasing/PurchasingPage";
 import { AdministratorsPage } from "../pages/settings/AdministratorsPage";
 import { RolesPage } from "../pages/settings/RolesPage";
 import { StocksPage } from "../pages/stocks/StocksPage";
@@ -41,7 +42,6 @@ const PLACEHOLDER_ROUTES: { path: string; title: string }[] = [
   { path: "/deliveries", title: "Deliveries" },
   { path: "/customers", title: "Customers" },
   { path: "/discounts", title: "Discounts" },
-  { path: "/purchasing", title: "Purchasing" },
   { path: "/marketplaces", title: "Marketplaces" },
   { path: "/messages", title: "Contact Messages" },
   { path: "/newsletter", title: "Newsletter" },
@@ -200,6 +200,24 @@ export const router = createBrowserRouter([
             element: (
               <RequirePermission code="stock.read">
                 <StocksPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/purchasing",
+            path: "/purchasing",
+            element: (
+              <RequirePermission code="purchase_order.read">
+                <PurchasingPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/purchasing/:tab",
+            path: "/purchasing/:tab",
+            element: (
+              <RequirePermission code="purchase_order.read">
+                <PurchasingPage />
               </RequirePermission>
             ),
           },

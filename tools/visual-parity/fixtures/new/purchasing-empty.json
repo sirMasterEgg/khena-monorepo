@@ -1,0 +1,106 @@
+{
+  "GET /api/admin/suppliers": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/admin/suppliers/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "sup-1",
+        "name": "Jati Makmur Furniture",
+        "contactPerson": "Bambang Sutrisno",
+        "phone": "0812-3456-7890",
+        "email": "sales@jatimakmur.example",
+        "note": "Lead time 3 weeks, minimum order 10 units",
+        "createdAt": "2026-11-20T03:00:00.000Z",
+        "updatedAt": "2026-11-20T03:00:00.000Z",
+        "createdBy": "admin:adm-1",
+        "updatedBy": "admin:adm-1"
+      }
+    }
+  },
+  "GET /api/admin/purchase-orders": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/admin/purchase-orders/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "onOrder": 0,
+        "onOrderValue": 0,
+        "totalSuppliers": 0
+      }
+    }
+  },
+  "GET /api/admin/purchase-orders/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "po-2",
+        "invoiceNumber": "PO-202611-0002",
+        "supplierId": "sup-2",
+        "supplierName": "Nusantara Textiles",
+        "orderDate": "2026-11-18",
+        "expectedDeliveryDate": null,
+        "status": "draft",
+        "totalAmount": 4200000,
+        "note": "Deliver to warehouse B",
+        "products": [
+          {
+            "variantId": "var-1",
+            "sku": "SOFA001-GREY",
+            "productName": "Oslo Sofa",
+            "quantity": 4,
+            "unitCost": 3500000,
+            "colorName": "Grey",
+            "subtotal": 14000000
+          },
+          {
+            "variantId": "var-2",
+            "sku": "CHR002-OAK",
+            "productName": "Nordic Chair",
+            "quantity": 10,
+            "unitCost": 750000,
+            "colorName": "Grey",
+            "subtotal": 7500000
+          }
+        ],
+        "receivedAt": null,
+        "createdAt": "2026-11-20T03:00:00.000Z",
+        "updatedAt": "2026-11-20T03:00:00.000Z",
+        "createdBy": "admin:adm-1",
+        "updatedBy": "admin:adm-1"
+      }
+    }
+  },
+  "GET /api/admin/products": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "GET /api/suppliers": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "sup-1",
+          "name": "Jati Makmur Furniture",
+          "contactPerson": "Bambang Sutrisno",
+          "phone": "0812-3456-7890",
+          "email": "sales@jatimakmur.example"
+        },
+        {
+          "id": "sup-2",
+          "name": "Nusantara Textiles",
+          "contactPerson": null,
+          "phone": "+62 21 555 0102",
+          "email": null
+        },
+        {
+          "id": "sup-3",
+          "name": "Bali Rattan Works",
+          "contactPerson": "Made Wirawan",
+          "phone": null,
+          "email": "made@balirattan.example"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/suppliers/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "sup-1",
+        "name": "Jati Makmur Furniture",
+        "contactPerson": "Bambang Sutrisno",
+        "phone": "0812-3456-7890",
+        "email": "sales@jatimakmur.example",
+        "note": "Lead time 3 weeks, minimum order 10 units"
+      }
+    }
+  },
+  "GET /api/purchase-orders": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "po-1",
+          "invoiceNumber": "PO-202611-0003",
+          "supplierName": "Jati Makmur Furniture",
+          "orderDate": "2026-11-24",
+          "totalItems": 2,
+          "totalAmount": 21500000,
+          "status": "ordered"
+        },
+        {
+          "id": "po-2",
+          "invoiceNumber": "PO-202611-0002",
+          "supplierName": "Nusantara Textiles",
+          "orderDate": "2026-11-18",
+          "totalItems": 1,
+          "totalAmount": 4200000,
+          "status": "draft"
+        },
+        {
+          "id": "po-3",
+          "invoiceNumber": "PO-202611-0001",
+          "supplierName": "Bali Rattan Works",
+          "orderDate": "2026-11-05",
+          "totalItems": 3,
+          "totalAmount": 9800000,
+          "status": "received"
+        },
+        {
+          "id": "po-4",
+          "invoiceNumber": "PO-202610-0007",
+          "supplierName": "Jati Makmur Furniture",
+          "orderDate": "2026-10-28",
+          "totalItems": 1,
+          "totalAmount": 1500000,
+          "status": "cancelled"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 4,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/purchase-orders/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "onOrder": 1,
+        "onOrderValue": 21500000,
+        "totalSuppliers": 3
+      }
+    }
+  },
+  "GET /api/purchase-orders/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "po-2",
+        "invoiceNumber": "PO-202611-0002",
+        "supplierId": "sup-2",
+        "supplierName": "Nusantara Textiles",
+        "orderDate": "2026-11-18",
+        "expectedDeliveryDate": null,
+        "status": "draft",
+        "totalAmount": 4200000,
+        "note": "Deliver to warehouse B",
+        "products": [
+          {
+            "detailProductId": "var-1",
+            "sku": "SOFA001-GREY",
+            "productName": "Oslo Sofa",
+            "quantity": 4,
+            "unitCost": 3500000,
+            "subtotal": 14000000
+          },
+          {
+            "detailProductId": "var-2",
+            "sku": "CHR002-OAK",
+            "productName": "Nordic Chair",
+            "quantity": 10,
+            "unitCost": 750000,
+            "subtotal": 7500000
+          }
+        ]
+      }
+    }
+  },
+  "GET /api/products": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  }
+}

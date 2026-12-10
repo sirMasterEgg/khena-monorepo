@@ -10,6 +10,10 @@ import { HttpFinishRepository } from "./infrastructure/repositories/http-finish.
 import { HttpMediaRepository } from "./infrastructure/repositories/http-media.repository";
 import { HttpOrderRepository } from "./infrastructure/repositories/http-order.repository";
 import { HttpProductRepository } from "./infrastructure/repositories/http-product.repository";
+import {
+  HttpPurchaseOrderRepository,
+  HttpSupplierRepository,
+} from "./infrastructure/repositories/http-purchasing.repository";
 import { HttpRoomTypeRepository } from "./infrastructure/repositories/http-room-type.repository";
 import { HttpStockRepository } from "./infrastructure/repositories/http-stock.repository";
 import { FileUploadSource } from "./infrastructure/upload/file-upload-source";
@@ -32,4 +36,6 @@ export const container = {
   orders: new HttpOrderRepository(),
   access: new HttpAccessRepository(),
   stocks: new HttpStockRepository(),
+  suppliers: new HttpSupplierRepository(),
+  purchaseOrders: new HttpPurchaseOrderRepository(),
 };
