@@ -22,7 +22,9 @@ export function GlobalOverlays({
 }) {
   return (
     <>
-      <MobileMenu shopGroups={shopGroups} collections={navCollections} />
+      <Suspense fallback={null}>
+        <MobileMenu shopGroups={shopGroups} collections={navCollections} />
+      </Suspense>
       <SearchOverlay />
       <CartDrawer />
       <AccountDrawer />

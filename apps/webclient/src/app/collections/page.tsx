@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import type { CollectionCatalogPage } from "@/application/ports/storefront-repositories.port";
 import { getCollectionCatalog } from "@/application/storefront/storefront.use-cases";
 import { containerServer } from "@/container.server";
@@ -21,7 +22,7 @@ function parsePageParam(value: string | string[] | undefined): number {
   return Number.isInteger(raw) && raw >= 1 ? raw : 1;
 }
 
-export default async function CollectionsPage({
+async function CollectionsPageContent({
   searchParams,
 }: {
   searchParams: Promise<CollectionsSearchParams>;
@@ -67,5 +68,14 @@ export default async function CollectionsPage({
         )}
       </div>
     </Container>
+  );
+}
+
+/** Data runtime (`params`/`searchParams`) dibaca di dalam Suspense supaya cangkang halaman tetap bisa diprerender. */
+export default function CollectionsPage(props: Parameters<typeof CollectionsPageContent>[0]) {
+  return (
+    <Suspense fallback={null}>
+      <CollectionsPageContent {...props} />
+    </Suspense>
   );
 }

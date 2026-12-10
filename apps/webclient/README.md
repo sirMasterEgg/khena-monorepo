@@ -2,7 +2,7 @@
 
 Toko online untuk pembeli, tampilannya identik dengan website lama (`khena-website`) tetapi datanya dari
 backend monorepo: katalog, wishlist, keranjang, checkout + pembayaran Midtrans, akun, halaman info, dan kontak.
-Next.js 16 (App Router, model caching lama: `fetch` dengan `revalidate`/`tags`) + Tailwind v4 + TanStack Query +
+Next.js 16 (App Router, Cache Components + Partial Prefetching; konten publik di-cache lewat `fetch` dengan `revalidate`/`tags`) + Tailwind v4 + TanStack Query +
 better-auth client. UI berbahasa Inggris.
 
 ## Menjalankan
@@ -83,3 +83,11 @@ Arsitektur dicek `bun run arch` dari root.
 Jalankan dari root: `bun run parity`. Baseline website lama dibuat ulang per test (`update-old-baselines.sh`,
 satu proses Playwright per test) karena `next dev` lama menyimpan cache fetch selama server hidup.
 Jangan menjalankan parity bersamaan dengan e2e atau dengan agen lain: port mock (5998, 5999, 9000) dipakai bersama.
+
+## Catatan Cache Components
+
+- Data runtime (`params`, `searchParams`) dan hook URL (`usePathname`, `useSearchParams`) dibaca di dalam `<Suspense>`.
+- Karena cangkang halaman terkirim lebih dulu, SKU/slug yang tidak ada tetap berstatus 200 dengan UI "Page Not Found"
+  dan meta `noindex` (status 404 tidak bisa dikirim setelah streaming mulai).
+- Data per pengguna (keranjang, sesi, wishlist) hanya di client; server tidak pernah men-cache-nya.
+- Jangan memakai `new Date()`/`Math.random()` saat render server tanpa `"use cache"` atau Suspense.

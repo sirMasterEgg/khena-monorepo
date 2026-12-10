@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import type { NavCollection, NavRoomGroup } from "@/domain/entities/navigation";
 import { NavLinks } from "@/presentation/components/layout/nav-links";
 import { NavbarActions } from "@/presentation/components/layout/navbar-actions";
@@ -17,7 +18,9 @@ export function Navbar({
         <Link href="/" className="font-display text-3xl tracking-wordmark">
           KHENA
         </Link>
-        <NavLinks shopGroups={shopGroups} collections={collections} />
+        <Suspense fallback={null}>
+          <NavLinks shopGroups={shopGroups} collections={collections} />
+        </Suspense>
         <NavbarActions />
       </div>
     </header>

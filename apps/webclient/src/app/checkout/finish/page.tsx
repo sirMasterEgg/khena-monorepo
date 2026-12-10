@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { FinishOrderLink } from "@/presentation/components/checkout/finish-order-link";
 import { Container } from "@/presentation/components/ui/container";
 import { TextLink } from "@/presentation/components/ui/text-link";
@@ -24,11 +25,20 @@ const CANCELLED_STATUSES = new Set(["deny", "cancel", "expire", "failure"]);
  * string yang dikirim Midtrans (A3 di issue.md) — status final tetap
  * ditentukan webhook di backend.
  */
-export default async function CheckoutFinishPage({
+export default function CheckoutFinishPage({
   searchParams,
 }: {
   searchParams: Promise<FinishSearchParams>;
 }) {
+  // `searchParams` adalah data runtime: dibaca di dalam Suspense supaya cangkang halaman tetap bisa diprerender.
+  return (
+    <Suspense fallback={null}>
+      <FinishContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function FinishContent({ searchParams }: { searchParams: Promise<FinishSearchParams> }) {
   const params = await searchParams;
   const orderId = firstValue(params.order_id);
   const transactionStatus = firstValue(params.transaction_status);

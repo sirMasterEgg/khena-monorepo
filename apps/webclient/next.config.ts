@@ -9,8 +9,11 @@ const media = new URL(
 const nextConfig: NextConfig = {
   // @khena/shared berupa source TypeScript tanpa build step.
   transpilePackages: ["@khena/shared"],
-  // Storefront memakai model caching lama (fetch `revalidate`/`tags` di server-fetch.ts) seperti
-  // khena-website; Cache Components (08) dimatikan karena hampir semua halaman membaca searchParams/cookie.
+  // Cache Components + Partial Prefetching. Konten publik di-cache lewat `fetch` dengan `revalidate`/`tags`
+  // (server-fetch.ts); data runtime (`params`, `searchParams`, hook URL) dibaca di dalam <Suspense>.
+  // Data per pengguna (keranjang, akun, wishlist) hanya hidup di client dan tidak pernah di-cache server.
+  cacheComponents: true,
+  partialPrefetching: true,
   images: {
     remotePatterns: [
       {

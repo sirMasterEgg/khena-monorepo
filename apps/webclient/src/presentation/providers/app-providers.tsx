@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 import { PageView } from "@/presentation/components/PageView";
 import { AuthProvider } from "@/presentation/providers/auth-provider";
 import { CartProvider } from "@/presentation/providers/cart-provider";
@@ -19,7 +19,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
           <AuthProvider>
             <WishlistProvider>
               <CartProvider>
-                <PageView />
+                {/* usePathname/useParams butuh Suspense supaya cangkang halaman tetap bisa diprerender. */}
+                <Suspense fallback={null}>
+                  <PageView />
+                </Suspense>
                 {children}
               </CartProvider>
             </WishlistProvider>

@@ -23,8 +23,8 @@ test("halaman statis terms dan privacy tampil, slug tak dikenal 404", async ({ p
   await expect(page.getByRole("heading", { level: 1, name: "Terms & Conditions" })).toBeVisible();
   await page.goto("/info/privacy");
   await expect(page.getByRole("heading", { level: 1, name: "Privacy Policy" })).toBeVisible();
-  const response = await page.goto("/info/tidak-ada");
-  expect(response?.status()).toBe(404);
+  await page.goto("/info/tidak-ada");
+  await expect(page.getByRole("heading", { level: 1, name: "Page Not Found" })).toBeVisible();
 });
 
 test("karier: lowongan dari API tampil dan detail dimuat saat dibuka", async ({ page }) => {

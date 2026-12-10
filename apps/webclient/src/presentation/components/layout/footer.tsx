@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { containerServer } from "@/container.server";
 import { Icon } from "@/presentation/components/icon";
@@ -35,10 +36,15 @@ const LEGAL_LINKS = [
 
 const WHATSAPP_NUMBER = containerServer.config.whatsappOrderNumber;
 
+/** Tahun hak cipta di-cache sehari: nilainya berubah lambat dan tidak boleh memblokir prerender. */
+async function CopyrightYear() {
+  "use cache";
+  cacheLife("days");
+  return <>{new Date().getFullYear()}</>;
+}
+
 /** Footer 4 kolom — bagian 3.2 issue.md. */
 export function Footer() {
-  const year = new Date().getFullYear();
-
   return (
     <footer className="border-t border-ink pt-15">
       <Container>
@@ -66,7 +72,9 @@ export function Footer() {
                 {link.label}
               </Link>
             ))}
-            <span>© {year} Khena. All rights reserved.</span>
+            <span>
+              © <CopyrightYear /> Khena. All rights reserved.
+            </span>
           </div>
           <div className="flex items-center gap-4">
             <a
