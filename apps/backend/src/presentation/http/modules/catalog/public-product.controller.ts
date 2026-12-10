@@ -39,7 +39,7 @@ const detailSchema = t.Object({
   category: categorySchema,
   dimensions: t.Object({
     weightGrams: t.Number(),
-    lengthCm: t.Union([t.Number(), t.Null()]),
+    depthCm: t.Union([t.Number(), t.Null()]),
     widthCm: t.Union([t.Number(), t.Null()]),
     heightCm: t.Union([t.Number(), t.Null()]),
   }),

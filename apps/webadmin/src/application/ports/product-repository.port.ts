@@ -35,7 +35,7 @@ export interface ProductInfoInput {
   materials?: string | null;
   status: ProductStatus;
   weightGrams: number;
-  lengthCm?: number | null;
+  depthCm?: number | null;
   widthCm?: number | null;
   heightCm?: number | null;
   minStockAlert?: number;

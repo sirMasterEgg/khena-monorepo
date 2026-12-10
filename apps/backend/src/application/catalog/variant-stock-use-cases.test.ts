@@ -76,8 +76,8 @@ describe("CreateVariantUseCase", () => {
       s.createVariant.execute({ ...base, sku: "SOFA-001-A", price: 0 }, adminCtx()),
     ).rejects.toThrow("invalid price");
     await expect(
-      s.createVariant.execute({ ...base, sku: "SOFA-001-A", compareAtPrice: 500 }, adminCtx()),
-    ).rejects.toThrow("compare at price must be greater than price");
+      s.createVariant.execute({ ...base, sku: "SOFA-001-A", discountPercent: 100 }, adminCtx()),
+    ).rejects.toThrow("invalid discount percent");
     await expect(
       s.createVariant.execute({ ...base, sku: "SOFA-001-A", initialStock: -3 }, adminCtx()),
     ).rejects.toThrow("invalid quantity");
@@ -108,7 +108,9 @@ describe("UpdateVariantUseCase", () => {
       {
         id: wht.id,
         price: 4_000_000,
-        compareAtPrice: 4_800_000,
+        discountPercent: 17,
+        capitalPrice: 2_000_000,
+        marketplacePrice: 4_300_000,
         colorId: s.black.id,
         visibility: "hidden",
         sortOrder: 9,
@@ -118,7 +120,10 @@ describe("UpdateVariantUseCase", () => {
     expect(updated).toMatchObject({
       sku: "SOFA-001-WHT",
       price: 4_000_000,
-      compareAtPrice: 4_800_000,
+      compareAtPrice: 4_819_277,
+      discountPercent: 17,
+      capitalPrice: 2_000_000,
+      marketplacePrice: 4_300_000,
       visibility: "hidden",
       sortOrder: 9,
       color: { name: "Hitam" },
@@ -132,7 +137,7 @@ describe("UpdateVariantUseCase", () => {
     const s = setupCatalog();
     const { blk } = await published(s);
     const updated = await s.updateVariant.execute(
-      { id: blk.id, compareAtPrice: null, colorId: null },
+      { id: blk.id, discountPercent: null, colorId: null },
       adminCtx(),
     );
     expect(updated).toMatchObject({ compareAtPrice: null, color: null, stock: 5 });
@@ -150,13 +155,16 @@ describe("UpdateVariantUseCase", () => {
     await expect(s.updateVariant.execute({ id: blk.id, price: -1 }, adminCtx())).rejects.toThrow(
       "invalid price",
     );
-    // Harga naik melewati harga coret yang ada (5.000.000) → ditolak.
     await expect(
-      s.updateVariant.execute({ id: blk.id, price: 5_000_000 }, adminCtx()),
-    ).rejects.toThrow("compare at price must be greater than price");
+      s.updateVariant.execute({ id: blk.id, discountPercent: 150 }, adminCtx()),
+    ).rejects.toThrow("invalid discount percent");
     await expect(
-      s.updateVariant.execute({ id: blk.id, compareAtPrice: 100 }, adminCtx()),
-    ).rejects.toThrow("compare at price must be greater than price");
+      s.updateVariant.execute({ id: blk.id, capitalPrice: -1 }, adminCtx()),
+    ).rejects.toThrow("invalid capital price");
+    // Harga naik: harga coret ikut dihitung ulang dari diskon 10% yang ada.
+    expect(
+      (await s.updateVariant.execute({ id: blk.id, price: 5_000_000 }, adminCtx())).compareAtPrice,
+    ).toBe(5_555_556);
   });
 
   it("menyembunyikan varian visible terakhir dari produk published ditolak", async () => {

@@ -27,7 +27,7 @@ export const infoFields = {
     .int()
     .min(1, "Berat minimal 1 gram")
     .max(1_000_000, "Berat maksimal 1.000.000 gram"),
-  lengthCm: optionalInt(1, 100_000, "Dimensi tidak valid"),
+  depthCm: optionalInt(1, 100_000, "Dimensi tidak valid"),
   widthCm: optionalInt(1, 100_000, "Dimensi tidak valid"),
   heightCm: optionalInt(1, 100_000, "Dimensi tidak valid"),
   minStockAlert: z.number().int().min(0, "Minimal 0").max(1_000_000),

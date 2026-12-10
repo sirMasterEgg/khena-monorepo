@@ -9,7 +9,10 @@ import type {
   ProductListItem,
   VariantView,
 } from "../../../../application/catalog/product-detail";
+import type { FileStorage } from "../../../../application/ports/file-storage.port";
 import type { StockMovement } from "../../../../domain/catalog/stock";
+import type { MediaFile } from "../../../../domain/media/media";
+import { toMediaFileDto } from "../media/media.mapper";
 
 export function toAdminVariantDto(variant: VariantView): AdminVariantDto {
   return {
@@ -18,6 +21,9 @@ export function toAdminVariantDto(variant: VariantView): AdminVariantDto {
     color: variant.color,
     price: variant.price,
     compareAtPrice: variant.compareAtPrice,
+    discountPercent: variant.discountPercent,
+    capitalPrice: variant.capitalPrice,
+    marketplacePrice: variant.marketplacePrice,
     visibility: variant.visibility,
     sortOrder: variant.sortOrder,
     stock: variant.stock,
@@ -28,8 +34,12 @@ export function toAdminVariantDto(variant: VariantView): AdminVariantDto {
   };
 }
 
-export function toAdminProductDetailDto(detail: ProductDetail): AdminProductDetailDto {
+export function toAdminProductDetailDto(
+  detail: ProductDetail,
+  storage: FileStorage,
+): AdminProductDetailDto {
   const { product } = detail;
+  const mediaDto = (file: MediaFile | null) => (file ? toMediaFileDto(file, storage) : null);
   return {
     id: product.id,
     name: product.name,
@@ -40,10 +50,24 @@ export function toAdminProductDetailDto(detail: ProductDetail): AdminProductDeta
     status: product.status,
     category: product.category,
     weightGrams: product.weightGrams,
-    lengthCm: product.lengthCm,
+    depthCm: product.depthCm,
     widthCm: product.widthCm,
     heightCm: product.heightCm,
     minStockAlert: product.minStockAlert,
+    boxDimension: {
+      widthCm: product.boxWidthCm,
+      depthCm: product.boxDepthCm,
+      heightCm: product.boxHeightCm,
+      weightGrams: product.boxWeightGrams,
+      media: mediaDto(detail.boxDimensionMedia),
+    },
+    productDimensionMedia: mediaDto(detail.productDimensionMedia),
+    media: detail.showcase.map((file) => toMediaFileDto(file, storage)),
+    careInstructions: detail.careInstructions.map((care) => ({
+      id: care.id,
+      instruction: care.instruction,
+      sortOrder: care.sortOrder,
+    })),
     variants: detail.variants.map(toAdminVariantDto),
     images: detail.images,
     createdAt: product.createdAt.toISOString(),

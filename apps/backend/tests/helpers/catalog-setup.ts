@@ -9,10 +9,16 @@ import { GetPublicProductUseCase } from "../../src/application/catalog/get-publi
 import { ListProductsUseCase } from "../../src/application/catalog/list-products.use-case";
 import { ListPublicProductsUseCase } from "../../src/application/catalog/list-public-products.use-case";
 import { ListStockMovementsUseCase } from "../../src/application/catalog/list-stock-movements.use-case";
+import {
+  ExportProductsCsvUseCase,
+  ImportProductsCsvUseCase,
+} from "../../src/application/catalog/product-csv-use-cases";
+import { ProductStatsUseCase } from "../../src/application/catalog/product-stats.use-case";
 import { UpdateProductUseCase } from "../../src/application/catalog/update-product.use-case";
 import { UpdateProductImageUseCase } from "../../src/application/catalog/update-product-image.use-case";
 import { UpdateVariantUseCase } from "../../src/application/catalog/update-variant.use-case";
 import { UploadProductImagesUseCase } from "../../src/application/catalog/upload-product-images.use-case";
+import { NodeCsvCodec } from "../../src/infrastructure/csv/csv-codec";
 import { FakeFileTypeDetector } from "../fakes/fake-file-type-detector";
 import { InMemoryFileStorage } from "../fakes/in-memory-file-storage";
 import { InMemoryLogger } from "../fakes/in-memory-logger";
@@ -34,7 +40,22 @@ export function setupCatalog() {
   const white = colors.seed({ name: "Putih", hexCode: "#FFFFFF" });
 
   const publicCatalog = new InMemoryPublicCatalogQuery(access.catalogStore);
-  const base = { products, variants, stock, productImages, storage };
+  const base = {
+    products,
+    variants,
+    stock,
+    productImages,
+    media: access.media,
+    careInstructions: access.careInstructions,
+    collections: access.collections,
+    categories,
+    colors,
+    ids,
+    uow,
+    storage,
+    csv: new NodeCsvCodec(),
+  };
+  const createProduct = new CreateProductUseCase(base);
   return {
     access,
     store: access.catalogStore,
@@ -44,8 +65,11 @@ export function setupCatalog() {
     repos: { categories, colors, products, variants, stock, productImages },
     logger,
     storage,
-    createProduct: new CreateProductUseCase({ ...base, categories, colors, ids, uow }),
-    updateProduct: new UpdateProductUseCase({ ...base, categories }),
+    createProduct,
+    productStats: new ProductStatsUseCase({ products }),
+    exportCsv: new ExportProductsCsvUseCase(base),
+    importCsv: new ImportProductsCsvUseCase({ ...base, createProduct }),
+    updateProduct: new UpdateProductUseCase(base),
     deleteProduct: new DeleteProductUseCase({ products, uow }),
     getProduct: new GetProductUseCase(base),
     listProducts: new ListProductsUseCase({ products, storage }),
@@ -86,7 +110,7 @@ export function productInput(setup: CatalogSetup, overrides: Record<string, unkn
         sku: "SOFA-001-BLK",
         colorId: setup.black.id,
         price: 4_500_000,
-        compareAtPrice: 5_000_000,
+        discountPercent: 10,
         visibility: "visible" as const,
         initialStock: 5,
       },

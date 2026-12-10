@@ -105,7 +105,7 @@ export function ProductInfoFields({ control, register, errors, nameValue, baseSk
         />
       </Group>
       <Group grow align="flex-start">
-        {(["lengthCm", "widthCm", "heightCm"] as const).map((name) => (
+        {(["depthCm", "widthCm", "heightCm"] as const).map((name) => (
           <Controller
             key={name}
             control={control}
@@ -113,7 +113,7 @@ export function ProductInfoFields({ control, register, errors, nameValue, baseSk
             render={({ field }) => (
               <NumberInput
                 label={
-                  name === "lengthCm"
+                  name === "depthCm"
                     ? "Panjang (cm)"
                     : name === "widthCm"
                       ? "Lebar (cm)"

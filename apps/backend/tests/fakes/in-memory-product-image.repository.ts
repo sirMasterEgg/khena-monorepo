@@ -22,6 +22,7 @@ export class InMemoryProductImageRepository implements ProductImageRepository {
       id: row.id,
       productId: row.productId,
       variantId: row.variantId,
+      mediaId: row.mediaId ?? null,
       objectKey: row.objectKey,
       mimeType: row.mimeType,
       sizeBytes: row.sizeBytes,
@@ -66,6 +67,14 @@ export class InMemoryProductImageRepository implements ProductImageRepository {
   async findById(id: string) {
     const row = this.active().find((i) => i.id === id);
     return row ? this.toImage(row) : null;
+  }
+
+  async softDeleteMediaImages(productId: string, variantId: string | null, actor: Actor) {
+    for (const row of this.active()) {
+      if (row.productId === productId && row.variantId === variantId && row.mediaId) {
+        row.deletedBy = actorToAuditString(actor);
+      }
+    }
   }
 
   async createMany(data: NewProductImage[], actor: Actor) {

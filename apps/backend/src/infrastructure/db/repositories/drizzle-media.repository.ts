@@ -12,7 +12,15 @@ import { offsetOf, type Paginated } from "../../../domain/shared/pagination";
 import { auditDelete, auditInsert, auditUpdate } from "../audit";
 import type { DbExecutor } from "../executor";
 import { countAll, escapeLike, notDeleted } from "../query-helpers";
-import { collections, colors, folders, media } from "../schema";
+import {
+  collections,
+  colors,
+  folders,
+  media,
+  productImages,
+  productMedia,
+  products,
+} from "../schema";
 
 type Row = typeof media.$inferSelect;
 
@@ -51,6 +59,16 @@ export class DrizzleMediaRepository implements MediaRepository {
       .where(and(eq(media.id, id), notDeleted(media)))
       .limit(1);
     return row ? toMedia(row.media, row.folderPath) : null;
+  }
+
+  async findByObjectKeys(keys: string[]) {
+    if (keys.length === 0) return [];
+    const rows = await this.db
+      .select({ media, folderPath: folders.path })
+      .from(media)
+      .leftJoin(folders, eq(media.folderId, folders.id))
+      .where(and(inArray(media.objectKey, keys), notDeleted(media)));
+    return rows.map((row) => toMedia(row.media, row.folderPath));
   }
 
   async list(query: MediaListQuery): Promise<Paginated<MediaFile>> {
@@ -118,7 +136,7 @@ export class DrizzleMediaRepository implements MediaRepository {
       .where(and(inArray(media.folderId, folderIds), notDeleted(media)));
   }
 
-  /** Rujukan: swatch warna, cover/banner collection. Tahap 5 menambah produk dan gambar varian. */
+  /** Rujukan: swatch warna, cover/banner collection, dimensi, showcase, dan gambar produk/varian. */
   async isInUse(id: string) {
     const [swatch] = await this.db
       .select({ total: countAll })
@@ -134,6 +152,26 @@ export class DrizzleMediaRepository implements MediaRepository {
           notDeleted(collections),
         ),
       );
-    return (cover?.total ?? 0) > 0;
+    if ((cover?.total ?? 0) > 0) return true;
+    const [product] = await this.db
+      .select({ total: countAll })
+      .from(products)
+      .where(
+        and(
+          or(eq(products.productDimensionMediaId, id), eq(products.boxDimensionMediaId, id)),
+          notDeleted(products),
+        ),
+      );
+    if ((product?.total ?? 0) > 0) return true;
+    const [showcase] = await this.db
+      .select({ total: countAll })
+      .from(productMedia)
+      .where(and(eq(productMedia.mediaId, id), notDeleted(productMedia)));
+    if ((showcase?.total ?? 0) > 0) return true;
+    const [image] = await this.db
+      .select({ total: countAll })
+      .from(productImages)
+      .where(and(eq(productImages.mediaId, id), notDeleted(productImages)));
+    return (image?.total ?? 0) > 0;
   }
 }

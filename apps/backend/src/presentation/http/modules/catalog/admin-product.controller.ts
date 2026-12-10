@@ -1,5 +1,6 @@
 import { Elysia, t } from "elysia";
 import type { Container } from "../../../../container";
+import { PRODUCT_SORT_FIELDS } from "../../../../domain/catalog/product.repository";
 import { adminSessionPlugin } from "../../plugins/admin-session.plugin";
 import { contextOf } from "../../request-state";
 import { runAction } from "../../run-action";
@@ -7,6 +8,7 @@ import {
   dataEnvelope,
   errorResponses,
   listEnvelope,
+  literalUnion,
   paginationQuery,
   toListBody,
   toPageQuery,
@@ -16,6 +18,8 @@ import {
   adminProductListItemDtoSchema,
   adminVariantDtoSchema,
   idParams,
+  productImportResultDtoSchema,
+  productStatsDtoSchema,
   productStatusSchema,
   searchQuery,
 } from "./catalog.schemas";
@@ -24,10 +28,26 @@ import {
   toAdminProductListItemDto,
   toAdminVariantDto,
 } from "./product.mapper";
-import { variantBody } from "./variant.body-schemas";
+import { productVariantBody, variantBody, variantUpsertBody } from "./variant.body-schemas";
 
 const nullableInt = (min: number, max: number) =>
   t.Optional(t.Union([t.Integer({ minimum: min, maximum: max }), t.Null()]));
+
+const uuid = t.String({ format: "uuid" });
+const dimension = t.Object({
+  widthCm: t.Optional(t.Union([t.Integer({ minimum: 1, maximum: 100000 }), t.Null()])),
+  depthCm: t.Optional(t.Union([t.Integer({ minimum: 1, maximum: 100000 }), t.Null()])),
+  heightCm: t.Optional(t.Union([t.Integer({ minimum: 1, maximum: 100000 }), t.Null()])),
+  weightGrams: t.Optional(t.Union([t.Integer({ minimum: 1, maximum: 1_000_000 }), t.Null()])),
+  mediaId: t.Optional(t.Union([uuid, t.Null()])),
+});
+
+const extraFields = {
+  productDimension: t.Optional(dimension),
+  boxDimension: t.Optional(dimension),
+  careInstructionIds: t.Optional(t.Array(uuid, { maxItems: 50 })),
+  mediaIds: t.Optional(t.Array(uuid, { maxItems: 50 })),
+};
 
 const productFields = {
   name: t.String({ minLength: 2, maxLength: 200 }),
@@ -37,7 +57,7 @@ const productFields = {
   materials: t.Optional(t.Union([t.String({ maxLength: 2000 }), t.Null()])),
   status: productStatusSchema,
   weightGrams: t.Integer({ minimum: 1, maximum: 1_000_000 }),
-  lengthCm: nullableInt(1, 100000),
+  depthCm: nullableInt(1, 100000),
   widthCm: nullableInt(1, 100000),
   heightCm: nullableInt(1, 100000),
   minStockAlert: t.Optional(t.Integer({ minimum: 0, maximum: 1_000_000 })),
@@ -58,6 +78,8 @@ export const adminProductController = (c: Container) => {
             search: query.search,
             categoryId: query.categoryId,
             status: query.status,
+            sort: query.sort,
+            order: query.order,
           },
           contextOf(request),
         );
@@ -70,8 +92,51 @@ export const adminProductController = (c: Container) => {
           ...searchQuery,
           categoryId: t.Optional(t.String({ format: "uuid" })),
           status: t.Optional(productStatusSchema),
+          sort: t.Optional(literalUnion(PRODUCT_SORT_FIELDS)),
+          order: t.Optional(literalUnion(["asc", "desc"] as const)),
         }),
         response: { 200: listEnvelope(adminProductListItemDtoSchema), ...errorResponses },
+      },
+    )
+    .get(
+      "/stats",
+      async ({ request }) => ({
+        data: await runAction(c.logger, uc.productStats, undefined, contextOf(request)),
+      }),
+      {
+        requirePermission: "product.read",
+        response: { 200: dataEnvelope(productStatsDtoSchema), ...errorResponses },
+      },
+    )
+    .get(
+      "/bulk",
+      async ({ request }) => {
+        const csv = await runAction(c.logger, uc.exportProductsCsv, undefined, contextOf(request));
+        // Respons sukses berupa file dikecualikan dari envelope (00 §4.3, K29).
+        return new Response(csv, {
+          headers: {
+            "Content-Type": "text/csv; charset=utf-8",
+            "Content-Disposition": 'attachment; filename="products.csv"',
+          },
+        });
+      },
+      { requirePermission: "product.read" },
+    )
+    .post(
+      "/bulk",
+      async ({ body, request }) => {
+        const summary = await runAction(
+          c.logger,
+          uc.importProductsCsv,
+          await body.file.text(),
+          contextOf(request),
+        );
+        return { data: summary };
+      },
+      {
+        requirePermission: "product.create",
+        body: t.Object({ file: t.File() }),
+        response: { 200: dataEnvelope(productImportResultDtoSchema), ...errorResponses },
       },
     )
     .get(
@@ -83,7 +148,7 @@ export const adminProductController = (c: Container) => {
           { id: params.id },
           contextOf(request),
         );
-        return { data: toAdminProductDetailDto(detail) };
+        return { data: toAdminProductDetailDto(detail, c.storage) };
       },
       {
         requirePermission: "product.read",
@@ -97,16 +162,19 @@ export const adminProductController = (c: Container) => {
         const detail = await runAction(c.logger, uc.createProduct, body, contextOf(request), {
           entityId: (x) => x.product.id,
         });
-        return status(201, { data: toAdminProductDetailDto(detail) });
+        return status(201, { data: toAdminProductDetailDto(detail, c.storage) });
       },
       {
         requirePermission: "product.create",
         parse: "json",
         body: t.Object({
           ...productFields,
+          ...extraFields,
+          weightGrams: t.Optional(productFields.weightGrams),
           slug: t.Optional(productFields.slug),
-          categoryId: t.String({ format: "uuid" }),
-          variants: t.Array(variantBody, { minItems: 1, maxItems: 50 }),
+          categoryId: uuid,
+          collectionId: t.Optional(t.Union([uuid, t.Null()])),
+          variants: t.Array(productVariantBody, { minItems: 1, maxItems: 50 }),
         }),
         response: { 201: dataEnvelope(adminProductDetailDtoSchema), ...errorResponses },
       },
@@ -121,7 +189,7 @@ export const adminProductController = (c: Container) => {
           contextOf(request),
           { entityId: (x) => x.product.id },
         );
-        return { data: toAdminProductDetailDto(detail) };
+        return { data: toAdminProductDetailDto(detail, c.storage) };
       },
       {
         requirePermission: "product.update",
@@ -137,10 +205,12 @@ export const adminProductController = (c: Container) => {
             materials: productFields.materials,
             status: t.Optional(productFields.status),
             weightGrams: t.Optional(productFields.weightGrams),
-            lengthCm: productFields.lengthCm,
+            depthCm: productFields.depthCm,
             widthCm: productFields.widthCm,
             heightCm: productFields.heightCm,
             minStockAlert: productFields.minStockAlert,
+            ...extraFields,
+            variants: t.Optional(t.Array(variantUpsertBody, { minItems: 1, maxItems: 50 })),
           },
           { minProperties: 1 },
         ),

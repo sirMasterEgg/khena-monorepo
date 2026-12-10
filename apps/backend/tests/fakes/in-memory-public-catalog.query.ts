@@ -105,7 +105,7 @@ export class InMemoryPublicCatalogQuery implements PublicCatalogQuery {
       materials: product.materials,
       category: this.categoryOf(product),
       weightGrams: product.weightGrams,
-      lengthCm: product.lengthCm,
+      depthCm: product.depthCm,
       widthCm: product.widthCm,
       heightCm: product.heightCm,
       variants: this.visibleVariants(product.id).map((v) => {

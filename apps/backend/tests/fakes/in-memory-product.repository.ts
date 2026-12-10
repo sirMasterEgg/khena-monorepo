@@ -4,6 +4,7 @@ import type {
   ProductListQuery,
   ProductListRow,
   ProductRepository,
+  ProductStats,
 } from "../../src/domain/catalog/product.repository";
 import { type Actor, actorToAuditString } from "../../src/domain/shared/actor";
 import { offsetOf, type Paginated } from "../../src/domain/shared/pagination";
@@ -27,9 +28,15 @@ export class InMemoryProductRepository implements ProductRepository {
       materials: row.materials,
       status: row.status,
       weightGrams: row.weightGrams,
-      lengthCm: row.lengthCm,
+      depthCm: row.depthCm,
       widthCm: row.widthCm,
       heightCm: row.heightCm,
+      productDimensionMediaId: row.productDimensionMediaId ?? null,
+      boxWidthCm: row.boxWidthCm ?? null,
+      boxDepthCm: row.boxDepthCm ?? null,
+      boxHeightCm: row.boxHeightCm ?? null,
+      boxWeightGrams: row.boxWeightGrams ?? null,
+      boxDimensionMediaId: row.boxDimensionMediaId ?? null,
       minStockAlert: row.minStockAlert,
       createdAt: row.createdAt,
       createdBy: row.createdBy,
@@ -50,7 +57,7 @@ export class InMemoryProductRepository implements ProductRepository {
       materials: null,
       status: "draft",
       weightGrams: 1000,
-      lengthCm: null,
+      depthCm: null,
       widthCm: null,
       heightCm: null,
       minStockAlert: 0,
@@ -126,7 +133,14 @@ export class InMemoryProductRepository implements ProductRepository {
           p.slug.includes(search) ||
           p.baseSku.toLowerCase().includes(search),
       )
-      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime() || a.id.localeCompare(b.id));
+      .sort((a, b) => {
+        const dir = (query.order ?? "desc") === "asc" ? 1 : -1;
+        if (query.sort === "name") return a.name.localeCompare(b.name) * dir;
+        if (query.sort === "status") return a.status.localeCompare(b.status) * dir;
+        if (query.sort === "createdAt")
+          return (a.createdAt.getTime() - b.createdAt.getTime()) * dir;
+        return b.updatedAt.getTime() - a.updatedAt.getTime() || a.id.localeCompare(b.id);
+      });
     return {
       items: matching
         .slice(offsetOf(query), offsetOf(query) + query.limit)
@@ -159,6 +173,86 @@ export class InMemoryProductRepository implements ProductRepository {
     row.updatedBy = actorToAuditString(actor);
     row.updatedAt = this.store.now();
     return this.toProduct(row);
+  }
+
+  async listAllActive(): Promise<ProductWithCategory[]> {
+    const rows = [...this.active()].sort(
+      (a, b) => a.name.localeCompare(b.name) || a.baseSku.localeCompare(b.baseSku),
+    );
+    return Promise.all(
+      rows.map(async (row) => (await this.findById(row.id)) as ProductWithCategory),
+    );
+  }
+
+  async stats(): Promise<ProductStats> {
+    const rows = this.active().map((p) => this.toListRow(p));
+    const count = (status: string) => rows.filter((r) => r.status === status).length;
+    return {
+      totalProducts: rows.length,
+      totalInventory: rows.reduce((sum, r) => sum + r.totalStock, 0),
+      totalOutOfStock: rows.filter((r) => r.totalStock <= 0).length,
+      totalPublished: count("published"),
+      totalDraft: count("draft"),
+      totalScheduled: count("scheduled"),
+      totalArchived: count("archived"),
+    };
+  }
+
+  async listMediaIds(productId: string) {
+    return this.store.productMedia
+      .filter((m) => m.productId === productId && m.deletedBy === null)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((m) => m.mediaId);
+  }
+
+  async replaceMedia(productId: string, mediaIds: string[], newId: () => string, actor: Actor) {
+    const by = actorToAuditString(actor);
+    const current = this.store.productMedia.filter(
+      (m) => m.productId === productId && m.deletedBy === null,
+    );
+    for (const row of current) if (!mediaIds.includes(row.mediaId)) row.deletedBy = by;
+    for (const [index, mediaId] of mediaIds.entries()) {
+      const existing = current.find((m) => m.mediaId === mediaId);
+      if (existing) existing.sortOrder = index;
+      else
+        this.store.productMedia.push({
+          id: newId(),
+          productId,
+          mediaId,
+          sortOrder: index,
+          deletedBy: null,
+        });
+    }
+  }
+
+  async listCareInstructionIds(productId: string) {
+    return this.store.productCareInstructions
+      .filter((c) => c.productId === productId && c.deletedBy === null)
+      .map((c) => c.careInstructionId);
+  }
+
+  async replaceCareInstructions(
+    productId: string,
+    careInstructionIds: string[],
+    newId: () => string,
+    actor: Actor,
+  ) {
+    const by = actorToAuditString(actor);
+    const current = this.store.productCareInstructions.filter(
+      (c) => c.productId === productId && c.deletedBy === null,
+    );
+    for (const row of current)
+      if (!careInstructionIds.includes(row.careInstructionId)) row.deletedBy = by;
+    for (const careInstructionId of careInstructionIds) {
+      if (!current.some((c) => c.careInstructionId === careInstructionId)) {
+        this.store.productCareInstructions.push({
+          id: newId(),
+          productId,
+          careInstructionId,
+          deletedBy: null,
+        });
+      }
+    }
   }
 
   async softDelete(id: string, actor: Actor) {

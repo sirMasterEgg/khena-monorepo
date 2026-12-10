@@ -77,7 +77,7 @@ describe("DrizzleCategoryRepository (DB)", () => {
         materials: null,
         status: "draft",
         weightGrams: 1000,
-        lengthCm: null,
+        depthCm: null,
         widthCm: null,
         heightCm: null,
         minStockAlert: 0,

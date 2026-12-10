@@ -25,7 +25,7 @@ export class GetPublicProductUseCase implements UseCase<{ slug: string }, Public
       category: row.category,
       dimensions: {
         weightGrams: row.weightGrams,
-        lengthCm: row.lengthCm,
+        depthCm: row.depthCm,
         widthCm: row.widthCm,
         heightCm: row.heightCm,
       },

@@ -56,7 +56,7 @@ interface DetailRow extends Record<string, unknown> {
   description: string;
   materials: string | null;
   weight_grams: number;
-  length_cm: number | null;
+  depth_cm: number | null;
   width_cm: number | null;
   height_cm: number | null;
   category_id: string;
@@ -137,7 +137,7 @@ export class DrizzlePublicCatalogQuery implements PublicCatalogQuery {
   async getProductBySlug(slug: string): Promise<PublicProductDetailRow | null> {
     const found = await this.db.execute<DetailRow>(sql`
       select p.id, p.slug, p.name, p.description, p.materials, p.weight_grams,
-        p.length_cm, p.width_cm, p.height_cm,
+        p.depth_cm, p.width_cm, p.height_cm,
         c.id as category_id, c.name as category_name, c.slug as category_slug
       ${FROM_PUBLISHED}
       where p.slug = ${slug} and p.status = 'published' and p.deleted_at is null`);
@@ -171,7 +171,7 @@ export class DrizzlePublicCatalogQuery implements PublicCatalogQuery {
         slug: product.category_slug,
       },
       weightGrams: product.weight_grams,
-      lengthCm: product.length_cm,
+      depthCm: product.depth_cm,
       widthCm: product.width_cm,
       heightCm: product.height_cm,
       variants: variants.rows.map(

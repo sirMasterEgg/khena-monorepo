@@ -51,7 +51,7 @@ describe("CreateProductUseCase", () => {
   const invalid: [string, Record<string, unknown>, string][] = [
     ["base sku tidak valid", { baseSku: "sofa 001" }, "invalid base sku"],
     ["berat tidak valid", { weightGrams: 0 }, "invalid weight"],
-    ["dimensi tidak valid", { lengthCm: -1 }, "invalid dimension"],
+    ["dimensi tidak valid", { depthCm: -1 }, "invalid dimension"],
     ["slug tidak valid", { slug: "Slug Salah" }, "invalid slug"],
     ["tanpa varian", { variants: [] }, "product requires at least one variant"],
     [
@@ -75,11 +75,11 @@ describe("CreateProductUseCase", () => {
       "invalid price",
     ],
     [
-      "harga coret tidak lebih besar",
+      "diskon di luar 0–99",
       {
-        variants: [{ sku: "SOFA-001-A", price: 1000, compareAtPrice: 1000, visibility: "visible" }],
+        variants: [{ sku: "SOFA-001-A", price: 1000, discountPercent: 100, visibility: "visible" }],
       },
-      "compare at price must be greater than price",
+      "invalid discount percent",
     ],
     [
       "stok awal negatif",
@@ -203,7 +203,7 @@ describe("UpdateProductUseCase", () => {
         description: "Baru",
         materials: "Kulit",
         weightGrams: 41_000,
-        lengthCm: 200,
+        depthCm: 200,
         minStockAlert: 2,
       },
       adminCtx("a-2"),
@@ -213,7 +213,7 @@ describe("UpdateProductUseCase", () => {
       description: "Baru",
       materials: "Kulit",
       weightGrams: 41_000,
-      lengthCm: 200,
+      depthCm: 200,
       minStockAlert: 2,
       slug: "sofa-alpha",
       createdBy: "admin:a-1",

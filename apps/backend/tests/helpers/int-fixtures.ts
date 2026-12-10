@@ -51,7 +51,7 @@ export async function createProductFixture(
       materials: null,
       status: options.status ?? "published",
       weightGrams: 1000,
-      lengthCm: null,
+      depthCm: null,
       widthCm: null,
       heightCm: null,
       minStockAlert: 0,

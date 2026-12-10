@@ -222,7 +222,7 @@ describe("produk, varian, dan stok (admin)", () => {
           sku: "SOFA-001-BLK",
           colorId: color.id,
           price: 4500000,
-          compareAtPrice: 5000000,
+          discountPercent: 10,
           visibility: "visible",
           initialStock: 5,
         },
@@ -366,7 +366,7 @@ describe("produk, varian, dan stok (admin)", () => {
       "POST",
       "/admin/products",
       productBody({
-        variants: [{ sku: "SOFA-001-A", price: 1000, compareAtPrice: 1000, visibility: "visible" }],
+        variants: [{ sku: "MEJA-001-A", price: 1000, visibility: "visible" }],
       }),
     );
     expect(noSku.res.status).toBe(400);
@@ -544,7 +544,7 @@ describe("katalog publik", () => {
           sku: "SOFA-001-BLK",
           colorId: black.id,
           price: 4500000,
-          compareAtPrice: 5000000,
+          discountPercent: 10,
           visibility: "visible",
           initialStock: 7,
         },
@@ -598,7 +598,7 @@ describe("katalog publik", () => {
       slug: "sofa-alpha",
       description: "Nyaman",
       materials: null,
-      dimensions: { weightGrams: 40000, lengthCm: null, widthCm: null, heightCm: null },
+      dimensions: { weightGrams: 40000, depthCm: null, widthCm: null, heightCm: null },
       images: [],
     });
     expect(body.data.variants[0]).toEqual({

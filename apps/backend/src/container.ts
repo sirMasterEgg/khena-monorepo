@@ -42,6 +42,11 @@ import { ListPublicCategoriesUseCase } from "./application/catalog/list-public-c
 import { ListPublicProductsUseCase } from "./application/catalog/list-public-products.use-case";
 import { ListStockMovementsUseCase } from "./application/catalog/list-stock-movements.use-case";
 import {
+  ExportProductsCsvUseCase,
+  ImportProductsCsvUseCase,
+} from "./application/catalog/product-csv-use-cases";
+import { ProductStatsUseCase } from "./application/catalog/product-stats.use-case";
+import {
   CreateRoomTypeUseCase,
   DeleteRoomTypeUseCase,
   ListRoomTypesUseCase,
@@ -109,6 +114,7 @@ import { BunPasswordHasher } from "./infrastructure/auth/bun-password-hasher";
 import { HmacCsrfTokens } from "./infrastructure/auth/hmac-csrf-tokens";
 import { createUserAuth } from "./infrastructure/auth/user-auth";
 import type { AppConfig } from "./infrastructure/config/env";
+import { NodeCsvCodec } from "./infrastructure/csv/csv-codec";
 import { createDb } from "./infrastructure/db/client";
 import { DrizzleHealth } from "./infrastructure/db/drizzle-health";
 import { DrizzleUnitOfWork } from "./infrastructure/db/drizzle-unit-of-work";
@@ -170,6 +176,9 @@ export interface Container {
       updateColor: UpdateColorUseCase;
       deleteColor: DeleteColorUseCase;
       listProducts: ListProductsUseCase;
+      productStats: ProductStatsUseCase;
+      exportProductsCsv: ExportProductsCsvUseCase;
+      importProductsCsv: ImportProductsCsvUseCase;
       getProduct: GetProductUseCase;
       createProduct: CreateProductUseCase;
       updateProduct: UpdateProductUseCase;
@@ -272,7 +281,15 @@ export async function createContainer(config: AppConfig): Promise<Container> {
     variants: repos.variants,
     stock: repos.stock,
     productImages: repos.productImages,
+    media: repos.media,
+    careInstructions: repos.careInstructions,
+    collections: repos.collections,
+    categories: repos.categories,
+    colors: repos.colors,
+    ids,
+    uow,
     storage,
+    csv: new NodeCsvCodec(),
   };
 
   const mediaUploadDeps = {
@@ -336,16 +353,16 @@ export async function createContainer(config: AppConfig): Promise<Container> {
         media: repos.media,
       }),
       deleteColor: new DeleteColorUseCase({ colors: repos.colors }),
+      productStats: new ProductStatsUseCase({ products: repos.products }),
+      exportProductsCsv: new ExportProductsCsvUseCase({ ...catalogDeps }),
       listProducts: new ListProductsUseCase({ products: repos.products, storage }),
       getProduct: new GetProductUseCase(catalogDeps),
-      createProduct: new CreateProductUseCase({
+      createProduct: new CreateProductUseCase(catalogDeps),
+      importProductsCsv: new ImportProductsCsvUseCase({
         ...catalogDeps,
-        categories: repos.categories,
-        colors: repos.colors,
-        ids,
-        uow,
+        createProduct: new CreateProductUseCase(catalogDeps),
       }),
-      updateProduct: new UpdateProductUseCase({ ...catalogDeps, categories: repos.categories }),
+      updateProduct: new UpdateProductUseCase(catalogDeps),
       deleteProduct: new DeleteProductUseCase({ products: repos.products, uow }),
       createVariant: new CreateVariantUseCase({ ...catalogDeps, colors: repos.colors, ids, uow }),
       updateVariant: new UpdateVariantUseCase({ ...catalogDeps, colors: repos.colors }),

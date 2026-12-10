@@ -84,6 +84,7 @@ export const productImageDtoSchema = t.Object({
   url: t.String(),
   altText: nullable(t.String()),
   variantId: nullable(t.String()),
+  mediaId: nullable(t.String()),
   sortOrder: t.Number(),
 });
 
@@ -93,6 +94,9 @@ export const adminVariantDtoSchema = t.Object({
   color: nullable(t.Object({ id: t.String(), name: t.String(), hexCode: t.String() })),
   price: t.Number(),
   compareAtPrice: nullable(t.Number()),
+  discountPercent: nullable(t.Number()),
+  capitalPrice: t.Number(),
+  marketplacePrice: nullable(t.Number()),
   visibility: variantVisibilitySchema,
   sortOrder: t.Number(),
   stock: t.Number(),
@@ -125,13 +129,48 @@ export const adminProductDetailDtoSchema = t.Object({
   status: productStatusSchema,
   category: t.Object({ id: t.String(), name: t.String() }),
   weightGrams: t.Number(),
-  lengthCm: nullable(t.Number()),
+  depthCm: nullable(t.Number()),
   widthCm: nullable(t.Number()),
   heightCm: nullable(t.Number()),
   minStockAlert: t.Number(),
+  boxDimension: t.Object({
+    widthCm: nullable(t.Number()),
+    depthCm: nullable(t.Number()),
+    heightCm: nullable(t.Number()),
+    weightGrams: nullable(t.Number()),
+    media: nullable(mediaFileDtoSchema),
+  }),
+  productDimensionMedia: nullable(mediaFileDtoSchema),
+  media: t.Array(mediaFileDtoSchema),
+  careInstructions: t.Array(careInstructionDtoSchema),
   variants: t.Array(adminVariantDtoSchema),
   images: t.Array(productImageDtoSchema),
   ...audit,
+});
+
+export const productStatsDtoSchema = t.Object({
+  totalProducts: t.Number(),
+  totalInventory: t.Number(),
+  totalOutOfStock: t.Number(),
+  totalPublished: t.Number(),
+  totalDraft: t.Number(),
+  totalScheduled: t.Number(),
+  totalArchived: t.Number(),
+});
+
+export const productImportResultDtoSchema = t.Object({
+  total: t.Number(),
+  success: t.Number(),
+  failed: t.Number(),
+  results: t.Array(
+    t.Object({
+      row: t.Number(),
+      baseSku: t.String(),
+      status: t.Union([t.Literal("success"), t.Literal("failed")]),
+      productId: t.Optional(t.String()),
+      error: t.Optional(t.String()),
+    }),
+  ),
 });
 
 export const stockMovementDtoSchema = t.Object({

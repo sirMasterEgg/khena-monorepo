@@ -50,9 +50,15 @@ export interface StoredProduct extends CatalogAudit {
   materials: string | null;
   status: ProductStatus;
   weightGrams: number;
-  lengthCm: number | null;
+  depthCm: number | null;
   widthCm: number | null;
   heightCm: number | null;
+  productDimensionMediaId?: string | null;
+  boxWidthCm?: number | null;
+  boxDepthCm?: number | null;
+  boxHeightCm?: number | null;
+  boxWeightGrams?: number | null;
+  boxDimensionMediaId?: string | null;
   minStockAlert: number;
 }
 export interface StoredVariant extends CatalogAudit {
@@ -62,6 +68,9 @@ export interface StoredVariant extends CatalogAudit {
   colorId: string | null;
   price: number;
   compareAtPrice: number | null;
+  discountPercent?: number | null;
+  capitalPrice?: number;
+  marketplacePrice?: number | null;
   visibility: VariantVisibility;
   sortOrder: number;
 }
@@ -95,6 +104,7 @@ export interface StoredImage extends CatalogAudit {
   id: string;
   productId: string;
   variantId: string | null;
+  mediaId?: string | null;
   objectKey: string;
   mimeType: string;
   sizeBytes: number;
@@ -117,6 +127,19 @@ export class InMemoryCatalogStore {
   readonly movements: StoredMovement[] = [];
   readonly collections: StoredCollection[] = [];
   readonly collectionItems: StoredCollectionItem[] = [];
+  readonly productMedia: {
+    id: string;
+    productId: string;
+    mediaId: string;
+    sortOrder: number;
+    deletedBy: string | null;
+  }[] = [];
+  readonly productCareInstructions: {
+    id: string;
+    productId: string;
+    careInstructionId: string;
+    deletedBy: string | null;
+  }[] = [];
   readonly images: StoredImage[] = [];
   /** Waktu tetap; ditambah 1 ms setiap pemanggilan supaya urutan kronologis tetap terjaga. */
   private tick = Date.parse("2026-01-01T00:00:00.000Z");

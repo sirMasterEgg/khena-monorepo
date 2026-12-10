@@ -35,7 +35,7 @@ function toInfoValues(product: AdminProductDetailDto): InfoValues {
     materials: product.materials ?? "",
     status: product.status,
     weightGrams: product.weightGrams,
-    lengthCm: product.lengthCm,
+    depthCm: product.depthCm,
     widthCm: product.widthCm,
     heightCm: product.heightCm,
     minStockAlert: product.minStockAlert,

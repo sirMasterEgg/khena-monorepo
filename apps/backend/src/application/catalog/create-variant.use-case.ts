@@ -4,12 +4,7 @@ import { normalizeSku } from "../../domain/catalog/product";
 import type { ProductRepository } from "../../domain/catalog/product.repository";
 import { assertValidInitialStock } from "../../domain/catalog/stock";
 import type { StockRepository } from "../../domain/catalog/stock.repository";
-import {
-  assertValidCompareAtPrice,
-  assertValidPrice,
-  assertVariantSku,
-  MAX_VARIANTS_PER_PRODUCT,
-} from "../../domain/catalog/variant";
+import { assertVariantSku, MAX_VARIANTS_PER_PRODUCT } from "../../domain/catalog/variant";
 import type { VariantRepository } from "../../domain/catalog/variant.repository";
 import { BusinessRuleError, ConflictError, NotFoundError } from "../../domain/shared/errors";
 import type { IdGenerator } from "../ports/id-generator.port";
@@ -17,13 +12,16 @@ import type { UnitOfWork } from "../ports/unit-of-work.port";
 import type { ActionContext } from "../shared/action-context";
 import type { UseCase } from "../shared/use-case";
 import { type VariantView, withStock } from "./product-detail";
+import { resolvePricing } from "./product-extras";
 
 export interface CreateVariantInput {
   productId: string;
   sku: string;
   colorId?: string | null;
   price: number;
-  compareAtPrice?: number | null;
+  discountPercent?: number | null;
+  capitalPrice?: number;
+  marketplacePrice?: number | null;
   visibility: VariantVisibility;
   sortOrder?: number;
   initialStock?: number;
@@ -48,12 +46,10 @@ export class CreateVariantUseCase implements UseCase<CreateVariantInput, Variant
     if (!product) throw new NotFoundError("product not found");
 
     const sku = normalizeSku(input.sku);
-    const compareAtPrice = input.compareAtPrice ?? null;
     const colorId = input.colorId ?? null;
     const initialStock = input.initialStock ?? 0;
     assertVariantSku(product.baseSku, sku);
-    assertValidPrice(input.price);
-    assertValidCompareAtPrice(input.price, compareAtPrice);
+    const pricing = resolvePricing(null, input);
     assertValidInitialStock(initialStock);
 
     const existing = await this.deps.variants.listByProduct(product.id);
@@ -76,8 +72,11 @@ export class CreateVariantUseCase implements UseCase<CreateVariantInput, Variant
             productId: product.id,
             sku,
             colorId,
-            price: input.price,
-            compareAtPrice,
+            price: pricing.price,
+            compareAtPrice: pricing.compareAtPrice,
+            discountPercent: pricing.discountPercent,
+            capitalPrice: pricing.capitalPrice,
+            marketplacePrice: pricing.marketplacePrice,
             visibility: input.visibility,
             sortOrder: input.sortOrder ?? existing.length,
           },

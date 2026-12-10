@@ -8,7 +8,11 @@ export interface Variant {
   sku: string;
   colorId: string | null;
   price: number;
+  /** Dihitung dari price + discountPercent (computeCompareAtPrice); disimpan supaya query publik sederhana. */
   compareAtPrice: number | null;
+  discountPercent: number | null;
+  capitalPrice: number;
+  marketplacePrice: number | null;
   visibility: VariantVisibility;
   sortOrder: number;
   createdAt: Date;
@@ -48,10 +52,36 @@ export function assertValidPrice(price: number): void {
   }
 }
 
-/** Harga coret: kosong, atau lebih besar dari harga yang dibayar. */
-export function assertValidCompareAtPrice(price: number, compareAtPrice: number | null): void {
-  if (compareAtPrice === null) return;
-  if (!Number.isInteger(compareAtPrice) || compareAtPrice <= price || compareAtPrice > MAX_PRICE) {
-    throw new BusinessRuleError("compare at price must be greater than price");
+/** Diskon: kosong, atau integer 0..99. */
+export function assertValidDiscountPercent(percent: number | null | undefined): void {
+  if (percent === null || percent === undefined) return;
+  if (!Number.isInteger(percent) || percent < 0 || percent > 99) {
+    throw new BusinessRuleError("invalid discount percent");
   }
+}
+
+/** Harga modal: rupiah bulat >= 0. Harga marketplace: kosong atau rupiah bulat > 0. */
+export function assertValidCapitalPrice(price: number): void {
+  if (!Number.isInteger(price) || price < 0 || price > MAX_PRICE) {
+    throw new BusinessRuleError("invalid capital price");
+  }
+}
+
+export function assertValidMarketplacePrice(price: number | null | undefined): void {
+  if (price === null || price === undefined) return;
+  if (!Number.isInteger(price) || price < 1 || price > MAX_PRICE) {
+    throw new BusinessRuleError("invalid marketplace price");
+  }
+}
+
+/**
+ * Harga coret = harga sebelum diskon. `price` adalah harga yang dibayar, jadi
+ * compareAt = price / (1 - diskon). Tanpa diskon (0/null) tidak ada harga coret.
+ */
+export function computeCompareAtPrice(
+  price: number,
+  discountPercent: number | null,
+): number | null {
+  if (!discountPercent || discountPercent <= 0) return null;
+  return Math.round((price * 100) / (100 - discountPercent));
 }

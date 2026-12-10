@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { ProductImage } from "../../../domain/catalog/product-image";
 import type {
   NewProductImage,
@@ -19,6 +19,7 @@ function toImage(row: ImageRow): ProductImage {
     id: row.id,
     productId: row.productId,
     variantId: row.variantId,
+    mediaId: row.mediaId,
     objectKey: row.objectKey,
     mimeType: row.mimeType,
     sizeBytes: row.sizeBytes,
@@ -84,6 +85,22 @@ export class DrizzleProductImageRepository implements ProductImageRepository {
       .update(productImages)
       .set(auditDelete(actor))
       .where(and(eq(productImages.productId, productId), notDeleted(productImages)));
+  }
+
+  async softDeleteMediaImages(productId: string, variantId: string | null, actor: Actor) {
+    await this.db
+      .update(productImages)
+      .set(auditDelete(actor))
+      .where(
+        and(
+          eq(productImages.productId, productId),
+          variantId === null
+            ? isNull(productImages.variantId)
+            : eq(productImages.variantId, variantId),
+          sql`${productImages.mediaId} is not null`,
+          notDeleted(productImages),
+        ),
+      );
   }
 
   async maxSortOrder(productId: string) {

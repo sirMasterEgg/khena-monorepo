@@ -3,6 +3,8 @@ export interface ProductImage {
   productId: string;
   /** null = gambar umum produk. */
   variantId: string | null;
+  /** Terisi kalau berasal dari media library. */
+  mediaId: string | null;
   objectKey: string;
   mimeType: string;
   sizeBytes: number;

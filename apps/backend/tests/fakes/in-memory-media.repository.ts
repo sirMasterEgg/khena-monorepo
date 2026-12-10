@@ -100,6 +100,12 @@ export class InMemoryMediaRepository implements MediaRepository {
     return file ? this.withPath(file) : null;
   }
 
+  async findByObjectKeys(keys: string[]) {
+    return this.alive
+      .filter((file) => keys.includes(file.objectKey))
+      .map((file) => this.withPath(file));
+  }
+
   async list(query: MediaListQuery) {
     const items = this.alive
       .filter((file) => file.status === "ready" && file.folderId === query.folderId)

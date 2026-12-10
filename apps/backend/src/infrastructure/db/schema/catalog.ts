@@ -85,9 +85,15 @@ export const products = pgTable(
     materials: text("materials"),
     status: varchar("status", { length: 30 }).notNull().$type<ProductStatus>(),
     weightGrams: integer("weight_grams").notNull(),
-    lengthCm: integer("length_cm"),
+    depthCm: integer("depth_cm"),
     widthCm: integer("width_cm"),
     heightCm: integer("height_cm"),
+    productDimensionMediaId: uuid("product_dimension_media_id").references(() => media.id),
+    boxWidthCm: integer("box_width_cm"),
+    boxDepthCm: integer("box_depth_cm"),
+    boxHeightCm: integer("box_height_cm"),
+    boxWeightGrams: integer("box_weight_grams"),
+    boxDimensionMediaId: uuid("box_dimension_media_id").references(() => media.id),
     minStockAlert: integer("min_stock_alert").notNull().default(0),
     ...auditColumns,
   },
@@ -129,6 +135,9 @@ export const productVariants = pgTable(
     // Uang: rupiah bulat (00 §5.1).
     price: bigint("price", { mode: "number" }).notNull(),
     compareAtPrice: bigint("compare_at_price", { mode: "number" }),
+    discountPercent: integer("discount_percent"),
+    capitalPrice: bigint("capital_price", { mode: "number" }).notNull().default(0),
+    marketplacePrice: bigint("marketplace_price", { mode: "number" }),
     visibility: varchar("visibility", { length: 30 }).notNull().$type<VariantVisibility>(),
     sortOrder: integer("sort_order").notNull().default(0),
     ...auditColumns,
@@ -170,6 +179,8 @@ export const productImages = pgTable(
       .references(() => products.id),
     // Gambar milik varian tertentu (opsional); null = gambar umum produk.
     variantId: uuid("variant_id").references(() => productVariants.id),
+    // Diisi kalau gambar berasal dari media library (objectKey dkk disalin dari media).
+    mediaId: uuid("media_id").references(() => media.id),
     objectKey: varchar("object_key", { length: 500 }).notNull(),
     mimeType: varchar("mime_type", { length: 100 }).notNull(),
     sizeBytes: integer("size_bytes").notNull(),
@@ -220,5 +231,47 @@ export const collectionItems = pgTable(
       .on(t.collectionId, t.variantId)
       .where(sql`${t.deletedAt} is null`),
     index("collection_items_variant_id_idx").on(t.variantId),
+  ],
+);
+
+/** Showcase produk (lama: product_media_showcase). */
+export const productMedia = pgTable(
+  "product_media",
+  {
+    id: uuid("id").primaryKey(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id),
+    mediaId: uuid("media_id")
+      .notNull()
+      .references(() => media.id),
+    sortOrder: integer("sort_order").notNull().default(0),
+    ...auditColumns,
+  },
+  (t) => [
+    uniqueIndex("product_media_unique")
+      .on(t.productId, t.mediaId)
+      .where(sql`${t.deletedAt} is null`),
+    index("product_media_product_id_idx").on(t.productId),
+  ],
+);
+
+export const productCareInstructions = pgTable(
+  "product_care_instructions",
+  {
+    id: uuid("id").primaryKey(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id),
+    careInstructionId: uuid("care_instruction_id")
+      .notNull()
+      .references(() => careInstructions.id),
+    ...auditColumns,
+  },
+  (t) => [
+    uniqueIndex("product_care_instructions_unique")
+      .on(t.productId, t.careInstructionId)
+      .where(sql`${t.deletedAt} is null`),
+    index("product_care_instructions_product_id_idx").on(t.productId),
   ],
 );

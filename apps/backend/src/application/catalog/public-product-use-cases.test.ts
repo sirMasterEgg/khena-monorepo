@@ -52,7 +52,7 @@ describe("ListPublicProductsUseCase", () => {
         productId: alpha.product.id,
         sku: "SOFA-001-GRY",
         price: 4_000_000,
-        compareAtPrice: 4_900_000,
+        discountPercent: 20,
         visibility: "visible",
       },
       adminCtx(),
@@ -60,7 +60,7 @@ describe("ListPublicProductsUseCase", () => {
     const sofa = (await s.listPublic.execute(listQuery)).items.find((i) => i.slug === "sofa-alpha");
     expect(sofa).toMatchObject({
       price: 4_000_000,
-      compareAtPrice: 4_900_000,
+      compareAtPrice: 5_000_000,
       inStock: true,
       category: { slug: "sofa" },
     });
@@ -190,7 +190,7 @@ describe("GetPublicProductUseCase", () => {
       altText: "Hitam",
     });
     await s.updateProduct.execute(
-      { id: alpha.product.id, materials: "Kulit", lengthCm: 200 },
+      { id: alpha.product.id, materials: "Kulit", depthCm: 200 },
       adminCtx(),
     );
     const detail = await s.getPublic.execute({ slug: "sofa-alpha" });
@@ -198,7 +198,7 @@ describe("GetPublicProductUseCase", () => {
       slug: "sofa-alpha",
       materials: "Kulit",
       category: { slug: "sofa" },
-      dimensions: { weightGrams: 40_000, lengthCm: 200, widthCm: null, heightCm: null },
+      dimensions: { weightGrams: 40_000, depthCm: 200, widthCm: null, heightCm: null },
     });
     expect(detail.images).toEqual([{ url: "http://storage.test/k/umum.png", altText: null }]);
     expect(detail.variants.map((v) => [v.sku, v.stock, v.color?.name ?? null])).toEqual([

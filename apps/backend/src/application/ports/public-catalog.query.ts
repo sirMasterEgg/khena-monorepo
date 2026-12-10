@@ -59,7 +59,7 @@ export interface PublicProductDetailRow {
   materials: string | null;
   category: PublicCategoryRow;
   weightGrams: number;
-  lengthCm: number | null;
+  depthCm: number | null;
   widthCm: number | null;
   heightCm: number | null;
   variants: PublicVariantRow[];

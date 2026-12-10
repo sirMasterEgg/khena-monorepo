@@ -36,6 +36,8 @@ export interface ProductImageDto {
   url: string;
   altText: string | null;
   variantId: string | null;
+  /** Terisi kalau gambar berasal dari media library. */
+  mediaId: string | null;
   sortOrder: number;
 }
 
@@ -44,7 +46,11 @@ export interface AdminVariantDto extends AuditDto {
   sku: string;
   color: { id: string; name: string; hexCode: string } | null;
   price: number;
+  /** Dihitung server dari price + discountPercent. */
   compareAtPrice: number | null;
+  discountPercent: number | null;
+  capitalPrice: number;
+  marketplacePrice: number | null;
   visibility: VariantVisibility;
   sortOrder: number;
   stock: number;
@@ -76,12 +82,49 @@ export interface AdminProductDetailDto extends AuditDto {
   status: ProductStatus;
   category: { id: string; name: string };
   weightGrams: number;
-  lengthCm: number | null;
+  depthCm: number | null;
   widthCm: number | null;
   heightCm: number | null;
   minStockAlert: number;
+  /** Dimensi dus. Lama: boxDimension. */
+  boxDimension: {
+    widthCm: number | null;
+    depthCm: number | null;
+    heightCm: number | null;
+    weightGrams: number | null;
+    media: MediaFileDto | null;
+  };
+  productDimensionMedia: MediaFileDto | null;
+  /** Showcase produk dari media library, urut. */
+  media: MediaFileDto[];
+  careInstructions: CareInstructionDto[];
   variants: AdminVariantDto[];
   images: ProductImageDto[];
+}
+
+/** Lama: ProductStats. */
+export interface ProductStatsDto {
+  totalProducts: number;
+  totalInventory: number;
+  totalOutOfStock: number;
+  totalPublished: number;
+  totalDraft: number;
+  totalScheduled: number;
+  totalArchived: number;
+}
+
+/** Hasil POST /admin/products/bulk. `row` = nomor baris di file (header = 1). */
+export interface ProductImportResultDto {
+  total: number;
+  success: number;
+  failed: number;
+  results: {
+    row: number;
+    baseSku: string;
+    status: "success" | "failed";
+    productId?: string;
+    error?: string;
+  }[];
 }
 
 export interface StockMovementDto {
@@ -140,7 +183,7 @@ export interface PublicProductDetailDto {
   category: PublicCategoryDto;
   dimensions: {
     weightGrams: number;
-    lengthCm: number | null;
+    depthCm: number | null;
     widthCm: number | null;
     heightCm: number | null;
   };

@@ -9,14 +9,21 @@ export interface NewVariant {
   colorId: string | null;
   price: number;
   compareAtPrice: number | null;
+  discountPercent?: number | null;
+  capitalPrice?: number;
+  marketplacePrice?: number | null;
   visibility: VariantVisibility;
   sortOrder: number;
 }
 
 export interface VariantPatch {
+  sku?: string;
   colorId?: string | null;
   price?: number;
   compareAtPrice?: number | null;
+  discountPercent?: number | null;
+  capitalPrice?: number;
+  marketplacePrice?: number | null;
   visibility?: VariantVisibility;
   sortOrder?: number;
 }
@@ -28,6 +35,7 @@ export interface PurchasableVariant {
   productName: string;
   colorName: string | null;
   price: number;
+  /** Berat kirim per unit: berat dus kalau ada, kalau tidak berat produk. */
   weightGrams: number;
 }
 

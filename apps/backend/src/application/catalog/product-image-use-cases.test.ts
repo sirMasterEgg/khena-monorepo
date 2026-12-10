@@ -198,6 +198,7 @@ describe("UpdateProductImageUseCase dan DeleteProductImageUseCase", () => {
       id: image.id,
       url: `http://storage.test/${image.objectKey}`,
       altText: "Baru",
+      mediaId: null,
       variantId: blk?.id ?? "",
       sortOrder: 3,
     });

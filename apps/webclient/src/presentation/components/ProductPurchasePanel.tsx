@@ -168,12 +168,12 @@ export function ProductPurchasePanel({ product }: { product: PublicProductDetail
           <p>
             <b>Dimensi:</b>{" "}
             {[
-              product.dimensions.lengthCm,
+              product.dimensions.depthCm,
               product.dimensions.widthCm,
               product.dimensions.heightCm,
             ].every((d) => d === null)
               ? "-"
-              : `${product.dimensions.lengthCm ?? "-"} × ${product.dimensions.widthCm ?? "-"} × ${product.dimensions.heightCm ?? "-"} cm`}
+              : `${product.dimensions.depthCm ?? "-"} × ${product.dimensions.widthCm ?? "-"} × ${product.dimensions.heightCm ?? "-"} cm`}
           </p>
           <p>
             <b>Berat:</b> {(product.dimensions.weightGrams / 1000).toFixed(1)} kg

@@ -3,18 +3,20 @@ import type { ColorRepository } from "../../domain/catalog/color.repository";
 import { assertPublishable } from "../../domain/catalog/product";
 import type { ProductRepository } from "../../domain/catalog/product.repository";
 import type { StockRepository } from "../../domain/catalog/stock.repository";
-import { assertValidCompareAtPrice, assertValidPrice } from "../../domain/catalog/variant";
 import type { VariantPatch, VariantRepository } from "../../domain/catalog/variant.repository";
 import { NotFoundError } from "../../domain/shared/errors";
 import type { ActionContext } from "../shared/action-context";
 import type { UseCase } from "../shared/use-case";
 import { type VariantView, withStock } from "./product-detail";
+import { resolvePricing } from "./product-extras";
 
 export interface UpdateVariantInput {
   id: string;
   colorId?: string | null;
   price?: number;
-  compareAtPrice?: number | null;
+  discountPercent?: number | null;
+  capitalPrice?: number;
+  marketplacePrice?: number | null;
   visibility?: VariantVisibility;
   sortOrder?: number;
 }
@@ -36,13 +38,12 @@ export class UpdateVariantUseCase implements UseCase<UpdateVariantInput, Variant
     const existing = await this.deps.variants.findById(input.id);
     if (!existing) throw new NotFoundError("variant not found");
 
-    const price = input.price ?? existing.price;
-    const compareAtPrice =
-      input.compareAtPrice !== undefined ? input.compareAtPrice : existing.compareAtPrice;
-    if (input.price !== undefined || input.compareAtPrice !== undefined) {
-      assertValidPrice(price);
-      assertValidCompareAtPrice(price, compareAtPrice);
-    }
+    const pricingChanged =
+      input.price !== undefined ||
+      input.discountPercent !== undefined ||
+      input.capitalPrice !== undefined ||
+      input.marketplacePrice !== undefined;
+    const pricing = pricingChanged ? resolvePricing(existing, input) : null;
 
     if (input.colorId && input.colorId !== existing.colorId) {
       if (!(await this.deps.colors.findById(input.colorId))) {
@@ -60,8 +61,15 @@ export class UpdateVariantUseCase implements UseCase<UpdateVariantInput, Variant
 
     const patch: VariantPatch = {
       ...(input.colorId !== undefined ? { colorId: input.colorId } : {}),
-      ...(input.price !== undefined ? { price: input.price } : {}),
-      ...(input.compareAtPrice !== undefined ? { compareAtPrice: input.compareAtPrice } : {}),
+      ...(pricing
+        ? {
+            price: pricing.price,
+            compareAtPrice: pricing.compareAtPrice,
+            discountPercent: pricing.discountPercent,
+            capitalPrice: pricing.capitalPrice,
+            marketplacePrice: pricing.marketplacePrice,
+          }
+        : {}),
       ...(input.visibility !== undefined ? { visibility: input.visibility } : {}),
       ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
     };

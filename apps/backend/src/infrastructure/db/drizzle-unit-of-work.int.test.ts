@@ -33,7 +33,7 @@ describe("DrizzleUnitOfWork (DB)", () => {
       materials: null,
       status: "draft" as const,
       weightGrams: 1000,
-      lengthCm: null,
+      depthCm: null,
       widthCm: null,
       heightCm: null,
       minStockAlert: 0,

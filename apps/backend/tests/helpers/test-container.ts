@@ -42,6 +42,11 @@ import { ListPublicCategoriesUseCase } from "../../src/application/catalog/list-
 import { ListPublicProductsUseCase } from "../../src/application/catalog/list-public-products.use-case";
 import { ListStockMovementsUseCase } from "../../src/application/catalog/list-stock-movements.use-case";
 import {
+  ExportProductsCsvUseCase,
+  ImportProductsCsvUseCase,
+} from "../../src/application/catalog/product-csv-use-cases";
+import { ProductStatsUseCase } from "../../src/application/catalog/product-stats.use-case";
+import {
   CreateRoomTypeUseCase,
   DeleteRoomTypeUseCase,
   ListRoomTypesUseCase,
@@ -94,6 +99,7 @@ import type { AdminAuthSession, UserSession } from "../../src/application/ports/
 import type { DatabaseHealth } from "../../src/application/ports/health.port";
 import { CheckHealthUseCase } from "../../src/application/system/check-health.use-case";
 import type { AppConfig, Container } from "../../src/container";
+import { NodeCsvCodec } from "../../src/infrastructure/csv/csv-codec";
 import { FakePaymentGateway } from "../../src/infrastructure/payment/fake-payment-gateway";
 import { CryptoSecureTokens } from "../../src/infrastructure/security/crypto-secure-tokens";
 import { FakeShippingRateProvider } from "../../src/infrastructure/shipping/fake-shipping-rate-provider";
@@ -187,7 +193,15 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
     variants: access.variants,
     stock: access.stock,
     productImages: access.productImages,
+    media: access.media,
+    careInstructions: access.careInstructions,
+    collections: access.collections,
+    categories: access.categories,
+    colors: access.colors,
+    ids,
+    uow,
     storage,
+    csv: new NodeCsvCodec(),
   };
 
   const mediaUploadDeps = {
@@ -270,16 +284,16 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
           media: access.media,
         }),
         deleteColor: new DeleteColorUseCase({ colors: access.colors }),
+        productStats: new ProductStatsUseCase({ products: access.products }),
+        exportProductsCsv: new ExportProductsCsvUseCase({ ...catalogDeps }),
         listProducts: new ListProductsUseCase({ products: access.products, storage }),
         getProduct: new GetProductUseCase(catalogDeps),
-        createProduct: new CreateProductUseCase({
+        createProduct: new CreateProductUseCase(catalogDeps),
+        importProductsCsv: new ImportProductsCsvUseCase({
           ...catalogDeps,
-          categories: access.categories,
-          colors: access.colors,
-          ids,
-          uow,
+          createProduct: new CreateProductUseCase(catalogDeps),
         }),
-        updateProduct: new UpdateProductUseCase({ ...catalogDeps, categories: access.categories }),
+        updateProduct: new UpdateProductUseCase(catalogDeps),
         deleteProduct: new DeleteProductUseCase({ products: access.products, uow }),
         createVariant: new CreateVariantUseCase({
           ...catalogDeps,

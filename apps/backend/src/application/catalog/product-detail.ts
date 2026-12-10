@@ -1,3 +1,7 @@
+import type {
+  CareInstruction,
+  CareInstructionRepository,
+} from "../../domain/catalog/care-instruction";
 import type { ProductWithCategory } from "../../domain/catalog/product";
 import type { ProductListRow, ProductRepository } from "../../domain/catalog/product.repository";
 import type { ProductImage } from "../../domain/catalog/product-image";
@@ -5,6 +9,8 @@ import type { ProductImageRepository } from "../../domain/catalog/product-image.
 import type { StockRepository } from "../../domain/catalog/stock.repository";
 import type { VariantWithColor } from "../../domain/catalog/variant";
 import type { VariantRepository } from "../../domain/catalog/variant.repository";
+import type { MediaFile } from "../../domain/media/media";
+import type { MediaRepository } from "../../domain/media/media.repository";
 import { NotFoundError } from "../../domain/shared/errors";
 import type { FileStorage } from "../ports/file-storage.port";
 
@@ -18,6 +24,8 @@ export interface ImageView {
   url: string;
   altText: string | null;
   variantId: string | null;
+  /** Terisi kalau gambar berasal dari media library. */
+  mediaId: string | null;
   sortOrder: number;
 }
 
@@ -25,6 +33,11 @@ export interface ProductDetail {
   product: ProductWithCategory;
   variants: VariantView[];
   images: ImageView[];
+  productDimensionMedia: MediaFile | null;
+  boxDimensionMedia: MediaFile | null;
+  /** Showcase produk (media library), urut. */
+  showcase: MediaFile[];
+  careInstructions: CareInstruction[];
 }
 
 export interface ProductListItem extends ProductListRow {
@@ -46,6 +59,7 @@ export function toImageView(image: ProductImage, storage: FileStorage): ImageVie
     url: storage.publicUrl(image.objectKey),
     altText: image.altText,
     variantId: image.variantId,
+    mediaId: image.mediaId,
     sortOrder: image.sortOrder,
   };
 }
@@ -55,6 +69,8 @@ export interface ProductDetailDeps {
   variants: VariantRepository;
   stock: StockRepository;
   productImages: ProductImageRepository;
+  media: MediaRepository;
+  careInstructions: CareInstructionRepository;
   storage: FileStorage;
 }
 
@@ -69,5 +85,26 @@ export async function loadProductDetail(
   const images = (await deps.productImages.listByProduct(productId)).map((image) =>
     toImageView(image, deps.storage),
   );
-  return { product, variants, images };
+  const find = async (id: string | null) => (id ? deps.media.findById(id) : null);
+  const [productDimensionMedia, boxDimensionMedia, showcaseIds, careIds, allCare] =
+    await Promise.all([
+      find(product.productDimensionMediaId),
+      find(product.boxDimensionMediaId),
+      deps.products.listMediaIds(productId),
+      deps.products.listCareInstructionIds(productId),
+      deps.careInstructions.listAll(),
+    ]);
+  const showcase = (await Promise.all(showcaseIds.map((id) => deps.media.findById(id)))).filter(
+    (file): file is MediaFile => file !== null,
+  );
+  const careInstructions = allCare.filter((care) => careIds.includes(care.id));
+  return {
+    product,
+    variants,
+    images,
+    productDimensionMedia,
+    boxDimensionMedia,
+    showcase,
+    careInstructions,
+  };
 }

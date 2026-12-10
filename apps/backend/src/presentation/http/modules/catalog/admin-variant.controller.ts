@@ -47,7 +47,11 @@ export const adminVariantController = (c: Container) => {
             sku: t.Optional(t.Never({ error: "sku cannot be changed" })),
             colorId: t.Optional(t.Union([t.String({ format: "uuid" }), t.Null()])),
             price: t.Optional(t.Integer({ minimum: 1, maximum: 1_000_000_000 })),
-            compareAtPrice: t.Optional(
+            discountPercent: t.Optional(
+              t.Union([t.Integer({ minimum: 0, maximum: 99 }), t.Null()]),
+            ),
+            capitalPrice: t.Optional(t.Integer({ minimum: 0, maximum: 1_000_000_000 })),
+            marketplacePrice: t.Optional(
               t.Union([t.Integer({ minimum: 1, maximum: 1_000_000_000 }), t.Null()]),
             ),
             visibility: t.Optional(variantVisibilitySchema),

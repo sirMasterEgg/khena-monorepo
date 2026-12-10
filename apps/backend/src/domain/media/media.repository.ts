@@ -29,6 +29,8 @@ export interface MediaListQuery extends PageQuery {
 
 export interface MediaRepository {
   findById(id: string): Promise<MediaFile | null>;
+  /** Untuk import CSV (URL gambar → media). */
+  findByObjectKeys(keys: string[]): Promise<MediaFile[]>;
   /** Hanya file `ready` di folder itu. */
   list(query: MediaListQuery): Promise<Paginated<MediaFile>>;
   create(data: NewMediaFile, actor: Actor): Promise<MediaFile>;

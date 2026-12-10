@@ -2,9 +2,12 @@ import { describe, expect, it } from "bun:test";
 import { BusinessRuleError } from "../shared/errors";
 import {
   assertNoDuplicateSkus,
-  assertValidCompareAtPrice,
+  assertValidCapitalPrice,
+  assertValidDiscountPercent,
+  assertValidMarketplacePrice,
   assertValidPrice,
   assertVariantSku,
+  computeCompareAtPrice,
 } from "./variant";
 
 describe("assertVariantSku", () => {
@@ -61,16 +64,31 @@ describe("assertValidPrice", () => {
   });
 });
 
-describe("assertValidCompareAtPrice", () => {
-  it("menerima null atau harga coret lebih besar dari harga", () => {
-    expect(() => assertValidCompareAtPrice(1000, null)).not.toThrow();
-    expect(() => assertValidCompareAtPrice(1000, 1001)).not.toThrow();
+describe("computeCompareAtPrice", () => {
+  it("tanpa diskon tidak ada harga coret", () => {
+    expect(computeCompareAtPrice(1000, null)).toBeNull();
+    expect(computeCompareAtPrice(1000, 0)).toBeNull();
   });
 
-  it("menolak harga coret yang sama atau lebih kecil dari harga", () => {
-    expect(() => assertValidCompareAtPrice(1000, 1000)).toThrow(
-      "compare at price must be greater than price",
-    );
-    expect(() => assertValidCompareAtPrice(1000, 500)).toThrow(BusinessRuleError);
+  it("harga coret = harga / (1 - diskon), dibulatkan", () => {
+    expect(computeCompareAtPrice(4_500_000, 10)).toBe(5_000_000);
+    expect(computeCompareAtPrice(1000, 33)).toBe(1493);
+  });
+});
+
+describe("assertValidDiscountPercent / capital / marketplace", () => {
+  it("diskon 0–99 atau kosong", () => {
+    expect(() => assertValidDiscountPercent(null)).not.toThrow();
+    expect(() => assertValidDiscountPercent(99)).not.toThrow();
+    expect(() => assertValidDiscountPercent(100)).toThrow(BusinessRuleError);
+    expect(() => assertValidDiscountPercent(-1)).toThrow("invalid discount percent");
+    expect(() => assertValidDiscountPercent(1.5)).toThrow(BusinessRuleError);
+  });
+
+  it("harga modal >= 0, harga marketplace kosong atau > 0", () => {
+    expect(() => assertValidCapitalPrice(0)).not.toThrow();
+    expect(() => assertValidCapitalPrice(-1)).toThrow("invalid capital price");
+    expect(() => assertValidMarketplacePrice(null)).not.toThrow();
+    expect(() => assertValidMarketplacePrice(0)).toThrow("invalid marketplace price");
   });
 });

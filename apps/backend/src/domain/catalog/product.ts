@@ -11,9 +11,16 @@ export interface Product {
   materials: string | null;
   status: ProductStatus;
   weightGrams: number;
-  lengthCm: number | null;
+  depthCm: number | null;
   widthCm: number | null;
   heightCm: number | null;
+  productDimensionMediaId: string | null;
+  boxWidthCm: number | null;
+  boxDepthCm: number | null;
+  boxHeightCm: number | null;
+  /** Berat dus. Kalau terisi, dipakai untuk ongkir menggantikan weightGrams. */
+  boxWeightGrams: number | null;
+  boxDimensionMediaId: string | null;
   minStockAlert: number;
   createdAt: Date;
   createdBy: string;

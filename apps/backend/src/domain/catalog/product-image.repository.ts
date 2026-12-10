@@ -5,6 +5,7 @@ export interface NewProductImage {
   id: string;
   productId: string;
   variantId: string | null;
+  mediaId?: string | null;
   objectKey: string;
   mimeType: string;
   sizeBytes: number;
@@ -30,6 +31,8 @@ export interface ProductImageRepository {
   update(id: string, patch: ProductImagePatch, actor: Actor): Promise<ProductImage>;
   softDelete(id: string, actor: Actor): Promise<void>;
   softDeleteByProduct(productId: string, actor: Actor): Promise<void>;
+  /** Gambar aktif dari media library milik satu varian (variantId null = gambar umum produk). */
+  softDeleteMediaImages(productId: string, variantId: string | null, actor: Actor): Promise<void>;
   /** sortOrder terbesar yang dipakai produk ini, atau -1 kalau belum ada gambar. */
   maxSortOrder(productId: string): Promise<number>;
 }

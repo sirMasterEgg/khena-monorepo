@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Variant, VariantWithColor } from "../../../domain/catalog/variant";
 import type {
   NewVariant,
@@ -23,6 +23,9 @@ function toVariant(row: VariantRow): Variant {
     colorId: row.colorId,
     price: row.price,
     compareAtPrice: row.compareAtPrice,
+    discountPercent: row.discountPercent,
+    capitalPrice: row.capitalPrice,
+    marketplacePrice: row.marketplacePrice,
     visibility: row.visibility,
     sortOrder: row.sortOrder,
     createdAt: row.createdAt,
@@ -84,7 +87,7 @@ export class DrizzleVariantRepository implements VariantRepository {
         productName: products.name,
         colorName: colors.name,
         price: productVariants.price,
-        weightGrams: products.weightGrams,
+        weightGrams: sql<number>`coalesce(${products.boxWeightGrams}, ${products.weightGrams})`,
       })
       .from(productVariants)
       .innerJoin(products, eq(productVariants.productId, products.id))

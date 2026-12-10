@@ -26,6 +26,9 @@ export class InMemoryVariantRepository implements VariantRepository {
       colorId: row.colorId,
       price: row.price,
       compareAtPrice: row.compareAtPrice,
+      discountPercent: row.discountPercent ?? null,
+      capitalPrice: row.capitalPrice ?? 0,
+      marketplacePrice: row.marketplacePrice ?? null,
       visibility: row.visibility,
       sortOrder: row.sortOrder,
       createdAt: row.createdAt,
@@ -98,7 +101,7 @@ export class InMemoryVariantRepository implements VariantRepository {
             productName: product.name,
             colorName: color?.name ?? null,
             price: v.price,
-            weightGrams: product.weightGrams,
+            weightGrams: product.boxWeightGrams ?? product.weightGrams,
           },
         ];
       });
