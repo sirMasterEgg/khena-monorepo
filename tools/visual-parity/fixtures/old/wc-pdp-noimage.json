@@ -131,7 +131,10 @@
         },
         "materialAndCare": {
           "materials": "Solid teak, linen blend",
-          "careInstructions": ["Vacuum weekly", "Spot clean with mild soap"]
+          "careInstructions": [
+            "Vacuum weekly",
+            "Spot clean with mild soap"
+          ]
         },
         "dimensions": {
           "product": {

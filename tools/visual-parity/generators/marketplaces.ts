@@ -94,8 +94,8 @@ function scenario(set: FixtureSet, kind: "full" | "empty") {
       list(full ? ORDERS.map((o) => order(set, o)) : [], { limit: 10 }),
     ),
     [`POST ${p}/marketplace/log`]: created(data(order(set, first))),
-    // Pencarian varian pada modal Log order (lama: katalog kasir; baru: endpoint POS).
-    [`GET ${p}/${set === "old" ? "point-of-sales" : "pos"}/product-variants`]: ok(
+    // Pencarian varian pada modal Log order (lama: katalog kasir; baru: endpoint khusus marketplace).
+    [`GET ${p}/${set === "old" ? "point-of-sales" : "marketplace"}/product-variants`]: ok(
       set === "old" ? list(posVariants, { limit: 20 }) : data(posVariants),
     ),
   };

@@ -32,6 +32,8 @@ export interface MarketplaceOrderListQuery {
 }
 
 export interface MarketplaceRepository {
+  /** Pencarian varian untuk form catat order (permission marketplace.create, bukan pos.read). */
+  searchVariants(search: string): Promise<VariantSearchItemDto[]>;
   stats(): Promise<MarketplaceStatsDto>;
   listOrders(query: MarketplaceOrderListQuery): Promise<ListEnvelope<MarketplaceOrderDto>>;
   log(body: LogMarketplaceOrderRequest): Promise<MarketplaceOrderDto>;

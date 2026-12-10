@@ -17,7 +17,10 @@ import { useDebouncedValue } from "@mantine/hooks";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
-import { useLogMarketplaceOrder, usePosVariants } from "@/presentation/hooks/order-channels";
+import {
+  useLogMarketplaceOrder,
+  useMarketplaceVariants,
+} from "@/presentation/hooks/order-channels";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { applyServerErrors } from "@/presentation/lib/form-errors";
 import { notify } from "@/presentation/lib/notify";
@@ -75,7 +78,7 @@ export function LogOrderModal({ opened, onClose, onSuccess }: LogOrderModalProps
   const [debouncedSkuSearch] = useDebouncedValue(skuSearch, 300);
 
   // Pencarian varian memakai endpoint katalog POS (nama atau SKU, maks 20 hasil).
-  const variantsQuery = usePosVariants(debouncedSkuSearch);
+  const variantsQuery = useMarketplaceVariants(debouncedSkuSearch);
   const variantOptions = (variantsQuery.data ?? [])
     .filter((v) => !items.some((it) => it.variantSku === v.sku))
     .map((v) => ({ value: v.sku, label: `${v.sku} — ${v.name}` }));

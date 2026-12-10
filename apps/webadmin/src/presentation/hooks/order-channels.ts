@@ -12,6 +12,7 @@ import {
   listMarketplaceOrders,
   logMarketplaceOrder,
   type PosCheckoutInput,
+  searchMarketplaceVariants,
   searchPosVariants,
 } from "../../application/order-channel/order-channel.use-cases";
 import type { MarketplaceOrderListQuery } from "../../application/ports/order-channel-repository.port";
@@ -24,6 +25,14 @@ export function usePosVariants(search: string) {
   return useQuery({
     queryKey: ["pos-variants", search],
     queryFn: () => searchPosVariants(container.pos, search),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useMarketplaceVariants(search: string) {
+  return useQuery({
+    queryKey: ["marketplace", "variants", search],
+    queryFn: () => searchMarketplaceVariants(container.marketplace, search),
     placeholderData: keepPreviousData,
   });
 }

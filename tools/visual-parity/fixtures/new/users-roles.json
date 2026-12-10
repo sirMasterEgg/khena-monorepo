@@ -178,7 +178,11 @@
           "id": "role-2",
           "name": "Warehouse Staff",
           "description": "Akses stok & PO",
-          "permissions": ["stock.read", "stock.create", "product.read"],
+          "permissions": [
+            "stock.read",
+            "stock.create",
+            "product.read"
+          ],
           "isSystem": false,
           "createdAt": "2026-11-20T03:00:00.000Z",
           "createdBy": "adm-1",
@@ -189,7 +193,10 @@
           "id": "role-3",
           "name": "Cashier",
           "description": null,
-          "permissions": ["order.read", "order.create"],
+          "permissions": [
+            "order.read",
+            "order.create"
+          ],
           "isSystem": false,
           "createdAt": "2026-11-20T03:00:00.000Z",
           "createdBy": "adm-1",

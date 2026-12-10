@@ -209,6 +209,7 @@ Order yang dihitung: `delivery_date` terisi dan status `pending|processing|shipp
 | GET `/template` | `marketplace.read` | **CSV** `marketplace,date,order_id,buyer_name,variant_sku,quantity,revenue` + 2 baris contoh |
 | GET `/stats` | `marketplace.read` | `MarketplaceStatsDto` (`totalRevenue`, `totalOrders`, `uniqueSkus`, `channels[]`); order batal tidak dihitung |
 | GET `/orders?marketplace=&page=&limit=` | `marketplace.read` | list `MarketplaceOrderDto` |
+| GET `/product-variants?search=` | `marketplace.create` | sama dengan `/admin/orders/product-variants` (`VariantSearchItemDto[]`, maks 20); dipakai form catat order agar tidak butuh `pos.read` |
 | POST `/log` | `marketplace.create` | 201 `MarketplaceOrderDto`. Body `LogMarketplaceOrderRequest` |
 | POST `/import` (multipart `file`) | `marketplace.create` | 200 `MarketplaceImportResultDto`; maks 1000 baris; satu order = satu transaksi |
 | DELETE `/orders/:id` | `marketplace.delete` | 200 `{ data: { id } }`; soft delete order + item, stok kembali (`marketplace_cancel`) |
