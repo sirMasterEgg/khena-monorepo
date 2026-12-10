@@ -24,11 +24,12 @@ export const productKeys = {
   detail: (id: string) => ["products", "detail", id] as const,
 };
 
-export function useProducts(query: ProductListQuery) {
+export function useProducts(query: ProductListQuery, enabled = true) {
   return useQuery({
     queryKey: productKeys.list(query),
     queryFn: () => listProducts(container.products, query),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 
@@ -119,5 +120,13 @@ export function useImportProducts() {
       // Satu invalidate cukup untuk daftar dan statistik: keduanya diawali "products".
       if (result.success > 0) qc.invalidateQueries({ queryKey: productKeys.all });
     },
+  });
+}
+
+/** Dipicu klik user (bukan render): ambil detail produk untuk memilih varian di editor collection. */
+export function useLoadProduct() {
+  return useMutation({
+    mutationFn: (id: string) => getProduct(container.products, id),
+    meta: { action: "catalog.product.load_for_picker" },
   });
 }

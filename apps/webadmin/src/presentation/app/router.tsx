@@ -4,6 +4,9 @@ import { RequirePermission } from "../components/RequirePermission";
 import { ChangePasswordPage } from "../pages/account/ChangePasswordPage";
 import { CategoriesList } from "../pages/categories/CategoriesList";
 import { CategoryEditor } from "../pages/categories/CategoryEditor";
+import { CollectionDetail } from "../pages/collections/CollectionDetail";
+import { CollectionEditor } from "../pages/collections/CollectionEditor";
+import { CollectionsList } from "../pages/collections/CollectionsList";
 import { ColorList } from "../pages/color/ColorList";
 import { ForbiddenPage } from "../pages/errors/ForbiddenPage";
 import { NotFoundPage } from "../pages/errors/NotFoundPage";
@@ -31,7 +34,6 @@ const PLACEHOLDER_ROUTES: { path: string; title: string }[] = [
   { path: "/", title: "Dashboard" },
   { path: "/pos", title: "Point of Sale" },
   { path: "/order-sales", title: "Order Sales" },
-  { path: "/collections", title: "Collections" },
   { path: "/jobs", title: "Jobs" },
   { path: "/applications", title: "Applications" },
   { path: "/pages", title: "Pages" },
@@ -152,6 +154,42 @@ export const router = createBrowserRouter([
             element: (
               <RequirePermission code="product.update">
                 <ProductEditor />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/collections",
+            path: "/collections",
+            element: (
+              <RequirePermission code="collection.read">
+                <CollectionsList />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/collections/new",
+            path: "/collections/new",
+            element: (
+              <RequirePermission code="collection.create">
+                <CollectionEditor />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/collections/:id",
+            path: "/collections/:id",
+            element: (
+              <RequirePermission code="collection.read">
+                <CollectionDetail />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/collections/:id/edit",
+            path: "/collections/:id/edit",
+            element: (
+              <RequirePermission code="collection.update">
+                <CollectionEditor />
               </RequirePermission>
             ),
           },

@@ -1,0 +1,25 @@
+{
+  "GET /api/admin/collections": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/admin/collections/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalCollections": 0,
+        "published": 0,
+        "draft": 0,
+        "totalProductsInCollections": 0
+      }
+    }
+  }
+}
