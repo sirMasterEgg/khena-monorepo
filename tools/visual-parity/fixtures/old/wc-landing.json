@@ -189,11 +189,7 @@
           "page": "home",
           "section": "designedForLife",
           "data": {
-            "productIds": [
-              "prod-1",
-              "prod-2",
-              "prod-3"
-            ]
+            "productIds": ["prod-1", "prod-2", "prod-3"]
           }
         }
       ],
@@ -239,17 +235,13 @@
             "image": null
           }
         },
-        "media": [
-          "http://localhost:9000/assets/sofa-1.png"
-        ],
+        "media": ["http://localhost:9000/assets/sofa-1.png"],
         "variants": [
           {
             "id": "prod-1-v1",
             "sku": "SOFA-001-A",
             "image": "http://localhost:9000/assets/sofa-1.png",
-            "images": [
-              "http://localhost:9000/assets/sofa-1.png"
-            ],
+            "images": ["http://localhost:9000/assets/sofa-1.png"],
             "color": null,
             "price": 4500000,
             "discountPercent": 10,
@@ -345,17 +337,13 @@
             "image": null
           }
         },
-        "media": [
-          "http://localhost:9000/assets/sofa-1.png"
-        ],
+        "media": ["http://localhost:9000/assets/sofa-1.png"],
         "variants": [
           {
             "id": "prod-3-v1",
             "sku": "LCHR-001-A",
             "image": "http://localhost:9000/assets/sofa-1.png",
-            "images": [
-              "http://localhost:9000/assets/sofa-1.png"
-            ],
+            "images": ["http://localhost:9000/assets/sofa-1.png"],
             "color": null,
             "price": 750000,
             "discountPercent": 0,

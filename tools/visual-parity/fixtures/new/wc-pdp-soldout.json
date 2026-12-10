@@ -131,10 +131,7 @@
         },
         "materialAndCare": {
           "materials": "Solid teak, linen blend",
-          "careInstructions": [
-            "Vacuum weekly",
-            "Spot clean with mild soap"
-          ]
+          "careInstructions": ["Vacuum weekly", "Spot clean with mild soap"]
         },
         "dimensions": {
           "product": {
@@ -158,9 +155,7 @@
             "id": "SOFA-001-BLK",
             "sku": "SOFA-001-BLK",
             "image": "http://localhost:9000/assets/sofa-1.png",
-            "images": [
-              "http://localhost:9000/assets/sofa-1.png"
-            ],
+            "images": ["http://localhost:9000/assets/sofa-1.png"],
             "color": {
               "id": "col-BLK",
               "name": "Black",
