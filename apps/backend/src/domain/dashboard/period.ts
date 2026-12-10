@@ -1,4 +1,4 @@
-import type { DashboardGroupBy, DashboardPeriod } from "@khena/shared";
+import type { DashboardGroupBy } from "@khena/shared";
 import { assertValidDate } from "../purchasing/purchase-order";
 import { addDays, daysBetween, mondayOf } from "../shared/calendar";
 import { BusinessRuleError } from "../shared/errors";
@@ -36,30 +36,6 @@ export function endOfMonth(day: string): string {
   return addDays(addMonths(day, 1), -1);
 }
 
-/** Rentang preset dari hari ini: minggu (Senin-Minggu), bulan, kuartal, atau tahun kalender. */
-export function rangeForPeriod(period: DashboardPeriod, today: string): DateRange {
-  switch (period) {
-    case "week": {
-      const monday = mondayOf(today);
-      return { startDate: monday, endDate: addDays(monday, 6) };
-    }
-    case "month":
-      return { startDate: startOfMonth(today), endDate: endOfMonth(today) };
-    case "quarter": {
-      const month = Number(today.slice(5, 7)) - 1;
-      const start = `${today.slice(0, 4)}-${pad(Math.floor(month / 3) * 3 + 1)}-01`;
-      return { startDate: start, endDate: endOfMonth(addMonths(start, 2)) };
-    }
-    case "year":
-      return { startDate: `${today.slice(0, 4)}-01-01`, endDate: `${today.slice(0, 4)}-12-31` };
-  }
-}
-
-/** Bucket bawaan: tahun per bulan (12 titik), selainnya per hari. */
-export function defaultGroupBy(period: DashboardPeriod | undefined): DashboardGroupBy {
-  return period === "year" ? "month" : "day";
-}
-
 /** Semua periode bucket dalam rentang, sekalipun tidak ada datanya. */
 export function buildBucketPeriods(range: DateRange, groupBy: DashboardGroupBy): string[] {
   const periods: string[] = [];
@@ -78,33 +54,28 @@ export function buildBucketPeriods(range: DateRange, groupBy: DashboardGroupBy):
 }
 
 export interface PeriodInput {
-  period?: DashboardPeriod;
   startDate?: string;
   endDate?: string;
   groupBy?: DashboardGroupBy;
 }
 
+/** Jumlah hari bawaan rentang dashboard lama (30 hari berakhir hari ini). */
+export const DEFAULT_RANGE_DAYS = 30;
+
 /**
- * Menentukan rentang dan granularitas dari input query. `startDate` + `endDate` (rentang kustom)
- * mengalahkan `period`; tanpa keduanya dipakai minggu ini (bawaan filter lama).
+ * Menentukan rentang dan granularitas (mengikuti backend lama): `endDate` bawaan hari ini,
+ * `startDate` bawaan `endDate` - 29 hari, `groupBy` bawaan `day`.
  */
 export function resolvePeriod(input: PeriodInput, today: string): ResolvedPeriod {
-  const custom = input.startDate !== undefined || input.endDate !== undefined;
-  let range: DateRange;
-  if (custom) {
-    if (input.startDate === undefined || input.endDate === undefined) {
-      throw new BusinessRuleError("start date and end date must be given together");
-    }
-    assertValidDate(input.startDate);
-    assertValidDate(input.endDate);
-    range = { startDate: input.startDate, endDate: input.endDate };
-  } else {
-    range = rangeForPeriod(input.period ?? "week", today);
-  }
-  if (range.startDate > range.endDate) {
+  if (input.startDate !== undefined) assertValidDate(input.startDate);
+  if (input.endDate !== undefined) assertValidDate(input.endDate);
+  const endDate = input.endDate ?? today;
+  const startDate = input.startDate ?? addDays(endDate, -(DEFAULT_RANGE_DAYS - 1));
+  if (startDate > endDate) {
     throw new BusinessRuleError("start date must be before or equal to end date");
   }
-  const groupBy = input.groupBy ?? defaultGroupBy(custom ? undefined : input.period);
+  const range = { startDate, endDate };
+  const groupBy = input.groupBy ?? "day";
   if (buildBucketPeriodsCount(range, groupBy) > MAX_BUCKETS) {
     throw new BusinessRuleError("date range is too large for the chosen grouping");
   }

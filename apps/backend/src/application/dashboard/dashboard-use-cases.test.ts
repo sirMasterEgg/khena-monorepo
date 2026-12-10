@@ -1,8 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import type { CreateManualOrderRequest } from "@khena/shared";
 import { InMemoryDashboardQuery } from "../../../tests/fakes/in-memory-dashboard.query";
 import { InMemoryStockQuery } from "../../../tests/fakes/in-memory-stock.query";
-import { adminCtx } from "../../../tests/helpers/contexts";
 import { setupOrders } from "../../../tests/helpers/order-setup";
 import { GetDashboardUseCase, GetPendingTasksUseCase } from "./dashboard-use-cases";
 
@@ -11,87 +9,59 @@ async function setup() {
   const s = await setupOrders();
   const dashboard = new InMemoryDashboardQuery();
   const stock = new InMemoryStockQuery(s.access.catalogStore);
-  const deps = { dashboard, stock, orders: s.orders, storage: s.storage, clock: s.clock };
-  const customer = s.access.customers.seed({
-    name: "Sari",
-    email: "sari@example.com",
-    phone: "0811",
-  });
+  const deps = { dashboard, stock, storage: s.storage, clock: s.clock };
   return {
     ...s,
     dashboard,
-    customer,
     get: new GetDashboardUseCase(deps),
     pending: new GetPendingTasksUseCase(deps),
   };
 }
 
-type S = Awaited<ReturnType<typeof setup>>;
-
-const manual = (
-  s: S,
-  overrides: Partial<CreateManualOrderRequest> = {},
-): CreateManualOrderRequest => ({
-  customerId: s.customer.id,
-  orderDate: "2026-12-01",
-  items: [{ sku: "KURSI-001-BLK", quantity: 1 }],
-  paymentMethod: "transfer",
-  ...overrides,
-});
-
 describe("GetDashboardUseCase", () => {
-  it("tanpa parameter memakai minggu berjalan (Senin-Minggu) dan mengisi bucket kosong dengan 0", async () => {
+  it("tanpa parameter memakai 30 hari berakhir hari ini dan mengisi bucket kosong dengan 0", async () => {
     const s = await setup();
     s.dashboard.sales = [{ period: "2026-12-09", revenue: 750_000, orders: 1 }];
     s.dashboard.summaryResult = { totalRevenue: 750_000, totalOrders: 1 };
     const result = await s.get.execute({});
     expect(result.period).toEqual({
-      startDate: "2026-12-07",
-      endDate: "2026-12-13",
+      startDate: "2026-11-10",
+      endDate: "2026-12-09",
       groupBy: "day",
     });
-    expect(result.salesOverview.map((p) => p.period)).toEqual([
-      "2026-12-07",
-      "2026-12-08",
-      "2026-12-09",
-      "2026-12-10",
-      "2026-12-11",
-      "2026-12-12",
-      "2026-12-13",
-    ]);
-    expect(result.salesOverview.map((p) => p.revenue)).toEqual([0, 0, 750_000, 0, 0, 0, 0]);
-    expect(result.salesOverview.map((p) => p.orders)).toEqual([0, 0, 1, 0, 0, 0, 0]);
+    expect(result.salesOverview).toHaveLength(30);
+    expect(result.salesOverview.at(-1)).toEqual({
+      period: "2026-12-09",
+      revenue: 750_000,
+      orders: 1,
+    });
+    expect(result.salesOverview.filter((p) => p.revenue === 0)).toHaveLength(29);
     expect(result.totalRevenue).toBe(750_000);
   });
 
   it("periode kosong total tetap menghasilkan semua bucket bernilai 0", async () => {
     const s = await setup();
-    const result = await s.get.execute({ period: "month" });
-    expect(result.period).toEqual({
-      startDate: "2026-12-01",
-      endDate: "2026-12-31",
-      groupBy: "day",
-    });
+    const result = await s.get.execute({ startDate: "2026-12-01", endDate: "2026-12-31" });
     expect(result.salesOverview).toHaveLength(31);
     expect(result.salesOverview.every((p) => p.revenue === 0 && p.orders === 0)).toBe(true);
     expect(result.recentOrders).toEqual([]);
     expect(result.topProducts).toEqual([]);
   });
 
-  it("year dikelompokkan per bulan (12 bucket) dan quarter per hari", async () => {
+  it("groupBy month menghasilkan bucket tanggal 1 setiap bulan", async () => {
     const s = await setup();
-    const year = await s.get.execute({ period: "year" });
-    expect(year.period.groupBy).toBe("month");
-    expect(year.salesOverview.map((p) => p.period)).toHaveLength(12);
+    const year = await s.get.execute({
+      startDate: "2026-01-01",
+      endDate: "2026-12-31",
+      groupBy: "month",
+    });
+    expect(year.salesOverview).toHaveLength(12);
     expect(year.salesOverview[0]?.period).toBe("2026-01-01");
-    const quarter = await s.get.execute({ period: "quarter" });
-    expect(quarter.period).toMatchObject({ startDate: "2026-10-01", endDate: "2026-12-31" });
   });
 
-  it("rentang kustom mengalahkan period dan groupBy week memakai Senin", async () => {
+  it("groupBy week memakai tanggal Senin", async () => {
     const s = await setup();
     const result = await s.get.execute({
-      period: "year",
       startDate: "2026-12-01",
       endDate: "2026-12-20",
       groupBy: "week",
@@ -179,13 +149,14 @@ describe("GetDashboardUseCase", () => {
       customerName: "Budi",
       total: 100_000,
       status: "pending",
-      channel: "online",
+      createdVia: "online",
     });
+    expect(result.topProducts[0]?.detailProductId).toBe("v1");
     expect(result.topProducts[0]?.imageUrl).toBe("http://storage.test/products/a.jpg");
     expect(result.topProducts[1]?.imageUrl).toBeNull();
   });
 
-  it("pendingTasks: stok habis/menipis dari stok nyata, pesan, draft, order menunggu, dan pengiriman terlambat", async () => {
+  it("pendingTasks: stok habis/menipis dari stok nyata, pesan, draft, dan order menunggu", async () => {
     const s = await setup();
     s.dashboard.awaiting = [
       {
@@ -219,25 +190,26 @@ describe("GetDashboardUseCase", () => {
     s.dashboard.drafts = [
       { id: "p1", name: "Draf", baseSku: "DRF", updatedAt: new Date("2026-12-08T00:00:00.000Z") },
     ];
-    await s.createManual.execute(manual(s, { deliveryDate: "2026-12-07" }), adminCtx());
-    await s.createManual.execute(manual(s, { deliveryDate: "2026-12-12" }), adminCtx());
-
     const result = await s.get.execute({});
     // Sofa WHT berstok 0 sehingga habis.
     expect(result.pendingTasks).toMatchObject({
-      ordersAwaitingAction: 2,
-      overdueDeliveries: 1,
+      orderAwaitingFulfillment: 2,
       unreadMessages: 1,
       draftProducts: 1,
     });
     expect(result.pendingTasks.outOfStockProducts).toBeGreaterThanOrEqual(1);
-    expect(result.lowStock.length).toBeGreaterThanOrEqual(1);
-    expect(result.lowStock.length).toBeLessThanOrEqual(5);
+    expect(Object.keys(result.pendingTasks).sort()).toEqual([
+      "draftProducts",
+      "lowStockProducts",
+      "orderAwaitingFulfillment",
+      "outOfStockProducts",
+      "unreadMessages",
+    ]);
   });
 });
 
 describe("GetPendingTasksUseCase", () => {
-  it("mengisi enam bucket dengan total sebenarnya dan items dibatasi limit", async () => {
+  it("mengisi lima bucket dengan total sebenarnya dan items dibatasi limit", async () => {
     const s = await setup();
     s.dashboard.awaiting = Array.from({ length: 3 }, (_, i) => ({
       id: `o${i}`,
@@ -256,24 +228,9 @@ describe("GetPendingTasksUseCase", () => {
       "lowStockProducts",
       "orderAwaitingAction",
       "outOfStockProducts",
-      "overdueDeliveries",
       "unreadMessages",
     ]);
     expect(result.outOfStockProducts.items.every((i) => i.quantity <= 0)).toBe(true);
-  });
-
-  it("pengiriman terlambat menyertakan jumlah hari terlambat; yang belum jatuh tempo tidak ikut", async () => {
-    const s = await setup();
-    await s.createManual.execute(manual(s, { deliveryDate: "2026-12-05" }), adminCtx());
-    await s.createManual.execute(manual(s, { deliveryDate: "2026-12-09" }), adminCtx());
-    await s.createManual.execute(manual(s, { deliveryDate: "2026-12-14" }), adminCtx());
-    const result = await s.pending.execute({});
-    expect(result.overdueDeliveries.total).toBe(1);
-    expect(result.overdueDeliveries.items[0]).toMatchObject({
-      deliveryDate: "2026-12-05",
-      daysOverdue: 4,
-      status: "pending",
-    });
   });
 
   it("limit bawaan 5 dan bucket kosong tetap berbentuk {total: 0, items: []}", async () => {
@@ -281,6 +238,5 @@ describe("GetPendingTasksUseCase", () => {
     const result = await s.pending.execute({});
     expect(result.unreadMessages).toEqual({ total: 0, items: [] });
     expect(result.draftProducts).toEqual({ total: 0, items: [] });
-    expect(result.overdueDeliveries).toEqual({ total: 0, items: [] });
   });
 });

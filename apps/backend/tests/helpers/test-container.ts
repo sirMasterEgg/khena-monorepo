@@ -319,7 +319,6 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   const dashboardDeps = {
     dashboard: dashboardQuery,
     stock: stockQuery,
-    orders: access.orders,
     storage,
     clock,
   };

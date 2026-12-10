@@ -1,55 +1,9 @@
 import { describe, expect, it } from "bun:test";
 import { BusinessRuleError } from "../shared/errors";
-import {
-  addMonths,
-  buildBucketPeriods,
-  endOfMonth,
-  MAX_BUCKETS,
-  rangeForPeriod,
-  resolvePeriod,
-} from "./period";
+import { addMonths, buildBucketPeriods, endOfMonth, MAX_BUCKETS, resolvePeriod } from "./period";
 
 // 2026-12-09 adalah hari Rabu.
 const TODAY = "2026-12-09";
-
-describe("rangeForPeriod", () => {
-  it("week = Senin sampai Minggu minggu berjalan", () => {
-    expect(rangeForPeriod("week", TODAY)).toEqual({
-      startDate: "2026-12-07",
-      endDate: "2026-12-13",
-    });
-    // Hari Minggu masih termasuk minggu yang dimulai Senin sebelumnya.
-    expect(rangeForPeriod("week", "2026-12-13").startDate).toBe("2026-12-07");
-  });
-
-  it("month = tanggal 1 sampai hari terakhir, termasuk Februari kabisat", () => {
-    expect(rangeForPeriod("month", TODAY)).toEqual({
-      startDate: "2026-12-01",
-      endDate: "2026-12-31",
-    });
-    expect(rangeForPeriod("month", "2028-02-10").endDate).toBe("2028-02-29");
-    expect(rangeForPeriod("month", "2027-02-10").endDate).toBe("2027-02-28");
-  });
-
-  it("quarter = tiga bulan kalender yang memuat hari ini", () => {
-    expect(rangeForPeriod("quarter", TODAY)).toEqual({
-      startDate: "2026-10-01",
-      endDate: "2026-12-31",
-    });
-    expect(rangeForPeriod("quarter", "2026-05-20")).toEqual({
-      startDate: "2026-04-01",
-      endDate: "2026-06-30",
-    });
-    expect(rangeForPeriod("quarter", "2026-01-01").endDate).toBe("2026-03-31");
-  });
-
-  it("year = 1 Januari sampai 31 Desember", () => {
-    expect(rangeForPeriod("year", TODAY)).toEqual({
-      startDate: "2026-01-01",
-      endDate: "2026-12-31",
-    });
-  });
-});
 
 describe("kalender bulan", () => {
   it("addMonths dan endOfMonth melewati batas tahun", () => {
@@ -89,36 +43,32 @@ describe("buildBucketPeriods", () => {
 });
 
 describe("resolvePeriod", () => {
-  it("tanpa input memakai minggu ini per hari (bawaan filter lama)", () => {
+  it("tanpa input memakai 30 hari berakhir hari ini per hari (bawaan backend lama)", () => {
     expect(resolvePeriod({}, TODAY)).toEqual({
-      startDate: "2026-12-07",
-      endDate: "2026-12-13",
+      startDate: "2026-11-10",
+      endDate: "2026-12-09",
       groupBy: "day",
     });
   });
 
-  it("year memakai bucket bulanan secara bawaan, groupBy eksplisit mengalahkannya", () => {
-    expect(resolvePeriod({ period: "year" }, TODAY).groupBy).toBe("month");
-    expect(resolvePeriod({ period: "year", groupBy: "week" }, TODAY).groupBy).toBe("week");
+  it("hanya endDate: start = end - 29 hari; hanya startDate: end = hari ini", () => {
+    expect(resolvePeriod({ endDate: "2026-12-31" }, TODAY).startDate).toBe("2026-12-02");
+    expect(resolvePeriod({ startDate: "2026-12-01" }, TODAY).endDate).toBe(TODAY);
   });
 
-  it("rentang kustom mengalahkan period", () => {
-    expect(
-      resolvePeriod(
-        { period: "year", startDate: "2026-12-01", endDate: "2026-12-03", groupBy: "day" },
-        TODAY,
-      ),
-    ).toEqual({ startDate: "2026-12-01", endDate: "2026-12-03", groupBy: "day" });
+  it("groupBy eksplisit dipakai apa adanya", () => {
+    expect(resolvePeriod({ groupBy: "week" }, TODAY).groupBy).toBe("week");
+    expect(resolvePeriod({ groupBy: "month" }, TODAY).groupBy).toBe("month");
   });
 
-  it("menolak tanggal tidak valid, terbalik, atau hanya satu ujung", () => {
+  it("menolak tanggal tidak valid atau terbalik", () => {
     expect(() => resolvePeriod({ startDate: "2026-02-30", endDate: "2026-03-01" }, TODAY)).toThrow(
       "invalid date",
     );
     expect(() => resolvePeriod({ startDate: "2026-12-10", endDate: "2026-12-01" }, TODAY)).toThrow(
       "start date must be before or equal to end date",
     );
-    expect(() => resolvePeriod({ startDate: "2026-12-10" }, TODAY)).toThrow(BusinessRuleError);
+    expect(() => resolvePeriod({ startDate: "2026-12-20" }, TODAY)).toThrow(BusinessRuleError);
   });
 
   it("menolak rentang yang menghasilkan terlalu banyak bucket", () => {

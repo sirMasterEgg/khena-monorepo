@@ -307,18 +307,21 @@ Error upload: 413 `file too large`, 415 `unsupported file type`, 400 `file is em
 
 ## 16.3 Dashboard dan tugas tertunda
 
-Tanpa migration. Permission baru: `dashboard.read`. Enum baru di `@khena/shared`: `DASHBOARD_PERIODS` (`week|month|quarter|year`), `DASHBOARD_GROUPS` (`day|week|month`). DTO baru (`dto/dashboard.ts`): `DashboardDto`, `DashboardPendingDto`, `PendingBucketDto<T>` dan turunannya.
+Tanpa migration. Permission baru: `dashboard.read`. Enum baru di `@khena/shared`: `DASHBOARD_GROUPS` (`day|week|month`). DTO baru (`dto/dashboard.ts`): `DashboardDto`, `DashboardPendingDto`, `PendingBucketDto<T>` dan turunannya.
+
+**Kontrak mengikuti backend lama dan `khena-backpanel/src/api/dashboard.ts` (keputusan owner). Revisi dari versi awal tahap ini: parameter `period`, field `lowStock`, bucket `overdueDeliveries`, dan `pendingTasks.ordersAwaitingAction`/`overdueDeliveries` DIHAPUS.**
 
 | Method & path | Permission | Respons / catatan |
 |---|---|---|
-| GET `/api/admin/dashboard?period=&startDate=&endDate=&groupBy=` | `dashboard.read` | `{ data: DashboardDto }`: `period` (rentang terpakai), `totalRevenue`, `totalOrders`, `totalNewCustomers`, `totalContactMessages`, `salesOverview` (SEMUA bucket terisi, kosong = 0), `recentOrders` (5), `topProducts` (5, `imageUrl`), `lowStock` (5, paling kritis), `pendingTasks` (hitungan) |
-| GET `/api/admin/dashboard/pending?limit=` | `dashboard.read` | `{ data: DashboardPendingDto }`: enam bucket `{ total, items }` (`limit` 1-50, bawaan 5) |
+| GET `/api/admin/dashboard?start_date=&end_date=&group_by=` | `dashboard.read` | `{ data: DashboardDto }`: `period {startDate,endDate,groupBy}`, `totalRevenue`, `totalOrders`, `totalNewCustomers`, `totalContactMessages`, `salesOverview[{period,revenue,orders}]` (SEMUA bucket terisi, kosong = 0), `recentOrders` (5), `topProducts` (5), `pendingTasks` |
+| GET `/api/admin/dashboard/pending?limit=` | `dashboard.read` | `{ data: DashboardPendingDto }`: lima bucket `{ total, items }`: `orderAwaitingAction`, `outOfStockProducts`, `lowStockProducts`, `unreadMessages`, `draftProducts` (`limit` 1-50, bawaan 5) |
 
-Catatan kontrak:
-- Query param camelCase (API lama snake_case `start_date`, `end_date`, `group_by`). Tanpa parameter = `period=week`. `startDate`+`endDate` (`YYYY-MM-DD`, keduanya wajib) mengalahkan `period`. `groupBy` bawaan: `month` untuk year, selain itu `day`. Rentang terbalik / tanggal invalid / > 400 bucket = 400.
-- Minggu mulai Senin (dayjs lama: Minggu). Semua tanggal kalender Asia/Jakarta, memakai `Clock`.
-- Pendapatan = order TIDAK cancelled DAN `paymentStatus = paid` menurut `order_date` (lama: hanya `completed`).
-- `salesOverview[].period`: tanggal hari / Senin minggu / tanggal 1 bulan (`YYYY-MM-DD`).
-- `recentOrders` semua status, tanpa kanal pos/marketplace.
-- "Perlu diproses" vs "perlu dikirim": dibedakan dari `status` item `orderAwaitingAction` (`pending` vs `processing`).
-- Bucket tambahan `overdueDeliveries` (`daysOverdue`); `pendingTasks` di respons utama tidak mengikuti filter tanggal.
+Kontrak (sama dengan backpanel lama):
+- Query param SNAKE_CASE: `start_date`, `end_date` (`YYYY-MM-DD`), `group_by` (`day|week|month`). Semua opsional: `end_date` bawaan hari ini, `start_date` bawaan `end_date - 29 hari`, `group_by` bawaan `day`. Tidak ada param `period`; preset (minggu/bulan/kuartal/tahun) dihitung di klien, seperti `rangeForPeriod` backpanel.
+- Rentang terbalik / tanggal invalid = 400 `BAD_REQUEST`. Tambahan baru: rentang > 400 bucket = 400 `date range is too large for the chosen grouping`.
+- Pendapatan, jumlah order, `salesOverview`, dan `topProducts` HANYA dari order berstatus `completed`.
+- `salesOverview[].period`: tanggal hari / Senin minggu (`group_by=week`) / tanggal 1 bulan (`YYYY-MM-DD`). Awal minggu pada bucket = Senin. Tanggal dihitung di kalender Asia/Jakarta (lama: UTC).
+- `recentOrders[]`: `id, invoiceNumber, orderDate (ISO), customerName (string|null), total, status, createdVia` (nilai `createdVia` = `ORDER_CHANNELS`: online/order_sales/pos/marketplace). Semua status, tanpa pos/marketplace.
+- `topProducts[]`: `detailProductId` (ID varian), `sku, productName, colorName, quantitySold, revenue, imageUrl`.
+- `pendingTasks`: `orderAwaitingFulfillment` (pending+processing), `outOfStockProducts`, `lowStockProducts`, `unreadMessages`, `draftProducts`. Tidak mengikuti filter tanggal.
+- Bucket pending: `orderAwaitingAction[]` `{id, invoiceNumber, orderDate, customerName, total, status}` (`pending` = perlu diproses, `processing` = perlu dikirim; tanpa `createdVia`); stok `{detailProductId, sku, productName, quantity, minStockAlert (number|null), imageUrl}`; `unreadMessages[]` `{id, name, email, subject, createdAt}`; `draftProducts[]` `{id, name, baseSku, updatedAt}`.

@@ -520,7 +520,6 @@ export async function createContainer(config: AppConfig): Promise<Container> {
   const dashboardDeps = {
     dashboard: new DrizzleDashboardQuery(db),
     stock: stockQuery,
-    orders: repos.orders,
     storage,
     clock,
   };
