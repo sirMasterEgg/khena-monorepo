@@ -59,5 +59,13 @@
         "totalPages": 12
       }
     }
+  },
+  "POST /api/logs": {
+    "status": 202,
+    "body": {
+      "data": {
+        "accepted": 0
+      }
+    }
   }
 }

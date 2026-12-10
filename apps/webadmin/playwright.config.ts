@@ -10,7 +10,7 @@ export default defineConfig({
     baseURL: "http://localhost:5174",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
-    locale: "id-ID",
+    locale: "en-US",
     timezoneId: "Asia/Jakarta",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

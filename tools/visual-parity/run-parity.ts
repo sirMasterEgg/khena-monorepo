@@ -12,4 +12,6 @@ async function run(args: string[]): Promise<number> {
 
 const old = await run(["--project=old", "--update-snapshots"]);
 if (old !== 0) process.exit(old);
+// Beri waktu dev server (vite) dari langkah pertama melepas kunci port sebelum langkah kedua.
+await Bun.sleep(3000);
 process.exit(await run(["--project=new", "--no-deps"]));

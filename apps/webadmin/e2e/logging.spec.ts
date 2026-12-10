@@ -10,9 +10,9 @@ test("log aksi frontend dikirim ke backend tanpa data sensitif", async ({ page }
 
   await loginAsOwner(page);
   // Navigasi lewat menu (tanpa reload) supaya batch tidak terkirim saat pagehide, yang tidak terlihat Playwright.
-  await page.getByRole("link", { name: "Kategori" }).first().click();
+  await page.locator("nav").getByText("Categories", { exact: true }).first().click();
   await expect(page.getByRole("heading", { name: "Kategori" })).toBeVisible();
-  await page.getByRole("link", { name: "Warna" }).first().click();
+  await page.locator("nav").getByText("Color", { exact: true }).first().click();
   await expect(page.getByRole("heading", { name: "Warna" })).toBeVisible();
 
   // Batch dikirim tiap 5 detik / saat halaman disembunyikan.

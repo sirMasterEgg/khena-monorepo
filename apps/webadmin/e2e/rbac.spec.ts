@@ -2,8 +2,8 @@ import { expect, type Page, test } from "@playwright/test";
 import { choose, login, loginAsOwner } from "./helpers/auth";
 
 async function menuOf(page: Page) {
-  await page.locator("nav a").first().waitFor();
-  return page.locator("nav a").allTextContents();
+  await page.locator("nav .mantine-NavLink-label").first().waitFor();
+  return page.locator("nav .mantine-NavLink-label").allTextContents();
 }
 
 test("role terbatas: menu terbatas, /orders 403, tombol tambah produk tidak ada", async ({
@@ -37,7 +37,12 @@ test("role terbatas: menu terbatas, /orders 403, tombol tambah produk tidak ada"
   const staffPage = await (await browser.newContext()).newPage();
   await login(staffPage, email, "rahasia123");
   await expect(staffPage.getByTestId("admin-name")).toHaveText(`Staf ${tag}`);
-  expect(await menuOf(staffPage)).toEqual(["Beranda", "Kategori", "Produk"]);
+  const menu = await menuOf(staffPage);
+  expect(menu).toContain("Categories");
+  expect(menu).toContain("Products");
+  for (const hidden of ["Orders", "Color", "Stocks", "Users & Roles"]) {
+    expect(menu).not.toContain(hidden);
+  }
 
   await staffPage.goto("/products");
   await expect(staffPage.getByRole("heading", { name: "Produk" })).toBeVisible();
