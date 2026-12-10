@@ -89,7 +89,7 @@ export function JobsList() {
       confirmProps: { color: "red" },
       onConfirm: () =>
         deleteMutation.mutate(id, {
-          onSuccess: () => notify.success("Position dihapus"),
+          onSuccess: () => notify.success("Position deleted"),
           onError: (err) => notify.error(errorMessage(err)),
         }),
     });
@@ -111,6 +111,15 @@ export function JobsList() {
         subtitle={`${openCount} open · ${closedCount} closed`}
         actions={
           <Group gap="sm">
+            {can("department.read") && (
+              <Button
+                variant="default"
+                data-testid="job-references-link"
+                onClick={() => navigate("/jobs/references")}
+              >
+                Departments & Types
+              </Button>
+            )}
             <Button variant="default" onClick={() => navigate("/applications")}>
               View Applications
             </Button>

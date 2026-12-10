@@ -95,7 +95,7 @@ export function DeliveriesPage() {
             <ActionIcon
               variant="default"
               size="lg"
-              aria-label="Minggu sebelumnya"
+              aria-label="Previous week"
               onClick={() => setFilters({ week: toApiDate(addWeeks(weekStart, -1)) })}
             >
               <IconChevronLeft size={18} />
@@ -103,7 +103,7 @@ export function DeliveriesPage() {
             <ActionIcon
               variant="default"
               size="lg"
-              aria-label="Minggu berikutnya"
+              aria-label="Next week"
               onClick={() => setFilters({ week: toApiDate(addWeeks(weekStart, 1)) })}
             >
               <IconChevronRight size={18} />
@@ -119,7 +119,7 @@ export function DeliveriesPage() {
             icon={<IconTruck size={20} />}
             label="This week"
             value={stats?.thisWeek ?? "—"}
-            subtitle="Minggu berjalan"
+            subtitle="Current week"
           />
         </Grid.Col>
         <Grid.Col span={{ base: 12, sm: 6, md: 4 }}>
@@ -127,7 +127,7 @@ export function DeliveriesPage() {
             icon={<IconAlertTriangle size={20} />}
             label="Overdue"
             value={stats?.overdue ?? "—"}
-            subtitle="Terlambat & belum dikirim"
+            subtitle="Overdue & not yet shipped"
           />
         </Grid.Col>
         <Grid.Col span={{ base: 12, sm: 6, md: 4 }}>

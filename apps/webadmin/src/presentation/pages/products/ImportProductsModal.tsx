@@ -33,15 +33,15 @@ export function ImportProductsModal({ opened, onClose }: ImportProductsModalProp
 
   const handleUpload = () => {
     if (!file) {
-      setValidationError("Pilih file CSV terlebih dahulu");
+      setValidationError("Select a CSV file first");
       return;
     }
     if (!file.name.toLowerCase().endsWith(".csv")) {
-      setValidationError("File harus berekstensi .csv");
+      setValidationError("File must have a .csv extension");
       return;
     }
     if (file.size > MAX_FILE_SIZE) {
-      setValidationError("Ukuran file maksimum 10 MB");
+      setValidationError("Maximum file size is 10 MB");
       return;
     }
     setValidationError(null);
@@ -70,8 +70,8 @@ export function ImportProductsModal({ opened, onClose }: ImportProductsModalProp
       <Stack gap="md">
         <FileInput
           label="File CSV"
-          description="Format sama dengan hasil Export. Maksimum 10 MB."
-          placeholder="Pilih file .csv"
+          description="Same format as the Export result. Maximum 10 MB."
+          placeholder="Select a .csv file"
           accept=".csv,text/csv"
           leftSection={<IconFileTypeCsv size={16} />}
           value={file}
@@ -91,7 +91,7 @@ export function ImportProductsModal({ opened, onClose }: ImportProductsModalProp
         {result && (
           <Alert
             color={result.failed > 0 ? "red" : "green"}
-            title={`${result.success} sukses, ${result.failed} gagal dari ${result.total} total`}
+            title={`${result.success} succeeded, ${result.failed} failed out of ${result.total} total`}
           >
             {failedRows.length > 0 && (
               <Table withRowBorders={false} verticalSpacing={4}>

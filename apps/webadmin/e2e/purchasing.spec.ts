@@ -12,7 +12,7 @@ async function addVariant(page: Page, productQuery: string, sku: string) {
     .click();
   await dialog.getByRole("combobox", { name: "Variant (SKU)" }).click();
   await page.getByRole("option", { name: sku, exact: true }).click();
-  await dialog.getByRole("button", { name: "+ Tambah ke item" }).click();
+  await dialog.getByRole("button", { name: "+ Add to items" }).click();
   await expect(dialog.getByText(sku, { exact: true })).toBeVisible();
 }
 
@@ -36,7 +36,7 @@ test("purchasing: buat supplier, buat PO 2 item, terima -> stok bertambah", asyn
   await page.getByLabel("Supplier name").fill(supplierName);
   await page.getByLabel("Contact person").fill("Budi E2E");
   await page.getByRole("button", { name: "Add supplier" }).last().click();
-  await expect(page.getByText("Supplier dibuat")).toBeVisible();
+  await expect(page.getByText("Supplier created")).toBeVisible();
   await expect(page.getByText(supplierName)).toBeVisible();
 
   const skuA = "SOFA-001-BLK";
@@ -56,7 +56,7 @@ test("purchasing: buat supplier, buat PO 2 item, terima -> stok bertambah", asyn
     .first()
     .fill("5");
   await dialog.getByRole("button", { name: "Mark as ordered" }).click();
-  await expect(page.getByText("Purchase order dibuat")).toBeVisible();
+  await expect(page.getByText("Purchase order created")).toBeVisible();
 
   // Buka PO yang baru dibuat (terbaru di atas) lalu terima.
   await page
@@ -66,7 +66,7 @@ test("purchasing: buat supplier, buat PO 2 item, terima -> stok bertambah", asyn
   await expect(dialog.getByText(/^PO-\d{6}-\d{4}$/)).toBeVisible();
   await dialog.getByRole("button", { name: "Receive & add stock" }).click();
   await page.getByRole("button", { name: "Receive", exact: true }).click();
-  await expect(page.getByText("Purchase order diterima — stok bertambah")).toBeVisible();
+  await expect(page.getByText("Purchase order received — stock increased")).toBeVisible();
 
   expect(await stockOf(page, skuA)).toBe(beforeA + 5);
 });
@@ -80,7 +80,7 @@ test("purchasing: PO draft tanpa item bisa disimpan lalu dihapus; PO tanpa item 
   await page.getByRole("button", { name: "Add supplier" }).first().click();
   await page.getByLabel("Supplier name").fill(supplierName);
   await page.getByRole("button", { name: "Add supplier" }).last().click();
-  await expect(page.getByText("Supplier dibuat")).toBeVisible();
+  await expect(page.getByText("Supplier created")).toBeVisible();
 
   await page.goto("/purchasing");
   await page.getByRole("button", { name: "New purchase order" }).first().click();
@@ -88,15 +88,15 @@ test("purchasing: PO draft tanpa item bisa disimpan lalu dihapus; PO tanpa item 
   await dialog.getByRole("combobox", { name: "Supplier" }).click();
   await page.getByRole("option", { name: supplierName }).click();
   await dialog.getByRole("button", { name: "Mark as ordered" }).click();
-  await expect(dialog.getByText("Minimal 1 item sebelum bisa di-order")).toBeVisible();
+  await expect(dialog.getByText("At least 1 item is required before ordering")).toBeVisible();
   await dialog.getByRole("button", { name: "Save as draft" }).click();
-  await expect(page.getByText("Draft disimpan")).toBeVisible();
+  await expect(page.getByText("Draft saved")).toBeVisible();
 
   const row = page.getByRole("row", { name: new RegExp(supplierName) }).first();
   await expect(row).toContainText("Draft");
   await row.getByRole("button", { name: "Delete purchase order" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText("Purchase order dihapus")).toBeVisible();
+  await expect(page.getByText("Purchase order deleted")).toBeVisible();
 });
 
 test("purchasing: hapus supplier yang masih punya PO ditolak", async ({ page }) => {
@@ -106,7 +106,7 @@ test("purchasing: hapus supplier yang masih punya PO ditolak", async ({ page }) 
   await page.getByRole("button", { name: "Add supplier" }).first().click();
   await page.getByLabel("Supplier name").fill(supplierName);
   await page.getByRole("button", { name: "Add supplier" }).last().click();
-  await expect(page.getByText("Supplier dibuat")).toBeVisible();
+  await expect(page.getByText("Supplier created")).toBeVisible();
 
   await page.goto("/purchasing");
   await page.getByRole("button", { name: "New purchase order" }).first().click();
@@ -114,13 +114,13 @@ test("purchasing: hapus supplier yang masih punya PO ditolak", async ({ page }) 
   await dialog.getByRole("combobox", { name: "Supplier" }).click();
   await page.getByRole("option", { name: supplierName }).click();
   await dialog.getByRole("button", { name: "Save as draft" }).click();
-  await expect(page.getByText("Draft disimpan")).toBeVisible();
+  await expect(page.getByText("Draft saved")).toBeVisible();
 
   await page.goto("/purchasing/suppliers");
   const row = page.getByRole("row", { name: new RegExp(supplierName) });
   await row.getByRole("button", { name: "Delete supplier" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(
-    page.getByText("Supplier masih punya purchase order. Hapus atau batalkan PO-nya dulu."),
+    page.getByText("This supplier still has purchase orders. Delete or cancel them first."),
   ).toBeVisible();
 });

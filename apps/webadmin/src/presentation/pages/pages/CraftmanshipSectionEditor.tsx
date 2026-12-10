@@ -127,7 +127,7 @@ export function CraftmanshipSectionEditor({
     modals.openConfirmModal({
       title: "Delete slide",
       children: (
-        <Text size="sm">Hapus slide ini dari carousel? Tindakan ini tidak bisa dibatalkan.</Text>
+        <Text size="sm">Delete this slide from the carousel? This action cannot be undone.</Text>
       ),
       labels: { confirm: "Delete", cancel: "Cancel" },
       confirmProps: { color: "red" },
@@ -152,7 +152,7 @@ export function CraftmanshipSectionEditor({
 
     const validFiles = files.filter((f) => f.size <= PAGES_MAX_IMAGE_BYTES);
     if (validFiles.length < files.length) {
-      notify.error("Sebagian gambar melebihi 5 MB dan dilewati");
+      notify.error("Some images exceed 5 MB and were skipped");
     }
     if (validFiles.length === 0) return;
 

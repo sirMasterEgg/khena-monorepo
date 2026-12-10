@@ -9,7 +9,7 @@ test("deliveries: papan minggu tampil dan navigasi minggu mengubah URL", async (
   await expect(page.getByText(/^Mon \d+/).first()).toBeVisible();
   await expect(page.getByText(/^Sun \d+/).first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Minggu berikutnya" }).click();
+  await page.getByRole("button", { name: "Next week" }).click();
   await expect(page).toHaveURL(/week=/);
   await expect(page.getByText(/^Mon \d+/).first()).toBeVisible();
 });

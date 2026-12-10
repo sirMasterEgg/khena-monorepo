@@ -31,7 +31,7 @@ test("order paid: diproses, packing, kirim tanpa resi gagal, kirim dengan resi, 
   await page.getByRole("button", { name: "Confirm & ship" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Confirm" }).click();
-  await expect(dialog.getByText("Tracking number wajib diisi")).toBeVisible();
+  await expect(dialog.getByText("Tracking number is required")).toBeVisible();
 
   // Dengan resi berhasil.
   await dialog.getByLabel("Tracking number").fill("JNE123456");

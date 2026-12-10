@@ -169,7 +169,7 @@ export function PagesPage() {
     const row = findRow(PAGE_NAME.landing, key);
     if (!target) return;
     if (!row) {
-      notify.info("Simpan section ini dulu sebelum dipublish");
+      notify.info("Save this section before publishing");
       return;
     }
     const nextStatus: PageStatus = target.status === "published" ? "draft" : "published";

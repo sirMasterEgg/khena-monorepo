@@ -46,7 +46,7 @@ export function NewFolderModal({
           <TextInput
             label="Folder name"
             placeholder="e.g. Sofa"
-            description={`Folder akan dibuat di "${parentPath}".`}
+            description={`The folder will be created in "${parentPath}".`}
             data-autofocus
             {...register("name")}
             error={errors.name?.message}

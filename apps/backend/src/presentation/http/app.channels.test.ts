@@ -125,6 +125,13 @@ describe("/api/admin/marketplace", () => {
     expect(missing.res.status).toBe(404);
     expect(missing.body.error?.message).toBe("sku not found: NOPE");
 
+    // Pencarian varian untuk form catat order: permission marketplace.create, bukan pos.read.
+    const variants = await json("GET", "/marketplace/product-variants?search=kursi");
+    expect(variants.res.status).toBe(200);
+    expect(variants.body.data?.[0]).toMatchObject({ sku: "KURSI-001-BLK" });
+    const readOnly = setup(["marketplace.read"]);
+    expect((await readOnly.json("GET", "/marketplace/product-variants")).res.status).toBe(403);
+
     const list = await json("GET", "/marketplace/orders?marketplace=shopee");
     expect(list.body.data).toHaveLength(1);
     expect(list.body.meta).toMatchObject({ total: 1 });

@@ -373,7 +373,7 @@ export function ProductEditor() {
     if (isNew) {
       createMutation.mutate(data, {
         onSuccess: () => {
-          notify.success("Product dibuat");
+          notify.success("Product created");
           navigate("/products");
         },
         onError: applyApiErrors,
@@ -383,7 +383,7 @@ export function ProductEditor() {
         { id: id as string, values: data },
         {
           onSuccess: () => {
-            notify.success("Product diperbarui");
+            notify.success("Product updated");
             navigate("/products");
           },
           onError: applyApiErrors,

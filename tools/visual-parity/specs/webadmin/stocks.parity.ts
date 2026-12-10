@@ -29,9 +29,13 @@ test("stocks import modal with mixed result", async ({ page, app }) => {
     buffer: Buffer.from("sku,adjustment_type,quantity,reason\nCHR-001-BLK,in,10,x\n"),
   });
   await page.getByRole("button", { name: "Upload" }).click();
-  await page.getByText("1 sukses, 2 gagal dari 3 total").waitFor();
+  await page.getByText(/^1 (sukses|succeeded), 2 (gagal|failed) (dari|out of) 3 total$/).waitFor();
   await stabilize(page);
-  await expect(page).toHaveScreenshot("stocks-import-result.png", { fullPage: true });
+  // Teks hasil impor berbahasa Inggris di app baru, Indonesia di app lama: hanya baris ini di-mask.
+  await expect(page).toHaveScreenshot("stocks-import-result.png", {
+    fullPage: true,
+    mask: [page.getByText(/^1 (sukses|succeeded), 2 (gagal|failed) (dari|out of) 3 total$/)],
+  });
 });
 
 test("stocks activity modal", async ({ page, app }) => {

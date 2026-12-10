@@ -41,6 +41,9 @@ export const createPosOrder = (repo: PosRepository, input: PosCheckoutInput) => 
   return repo.create(body);
 };
 
+export const searchMarketplaceVariants = (repo: MarketplaceRepository, search: string) =>
+  repo.searchVariants(search.trim());
+
 // ----- Delivery -----
 
 export const getDeliveryStats = (repo: DeliveryRepository) => repo.stats();

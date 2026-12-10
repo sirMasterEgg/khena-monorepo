@@ -49,7 +49,7 @@ export function SuppliersTab({ formOpened, onFormOpenedChange }: SuppliersTabPro
   const deleteMutation = useDeleteSupplier();
   const deleteSupplier = (id: string) =>
     deleteMutation.mutate(id, {
-      onSuccess: () => notify.success("Supplier dihapus"),
+      onSuccess: () => notify.success("Supplier deleted"),
       onError: (err) => notify.error(errorMessage(err)),
     });
 

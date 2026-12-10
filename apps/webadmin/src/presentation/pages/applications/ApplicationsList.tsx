@@ -101,7 +101,7 @@ export function ApplicationsList() {
       confirmProps: { color: "red" },
       onConfirm: () =>
         deleteMutation.mutate(id, {
-          onSuccess: () => notify.success("Applicant dihapus"),
+          onSuccess: () => notify.success("Applicant deleted"),
           onError: (err) => notify.error(errorMessage(err)),
         }),
     });

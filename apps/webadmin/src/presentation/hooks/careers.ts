@@ -150,3 +150,22 @@ export function useCreateEmploymentType() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["employment-types"] }),
   });
 }
+
+export function useUpdateEmploymentType() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) =>
+      updateNamedRef(container.employmentTypes, id, name),
+    meta: { action: "employment_type.employment_type.update" },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["employment-types"] }),
+  });
+}
+
+export function useDeleteEmploymentType() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteNamedRef(container.employmentTypes, id),
+    meta: { action: "employment_type.employment_type.delete" },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["employment-types"] }),
+  });
+}

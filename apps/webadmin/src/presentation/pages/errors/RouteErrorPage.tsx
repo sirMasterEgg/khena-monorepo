@@ -14,8 +14,8 @@ export function RouteErrorPage() {
   return (
     <Stack align="center" mt="xl">
       <Title order={2}>Terjadi kesalahan</Title>
-      <Text>Halaman gagal ditampilkan. Muat ulang halaman ini.</Text>
-      <Button onClick={() => window.location.reload()}>Muat ulang</Button>
+      <Text>This page failed to render. Reload the page.</Text>
+      <Button onClick={() => window.location.reload()}>Reload</Button>
     </Stack>
   );
 }

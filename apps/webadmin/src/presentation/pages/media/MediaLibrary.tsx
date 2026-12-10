@@ -133,7 +133,7 @@ export function MediaLibrary() {
       { name, parentPath: currentPath },
       {
         onSuccess: () => {
-          notify.success("Folder dibuat");
+          notify.success("Folder created");
           setNewFolderOpened(false);
         },
         onError: (err) => notify.error(errorMessage(err)),
@@ -155,7 +155,7 @@ export function MediaLibrary() {
   const deleteFolder = (folder: FolderDto) =>
     deleteFolderMutation.mutate(folder.id, {
       onSuccess: () => {
-        notify.success("Folder dihapus");
+        notify.success("Folder deleted");
         // Kalau yang terhapus adalah folder aktif (atau induknya), path sekarang
         // sudah tidak ada — mundur ke induk folder tersebut.
         if (currentPath === folder.path || currentPath.startsWith(`${folder.path}/`)) {
@@ -168,7 +168,7 @@ export function MediaLibrary() {
   const deleteFile = (id: string) =>
     deleteFileMutation.mutate(id, {
       onSuccess: () => {
-        notify.success("File dihapus");
+        notify.success("File deleted");
         if (detailFileId === id) setDetailFileId(null);
       },
       onError: (err) => notify.error(errorMessage(err)),
@@ -179,7 +179,7 @@ export function MediaLibrary() {
     altTextMutation.mutate(
       { id, altText },
       {
-        onSuccess: () => notify.success("Alt text disimpan"),
+        onSuccess: () => notify.success("Alt text saved"),
         onError: (err) => notify.error(errorMessage(err)),
       },
     );
@@ -212,7 +212,7 @@ export function MediaLibrary() {
         notify.error(errorMessage(err));
       }
     }
-    if (uploaded > 0) notify.success(`${uploaded} file diunggah`);
+    if (uploaded > 0) notify.success(`${uploaded} file uploaded`);
   };
 
   // ----- Handlers -----
@@ -283,7 +283,7 @@ export function MediaLibrary() {
   const currentFolderName = currentPath.split("/").filter(Boolean).pop() ?? "Media Library";
 
   const subtitle = isSearching
-    ? `Hasil pencarian "${filters.q}" di semua folder`
+    ? `Search results for "${filters.q}" in all folders`
     : `${files.length} files · ${folders.length} folders`;
 
   return (

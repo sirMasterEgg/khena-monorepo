@@ -220,7 +220,7 @@ export function OrderSales() {
         </Text>
       </Breadcrumbs>
 
-      <PageHeader title="Create Order" subtitle="Buat order baru secara manual" />
+      <PageHeader title="Create Order" subtitle="Create a new order manually" />
 
       <Grid gap="md">
         {/* Kolom kiri: order date, payment, item, ringkasan total */}
@@ -520,7 +520,7 @@ export function OrderSales() {
               <Stack gap="sm">
                 <TextInput
                   label="Street / building / apartment *"
-                  placeholder="Jl. Contoh No. 1, Blok A"
+                  placeholder="123 Example Street, Block A"
                   {...register("shippingAddress")}
                   error={errors.shippingAddress?.message}
                 />
@@ -567,7 +567,7 @@ export function OrderSales() {
             {/* ---------- Notes ---------- */}
             <Textarea
               label="Internal notes (optional)"
-              placeholder="Catatan internal untuk order ini…"
+              placeholder="Internal note for this order…"
               autosize
               minRows={3}
               {...register("internalNote")}

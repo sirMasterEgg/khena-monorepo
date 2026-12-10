@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { stabilize, useScenario } from "../../helpers/stabilize";
 import { expect, test } from "../../helpers/test";
 
@@ -17,6 +18,15 @@ test("discounts empty", async ({ page, app }) => {
   await expect(page).toHaveScreenshot("discounts-empty.png", { fullPage: true });
 });
 
+/**
+ * Teks bantu (deskripsi) form diskon sudah berbahasa Inggris di app baru, sedangkan app lama
+ * tetap Indonesia (keputusan owner): hanya elemen ini yang disembunyikan di kedua app, bukan toleransi global.
+ */
+const hideDescriptions = (page: Page) =>
+  page.addStyleTag({
+    content: '[role="dialog"] .mantine-InputWrapper-description{display:none!important}',
+  });
+
 for (const [name, option] of [
   ["percentage", null],
   ["fixed", "Fixed amount off"],
@@ -31,8 +41,11 @@ for (const [name, option] of [
       await page.getByRole("dialog").getByLabel("Type", { exact: true }).click();
       await page.getByRole("option", { name: option }).click();
     }
+    await hideDescriptions(page);
     await stabilize(page);
-    await expect(page).toHaveScreenshot(`discount-create-${name}.png`, { fullPage: true });
+    await expect(page).toHaveScreenshot(`discount-create-${name}.png`, {
+      fullPage: true,
+    });
   });
 }
 
@@ -45,6 +58,9 @@ test("discount edit modal", async ({ page, app }) => {
     () =>
       (document.querySelector('[role="dialog"] input') as HTMLInputElement | null)?.value !== "",
   );
+  await hideDescriptions(page);
   await stabilize(page);
-  await expect(page).toHaveScreenshot("discount-edit-modal.png", { fullPage: true });
+  await expect(page).toHaveScreenshot("discount-edit-modal.png", {
+    fullPage: true,
+  });
 });

@@ -17,7 +17,7 @@ export function applyServerErrors<T extends FieldValues>(
       continue;
     const field = String(issue.path).replace(/^\//, "").replaceAll("/", ".");
     if (field) {
-      setError(field as Path<T>, { type: "server", message: "Isian tidak valid" });
+      setError(field as Path<T>, { type: "server", message: "Invalid value" });
       mapped = true;
     }
   }

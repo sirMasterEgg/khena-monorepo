@@ -8,7 +8,7 @@ const CHAIR = `${import.meta.dirname}/fixtures/chair.png`;
 async function uploadChair(page: Page) {
   await page.goto("/media");
   await page.locator('input[type="file"]').setInputFiles(CHAIR);
-  await expect(page.getByText("1 file diunggah")).toBeVisible();
+  await expect(page.getByText("1 file uploaded")).toBeVisible();
 }
 
 /** Buka picker lewat `trigger`, lalu pilih gambar pertama bernama chair.png. */
@@ -59,7 +59,7 @@ test("produk: buat 2 varian dengan gambar dari media library, edit hapus satu va
 
   await page.getByRole("tab", { name: "Materials & Care" }).click();
   await page.getByPlaceholder("Enter material information").fill("Kayu jati");
-  await page.getByLabel("Bersihkan dengan kain lembap dan lembut.").check();
+  await page.getByLabel("Wipe clean with a soft damp cloth.").check();
 
   await page.getByRole("tab", { name: "Dimension" }).click();
   await page.getByLabel("Width (cm)", { exact: true }).fill("100");
@@ -79,7 +79,7 @@ test("produk: buat 2 varian dengan gambar dari media library, edit hapus satu va
   );
 
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Product dibuat")).toBeVisible();
+  await expect(page.getByText("Product created")).toBeVisible();
   await expect(page).toHaveURL(/\/products$/);
 
   // Edit: hapus varian B lalu simpan; daftar varian di detail tinggal satu.
@@ -88,7 +88,7 @@ test("produk: buat 2 varian dengan gambar dari media library, edit hapus satu va
   await expect(page.getByLabel("Product Name")).toHaveValue(name);
   await page.getByRole("button", { name: "Remove Variant" }).last().click();
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Product diperbarui")).toBeVisible();
+  await expect(page.getByText("Product updated")).toBeVisible();
 
   await page.getByPlaceholder("Search products...").fill(base);
   await page.getByText(name).click();
@@ -122,7 +122,7 @@ test("produk: base SKU yang sudah dipakai ditolak dan pesannya muncul di field S
 
   await page.getByRole("tab", { name: "Materials & Care" }).click();
   await page.getByPlaceholder("Enter material information").fill("Kayu");
-  await page.getByLabel("Bersihkan dengan kain lembap dan lembut.").check();
+  await page.getByLabel("Wipe clean with a soft damp cloth.").check();
   await page.getByRole("tab", { name: "Dimension" }).click();
   await page.getByLabel("Width (cm)", { exact: true }).fill("10");
   await page.getByLabel("Depth (cm)", { exact: true }).fill("10");
@@ -141,7 +141,7 @@ test("produk: base SKU yang sudah dipakai ditolak dan pesannya muncul di field S
 
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByRole("tab", { name: "General" }).click();
-  await expect(page.getByText("Base SKU sudah dipakai produk lain.")).toBeVisible();
+  await expect(page.getByText("This base SKU is already used by another product.")).toBeVisible();
 });
 
 test("produk: simpan form kosong menampilkan error validasi per field", async ({ page }) => {

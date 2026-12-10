@@ -45,6 +45,11 @@ export class HttpDeliveryRepository implements DeliveryRepository {
 }
 
 export class HttpMarketplaceRepository implements MarketplaceRepository {
+  searchVariants(search: string) {
+    return getData<VariantSearchItemDto[]>("/admin/marketplace/product-variants", {
+      search: search || undefined,
+    });
+  }
   stats() {
     return getData<MarketplaceStatsDto>("/admin/marketplace/stats");
   }

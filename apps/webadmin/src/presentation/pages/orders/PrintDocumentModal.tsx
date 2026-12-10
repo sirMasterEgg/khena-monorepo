@@ -259,7 +259,7 @@ export function PrintDocumentModal({ opened, onClose, kind, orderIds }: PrintDoc
 			`}</style>
 
       {tooMany ? (
-        <Text c="red">Maksimal 50 order per cetak</Text>
+        <Text c="red">At most 50 orders per print</Text>
       ) : isLoading ? (
         <Center py="xl">
           <Loader />

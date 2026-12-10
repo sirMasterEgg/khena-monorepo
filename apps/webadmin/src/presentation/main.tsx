@@ -27,7 +27,7 @@ window.addEventListener("unhandledrejection", (event) => {
 });
 
 const element = document.getElementById("root");
-if (!element) throw new Error("Elemen #root tidak ditemukan");
+if (!element) throw new Error("Element #root not found");
 
 createRoot(element).render(
   <StrictMode>

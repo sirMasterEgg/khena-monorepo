@@ -217,7 +217,7 @@ export function OrdersList() {
           a.download = filename;
           a.click();
           URL.revokeObjectURL(url);
-          notify.success("Orders berhasil di-export");
+          notify.success("Orders exported");
         },
         onError: (err) => notify.error(errorMessage(err)),
       },

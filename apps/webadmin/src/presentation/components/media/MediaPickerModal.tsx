@@ -64,7 +64,7 @@ export function MediaPickerModal({
       <MediaBreadcrumb currentPath={currentPath} onNavigate={setCurrentPath} />
 
       <TextInput
-        placeholder="Cari gambar..."
+        placeholder="Search images..."
         leftSection={<IconSearch size={16} />}
         value={search}
         onChange={(e) => setSearch(e.currentTarget.value)}
@@ -81,7 +81,7 @@ export function MediaPickerModal({
         </Text>
       ) : folders.length === 0 && files.length === 0 ? (
         <Text c="dimmed" size="sm" ta="center" py="xl">
-          {isSearching ? "Tidak ada gambar yang cocok." : "Belum ada gambar di folder ini."}
+          {isSearching ? "No matching images." : "No images in this folder yet."}
         </Text>
       ) : (
         <Stack gap="lg">

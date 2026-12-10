@@ -29,11 +29,11 @@ export function ShipOrderModal({ opened, onClose, onConfirm, loading }: ShipOrde
   const handleSubmit = () => {
     const trimmed = trackingNumber.trim();
     if (!trimmed) {
-      setError("Tracking number wajib diisi");
+      setError("Tracking number is required");
       return;
     }
     if (trimmed.length > 100) {
-      setError("Maksimal 100 karakter");
+      setError("At most 100 characters");
       return;
     }
     onConfirm(trimmed);

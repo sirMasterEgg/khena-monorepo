@@ -58,7 +58,7 @@ export function MaterialTypeCard({
               <Button leftSection={<IconPlus size={16} />} size="sm" onClick={onAddColor}>
                 Add {finish.name} color
               </Button>
-              <Tooltip label="Hapus semua color di dalamnya dulu" disabled={!hasColors}>
+              <Tooltip label="Delete all colors inside it first" disabled={!hasColors}>
                 {/* Tooltip butuh elemen yang tetap menerima event walau disabled. */}
                 <Box>
                   <ActionIcon

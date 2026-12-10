@@ -51,7 +51,7 @@ export function HexColorInput({ value, onChange, onBlur, error }: HexColorInputP
             <Box
               role="button"
               tabIndex={0}
-              aria-label="Pilih warna"
+              aria-label="Pick a color"
               onClick={() => setPickerOpened((o) => !o)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {

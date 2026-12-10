@@ -3,7 +3,7 @@ import { z } from "zod";
 export const PAYMENT_METHODS = ["cash", "transfer", "debit", "credit", "qris"] as const;
 
 const itemSchema = z.object({
-  variantId: z.string().min(1, "Produk wajib dipilih"),
+  variantId: z.string().min(1, "Product is required"),
   // 4 field di bawah HANYA snapshot untuk tampilan & hitung subtotal;
   // TIDAK ikut dikirim ke API. Disimpan di baris agar nama/harga tidak
   // hilang saat daftar hasil pencarian berganti.
@@ -11,20 +11,20 @@ const itemSchema = z.object({
   sku: z.string(),
   price: z.number(),
   stock: z.number(),
-  quantity: z.number().int().min(1, "Minimal 1"),
+  quantity: z.number().int().min(1, "At least 1"),
 });
 
 export const orderSalesSchema = z
   .object({
-    customerId: z.string().min(1, "Customer wajib dipilih"),
-    orderDate: z.string().min(1, "Order date wajib diisi"),
+    customerId: z.string().min(1, "Customer is required"),
+    orderDate: z.string().min(1, "Order date is required"),
     paymentMethod: z.enum(PAYMENT_METHODS),
-    shippingAddress: z.string().min(1, "Alamat wajib diisi"),
-    shippingCity: z.string().min(1, "Kota wajib diisi").max(100),
-    shippingProvince: z.string().min(1, "Provinsi wajib diisi").max(100),
-    shippingZipCode: z.string().min(1, "Kode pos wajib diisi").max(20),
+    shippingAddress: z.string().min(1, "Address is required"),
+    shippingCity: z.string().min(1, "City is required").max(100),
+    shippingProvince: z.string().min(1, "Province is required").max(100),
+    shippingZipCode: z.string().min(1, "Postal code is required").max(20),
     internalNote: z.string(),
-    items: z.array(itemSchema).min(1, "Minimal 1 item"),
+    items: z.array(itemSchema).min(1, "At least 1 item"),
   })
   .superRefine((v, ctx) => {
     // API balas 400 "duplicate product in items" — cegah di client.
@@ -34,7 +34,7 @@ export const orderSalesSchema = z
         ctx.addIssue({
           code: "custom",
           path: ["items", i, "variantId"],
-          message: "Produk ini sudah ditambahkan di baris lain",
+          message: "This product is already added in another row",
         });
       }
       seen.add(item.variantId);
@@ -44,7 +44,7 @@ export const orderSalesSchema = z
         ctx.addIssue({
           code: "custom",
           path: ["items", i, "quantity"],
-          message: `Stok tersisa ${item.stock}`,
+          message: `Stock left ${item.stock}`,
         });
       }
     });

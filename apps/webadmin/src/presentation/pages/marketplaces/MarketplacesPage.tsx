@@ -76,11 +76,11 @@ export function MarketplacesPage() {
           // HTTP 200 TIDAK berarti semua baris berhasil (partial success).
           if (data.failedCount > 0) {
             notify.error(
-              `${data.successCount} baris berhasil, ${data.failedCount} gagal dari ${data.total}.`,
+              `${data.successCount} rows succeeded, ${data.failedCount} failed out of ${data.total}.`,
               "Import selesai sebagian",
             );
           } else {
-            notify.success(`${data.successCount} baris berhasil diimport.`);
+            notify.success(`${data.successCount} rows imported.`);
           }
         },
         onError: (err) => notify.error(errorMessage(err)),
@@ -94,11 +94,11 @@ export function MarketplacesPage() {
     e.target.value = "";
     if (!file) return;
     if (!file.name.toLowerCase().endsWith(".csv")) {
-      notify.error("File harus berekstensi .csv");
+      notify.error("File must have a .csv extension");
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      notify.error("Ukuran file maksimum 10 MB");
+      notify.error("Maximum file size is 10 MB");
       return;
     }
     importMutation.mutate(file);

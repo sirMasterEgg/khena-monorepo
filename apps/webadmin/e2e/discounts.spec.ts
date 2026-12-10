@@ -19,7 +19,7 @@ test("discounts: buat diskon persen, kode duplikat ditolak, nonaktifkan", async 
   await page.getByRole("button", { name: "Add Discount" }).first().click();
   const dialog = await fillForm(page, code);
   await dialog.getByRole("button", { name: "Create discount" }).click();
-  await expect(page.getByText("Discount dibuat")).toBeVisible();
+  await expect(page.getByText("Discount created")).toBeVisible();
   const row = page.getByRole("row", { name: new RegExp(code) });
   await expect(row).toBeVisible();
   await expect(row.getByText("15% off")).toBeVisible();
@@ -31,7 +31,7 @@ test("discounts: buat diskon persen, kode duplikat ditolak, nonaktifkan", async 
   await fillForm(page, code);
   await dialog.getByRole("button", { name: "Create discount" }).click();
   await expect(dialog).toBeVisible();
-  await expect(page.getByText("Discount dibuat")).toHaveCount(0);
+  await expect(page.getByText("Discount created")).toHaveCount(0);
   await dialog.getByRole("button", { name: "Cancel" }).click();
 
   // Nonaktifkan lewat modal edit.
@@ -40,6 +40,6 @@ test("discounts: buat diskon persen, kode duplikat ditolak, nonaktifkan", async 
   await dialog.getByRole("combobox", { name: "Status" }).click();
   await page.getByRole("option", { name: "Inactive" }).click();
   await dialog.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Discount diperbarui")).toBeVisible();
+  await expect(page.getByText("Discount updated")).toBeVisible();
   await expect(row.getByText(/inactive/i)).toBeVisible();
 });

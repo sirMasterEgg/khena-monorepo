@@ -14,7 +14,7 @@ test("customers: tambah, ubah, email duplikat ditolak, export CSV", async ({ pag
   await dialog.getByLabel("Email").fill(email);
   await dialog.getByLabel("Phone").fill(phone);
   await dialog.getByRole("button", { name: "Add customer" }).click();
-  await expect(page.getByText("Customer dibuat")).toBeVisible();
+  await expect(page.getByText("Customer created")).toBeVisible();
   await expect(page.getByText(email)).toBeVisible();
 
   // Email duplikat -> ditolak server, modal tetap terbuka.
@@ -24,7 +24,7 @@ test("customers: tambah, ubah, email duplikat ditolak, export CSV", async ({ pag
   await dialog.getByLabel("Phone").fill(`09${String(stamp).slice(-10)}`);
   await dialog.getByRole("button", { name: "Add customer" }).click();
   await expect(dialog).toBeVisible();
-  await expect(page.getByText("Customer dibuat")).toHaveCount(0);
+  await expect(page.getByText("Customer created")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 
@@ -34,7 +34,7 @@ test("customers: tambah, ubah, email duplikat ditolak, export CSV", async ({ pag
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await dialog.getByLabel("Full name").fill("Eka Pratama Putra");
   await dialog.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Customer diperbarui")).toBeVisible();
+  await expect(page.getByText("Customer updated")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Eka Pratama Putra" })).toBeVisible();
   await expect(page.getByText("No orders yet")).toBeVisible();
 

@@ -61,16 +61,20 @@ const SORT_OPTIONS = [
 const SORT_VALUES = SORT_OPTIONS.map((o) => o.value);
 
 /** Ringkasan hasil operasi bulk (loop per-id, sebagian bisa gagal). */
-function notifyBulkResult(results: PromiseSettledResult<unknown>[], successVerb: string) {
+function notifyBulkResult(
+  results: PromiseSettledResult<unknown>[],
+  verb: string,
+  pastVerb: string,
+) {
   const failed = results.filter((r) => r.status === "rejected").length;
   const succeeded = results.length - failed;
 
   if (failed === 0) {
-    notify.success(`${succeeded} category ${successVerb}`);
+    notify.success(`${succeeded} category ${pastVerb}`);
   } else if (succeeded === 0) {
-    notify.error(`Gagal ${successVerb} ${failed} category`);
+    notify.error(`Failed to ${verb} ${failed} category`);
   } else {
-    notify.info(`${succeeded} ${successVerb}, ${failed} gagal`);
+    notify.info(`${succeeded} ${pastVerb}, ${failed} failed`);
   }
 }
 
@@ -178,7 +182,7 @@ export function CategoriesList() {
       confirmProps: { color: "red" },
       onConfirm: () =>
         deleteMutation.mutate(id, {
-          onSuccess: () => notify.success("Category dihapus"),
+          onSuccess: () => notify.success("Category deleted"),
           onError: (err) => notify.error(errorMessage(err)),
         }),
     });
@@ -198,7 +202,7 @@ export function CategoriesList() {
       onConfirm: () =>
         bulkDeleteMutation.mutate(selectedIds, {
           onSuccess: (results) => {
-            notifyBulkResult(results, "dihapus");
+            notifyBulkResult(results, "delete", "deleted");
             clearSelection();
           },
         }),
@@ -210,7 +214,11 @@ export function CategoriesList() {
       { ids: selectedIds, status },
       {
         onSuccess: (results) => {
-          notifyBulkResult(results, status === "published" ? "dipublish" : "dijadikan draft");
+          notifyBulkResult(
+            results,
+            status === "published" ? "publish" : "move to draft",
+            status === "published" ? "published" : "moved to draft",
+          );
           clearSelection();
         },
       },

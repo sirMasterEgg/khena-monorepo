@@ -128,7 +128,7 @@ export function ColorEditorModal({
     );
     if (duplicate) {
       setError("name", {
-        message: `Color "${duplicate.name}" sudah ada di material type ini`,
+        message: `Color "${duplicate.name}" already exists in this material type`,
       });
       return;
     }
@@ -142,7 +142,7 @@ export function ColorEditorModal({
     };
     const handlers = {
       onSuccess: () => {
-        notify.success(isEditing ? "Color diperbarui" : "Color dibuat");
+        notify.success(isEditing ? "Color updated" : "Color created");
         onClose();
       },
       onError: (error: unknown) => {

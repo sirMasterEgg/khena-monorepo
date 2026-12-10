@@ -47,7 +47,7 @@ export function CustomerFormModal({ opened, initial, onClose, onSuccess }: Custo
 
   const handlers = {
     onSuccess: (customer: CustomerDto) => {
-      notify.success(isEditing ? "Customer diperbarui" : "Customer dibuat");
+      notify.success(isEditing ? "Customer updated" : "Customer created");
       onSuccess?.(customer);
       onClose();
     },
@@ -57,11 +57,11 @@ export function CustomerFormModal({ opened, initial, onClose, onSuccess }: Custo
       // supaya lebih enak dipakai daripada toast.
       const message = error instanceof Error ? error.message : "";
       if (message.includes("email already exists")) {
-        setError("email", { message: "Email sudah digunakan" });
+        setError("email", { message: "Email is already in use" });
         return;
       }
       if (message.includes("phone already exists")) {
-        setError("phone", { message: "Nomor HP sudah digunakan" });
+        setError("phone", { message: "Phone number is already in use" });
         return;
       }
       notify.error(errorMessage(error));

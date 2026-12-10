@@ -107,7 +107,7 @@ export function CategoryEditor() {
         setValue("roomTypeId", created.id, { shouldValidate: true });
         setIsAddingRoomType(false);
         setNewRoomTypeName("");
-        notify.success("Room type dibuat");
+        notify.success("Room type created");
       },
       onError: (error) => notify.error(errorMessage(error)),
     });
@@ -128,7 +128,7 @@ export function CategoryEditor() {
         // WAJIB: field form tidak boleh menyimpan uuid yang sudah dihapus,
         // kalau tidak submit akan gagal dgn 400 room type not found.
         setValue("roomTypeId", "", { shouldValidate: true });
-        notify.success("Room type dihapus");
+        notify.success("Room type deleted");
       },
       onError: (error) => notify.error(errorMessage(error)),
     });
@@ -138,8 +138,8 @@ export function CategoryEditor() {
       onSuccess: (usageCount) => {
         if (usageCount > 0) {
           notify.error(
-            `Room type ini masih dipakai oleh ${usageCount} category. ` +
-              `Ubah atau hapus category tersebut dulu sebelum menghapus room type ini.`,
+            `This room type is still used by ${usageCount} category. ` +
+              `Edit or delete those categories before deleting this room type.`,
           );
           return;
         }
@@ -175,7 +175,7 @@ export function CategoryEditor() {
     };
     const handlers = {
       onSuccess: () => {
-        notify.success(isEdit ? "Category diperbarui" : "Category dibuat");
+        notify.success(isEdit ? "Category updated" : "Category created");
         navigate("/categories");
       },
       onError: (error: unknown) => notify.error(errorMessage(error)),
