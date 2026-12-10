@@ -8,6 +8,7 @@ import { HttpActionLogger } from "./infrastructure/logging/http-action-logger";
 import { HttpCatalogRepository } from "./infrastructure/repositories/http-catalog.repository";
 import { HttpOrderRepository } from "./infrastructure/repositories/http-order.repository";
 import { HttpProductSearchRepository } from "./infrastructure/repositories/http-product-search.repository";
+import { HttpWishlistRepository } from "./infrastructure/repositories/http-wishlist.repository";
 import { HttpNewsletterService } from "./infrastructure/services/http-newsletter.service";
 import { LocalStorageCartStorage } from "./infrastructure/storage/local-storage-cart";
 import { LocalStorageOrderBookmarks } from "./infrastructure/storage/local-storage-order-bookmarks";
@@ -25,4 +26,5 @@ export const containerClient = {
   bookmarks: new LocalStorageOrderBookmarks(),
   search: new HttpProductSearchRepository(http),
   newsletter: new HttpNewsletterService(http),
+  wishlist: new HttpWishlistRepository(http),
 };

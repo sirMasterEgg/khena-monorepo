@@ -27,6 +27,10 @@ const nextConfig: NextConfig = {
     // Host lokal (MinIO di localhost) dianggap IP privat; optimizer menolaknya kecuali diizinkan.
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
   },
+  // URL 08 (bahasa Indonesia) tetap hidup lewat 308. Ditambah bertahap: hanya bila rute pengganti sudah ada.
+  async redirects() {
+    return [{ source: "/produk", destination: "/shop", permanent: true }];
+  },
   turbopack: {
     rules: {
       "*.css": {

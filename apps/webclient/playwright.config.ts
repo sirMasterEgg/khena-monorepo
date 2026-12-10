@@ -1,5 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Port boleh diganti lewat env (mis. beberapa sesi e2e paralel di mesin yang sama); default sesuai 00 §8.2.
+const API_PORT = process.env.E2E_API_PORT ?? "5100";
+const APP_PORT = process.env.E2E_APP_PORT ?? "3100";
+const API_URL = `http://localhost:${API_PORT}`;
+const APP_URL = `http://localhost:${APP_PORT}`;
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
@@ -7,30 +13,48 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: "http://localhost:3100",
+    baseURL: APP_URL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
-    locale: "id-ID",
+    locale: "en-US",
     timezoneId: "Asia/Jakarta",
     // Kompilasi pertama `next dev` lambat.
     navigationTimeout: 30_000,
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        // Opsional: pakai Chromium yang sudah terpasang kalau versi Playwright tidak cocok dengan cache browser.
+        launchOptions: process.env.E2E_CHROMIUM_PATH
+          ? { executablePath: process.env.E2E_CHROMIUM_PATH }
+          : {},
+      },
+    },
+  ],
   webServer: [
     {
-      // Backend KHUSUS e2e: DB khena_test, provider fake, port 5100 (03 §1.3).
+      // Backend KHUSUS e2e: DB khena_test, provider fake (03 §1.3). Env proses menimpa `.env.test`,
+      // jadi port dan origin ikut port yang dipilih lewat E2E_API_PORT / E2E_APP_PORT.
       command: "bun run --cwd ../backend start:e2e",
-      url: "http://localhost:5100/api/health",
+      url: `${API_URL}/api/health`,
+      env: {
+        PORT: API_PORT,
+        BETTER_AUTH_URL: API_URL,
+        APP_PUBLIC_URL: APP_URL,
+        MIDTRANS_FINISH_REDIRECT_URL: `${APP_URL}/checkout/finish`,
+      },
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
     {
       // `next dev` tidak bisa berjalan ganda di folder yang sama: hentikan `bun run dev` sebelum e2e.
-      command: "bunx next dev --port 3100",
-      url: "http://localhost:3100",
+      command: `bunx next dev --port ${APP_PORT}`,
+      url: APP_URL,
       env: {
-        NEXT_PUBLIC_API_BASE_URL: "http://localhost:5100",
-        NEXT_PUBLIC_APP_URL: "http://localhost:3100",
+        NEXT_PUBLIC_API_BASE_URL: API_URL,
+        NEXT_PUBLIC_APP_URL: APP_URL,
         NEXT_PUBLIC_MEDIA_BASE_URL: "http://localhost:9010/khena-media-test",
       },
       reuseExistingServer: !process.env.CI,

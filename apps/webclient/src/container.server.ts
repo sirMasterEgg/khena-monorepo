@@ -4,6 +4,13 @@ import { createHttpClient } from "./infrastructure/http/http-client";
 import { serverHttp } from "./infrastructure/http/server-fetch";
 import { HttpCatalogRepository } from "./infrastructure/repositories/http-catalog.repository";
 import { HttpNavigationRepository } from "./infrastructure/repositories/http-navigation.repository";
+import {
+  HttpCatalogTaxonomyRepository,
+  HttpCollectionCatalogRepository,
+  HttpFeaturedProductRepository,
+  HttpLandingContentRepository,
+  HttpProductCatalogRepository,
+} from "./infrastructure/repositories/http-storefront.repositories";
 
 const http = createHttpClient({ credentials: "omit" });
 
@@ -11,4 +18,9 @@ export const containerServer = {
   config: { whatsappOrderNumber: env.whatsappOrderNumber, appUrl: env.appUrl },
   catalog: new HttpCatalogRepository(http),
   navigation: new HttpNavigationRepository(serverHttp),
+  productCatalog: new HttpProductCatalogRepository(serverHttp),
+  taxonomy: new HttpCatalogTaxonomyRepository(serverHttp),
+  collections: new HttpCollectionCatalogRepository(serverHttp),
+  landing: new HttpLandingContentRepository(serverHttp),
+  featuredProducts: new HttpFeaturedProductRepository(serverHttp),
 };

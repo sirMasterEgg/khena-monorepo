@@ -1,0 +1,645 @@
+{
+  "GET /api/categories": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "room-living",
+          "name": "Living Room",
+          "slug": "living-room",
+          "categories": [
+            {
+              "id": "cat-sofa",
+              "name": "Sofa",
+              "slug": "sofa"
+            },
+            {
+              "id": "cat-lounge-chair",
+              "name": "Lounge Chair",
+              "slug": "lounge-chair"
+            },
+            {
+              "id": "cat-coffee-table",
+              "name": "Coffee Table",
+              "slug": "coffee-table"
+            }
+          ]
+        },
+        {
+          "id": "room-dining",
+          "name": "Dining Room",
+          "slug": "dining-room",
+          "categories": [
+            {
+              "id": "cat-dining-table",
+              "name": "Dining Table",
+              "slug": "dining-table"
+            },
+            {
+              "id": "cat-dining-chair",
+              "name": "Dining Chair",
+              "slug": "dining-chair"
+            }
+          ]
+        },
+        {
+          "id": "room-bed",
+          "name": "Bed Room",
+          "slug": "bed-room",
+          "categories": [
+            {
+              "id": "cat-bed-frame",
+              "name": "Bed Frame",
+              "slug": "bed-frame"
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 3,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/collections": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "col-1",
+          "name": "Signature",
+          "slug": "signature",
+          "coverImage": "http://localhost:9000/assets/sofa-1.png",
+          "heroImage": "http://localhost:9000/assets/sofa-1.png",
+          "totalProducts": 6,
+          "hasSoldOutProduct": false
+        },
+        {
+          "id": "col-2",
+          "name": "Linen Edit",
+          "slug": "linen-edit",
+          "coverImage": null,
+          "heroImage": null,
+          "totalProducts": 3,
+          "hasSoldOutProduct": true
+        },
+        {
+          "id": "col-3",
+          "name": "Oak Series",
+          "slug": "oak-series",
+          "coverImage": "http://localhost:9000/assets/sofa-1.png",
+          "heroImage": null,
+          "totalProducts": 4,
+          "hasSoldOutProduct": false
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/auth/get-session": {
+    "status": 200,
+    "body": null
+  },
+  "POST /api/logs": {
+    "status": 200,
+    "body": {
+      "data": {
+        "accepted": 0
+      }
+    }
+  },
+  "GET /api/products": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "prod-1",
+          "slug": "sofa-001",
+          "name": "Alpha Sofa",
+          "sku": "SOFA-001",
+          "baseSku": "SOFA-001",
+          "category": {
+            "id": "cat-sofa",
+            "name": "Sofa",
+            "slug": "sofa"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 4500000,
+          "discountPercent": 10,
+          "priceAfterDiscount": 4050000,
+          "stock": 7,
+          "inStock": true
+        },
+        {
+          "id": "prod-2",
+          "slug": "dtbl-001",
+          "name": "Beta Dining Table",
+          "sku": "DTBL-001",
+          "baseSku": "DTBL-001",
+          "category": {
+            "id": "cat-dining-table",
+            "name": "Dining Table",
+            "slug": "dining-table"
+          },
+          "image": null,
+          "imageAlt": null,
+          "price": 2250000,
+          "discountPercent": 0,
+          "priceAfterDiscount": 2250000,
+          "stock": 3,
+          "inStock": true
+        },
+        {
+          "id": "prod-3",
+          "slug": "lchr-001",
+          "name": "Gamma Lounge Chair",
+          "sku": "LCHR-001",
+          "baseSku": "LCHR-001",
+          "category": {
+            "id": "cat-lounge-chair",
+            "name": "Lounge Chair",
+            "slug": "lounge-chair"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 750000,
+          "discountPercent": 0,
+          "priceAfterDiscount": 750000,
+          "stock": 0,
+          "inStock": false
+        },
+        {
+          "id": "prod-4",
+          "slug": "ctbl-001",
+          "name": "Delta Coffee Table",
+          "sku": "CTBL-001",
+          "baseSku": "CTBL-001",
+          "category": {
+            "id": "cat-coffee-table",
+            "name": "Coffee Table",
+            "slug": "coffee-table"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 1800000,
+          "discountPercent": 25,
+          "priceAfterDiscount": 1350000,
+          "stock": 12,
+          "inStock": true
+        },
+        {
+          "id": "prod-5",
+          "slug": "bedf-001",
+          "name": "Epsilon Bed Frame",
+          "sku": "BEDF-001",
+          "baseSku": "BEDF-001",
+          "category": {
+            "id": "cat-bed-frame",
+            "name": "Bed Frame",
+            "slug": "bed-frame"
+          },
+          "image": null,
+          "imageAlt": null,
+          "price": 6200000,
+          "discountPercent": 0,
+          "priceAfterDiscount": 6200000,
+          "stock": 2,
+          "inStock": true
+        },
+        {
+          "id": "prod-6",
+          "slug": "dchr-001",
+          "name": "Zeta Dining Chair",
+          "sku": "DCHR-001",
+          "baseSku": "DCHR-001",
+          "category": {
+            "id": "cat-dining-chair",
+            "name": "Dining Chair",
+            "slug": "dining-chair"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 950000,
+          "discountPercent": 0,
+          "priceAfterDiscount": 950000,
+          "stock": 20,
+          "inStock": true
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 12,
+        "total": 30,
+        "totalPages": 3
+      }
+    }
+  },
+  "GET /api/products?limit=12&page=2": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "prod-1",
+          "slug": "sofa-001",
+          "name": "Alpha Sofa",
+          "sku": "SOFA-001",
+          "baseSku": "SOFA-001",
+          "category": {
+            "id": "cat-sofa",
+            "name": "Sofa",
+            "slug": "sofa"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 4500000,
+          "discountPercent": 10,
+          "priceAfterDiscount": 4050000,
+          "stock": 7,
+          "inStock": true
+        },
+        {
+          "id": "prod-2",
+          "slug": "dtbl-001",
+          "name": "Beta Dining Table",
+          "sku": "DTBL-001",
+          "baseSku": "DTBL-001",
+          "category": {
+            "id": "cat-dining-table",
+            "name": "Dining Table",
+            "slug": "dining-table"
+          },
+          "image": null,
+          "imageAlt": null,
+          "price": 2250000,
+          "discountPercent": 0,
+          "priceAfterDiscount": 2250000,
+          "stock": 3,
+          "inStock": true
+        },
+        {
+          "id": "prod-3",
+          "slug": "lchr-001",
+          "name": "Gamma Lounge Chair",
+          "sku": "LCHR-001",
+          "baseSku": "LCHR-001",
+          "category": {
+            "id": "cat-lounge-chair",
+            "name": "Lounge Chair",
+            "slug": "lounge-chair"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 750000,
+          "discountPercent": 0,
+          "priceAfterDiscount": 750000,
+          "stock": 0,
+          "inStock": false
+        }
+      ],
+      "meta": {
+        "page": 2,
+        "limit": 12,
+        "total": 30,
+        "totalPages": 3
+      }
+    }
+  },
+  "GET /api/products?category=sofa&limit=12&page=1": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "prod-1",
+          "slug": "sofa-001",
+          "name": "Alpha Sofa",
+          "sku": "SOFA-001",
+          "baseSku": "SOFA-001",
+          "category": {
+            "id": "cat-sofa",
+            "name": "Sofa",
+            "slug": "sofa"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 4500000,
+          "discountPercent": 10,
+          "priceAfterDiscount": 4050000,
+          "stock": 7,
+          "inStock": true
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 12,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/products?category=lounge-chair&limit=12&page=1": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 12,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/products?collection=signature&limit=12&page=1": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "prod-1",
+          "slug": "sofa-001",
+          "name": "Alpha Sofa",
+          "sku": "SOFA-001",
+          "baseSku": "SOFA-001",
+          "category": {
+            "id": "cat-sofa",
+            "name": "Sofa",
+            "slug": "sofa"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 4500000,
+          "discountPercent": 10,
+          "priceAfterDiscount": 4050000,
+          "stock": 7,
+          "inStock": true
+        },
+        {
+          "id": "prod-2",
+          "slug": "dtbl-001",
+          "name": "Beta Dining Table",
+          "sku": "DTBL-001",
+          "baseSku": "DTBL-001",
+          "category": {
+            "id": "cat-dining-table",
+            "name": "Dining Table",
+            "slug": "dining-table"
+          },
+          "image": null,
+          "imageAlt": null,
+          "price": 2250000,
+          "discountPercent": 0,
+          "priceAfterDiscount": 2250000,
+          "stock": 3,
+          "inStock": true
+        },
+        {
+          "id": "prod-3",
+          "slug": "lchr-001",
+          "name": "Gamma Lounge Chair",
+          "sku": "LCHR-001",
+          "baseSku": "LCHR-001",
+          "category": {
+            "id": "cat-lounge-chair",
+            "name": "Lounge Chair",
+            "slug": "lounge-chair"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 750000,
+          "discountPercent": 0,
+          "priceAfterDiscount": 750000,
+          "stock": 0,
+          "inStock": false
+        },
+        {
+          "id": "prod-4",
+          "slug": "ctbl-001",
+          "name": "Delta Coffee Table",
+          "sku": "CTBL-001",
+          "baseSku": "CTBL-001",
+          "category": {
+            "id": "cat-coffee-table",
+            "name": "Coffee Table",
+            "slug": "coffee-table"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 1800000,
+          "discountPercent": 25,
+          "priceAfterDiscount": 1350000,
+          "stock": 12,
+          "inStock": true
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 12,
+        "total": 4,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/products?limit=12&orderDir=asc&page=1&sort=price": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "prod-6",
+          "slug": "dchr-001",
+          "name": "Zeta Dining Chair",
+          "sku": "DCHR-001",
+          "baseSku": "DCHR-001",
+          "category": {
+            "id": "cat-dining-chair",
+            "name": "Dining Chair",
+            "slug": "dining-chair"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 950000,
+          "discountPercent": 0,
+          "priceAfterDiscount": 950000,
+          "stock": 20,
+          "inStock": true
+        },
+        {
+          "id": "prod-5",
+          "slug": "bedf-001",
+          "name": "Epsilon Bed Frame",
+          "sku": "BEDF-001",
+          "baseSku": "BEDF-001",
+          "category": {
+            "id": "cat-bed-frame",
+            "name": "Bed Frame",
+            "slug": "bed-frame"
+          },
+          "image": null,
+          "imageAlt": null,
+          "price": 6200000,
+          "discountPercent": 0,
+          "priceAfterDiscount": 6200000,
+          "stock": 2,
+          "inStock": true
+        },
+        {
+          "id": "prod-4",
+          "slug": "ctbl-001",
+          "name": "Delta Coffee Table",
+          "sku": "CTBL-001",
+          "baseSku": "CTBL-001",
+          "category": {
+            "id": "cat-coffee-table",
+            "name": "Coffee Table",
+            "slug": "coffee-table"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 1800000,
+          "discountPercent": 25,
+          "priceAfterDiscount": 1350000,
+          "stock": 12,
+          "inStock": true
+        },
+        {
+          "id": "prod-3",
+          "slug": "lchr-001",
+          "name": "Gamma Lounge Chair",
+          "sku": "LCHR-001",
+          "baseSku": "LCHR-001",
+          "category": {
+            "id": "cat-lounge-chair",
+            "name": "Lounge Chair",
+            "slug": "lounge-chair"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 750000,
+          "discountPercent": 0,
+          "priceAfterDiscount": 750000,
+          "stock": 0,
+          "inStock": false
+        },
+        {
+          "id": "prod-2",
+          "slug": "dtbl-001",
+          "name": "Beta Dining Table",
+          "sku": "DTBL-001",
+          "baseSku": "DTBL-001",
+          "category": {
+            "id": "cat-dining-table",
+            "name": "Dining Table",
+            "slug": "dining-table"
+          },
+          "image": null,
+          "imageAlt": null,
+          "price": 2250000,
+          "discountPercent": 0,
+          "priceAfterDiscount": 2250000,
+          "stock": 3,
+          "inStock": true
+        },
+        {
+          "id": "prod-1",
+          "slug": "sofa-001",
+          "name": "Alpha Sofa",
+          "sku": "SOFA-001",
+          "baseSku": "SOFA-001",
+          "category": {
+            "id": "cat-sofa",
+            "name": "Sofa",
+            "slug": "sofa"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 4500000,
+          "discountPercent": 10,
+          "priceAfterDiscount": 4050000,
+          "stock": 7,
+          "inStock": true
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 12,
+        "total": 30,
+        "totalPages": 3
+      }
+    }
+  },
+  "GET /api/products?limit=6&search=sofa": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "prod-1",
+          "slug": "sofa-001",
+          "name": "Alpha Sofa",
+          "sku": "SOFA-001",
+          "baseSku": "SOFA-001",
+          "category": {
+            "id": "cat-sofa",
+            "name": "Sofa",
+            "slug": "sofa"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 4500000,
+          "discountPercent": 10,
+          "priceAfterDiscount": 4050000,
+          "stock": 7,
+          "inStock": true
+        },
+        {
+          "id": "prod-2",
+          "slug": "dtbl-001",
+          "name": "Beta Dining Table",
+          "sku": "DTBL-001",
+          "baseSku": "DTBL-001",
+          "category": {
+            "id": "cat-dining-table",
+            "name": "Dining Table",
+            "slug": "dining-table"
+          },
+          "image": null,
+          "imageAlt": null,
+          "price": 2250000,
+          "discountPercent": 0,
+          "priceAfterDiscount": 2250000,
+          "stock": 3,
+          "inStock": true
+        },
+        {
+          "id": "prod-3",
+          "slug": "lchr-001",
+          "name": "Gamma Lounge Chair",
+          "sku": "LCHR-001",
+          "baseSku": "LCHR-001",
+          "category": {
+            "id": "cat-lounge-chair",
+            "name": "Lounge Chair",
+            "slug": "lounge-chair"
+          },
+          "image": "http://localhost:9000/assets/sofa-1.png",
+          "imageAlt": null,
+          "price": 750000,
+          "discountPercent": 0,
+          "priceAfterDiscount": 750000,
+          "stock": 0,
+          "inStock": false
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 12,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  }
+}
