@@ -16,8 +16,9 @@ import { NotFoundPage } from "../pages/errors/NotFoundPage";
 import { RouteErrorPage } from "../pages/errors/RouteErrorPage";
 import { SignInPage } from "../pages/login/SignInPage";
 import { MediaLibrary } from "../pages/media/MediaLibrary";
-import { OrderDetailPage } from "../pages/orders/OrderDetailPage";
-import { OrdersPage } from "../pages/orders/OrdersPage";
+import { OrderDetail } from "../pages/orders/OrderDetail";
+import { OrderSales } from "../pages/orders/OrderSales";
+import { OrdersList } from "../pages/orders/OrdersList";
 import { PlaceholderPage } from "../pages/placeholder/PlaceholderPage";
 import { ProductDetail } from "../pages/products/ProductDetail";
 import { ProductEditor } from "../pages/products/ProductEditor";
@@ -38,7 +39,6 @@ function LoginRedirect() {
 const PLACEHOLDER_ROUTES: { path: string; title: string }[] = [
   { path: "/", title: "Dashboard" },
   { path: "/pos", title: "Point of Sale" },
-  { path: "/order-sales", title: "Order Sales" },
   { path: "/jobs", title: "Jobs" },
   { path: "/applications", title: "Applications" },
   { path: "/pages", title: "Pages" },
@@ -254,7 +254,16 @@ export const router = createBrowserRouter([
             path: "/orders",
             element: (
               <RequirePermission code="order.read">
-                <OrdersPage />
+                <OrdersList />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/order-sales",
+            path: "/order-sales",
+            element: (
+              <RequirePermission code="order.create">
+                <OrderSales />
               </RequirePermission>
             ),
           },
@@ -263,7 +272,7 @@ export const router = createBrowserRouter([
             path: "/orders/:id",
             element: (
               <RequirePermission code="order.read">
-                <OrderDetailPage />
+                <OrderDetail />
               </RequirePermission>
             ),
           },

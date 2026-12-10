@@ -1,0 +1,367 @@
+{
+  "GET /api/order-sales": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "ord-1",
+          "invoiceNumber": "SO-202611-0005",
+          "date": "2026-11-20T03:00:00.000Z",
+          "customer": "Siti Rahmawati",
+          "items": {
+            "total": 2,
+            "productVariants": [
+              {
+                "name": "Oslo Sofa - Grey",
+                "imageUrl": "http://localhost:9000/assets/sofa-1.png",
+                "price": 3500000
+              }
+            ]
+          },
+          "total": 6650000,
+          "status": "pending"
+        },
+        {
+          "id": "ord-2",
+          "invoiceNumber": "SO-202611-0004",
+          "date": "2026-11-21T04:30:00.000Z",
+          "customer": "Budi Santoso",
+          "items": {
+            "total": 1,
+            "productVariants": [
+              {
+                "name": "Oslo Sofa - Grey",
+                "imageUrl": "http://localhost:9000/assets/sofa-1.png",
+                "price": 3500000
+              }
+            ]
+          },
+          "total": 3500000,
+          "status": "processing"
+        },
+        {
+          "id": "ord-3",
+          "invoiceNumber": "KH-202611-0003",
+          "date": "2026-11-22T05:15:00.000Z",
+          "customer": "Ayu Lestari",
+          "items": {
+            "total": 3,
+            "productVariants": [
+              {
+                "name": "Oslo Sofa - Grey",
+                "imageUrl": "http://localhost:9000/assets/sofa-1.png",
+                "price": 3500000
+              }
+            ]
+          },
+          "total": 9200000,
+          "status": "shipped"
+        },
+        {
+          "id": "ord-4",
+          "invoiceNumber": "POS-202611-0002",
+          "date": "2026-11-23T06:45:00.000Z",
+          "customer": "Walk-in customer",
+          "items": {
+            "total": 1,
+            "productVariants": [
+              {
+                "name": "Oslo Sofa - Grey",
+                "imageUrl": "http://localhost:9000/assets/sofa-1.png",
+                "price": 3500000
+              }
+            ]
+          },
+          "total": 750000,
+          "status": "completed"
+        },
+        {
+          "id": "ord-5",
+          "invoiceNumber": "SO-202610-0001",
+          "date": "2026-11-20T03:00:00.000Z",
+          "customer": "Dewa Putra",
+          "items": {
+            "total": 2,
+            "productVariants": [
+              {
+                "name": "Oslo Sofa - Grey",
+                "imageUrl": "http://localhost:9000/assets/sofa-1.png",
+                "price": 3500000
+              }
+            ]
+          },
+          "total": 1500000,
+          "status": "cancelled"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 5,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/order-sales/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalRevenue": 19900000,
+        "totalOrders": 5,
+        "averageOrderValue": 3980000,
+        "awaitingFulfillment": 2,
+        "total": {
+          "allOrders": 5,
+          "awaitingFulfillment": 2,
+          "pending": 1,
+          "processing": 1,
+          "shipped": 1,
+          "completed": 1,
+          "cancelled": 1
+        }
+      }
+    }
+  },
+  "GET /api/order-sales/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "ord-1",
+        "invoiceNumber": "SO-202611-0005",
+        "date": "2026-11-20T03:00:00.000Z",
+        "customer": {
+          "id": "cus-1",
+          "name": "Siti Rahmawati",
+          "email": "siti@example.com",
+          "phone": "0812-1111-2222",
+          "totalSpend": 48000000
+        },
+        "shipping": {
+          "address": "Jl. Melati No. 8",
+          "city": "Bandung",
+          "zipCode": "40115",
+          "province": "Jawa Barat",
+          "trackingNumber": null
+        },
+        "items": [
+          {
+            "id": "oi-1",
+            "detailProductId": "var-1",
+            "name": "Oslo Sofa - Grey",
+            "sku": "SOFA001-GREY",
+            "imageUrl": "http://localhost:9000/assets/sofa-1.png",
+            "quantity": 1,
+            "price": 3500000,
+            "isPacked": false
+          },
+          {
+            "id": "oi-2",
+            "detailProductId": "var-2",
+            "name": "Nordic Chair - Oak",
+            "sku": "CHR002-OAK",
+            "imageUrl": "http://localhost:9000/assets/sofa-1.png",
+            "quantity": 4,
+            "price": 750000,
+            "isPacked": false
+          }
+        ],
+        "subtotal": 6500000,
+        "shippingCost": 150000,
+        "discount": 0,
+        "total": 6650000,
+        "status": "pending",
+        "internalNote": "Handle with care",
+        "delivery": {
+          "deliveryDate": "2026-12-01",
+          "timeSlot": "morning",
+          "deliveryNotes": "Leave with the guard"
+        }
+      }
+    }
+  },
+  "GET /api/order-sales/invoice": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "invoiceNumber": "SO-202611-0005",
+          "date": "2026-11-20T03:00:00.000Z",
+          "status": "processing",
+          "paymentMethod": "transfer",
+          "company": {
+            "name": "Khena Furniture",
+            "address": "Jl. Industri No. 1, Jakarta",
+            "phone": "021-555-0100",
+            "email": "hello@khena.example"
+          },
+          "customer": {
+            "id": "cus-1",
+            "name": "Siti Rahmawati",
+            "email": "siti@example.com",
+            "phone": "0812-1111-2222",
+            "address": "Jl. Melati No. 8",
+            "city": "Bandung",
+            "province": "Jawa Barat",
+            "zipCode": "40115"
+          },
+          "items": [
+            {
+              "name": "Oslo Sofa - Grey",
+              "sku": "SOFA001-GREY",
+              "quantity": 1,
+              "unitPrice": 3500000,
+              "subtotal": 3500000
+            },
+            {
+              "name": "Nordic Chair - Oak",
+              "sku": "CHR002-OAK",
+              "quantity": 4,
+              "unitPrice": 750000,
+              "subtotal": 3000000
+            }
+          ],
+          "subtotal": 6500000,
+          "shippingCost": 150000,
+          "discount": 0,
+          "total": 6650000,
+          "note": "Handle with care"
+        }
+      ]
+    }
+  },
+  "GET /api/order-sales/shipping-label": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "invoiceNumber": "SO-202611-0005",
+          "date": "2026-11-20T03:00:00.000Z",
+          "trackingNumber": null,
+          "sender": {
+            "name": "Khena Furniture",
+            "address": "Jl. Industri No. 1, Jakarta",
+            "phone": "021-555-0100",
+            "zipCode": "12190"
+          },
+          "recipient": {
+            "name": "Siti Rahmawati",
+            "phone": "0812-1111-2222",
+            "address": "Jl. Melati No. 8",
+            "city": "Bandung",
+            "province": "Jawa Barat",
+            "zipCode": "40115"
+          },
+          "totalItems": 5,
+          "totalWeightGram": 42500,
+          "deliveryDate": null,
+          "timeSlot": null,
+          "deliveryNotes": null
+        }
+      ]
+    }
+  },
+  "GET /api/order-sales/product-variants": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "detailProductId": "var-1",
+          "variantName": "Oslo Sofa - Grey",
+          "sku": "SOFA001-GREY",
+          "price": 3500000,
+          "stock": 12,
+          "imageUrl": "http://localhost:9000/assets/sofa-1.png"
+        },
+        {
+          "detailProductId": "var-2",
+          "variantName": "Nordic Chair - Oak",
+          "sku": "CHR002-OAK",
+          "price": 750000,
+          "stock": 12,
+          "imageUrl": "http://localhost:9000/assets/sofa-1.png"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/order-sales/shipping-cost": {
+    "status": 200,
+    "body": {
+      "data": {
+        "shippingCost": 150000
+      }
+    }
+  },
+  "POST /api/order-sales": {
+    "status": 201,
+    "body": {
+      "data": {
+        "id": "ord-new",
+        "invoiceNumber": "SO-202611-0006",
+        "orderDate": "2026-11-24",
+        "customerId": "cus-1",
+        "paymentMethod": "transfer",
+        "status": "pending",
+        "createdVia": "order_sales",
+        "shippingAddress": "Jl. Melati No. 8",
+        "shippingCity": "Bandung",
+        "shippingProvince": "Jawa Barat",
+        "shippingZipCode": "40115",
+        "shippingAmount": 150000,
+        "note": null,
+        "totalAmount": 3500000,
+        "total": 3650000,
+        "items": [
+          {
+            "detailProductId": "var-1",
+            "sku": "SOFA001-GREY",
+            "productName": "Oslo Sofa - Grey",
+            "quantity": 1,
+            "unitPrice": 3500000,
+            "subtotal": 3500000
+          }
+        ]
+      }
+    }
+  },
+  "GET /api/customers": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "cus-1",
+          "name": "Siti Rahmawati",
+          "email": "siti@example.com",
+          "phone": "0812-1111-2222",
+          "totalOrder": 8,
+          "lifetimeValue": 32000000,
+          "lastOrderAt": "2026-11-20T03:00:00.000Z",
+          "joinedAt": "2026-11-20T03:00:00.000Z",
+          "segment": "vip"
+        },
+        {
+          "id": "cus-2",
+          "name": "Budi Santoso",
+          "email": "budi@example.com",
+          "phone": "0813-3333-4444",
+          "totalOrder": 4,
+          "lifetimeValue": 9600000,
+          "lastOrderAt": "2026-11-21T04:30:00.000Z",
+          "joinedAt": "2026-11-21T04:30:00.000Z",
+          "segment": "loyal"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 2,
+        "totalPages": 1
+      }
+    }
+  }
+}

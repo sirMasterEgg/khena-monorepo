@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { createOrderViaApi, payOrderViaWebhook, publicStock } from "./helpers/api";
-import { choose, loginAsOwner } from "./helpers/auth";
+import { loginAsOwner } from "./helpers/auth";
 
 const SKU = "KURSI-001-BLK";
 
-test("order paid: daftar menampilkan Lunas, status berjalan sampai Selesai", async ({
+test("order paid: diproses, packing, kirim tanpa resi gagal, kirim dengan resi, selesai", async ({
   page,
   request,
 }) => {
@@ -12,42 +12,73 @@ test("order paid: daftar menampilkan Lunas, status berjalan sampai Selesai", asy
   await payOrderViaWebhook(request, order.invoiceNumber, order.total);
   await loginAsOwner(page);
 
-  await page.goto(`/orders?search=${order.invoiceNumber}`);
+  await page.goto("/orders");
+  await page.getByPlaceholder("Search by invoice number or customer").fill(order.invoiceNumber);
   const row = page.getByRole("row", { name: new RegExp(order.invoiceNumber) });
-  await expect(row).toContainText("Lunas");
-  await page.getByRole("link", { name: order.invoiceNumber }).click();
-  await expect(page.getByRole("heading", { name: order.invoiceNumber })).toBeVisible();
+  await expect(row).toBeVisible();
+  await row.click();
+  await expect(page.getByRole("heading", { name: `Order #${order.invoiceNumber}` })).toBeVisible();
 
-  await choose(page, "Ubah status ke", "Diproses");
-  await page.getByRole("button", { name: "Simpan status" }).click();
-  await expect(page.getByText("Status order diperbarui")).toBeVisible();
+  // Pending -> processing, lalu tandai item packed.
+  await page.getByRole("button", { name: "Start processing" }).click();
+  await expect(page.getByText("Status updated")).toBeVisible();
+  await page.getByRole("button", { name: "Mark packed" }).click();
+  await expect(page.getByText("1/1 packed")).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
 
-  await choose(page, "Ubah status ke", "Dikirim");
-  await page.getByRole("button", { name: "Simpan status" }).click();
-  await expect(page.getByText("Nomor resi wajib diisi untuk status Dikirim.")).toBeVisible();
-  await page.getByLabel("Nomor resi").fill("JNE123456");
-  await page.getByRole("button", { name: "Simpan status" }).click();
-  await expect(page.getByText("JNE123456").first()).toBeVisible();
+  // Kirim tanpa nomor resi ditolak validasi modal.
+  await page.getByRole("button", { name: "Confirm & ship" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Confirm" }).click();
+  await expect(dialog.getByText("Tracking number wajib diisi")).toBeVisible();
 
-  await choose(page, "Ubah status ke", "Selesai");
-  await page.getByRole("button", { name: "Simpan status" }).click();
-  await expect(page.getByText("Status order sudah final.")).toBeVisible();
+  // Dengan resi berhasil.
+  await dialog.getByLabel("Tracking number").fill("JNE123456");
+  await dialog.getByRole("button", { name: "Confirm" }).click();
+  await expect(page.getByText("Status updated").first()).toBeVisible();
+  await expect(dialog).toBeHidden();
+
+  await page.getByRole("button", { name: "Mark as complete" }).click();
+  await expect(page.getByText("Order completed")).toBeVisible();
 });
 
-test("order belum dibayar hanya bisa dibatalkan dan stok kembali", async ({ page, request }) => {
+test("order belum dibayar hanya bisa dibatalkan dari daftar dan stok kembali", async ({
+  page,
+  request,
+}) => {
   const before = await publicStock(request, "kursi-gamma", SKU);
   const order = await createOrderViaApi(request, [{ sku: SKU, quantity: 2 }]);
   expect(await publicStock(request, "kursi-gamma", SKU)).toBe(before - 2);
   await loginAsOwner(page);
 
-  await page.goto(`/orders?search=${order.invoiceNumber}`);
-  await page.getByRole("link", { name: order.invoiceNumber }).click();
-  await page.getByRole("combobox", { name: "Ubah status ke" }).click();
-  await expect(page.getByRole("option")).toHaveText(["Dibatalkan"]);
-  await page.getByRole("option", { name: "Dibatalkan" }).click();
-  await page.getByRole("button", { name: "Simpan status" }).click();
-  await expect(page.getByText(/Stok akan dikembalikan/)).toBeVisible();
-  await page.getByRole("button", { name: "Batalkan order" }).click();
-  await expect(page.getByText("Status order diperbarui")).toBeVisible();
+  await page.goto("/orders");
+  await page.getByPlaceholder("Search by invoice number or customer").fill(order.invoiceNumber);
+  const row = page.getByRole("row", { name: new RegExp(order.invoiceNumber) });
+  await expect(row).toBeVisible();
+  await row.getByRole("button").last().click();
+  // Order belum dibayar: tidak ada aksi proses/kirim, hanya batalkan.
+  await expect(page.getByRole("menuitem", { name: "Start processing" })).toHaveCount(0);
+  await page.getByRole("menuitem", { name: "Cancel order" }).click();
+  await page.getByRole("button", { name: "Cancel order" }).last().click();
+  await expect(page.getByText("Status updated")).toBeVisible();
+  await expect(row.getByText("Cancelled")).toBeVisible();
   expect(await publicStock(request, "kursi-gamma", SKU)).toBe(before);
+});
+
+test("cetak invoice dan label dari menu baris", async ({ page, request }) => {
+  const order = await createOrderViaApi(request, [{ sku: SKU, quantity: 1 }]);
+  await loginAsOwner(page);
+
+  await page.goto("/orders");
+  await page.getByPlaceholder("Search by invoice number or customer").fill(order.invoiceNumber);
+  const row = page.getByRole("row", { name: new RegExp(order.invoiceNumber) });
+  await expect(row).toBeVisible();
+  await row.getByRole("button").last().click();
+  await page.getByRole("menuitem", { name: "Print invoice" }).click();
+  await expect(page.getByRole("dialog").getByText(order.invoiceNumber).first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await row.getByRole("button").last().click();
+  await page.getByRole("menuitem", { name: "Print label" }).click();
+  await expect(page.getByRole("dialog").getByText("Shipping label", { exact: true })).toBeVisible();
 });

@@ -1,0 +1,423 @@
+{
+  "GET /api/admin/orders": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "ord-1",
+          "invoiceNumber": "SO-202611-0005",
+          "orderDate": "2026-11-20T03:00:00.000Z",
+          "channel": "order_sales",
+          "status": "pending",
+          "paymentStatus": "paid",
+          "buyerName": "Siti Rahmawati",
+          "buyerEmail": null,
+          "total": 6650000,
+          "itemCount": 2,
+          "isGuest": false,
+          "marketplaceName": null,
+          "deliveryDate": null
+        },
+        {
+          "id": "ord-2",
+          "invoiceNumber": "SO-202611-0004",
+          "orderDate": "2026-11-21T04:30:00.000Z",
+          "channel": "order_sales",
+          "status": "processing",
+          "paymentStatus": "paid",
+          "buyerName": "Budi Santoso",
+          "buyerEmail": null,
+          "total": 3500000,
+          "itemCount": 1,
+          "isGuest": false,
+          "marketplaceName": null,
+          "deliveryDate": null
+        },
+        {
+          "id": "ord-3",
+          "invoiceNumber": "KH-202611-0003",
+          "orderDate": "2026-11-22T05:15:00.000Z",
+          "channel": "online",
+          "status": "shipped",
+          "paymentStatus": "paid",
+          "buyerName": "Ayu Lestari",
+          "buyerEmail": null,
+          "total": 9200000,
+          "itemCount": 3,
+          "isGuest": false,
+          "marketplaceName": null,
+          "deliveryDate": null
+        },
+        {
+          "id": "ord-4",
+          "invoiceNumber": "POS-202611-0002",
+          "orderDate": "2026-11-23T06:45:00.000Z",
+          "channel": "pos",
+          "status": "completed",
+          "paymentStatus": "paid",
+          "buyerName": "Walk-in customer",
+          "buyerEmail": null,
+          "total": 750000,
+          "itemCount": 1,
+          "isGuest": false,
+          "marketplaceName": null,
+          "deliveryDate": null
+        },
+        {
+          "id": "ord-5",
+          "invoiceNumber": "SO-202610-0001",
+          "orderDate": "2026-11-20T03:00:00.000Z",
+          "channel": "order_sales",
+          "status": "cancelled",
+          "paymentStatus": "paid",
+          "buyerName": "Dewa Putra",
+          "buyerEmail": null,
+          "total": 1500000,
+          "itemCount": 2,
+          "isGuest": false,
+          "marketplaceName": null,
+          "deliveryDate": null
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 5,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/admin/orders/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalRevenue": 19900000,
+        "totalOrders": 5,
+        "averageOrderValue": 3980000,
+        "awaitingFulfillment": 2,
+        "total": {
+          "allOrders": 5,
+          "awaitingFulfillment": 2,
+          "pending": 1,
+          "processing": 1,
+          "shipped": 1,
+          "completed": 1,
+          "cancelled": 1
+        }
+      }
+    }
+  },
+  "GET /api/admin/orders/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "ord-1",
+        "invoiceNumber": "SO-202611-0005",
+        "orderDate": "2026-11-20T03:00:00.000Z",
+        "channel": "order_sales",
+        "status": "completed",
+        "paymentStatus": "paid",
+        "buyer": {
+          "name": "Siti Rahmawati",
+          "email": "siti@example.com",
+          "phone": "0812-1111-2222",
+          "userId": null
+        },
+        "shipping": {
+          "recipientName": "Siti Rahmawati",
+          "phone": "0812-1111-2222",
+          "address": "Jl. Melati No. 8",
+          "city": "Bandung",
+          "province": "Jawa Barat",
+          "postalCode": "40115",
+          "notes": "Leave with the guard"
+        },
+        "courierCode": null,
+        "courierService": null,
+        "trackingNumber": "JNE1234567890",
+        "subtotal": 6500000,
+        "shippingAmount": 150000,
+        "discountCode": null,
+        "discountAmount": 0,
+        "total": 6650000,
+        "paymentType": null,
+        "paymentExpiresAt": null,
+        "paidAt": "2026-11-20T03:00:00.000Z",
+        "cancelledAt": null,
+        "cancelReason": null,
+        "adminNote": null,
+        "paymentMethod": "transfer",
+        "cashierName": null,
+        "note": "Handle with care",
+        "marketplaceName": null,
+        "deliveryDate": "2026-12-01",
+        "deliveryTimeSlot": "morning",
+        "items": [
+          {
+            "id": "oi-1",
+            "sku": "SOFA001-GREY",
+            "productName": "Oslo Sofa",
+            "colorName": "Grey",
+            "unitPrice": 3500000,
+            "quantity": 1,
+            "lineTotal": 3500000,
+            "variantId": "var-1",
+            "imageUrl": "http://localhost:9000/assets/sofa-1.png",
+            "isPacked": true,
+            "unitCost": 2000000
+          },
+          {
+            "id": "oi-2",
+            "sku": "CHR002-OAK",
+            "productName": "Nordic Chair",
+            "colorName": "Oak",
+            "unitPrice": 750000,
+            "quantity": 4,
+            "lineTotal": 3000000,
+            "variantId": "var-2",
+            "imageUrl": "http://localhost:9000/assets/sofa-1.png",
+            "isPacked": true,
+            "unitCost": 2000000
+          }
+        ],
+        "createdAt": "2026-11-20T03:00:00.000Z",
+        "updatedAt": "2026-11-20T03:00:00.000Z",
+        "createdBy": "admin:adm-1",
+        "updatedBy": "admin:adm-1"
+      }
+    }
+  },
+  "GET /api/admin/orders/invoice": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "invoiceNumber": "SO-202611-0005",
+          "orderDate": "2026-11-20T03:00:00.000Z",
+          "status": "processing",
+          "paymentStatus": "paid",
+          "paymentMethod": "transfer",
+          "company": {
+            "name": "Khena Furniture",
+            "address": "Jl. Industri No. 1, Jakarta",
+            "phone": "021-555-0100",
+            "email": "hello@khena.example",
+            "zipCode": "12190"
+          },
+          "customer": {
+            "name": "Siti Rahmawati",
+            "email": "siti@example.com",
+            "phone": "0812-1111-2222"
+          },
+          "shipping": {
+            "address": "Jl. Melati No. 8",
+            "city": "Bandung",
+            "province": "Jawa Barat",
+            "postalCode": "40115"
+          },
+          "items": [
+            {
+              "sku": "SOFA001-GREY",
+              "name": "Oslo Sofa - Grey",
+              "quantity": 1,
+              "unitPrice": 3500000,
+              "lineTotal": 3500000
+            },
+            {
+              "sku": "CHR002-OAK",
+              "name": "Nordic Chair - Oak",
+              "quantity": 4,
+              "unitPrice": 750000,
+              "lineTotal": 3000000
+            }
+          ],
+          "subtotal": 6500000,
+          "shippingAmount": 150000,
+          "discountCode": null,
+          "discountAmount": 0,
+          "total": 6650000,
+          "note": "Handle with care"
+        }
+      ]
+    }
+  },
+  "GET /api/admin/orders/shipping-label": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "invoiceNumber": "SO-202611-0005",
+          "orderDate": "2026-11-20T03:00:00.000Z",
+          "sender": {
+            "name": "Khena Furniture",
+            "address": "Jl. Industri No. 1, Jakarta",
+            "phone": "021-555-0100",
+            "email": "hello@khena.example",
+            "zipCode": "12190"
+          },
+          "recipient": {
+            "name": "Siti Rahmawati",
+            "phone": "0812-1111-2222",
+            "address": "Jl. Melati No. 8",
+            "city": "Bandung",
+            "province": "Jawa Barat",
+            "postalCode": "40115"
+          },
+          "courierCode": null,
+          "courierService": null,
+          "trackingNumber": null,
+          "deliveryNotes": null,
+          "items": [
+            {
+              "sku": "SOFA001-GREY",
+              "name": "Oslo Sofa - Grey",
+              "quantity": 1
+            },
+            {
+              "sku": "CHR002-OAK",
+              "name": "Nordic Chair - Oak",
+              "quantity": 4
+            }
+          ],
+          "totalItems": 5,
+          "totalWeightGram": 42500
+        }
+      ]
+    }
+  },
+  "GET /api/admin/orders/product-variants": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "variantId": "var-1",
+          "sku": "SOFA001-GREY",
+          "name": "Oslo Sofa - Grey",
+          "price": 3500000,
+          "stock": 12,
+          "imageUrl": "http://localhost:9000/assets/sofa-1.png"
+        },
+        {
+          "variantId": "var-2",
+          "sku": "CHR002-OAK",
+          "name": "Nordic Chair - Oak",
+          "price": 750000,
+          "stock": 12,
+          "imageUrl": "http://localhost:9000/assets/sofa-1.png"
+        }
+      ]
+    }
+  },
+  "GET /api/admin/orders/shipping-cost": {
+    "status": 200,
+    "body": {
+      "data": {
+        "shippingCost": 150000,
+        "courierCode": "jne",
+        "courierService": "reg"
+      }
+    }
+  },
+  "POST /api/admin/orders": {
+    "status": 201,
+    "body": {
+      "data": {
+        "id": "ord-new",
+        "invoiceNumber": "SO-202611-0006",
+        "orderDate": "2026-11-24",
+        "channel": "order_sales",
+        "status": "pending",
+        "paymentStatus": "paid",
+        "buyer": {
+          "name": "Siti Rahmawati",
+          "email": "siti@example.com",
+          "phone": "0812-1111-2222",
+          "userId": null
+        },
+        "shipping": {
+          "recipientName": "Siti Rahmawati",
+          "phone": "0812-1111-2222",
+          "address": "Jl. Melati No. 8",
+          "city": "Bandung",
+          "province": "Jawa Barat",
+          "postalCode": "40115",
+          "notes": "Leave with the guard"
+        },
+        "courierCode": null,
+        "courierService": null,
+        "trackingNumber": null,
+        "subtotal": 3500000,
+        "shippingAmount": 150000,
+        "discountCode": null,
+        "discountAmount": 0,
+        "total": 3650000,
+        "paymentType": null,
+        "paymentExpiresAt": null,
+        "paidAt": "2026-11-20T03:00:00.000Z",
+        "cancelledAt": null,
+        "cancelReason": null,
+        "adminNote": null,
+        "paymentMethod": "transfer",
+        "cashierName": null,
+        "note": null,
+        "marketplaceName": null,
+        "deliveryDate": "2026-12-01",
+        "deliveryTimeSlot": "morning",
+        "items": [
+          {
+            "id": "oi-new",
+            "sku": "SOFA001-GREY",
+            "productName": "Oslo Sofa",
+            "colorName": "Grey",
+            "unitPrice": 3500000,
+            "quantity": 1,
+            "lineTotal": 3500000,
+            "variantId": "var-1",
+            "imageUrl": "http://localhost:9000/assets/sofa-1.png",
+            "isPacked": false,
+            "unitCost": 2000000
+          }
+        ],
+        "createdAt": "2026-11-20T03:00:00.000Z",
+        "updatedAt": "2026-11-20T03:00:00.000Z",
+        "createdBy": "admin:adm-1",
+        "updatedBy": "admin:adm-1"
+      }
+    }
+  },
+  "GET /api/admin/customers": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "cus-1",
+          "name": "Siti Rahmawati",
+          "email": "siti@example.com",
+          "phone": "0812-1111-2222",
+          "totalOrder": 8,
+          "lifetimeValue": 32000000,
+          "lastOrderAt": "2026-11-20T03:00:00.000Z",
+          "joinedAt": "2026-11-20T03:00:00.000Z",
+          "segment": "vip"
+        },
+        {
+          "id": "cus-2",
+          "name": "Budi Santoso",
+          "email": "budi@example.com",
+          "phone": "0813-3333-4444",
+          "totalOrder": 4,
+          "lifetimeValue": 9600000,
+          "lastOrderAt": "2026-11-21T04:30:00.000Z",
+          "joinedAt": "2026-11-21T04:30:00.000Z",
+          "segment": "loyal"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 2,
+        "totalPages": 1
+      }
+    }
+  }
+}
