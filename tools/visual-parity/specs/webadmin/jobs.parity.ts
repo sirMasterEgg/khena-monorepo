@@ -5,6 +5,8 @@ test("jobs list", async ({ page, app }) => {
   await useScenario(page, app, "jobs-full");
   await page.goto(app.webadmin("/jobs"));
   await page.getByText("Senior Furniture Designer").first().waitFor();
+  // Tombol "Departments & Types" hanya ada di app baru (keputusan owner): disembunyikan.
+  await page.addStyleTag({ content: "[data-testid=job-references-link]{display:none!important}" });
   await stabilize(page);
   await expect(page).toHaveScreenshot("jobs-list.png", { fullPage: true });
 });
@@ -13,6 +15,7 @@ test("jobs empty", async ({ page, app }) => {
   await useScenario(page, app, "jobs-empty");
   await page.goto(app.webadmin("/jobs"));
   await page.getByText("Open Positions").first().waitFor();
+  await page.addStyleTag({ content: "[data-testid=job-references-link]{display:none!important}" });
   await stabilize(page);
   await expect(page).toHaveScreenshot("jobs-empty.png", { fullPage: true });
 });

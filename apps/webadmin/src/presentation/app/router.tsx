@@ -21,6 +21,7 @@ import { ForbiddenPage } from "../pages/errors/ForbiddenPage";
 import { NotFoundPage } from "../pages/errors/NotFoundPage";
 import { RouteErrorPage } from "../pages/errors/RouteErrorPage";
 import { JobEditor } from "../pages/jobs/JobEditor";
+import { JobReferencesPage } from "../pages/jobs/JobReferencesPage";
 import { JobsList } from "../pages/jobs/JobsList";
 import { SignInPage } from "../pages/login/SignInPage";
 import { MarketplacesPage } from "../pages/marketplaces/MarketplacesPage";
@@ -93,6 +94,24 @@ export const router = createBrowserRouter([
             element: (
               <RequirePermission code="job.read">
                 <JobsList />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/jobs/references",
+            path: "/jobs/references",
+            element: (
+              <RequirePermission code="department.read">
+                <JobReferencesPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/jobs/references/:tab",
+            path: "/jobs/references/:tab",
+            element: (
+              <RequirePermission code="department.read">
+                <JobReferencesPage />
               </RequirePermission>
             ),
           },
