@@ -29,11 +29,11 @@ Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebe
 | 10 | [Fondasi Paritas UI](10-fondasi-paritas-ui.md) | Repo lama sebagai saudara, harness screenshot banding, tema + layout + navigasi webadmin identik, halaman placeholder | 07, 08 | Selesai (2077a0b) |
 | 11 | [Backend: Katalog Lanjutan & Media Library](11-backend-katalog-lanjutan-media.md) | Media library (folder, multipart), room type, finish, care instruction, collection, field produk/varian/warna lama, API publik katalog versi lama | 10 | Selesai |
 | 12 | [Webadmin: Katalog Identik](12-webadmin-katalog-identik.md) | Media Library, Categories, Color, Products, Collections persis backpanel | 11 | Selesai (565047b) |
-| 13 | [Stok, Supplier & Purchase Order](13-stok-supplier-purchase-order.md) | Backend + webadmin: halaman Stocks, CSV stok, supplier, PO draft → received | 12 | Belum |
-| 14 | [Customer & Diskon](14-customer-diskon.md) | Backend + webadmin: customer + segmen, diskon/promo, validasi promo di checkout | 13 | Belum |
-| 15 | [Order Lanjutan: Order Sales, POS, Delivery, Marketplace](15-order-lanjutan.md) | Backend + webadmin: Orders identik, Order Sales, POS, packing, cetak dokumen, Deliveries, Marketplaces + CSV | 14 | Belum |
-| 16 | [CMS, Karier, Pesan, Dashboard, Users & Roles](16-cms-karier-pesan-dashboard.md) | Backend + webadmin: Pages (CMS), Jobs, Applications, Contact Messages, Newsletter, Dashboard, Pending Tasks, Users & Roles, Settings placeholder | 15 | Belum |
-| 17 | [Webclient Identik](17-webclient-identik.md) | Seluruh storefront persis khena-website: landing, shop, PDP, wishlist, drawer, akun + riwayat order, lupa password, checkout + promo, info/about/contact/showroom/career | 16 | Belum |
+| 13 | [Stok, Supplier & Purchase Order](13-stok-supplier-purchase-order.md) | Backend + webadmin: halaman Stocks, CSV stok, supplier, PO draft → received | 12 | Selesai (c6efe83) |
+| 14 | [Customer & Diskon](14-customer-diskon.md) | Backend + webadmin: customer + segmen, diskon/promo, validasi promo di checkout | 13 | Selesai (1ac17bc) |
+| 15 | [Order Lanjutan: Order Sales, POS, Delivery, Marketplace](15-order-lanjutan.md) | Backend + webadmin: Orders identik, Order Sales, POS, packing, cetak dokumen, Deliveries, Marketplaces + CSV | 14 | Selesai (cb327e2) |
+| 16 | [CMS, Karier, Pesan, Dashboard, Users & Roles](16-cms-karier-pesan-dashboard.md) | Backend + webadmin: Pages (CMS), Jobs, Applications, Contact Messages, Newsletter, Dashboard, Pending Tasks, Users & Roles, Settings placeholder | 15 | Selesai (1ca1c60) |
+| 17 | [Webclient Identik](17-webclient-identik.md) | Seluruh storefront persis khena-website: landing, shop, PDP, wishlist, drawer, akun + riwayat order, lupa password, checkout + promo, info/about/contact/showroom/career | 16 | Selesai (15c1f0e) |
 
 07 dan 08 boleh dikerjakan setelah 06 dalam urutan apa pun, tetapi **jangan paralel dalam satu sesi**.
 
