@@ -4,4 +4,5 @@ export * from "./catalog";
 export * from "./collection";
 export * from "./media";
 export * from "./order";
+export * from "./purchasing";
 export * from "./stock";

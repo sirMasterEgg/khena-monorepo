@@ -19,6 +19,7 @@ import type {
   InvoiceSequenceRepository,
   OrderRepository,
 } from "../../domain/order/order.repository";
+import type { SupplierRepository } from "../../domain/purchasing/supplier.repository";
 
 /**
  * Kumpulan semua repository. Bertambah di setiap instruksi:
@@ -45,6 +46,7 @@ export interface Repositories {
   finishes: FinishRepository;
   careInstructions: CareInstructionRepository;
   collections: CollectionRepository;
+  suppliers: SupplierRepository;
 }
 
 /**

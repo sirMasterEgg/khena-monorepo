@@ -27,6 +27,7 @@ import { adminOrderController } from "./modules/order/admin-order.controller";
 import { checkoutController } from "./modules/order/checkout.controller";
 import { orderPublicController } from "./modules/order/order-public.controller";
 import { paymentWebhookController } from "./modules/order/payment-webhook.controller";
+import { adminSupplierController } from "./modules/purchasing/admin-supplier.controller";
 import { healthController } from "./modules/system/health.controller";
 import { adminSessionPlugin } from "./plugins/admin-session.plugin";
 import { errorHandlerPlugin } from "./plugins/error-handler.plugin";
@@ -74,6 +75,7 @@ export function createApp(container: Container) {
     .use(adminProductController(container))
     .use(adminVariantController(container))
     .use(adminStockController(container))
+    .use(adminSupplierController(container))
     .use(adminProductImageController(container))
     .use(publicCategoryController(container))
     .use(publicCollectionController(container))

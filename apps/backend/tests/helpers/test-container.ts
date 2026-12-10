@@ -113,6 +113,13 @@ import { TrackOrderUseCase } from "../../src/application/order/track-order.use-c
 import { UpdateOrderStatusUseCase } from "../../src/application/order/update-order-status.use-case";
 import type { AdminAuthSession, UserSession } from "../../src/application/ports/auth-session.port";
 import type { DatabaseHealth } from "../../src/application/ports/health.port";
+import {
+  CreateSupplierUseCase,
+  DeleteSupplierUseCase,
+  GetSupplierUseCase,
+  ListSuppliersUseCase,
+  UpdateSupplierUseCase,
+} from "../../src/application/purchasing/supplier-use-cases";
 import { CheckHealthUseCase } from "../../src/application/system/check-health.use-case";
 import type { AppConfig, Container } from "../../src/container";
 import { NodeCsvCodec } from "../../src/infrastructure/csv/csv-codec";
@@ -356,6 +363,13 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
           catalog: publicCatalog,
           storage,
         }),
+      },
+      purchasing: {
+        createSupplier: new CreateSupplierUseCase({ suppliers: access.suppliers, ids }),
+        listSuppliers: new ListSuppliersUseCase({ suppliers: access.suppliers }),
+        getSupplier: new GetSupplierUseCase({ suppliers: access.suppliers }),
+        updateSupplier: new UpdateSupplierUseCase({ suppliers: access.suppliers }),
+        deleteSupplier: new DeleteSupplierUseCase({ suppliers: access.suppliers }),
       },
       stock: {
         adjustBySku: new AdjustStockBySkuUseCase({ ids, uow }),

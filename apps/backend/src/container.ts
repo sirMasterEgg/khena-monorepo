@@ -119,6 +119,13 @@ import type {
 import type { CsrfTokens } from "./application/ports/csrf-token.port";
 import type { FileStorage } from "./application/ports/file-storage.port";
 import type { AppLogger } from "./application/ports/logger.port";
+import {
+  CreateSupplierUseCase,
+  DeleteSupplierUseCase,
+  GetSupplierUseCase,
+  ListSuppliersUseCase,
+  UpdateSupplierUseCase,
+} from "./application/purchasing/supplier-use-cases";
 import { CheckHealthUseCase } from "./application/system/check-health.use-case";
 import { SYSTEM_ACTOR } from "./domain/shared/actor";
 import { createAdminAuth } from "./infrastructure/auth/admin-auth";
@@ -213,6 +220,13 @@ export interface Container {
       getPublicProductById: GetPublicProductByIdUseCase;
       listRelatedPublicProducts: ListRelatedPublicProductsUseCase;
       listPublicCollections: ListPublicCollectionsUseCase;
+    };
+    purchasing: {
+      createSupplier: CreateSupplierUseCase;
+      listSuppliers: ListSuppliersUseCase;
+      getSupplier: GetSupplierUseCase;
+      updateSupplier: UpdateSupplierUseCase;
+      deleteSupplier: DeleteSupplierUseCase;
     };
     stock: {
       adjustBySku: AdjustStockBySkuUseCase;
@@ -429,6 +443,13 @@ export async function createContainer(config: AppConfig): Promise<Container> {
         storage,
       }),
       listPublicCollections: new ListPublicCollectionsUseCase({ catalog: publicCatalog, storage }),
+    },
+    purchasing: {
+      createSupplier: new CreateSupplierUseCase({ suppliers: repos.suppliers, ids }),
+      listSuppliers: new ListSuppliersUseCase({ suppliers: repos.suppliers }),
+      getSupplier: new GetSupplierUseCase({ suppliers: repos.suppliers }),
+      updateSupplier: new UpdateSupplierUseCase({ suppliers: repos.suppliers }),
+      deleteSupplier: new DeleteSupplierUseCase({ suppliers: repos.suppliers }),
     },
     stock: {
       adjustBySku: new AdjustStockBySkuUseCase({ ids, uow }),

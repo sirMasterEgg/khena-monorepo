@@ -21,6 +21,7 @@ export const PERMISSION_REGISTRY = {
   collection: ["create", "read", "update", "delete"],
   media: ["create", "read", "update", "delete"],
   care_instruction: ["read"],
+  supplier: ["create", "read", "update", "delete"],
 } as const;
 
 type Registry = typeof PERMISSION_REGISTRY;
