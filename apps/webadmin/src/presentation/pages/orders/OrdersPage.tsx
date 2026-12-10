@@ -10,8 +10,8 @@ import { useDebouncedValue } from "@mantine/hooks";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import { StatusBadge, statusLabel } from "../../components/LegacyStatusBadge";
 import { PageHeader } from "../../components/PageHeader";
-import { StatusBadge, statusLabel } from "../../components/StatusBadge";
 import { useOrders } from "../../hooks/orders";
 import { formatDateTime, formatRupiah } from "../../lib/format";
 

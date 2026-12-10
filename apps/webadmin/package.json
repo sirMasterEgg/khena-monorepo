@@ -12,6 +12,7 @@
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",
     "@khena/shared": "workspace:*",
+    "@mantine/charts": "^9.9.0",
     "@mantine/core": "^9.9.0",
     "@mantine/dates": "^9.9.0",
     "@mantine/hooks": "^9.9.0",
@@ -26,6 +27,7 @@
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
     "react-router": "^8.5.3",
+    "recharts": "^3.11.3",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },

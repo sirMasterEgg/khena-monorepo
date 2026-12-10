@@ -1,41 +1,64 @@
+import type { BadgeProps } from "@mantine/core";
 import { Badge } from "@mantine/core";
 
-const COLORS: Record<string, string> = {
-  published: "green",
-  draft: "gray",
-  archived: "orange",
-  visible: "green",
-  hidden: "gray",
-  pending: "yellow",
-  processing: "blue",
-  shipped: "cyan",
-  completed: "green",
-  cancelled: "red",
-  unpaid: "yellow",
-  paid: "green",
-  expired: "gray",
-  failed: "red",
-};
-
-const LABELS: Record<string, string> = {
-  published: "Dipublikasikan",
-  draft: "Draft",
-  archived: "Diarsipkan",
-  visible: "Tampil",
-  hidden: "Disembunyikan",
-  pending: "Menunggu",
-  processing: "Diproses",
-  shipped: "Dikirim",
-  completed: "Selesai",
-  cancelled: "Dibatalkan",
-  unpaid: "Belum dibayar",
-  paid: "Lunas",
-  expired: "Kedaluwarsa",
-  failed: "Gagal",
-};
-
-export function StatusBadge({ value }: { value: string }) {
-  return <Badge color={COLORS[value] ?? "gray"}>{LABELS[value] ?? value}</Badge>;
+interface StatusBadgeProps extends Omit<BadgeProps, "color"> {
+  status:
+    | "published"
+    | "draft"
+    | "scheduled"
+    | "archived"
+    | "active"
+    | "inactive"
+    | "processing"
+    | "shipped"
+    | "pending"
+    | "completed"
+    | "cancelled"
+    | "refunded"
+    | "lowstock"
+    | "outofstock"
+    | "read"
+    | "unread"
+    | "replied"
+    | "ordered"
+    | "received"
+    | "expired"
+    | "open"
+    | "closed";
+  children?: string;
 }
 
-export const statusLabel = (value: string): string => LABELS[value] ?? value;
+export function StatusBadge({ status, children, ...props }: StatusBadgeProps) {
+  const statusConfig: Record<string, { color: string; label: string }> = {
+    published: { color: "green", label: "Published" },
+    draft: { color: "gray", label: "Draft" },
+    scheduled: { color: "blue", label: "Scheduled" },
+    archived: { color: "gray", label: "Archived" },
+    active: { color: "green", label: "Active" },
+    inactive: { color: "gray", label: "Inactive" },
+    processing: { color: "blue", label: "Processing" },
+    shipped: { color: "blue", label: "Shipped" },
+    pending: { color: "yellow", label: "Pending" },
+    completed: { color: "green", label: "Completed" },
+    cancelled: { color: "red", label: "Cancelled" },
+    refunded: { color: "red", label: "Refunded" },
+    lowstock: { color: "yellow", label: "Low Stock" },
+    outofstock: { color: "red", label: "Out of Stock" },
+    read: { color: "gray", label: "Read" },
+    unread: { color: "blue", label: "Unread" },
+    replied: { color: "green", label: "Replied" },
+    ordered: { color: "blue", label: "Ordered" },
+    received: { color: "green", label: "Received" },
+    expired: { color: "red", label: "Expired" },
+    open: { color: "green", label: "Open" },
+    closed: { color: "red", label: "Closed" },
+  };
+
+  const config = statusConfig[status] ?? { color: "gray", label: status };
+
+  return (
+    <Badge color={config.color} {...props}>
+      {children || config.label}
+    </Badge>
+  );
+}

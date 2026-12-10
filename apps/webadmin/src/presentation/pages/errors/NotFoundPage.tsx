@@ -1,14 +1,6 @@
-import { Button, Stack, Text, Title } from "@mantine/core";
-import { Link } from "react-router";
+import { PlaceholderPage } from "../placeholder/PlaceholderPage";
 
+// Teks Indonesia ini memang ada di backpanel lama (jangan diterjemahkan).
 export function NotFoundPage() {
-  return (
-    <Stack align="center" mt="xl">
-      <Title order={2}>404</Title>
-      <Text>Halaman tidak ditemukan.</Text>
-      <Button component={Link} to="/" variant="light">
-        Kembali ke beranda
-      </Button>
-    </Stack>
-  );
+  return <PlaceholderPage title="Halaman tidak ditemukan" />;
 }

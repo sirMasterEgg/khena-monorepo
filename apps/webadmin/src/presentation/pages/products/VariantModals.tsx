@@ -18,7 +18,7 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { isCompareAtPriceValid, isVariantSkuValid } from "../../../domain/catalog/variant-rules";
-import { statusLabel } from "../../components/StatusBadge";
+import { statusLabel } from "../../components/LegacyStatusBadge";
 import { useColors } from "../../hooks/colors";
 import {
   useAdjustStock,

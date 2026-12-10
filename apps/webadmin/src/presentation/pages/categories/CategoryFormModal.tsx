@@ -4,7 +4,7 @@ import { Button, Group, Modal, NumberInput, Select, Stack, TextInput } from "@ma
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
-import { statusLabel } from "../../components/StatusBadge";
+import { statusLabel } from "../../components/LegacyStatusBadge";
 import { useCreateCategory, useUpdateCategory } from "../../hooks/categories";
 import { applyServerErrors } from "../../lib/form-errors";
 import { notifyError, notifySuccess } from "../../lib/notify";

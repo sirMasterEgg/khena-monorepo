@@ -1,11 +1,20 @@
-import { Group, Title } from "@mantine/core";
+import { Group, Stack, Text, Title } from "@mantine/core";
 import type { ReactNode } from "react";
 
-export function PageHeader({ title, actions }: { title: string; actions?: ReactNode }) {
+interface PageHeaderProps {
+  title: string;
+  subtitle?: string;
+  actions?: ReactNode;
+}
+
+export function PageHeader({ title, subtitle, actions }: PageHeaderProps) {
   return (
-    <Group justify="space-between" mb="md">
-      <Title order={2}>{title}</Title>
-      <Group>{actions}</Group>
+    <Group justify="space-between" mb="lg">
+      <Stack gap="xs">
+        <Title order={2}>{title}</Title>
+        {subtitle && <Text c="dimmed">{subtitle}</Text>}
+      </Stack>
+      {actions && <div>{actions}</div>}
     </Group>
   );
 }

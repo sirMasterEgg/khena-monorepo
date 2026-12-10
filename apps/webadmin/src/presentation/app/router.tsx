@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate, useLocation } from "react-router";
 import { AppLayout } from "../components/AppLayout";
 import { RequirePermission } from "../components/RequirePermission";
 import { ChangePasswordPage } from "../pages/account/ChangePasswordPage";
@@ -7,16 +7,45 @@ import { ColorsPage } from "../pages/colors/ColorsPage";
 import { ForbiddenPage } from "../pages/errors/ForbiddenPage";
 import { NotFoundPage } from "../pages/errors/NotFoundPage";
 import { RouteErrorPage } from "../pages/errors/RouteErrorPage";
-import { HomePage } from "../pages/home/HomePage";
-import { LoginPage } from "../pages/login/LoginPage";
+import { SignInPage } from "../pages/login/SignInPage";
 import { OrderDetailPage } from "../pages/orders/OrderDetailPage";
 import { OrdersPage } from "../pages/orders/OrdersPage";
+import { PlaceholderPage } from "../pages/placeholder/PlaceholderPage";
 import { ProductDetailPage } from "../pages/products/ProductDetailPage";
 import { ProductFormPage } from "../pages/products/ProductFormPage";
 import { ProductsPage } from "../pages/products/ProductsPage";
 import { AdministratorsPage } from "../pages/settings/AdministratorsPage";
 import { RolesPage } from "../pages/settings/RolesPage";
 import { GuestOnly, RequireAuth } from "./guards";
+
+/** Bookmark lama `/login` diarahkan ke `/sign-in` (query `next` ikut dibawa). */
+function LoginRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/sign-in${search}`} replace />;
+}
+
+/** Halaman yang modulnya belum dibangun (instruksi 11–16): placeholder persis backpanel lama. */
+const PLACEHOLDER_ROUTES: { path: string; title: string }[] = [
+  { path: "/", title: "Dashboard" },
+  { path: "/pos", title: "Point of Sale" },
+  { path: "/order-sales", title: "Order Sales" },
+  { path: "/collections", title: "Collections" },
+  { path: "/jobs", title: "Jobs" },
+  { path: "/applications", title: "Applications" },
+  { path: "/pages", title: "Pages" },
+  { path: "/media", title: "Media Library" },
+  { path: "/deliveries", title: "Deliveries" },
+  { path: "/customers", title: "Customers" },
+  { path: "/discounts", title: "Discounts" },
+  { path: "/purchasing", title: "Purchasing" },
+  { path: "/marketplaces", title: "Marketplaces" },
+  { path: "/messages", title: "Contact Messages" },
+  { path: "/newsletter", title: "Newsletter" },
+  { path: "/settings/general", title: "General Settings" },
+  { path: "/settings/payments", title: "Payment Settings" },
+  { path: "/settings/integrations", title: "Integrations" },
+  { path: "/settings/shipping", title: "Shipping & Returns" },
+];
 
 /**
  * `id` setiap route = pola route, dipakai page.view (bukan path berisi id).
@@ -26,7 +55,10 @@ export const router = createBrowserRouter([
   {
     element: <GuestOnly />,
     errorElement: <RouteErrorPage />,
-    children: [{ id: "/login", path: "/login", element: <LoginPage /> }],
+    children: [
+      { id: "/sign-in", path: "/sign-in", element: <SignInPage /> },
+      { id: "/login", path: "/login", element: <LoginRedirect /> },
+    ],
   },
   {
     element: <RequireAuth />,
@@ -35,13 +67,26 @@ export const router = createBrowserRouter([
       {
         element: <AppLayout />,
         children: [
-          { id: "/", path: "/", element: <HomePage /> },
+          ...PLACEHOLDER_ROUTES.map(({ path, title }) => ({
+            id: path,
+            path,
+            element: <PlaceholderPage title={title} />,
+          })),
           {
             id: "/categories",
             path: "/categories",
             element: (
               <RequirePermission code="category.read">
                 <CategoriesPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/color",
+            path: "/color",
+            element: (
+              <RequirePermission code="color.read">
+                <ColorsPage />
               </RequirePermission>
             ),
           },
@@ -96,6 +141,15 @@ export const router = createBrowserRouter([
             element: (
               <RequirePermission code="order.read">
                 <OrderDetailPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/settings/users",
+            path: "/settings/users",
+            element: (
+              <RequirePermission code="administrator.read">
+                <AdministratorsPage />
               </RequirePermission>
             ),
           },

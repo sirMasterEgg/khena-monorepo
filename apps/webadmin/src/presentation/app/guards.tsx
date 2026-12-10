@@ -10,7 +10,7 @@ export function SessionBootstrap({ children }: { children: React.ReactNode }) {
   const setMe = useSession((state) => state.setMe);
 
   useEffect(() => {
-    // 401 dari API mana pun → sesi berakhir; RequireAuth mengarahkan ke /login.
+    // 401 dari API mana pun → sesi berakhir; RequireAuth mengarahkan ke /sign-in.
     setUnauthorizedHandler(() => setMe(null));
     let active = true;
     (async () => {
@@ -51,7 +51,7 @@ export function RequireAuth() {
   const status = useSession((state) => state.status);
   const location = useLocation();
   if (status !== "authenticated") {
-    return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
+    return <Navigate to={`/sign-in?next=${encodeURIComponent(location.pathname)}`} replace />;
   }
   return <Outlet />;
 }

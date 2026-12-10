@@ -7,9 +7,9 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router";
 import { can } from "../../../domain/access/permission";
+import { StatusBadge } from "../../components/LegacyStatusBadge";
 import { PageHeader } from "../../components/PageHeader";
 import { IfCan } from "../../components/RequirePermission";
-import { StatusBadge } from "../../components/StatusBadge";
 import {
   useDeleteProduct,
   useDeleteVariant,

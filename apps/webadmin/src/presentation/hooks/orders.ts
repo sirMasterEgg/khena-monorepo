@@ -5,6 +5,7 @@ import type {
   UpdateOrderStatusInput,
 } from "../../application/ports/order-repository.port";
 import { container } from "../../container";
+import { useSession } from "../stores/session.store";
 import { productKeys } from "./products";
 
 export const orderKeys = {
@@ -40,4 +41,17 @@ export function useUpdateOrderStatus() {
       qc.invalidateQueries({ queryKey: productKeys.all });
     },
   });
+}
+
+/** Jumlah order berstatus pending untuk badge menu Orders. 0 bila tanpa `order.read`. */
+export function usePendingOrderCount(): number {
+  const me = useSession((state) => state.me);
+  const allowed = me?.permissions.includes("order.read") ?? false;
+  const query = useQuery({
+    queryKey: [...orderKeys.all, "pending-count"],
+    queryFn: async () =>
+      (await listOrders(container.orders, { status: "pending", page: 1, limit: 1 })).meta.total,
+    enabled: allowed,
+  });
+  return allowed ? (query.data ?? 0) : 0;
 }

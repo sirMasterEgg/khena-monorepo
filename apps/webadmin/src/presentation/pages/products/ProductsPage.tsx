@@ -3,9 +3,9 @@ import { Button, Group, Image, Pagination, Select, Table, Text, TextInput } from
 import { useDebouncedValue } from "@mantine/hooks";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import { StatusBadge, statusLabel } from "../../components/LegacyStatusBadge";
 import { PageHeader } from "../../components/PageHeader";
 import { IfCan } from "../../components/RequirePermission";
-import { StatusBadge, statusLabel } from "../../components/StatusBadge";
 import { useCategories } from "../../hooks/categories";
 import { useProducts } from "../../hooks/products";
 import { formatDateTime, formatRupiah } from "../../lib/format";

@@ -15,8 +15,8 @@ import {
 import { IconTrash } from "@tabler/icons-react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
+import { statusLabel } from "../../components/LegacyStatusBadge";
 import { PageHeader } from "../../components/PageHeader";
-import { statusLabel } from "../../components/StatusBadge";
 import { useColors } from "../../hooks/colors";
 import { useCreateProduct } from "../../hooks/products";
 import { applyServerErrors } from "../../lib/form-errors";

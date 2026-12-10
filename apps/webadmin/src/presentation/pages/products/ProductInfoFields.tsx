@@ -2,7 +2,7 @@ import { PRODUCT_STATUSES } from "@khena/shared";
 import { Group, NumberInput, Select, Stack, Textarea, TextInput } from "@mantine/core";
 import { type Control, Controller, type FieldErrors, type UseFormRegister } from "react-hook-form";
 import { slugify } from "../../../domain/catalog/variant-rules";
-import { statusLabel } from "../../components/StatusBadge";
+import { statusLabel } from "../../components/LegacyStatusBadge";
 import { useCategories } from "../../hooks/categories";
 import type { InfoValues } from "./product-schema";
 
