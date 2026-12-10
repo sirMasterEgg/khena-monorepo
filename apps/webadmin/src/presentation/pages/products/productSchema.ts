@@ -68,4 +68,3 @@ export const productSchema = z
   });
 
 export type ProductFormData = z.infer<typeof productSchema>;
-export type ProductVariantFormData = z.infer<typeof productVariantSchema>;

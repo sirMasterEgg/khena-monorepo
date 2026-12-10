@@ -8,8 +8,7 @@ import type {
 
 // Use case frontend berupa fungsi tipis (00 §3.3). Nama aksi untuk log ada di meta.action mutation.
 
-/** Opsi sort di UI lama (Newest, Oldest, Name A-Z, Display order) → kolom + arah di API. */
-export type CategorySortOption = "newest" | "oldest" | "name-az" | "order";
+/** Opsi sort di UI lama (newest, oldest, name-az, order) → kolom + arah di API. */
 
 export function mapCategorySort(option: string): {
   sort: CategorySortField;

@@ -6,7 +6,6 @@ const BAD_REQUEST_MESSAGES: Record<string, string> = {
   "color is in use": "Warna masih dipakai oleh varian produk.",
   "room type is in use": "Room type masih dipakai oleh category.",
   "finish is in use": "Finish masih dipakai oleh warna.",
-  "slug already exists": "Slug sudah dipakai.",
   "base sku already exists": "Base SKU sudah dipakai produk lain.",
   "sku already exists": "SKU varian sudah dipakai.",
   "invalid dimension": "Dimensi harus bilangan bulat lebih dari 0.",
