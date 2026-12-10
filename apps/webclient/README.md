@@ -1,7 +1,9 @@
 # Webclient (storefront Khena)
 
-Toko online untuk pembeli: katalog, keranjang, daftar/masuk, checkout + pembayaran Midtrans, dan riwayat pesanan.
-Next.js 16 (App Router, Cache Components) + Tailwind v4 + TanStack Query + better-auth client.
+Toko online untuk pembeli, tampilannya identik dengan website lama (`khena-website`) tetapi datanya dari
+backend monorepo: katalog, wishlist, keranjang, checkout + pembayaran Midtrans, akun, halaman info, dan kontak.
+Next.js 16 (App Router, model caching lama: `fetch` dengan `revalidate`/`tags`) + Tailwind v4 + TanStack Query +
+better-auth client. UI berbahasa Inggris.
 
 ## Menjalankan
 
@@ -16,7 +18,7 @@ bun run --cwd apps/webclient dev # http://localhost:3000 (backend harus jalan di
 | Variabel | Fungsi |
 |---|---|
 | `NEXT_PUBLIC_API_BASE_URL` | Base URL backend, tanpa `/api` |
-| `NEXT_PUBLIC_APP_URL` | URL publik situs ini |
+| `NEXT_PUBLIC_APP_URL` | URL publik situs ini (dipakai tautan reset password) |
 | `NEXT_PUBLIC_MEDIA_BASE_URL` | Base URL publik gambar (sama dengan `MEDIA_PUBLIC_BASE_URL` backend); dipakai `images.remotePatterns` |
 
 ENV hanya dibaca di `src/infrastructure/config/env.ts` (pengecualian: `next.config.ts`).
@@ -27,36 +29,57 @@ ENV hanya dibaca di `src/infrastructure/config/env.ts` (pengecualian: `next.conf
 |---|---|
 | `bun run dev` / `build` / `start` | Next.js |
 | `bun run typecheck` | `next typegen && tsc --noEmit` |
-| `bun run test:e2e` | Reset DB test lalu Playwright (backend e2e :5100 + `next dev` :3100) |
+| `bun run test:e2e` | Reset DB test lalu Playwright (backend e2e :5100 + `next dev` :3100; ubah dengan `E2E_API_PORT`/`E2E_APP_PORT`) |
 
 **Hentikan `bun run dev` sebelum `test:e2e`**: `next dev` tidak bisa berjalan ganda di folder yang sama.
+Spesifikasi yang mengirim file (CV, lampiran kontak) butuh MinIO di :9010 dan hanya jalan dengan
+`E2E_OBJECT_STORAGE=1`.
+
+## Route
+
+| Route | Isi |
+|---|---|
+| `/` | Landing (konten CMS `home`, fallback bila CMS kosong) |
+| `/shop`, `/categories`, `/collections` | Katalog, kategori, koleksi (filter, sort, paginasi lewat query backend) |
+| `/product/[sku]` | Detail produk + wishlist (wajib login) |
+| `/checkout`, `/checkout/finish` | Checkout dua langkah (detail, review + ongkir + promo) dan halaman hasil pembayaran |
+| `/account`, `/account/orders/[invoice]` | Profil dan daftar pesanan (login); detail pesanan lewat login, token `?token=`, atau bookmark |
+| `/forgot-password`, `/reset-password` | Lupa dan reset password (email lewat Mailer backend) |
+| `/info/[slug]` | faq, care, shipping, returns, assembly, contract (CMS `GET /api/pages`), career, catalogue, terms, privacy |
+| `/contact`, `/showroom`, `/about` | Kontak (`POST /api/inquiries`), showroom dan tentang kami (statis) |
+
+Sign in, sign up, dan keranjang berupa drawer (`UiProvider`); `?auth=signin|signup` dan `?cart=open` membukanya
+(`UrlOverlayTrigger`). URL lama berbahasa Indonesia (`/produk`, `/masuk`, `/daftar`, `/keranjang`, `/akun`,
+`/pesanan`, `/checkout/selesai`) dialihkan 308 di `next.config.ts`.
 
 ## Struktur
 
 ```
-src/app/                 route tipis (hanya merangkai view); label route berbahasa Indonesia
-src/domain/              cart, order-status, pricing (murni, tanpa framework)
-src/application/         port + use case (catalog, order, cart) dan AppError
-src/infrastructure/      http client, repository, localStorage, better-auth gateway, logger, env
-src/presentation/        components, hooks, providers, views, lib
-src/container.server.ts  composition root server component (katalog saja, tanpa cookie)
+src/app/                 route tipis (merangkai komponen dan memanggil use case)
+src/domain/              entitas dan aturan murni: cart, order-status, harga, aturan lampiran
+src/application/         port + use case (fungsi menerima repository) dan AppError
+src/infrastructure/      http client, repository, mapper DTO @khena/shared, localStorage, better-auth gateway, logger, env
+src/presentation/        components, hooks, providers, lib
+src/container.server.ts  composition root server component (konten publik, tanpa cookie)
 src/container.client.ts  composition root browser (semua; aman diimpor saat SSR)
 ```
 
 Arsitektur dicek `bun run arch` dari root.
 
-## Catatan Next.js (Cache Components)
-
-- Data dinamis (fetch, `searchParams`, `params`) harus di dalam `<Suspense>`; halaman memakai fallback "Memuat…".
-- Jangan memakai `new Date()`/`Math.random()` saat prerender (komponen server/shared); hitung di client atau dalam effect.
-- Keranjang dibaca dari localStorage lewat `useSyncExternalStore`; `useCart().ready` bernilai false sampai hidrasi
-  selesai, jadi logika redirect (mis. keranjang kosong) harus menunggu `ready`.
-- `container.client.ts` tidak boleh mengakses `window` saat import.
-
 ## Alur data
 
-- Katalog publik: server component → `containerServer` (fetch tanpa cookie).
-- Keranjang: localStorage `khena.cart.v1`; refresh harga/stok per slug saat `/keranjang` dibuka.
-- Checkout: `POST /api/checkout` → redirect ke `redirectUrl` (Snap, atau `/checkout/selesai` pada provider fake).
-- Pesanan tamu: bookmark `khena.orders.v1` (invoice + tracking token, maks 20); token tidak pernah masuk log.
-- Log aksi: `POST /api/logs` (`source: "webclient"`), `page.view` via `<PageView route="..." />` di tiap page.
+- Konten publik (katalog, CMS, lowongan): server component -> `containerServer` -> `fetch` dengan `revalidate` 5 menit.
+  Mode parity (`PARITY_MODE`) mematikan cache data karena skenario berganti di URL yang sama.
+- Aksi pengguna (auth, wishlist, checkout, form publik): browser -> `containerClient` (http client dengan cookie sesi).
+- Keranjang: localStorage `khena.cart.v1`, dibungkus `CartProvider`. Order tamu: bookmark `khena.orders.v1`
+  (invoice + tracking token, maks 20); token tidak pernah masuk log.
+- Checkout: `POST /api/checkout` -> redirect ke `redirectUrl` (Snap, atau `/checkout/finish` pada provider fake).
+- Log aksi: `POST /api/logs` (`source: "webclient"`), `page.view` lewat `PageView` di `AppProviders`.
+
+## Parity visual
+
+`tools/visual-parity` membandingkan tampilan webclient dengan website lama memakai mock API yang sama
+(fixture di `tools/visual-parity/fixtures`, dibuat ulang dengan `bun tools/visual-parity/generators/index.ts`).
+Jalankan dari root: `bun run parity`. Baseline website lama dibuat ulang per test (`update-old-baselines.sh`,
+satu proses Playwright per test) karena `next dev` lama menyimpan cache fetch selama server hidup.
+Jangan menjalankan parity bersamaan dengan e2e atau dengan agen lain: port mock (5998, 5999, 9000) dipakai bersama.

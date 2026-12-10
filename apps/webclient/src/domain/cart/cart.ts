@@ -1,5 +1,3 @@
-import type { CatalogProductDetail } from "../catalog/catalog-view";
-
 export interface CartLine {
   /** SKU varian. */
   sku: string;
@@ -71,38 +69,3 @@ export const subtotal = (cart: Cart): number =>
 export const itemCount = (cart: Cart): number => cart.lines.reduce((sum, l) => sum + l.quantity, 0);
 export const toCheckoutItems = (cart: Cart): { sku: string; quantity: number }[] =>
   cart.lines.map((l) => ({ sku: l.sku, quantity: l.quantity }));
-
-export type CartIssue =
-  | { sku: string; kind: "unavailable" }
-  | { sku: string; kind: "insufficient_stock"; stock: number }
-  | { sku: string; kind: "price_changed"; previousPrice: number };
-
-/**
- * Memperbarui harga/nama/gambar dari data terbaru. Baris bermasalah (varian hilang, stok 0, stok < qty)
- * dilaporkan lewat `issues`, TIDAK dihapus diam-diam. `products` null = produk tidak ditemukan.
- */
-export function applyRefresh(
-  cart: Cart,
-  products: Map<string, CatalogProductDetail | null>,
-): { cart: Cart; issues: CartIssue[] } {
-  const issues: CartIssue[] = [];
-  const lines = cart.lines.map((line) => {
-    const variant = products.get(line.slug)?.variants.find((v) => v.sku === line.sku);
-    const product = products.get(line.slug);
-    if (!product || !variant) {
-      issues.push({ sku: line.sku, kind: "unavailable" });
-      return line;
-    }
-    if (variant.stock < line.quantity)
-      issues.push({ sku: line.sku, kind: "insufficient_stock", stock: variant.stock });
-    if (variant.price !== line.unitPrice)
-      issues.push({ sku: line.sku, kind: "price_changed", previousPrice: line.unitPrice });
-    return {
-      ...line,
-      productName: product.name,
-      unitPrice: variant.price,
-      imageUrl: variant.images[0]?.url ?? product.images[0]?.url ?? line.imageUrl,
-    };
-  });
-  return { cart: { ...cart, lines }, issues };
-}

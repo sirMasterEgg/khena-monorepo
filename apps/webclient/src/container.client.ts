@@ -5,7 +5,6 @@ import { BetterAuthUserGateway } from "./infrastructure/auth/better-auth-user-ga
 import { env } from "./infrastructure/config/env";
 import { createHttpClient } from "./infrastructure/http/http-client";
 import { HttpActionLogger } from "./infrastructure/logging/http-action-logger";
-import { HttpCatalogRepository } from "./infrastructure/repositories/http-catalog.repository";
 import { HttpCareerDetailRepository } from "./infrastructure/repositories/http-info.repositories";
 import { HttpOrderRepository } from "./infrastructure/repositories/http-order.repository";
 import { HttpProductSearchRepository } from "./infrastructure/repositories/http-product-search.repository";
@@ -26,7 +25,6 @@ export const containerClient = {
   http,
   logger: new HttpActionLogger(),
   auth: new BetterAuthUserGateway(),
-  catalog: new HttpCatalogRepository(http),
   cart: new LocalStorageCartStorage(),
   orders: new HttpOrderRepository(http),
   bookmarks: new LocalStorageOrderBookmarks(),
