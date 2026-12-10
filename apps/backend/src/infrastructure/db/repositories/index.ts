@@ -4,7 +4,9 @@ import { DrizzleAdminLoginRepository } from "./drizzle-admin-login.repository";
 import { DrizzleAdministratorRepository } from "./drizzle-administrator.repository";
 import { DrizzleCategoryRepository } from "./drizzle-category.repository";
 import { DrizzleColorRepository } from "./drizzle-color.repository";
+import { DrizzleFolderRepository } from "./drizzle-folder.repository";
 import { DrizzleInvoiceSequenceRepository } from "./drizzle-invoice-sequence.repository";
+import { DrizzleMediaRepository } from "./drizzle-media.repository";
 import { DrizzleOrderRepository } from "./drizzle-order.repository";
 import { DrizzlePermissionRepository } from "./drizzle-permission.repository";
 import { DrizzleProductRepository } from "./drizzle-product.repository";
@@ -34,5 +36,7 @@ export function createRepositories(executor: DbExecutor): Repositories {
     productImages: new DrizzleProductImageRepository(executor),
     orders: new DrizzleOrderRepository(executor),
     invoiceSequences: new DrizzleInvoiceSequenceRepository(executor),
+    folders: new DrizzleFolderRepository(executor),
+    media: new DrizzleMediaRepository(executor),
   };
 }

@@ -14,6 +14,7 @@ import { adminVariantController } from "./modules/catalog/admin-variant.controll
 import { publicCategoryController } from "./modules/catalog/public-category.controller";
 import { publicProductController } from "./modules/catalog/public-product.controller";
 import { clientLogController } from "./modules/logging/client-log.controller";
+import { adminMediaController } from "./modules/media/admin-media.controller";
 import { adminOrderController } from "./modules/order/admin-order.controller";
 import { checkoutController } from "./modules/order/checkout.controller";
 import { orderPublicController } from "./modules/order/order-public.controller";
@@ -38,7 +39,7 @@ export function createApp(container: Container) {
         // Cookie sesi → credentials wajib true → origin wajib eksplisit.
         origin: [config.appPublicUrl, config.adminAppUrl],
         credentials: true,
-        methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allowedHeaders: ["Content-Type", "X-CSRF-Token", "X-Request-Id"],
         exposeHeaders: ["X-Request-Id"],
       }),
@@ -55,6 +56,7 @@ export function createApp(container: Container) {
     .use(adminAdministratorController(container))
     .use(adminRoleController(container))
     .use(adminPermissionController(container))
+    .use(adminMediaController(container))
     .use(adminCategoryController(container))
     .use(adminColorController(container))
     .use(adminProductController(container))

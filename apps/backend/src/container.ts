@@ -41,6 +41,25 @@ import { UpdateProductImageUseCase } from "./application/catalog/update-product-
 import { UpdateVariantUseCase } from "./application/catalog/update-variant.use-case";
 import { UploadProductImagesUseCase } from "./application/catalog/upload-product-images.use-case";
 import { RecordClientLogsUseCase } from "./application/logging/record-client-logs.use-case";
+import {
+  BrowseMediaUseCase,
+  DeleteMediaFileUseCase,
+  DownloadMediaFileUseCase,
+  GetMediaFileUseCase,
+  UpdateMediaFileUseCase,
+} from "./application/media/browse-and-file-use-cases";
+import {
+  CreateFolderUseCase,
+  DeleteFolderUseCase,
+  UpdateFolderUseCase,
+} from "./application/media/folder-use-cases";
+import {
+  MultipartAbortUseCase,
+  MultipartCompleteUseCase,
+  MultipartInitUseCase,
+  MultipartPartUseCase,
+  UploadDirectUseCase,
+} from "./application/media/upload-use-cases";
 import { CalculateShippingUseCase } from "./application/order/calculate-shipping.use-case";
 import { CheckoutUseCase } from "./application/order/checkout.use-case";
 import { GetAdminOrderUseCase } from "./application/order/get-admin-order.use-case";
@@ -56,6 +75,7 @@ import type {
   UserSession,
 } from "./application/ports/auth-session.port";
 import type { CsrfTokens } from "./application/ports/csrf-token.port";
+import type { FileStorage } from "./application/ports/file-storage.port";
 import type { AppLogger } from "./application/ports/logger.port";
 import { CheckHealthUseCase } from "./application/system/check-health.use-case";
 import { SYSTEM_ACTOR } from "./domain/shared/actor";
@@ -93,6 +113,8 @@ export type { AppConfig } from "./infrastructure/config/env";
  */
 export interface Container {
   config: AppConfig;
+  /** Dipakai presentation untuk membentuk URL publik file. */
+  storage: FileStorage;
   logger: AppLogger;
   auth: {
     /** Handler better-auth user (/api/auth/*) dan admin (/api/admin/auth/*). */
@@ -143,6 +165,21 @@ export interface Container {
       listAdminOrders: ListAdminOrdersUseCase;
       getAdminOrder: GetAdminOrderUseCase;
       updateOrderStatus: UpdateOrderStatusUseCase;
+    };
+    media: {
+      createFolder: CreateFolderUseCase;
+      updateFolder: UpdateFolderUseCase;
+      deleteFolder: DeleteFolderUseCase;
+      uploadDirect: UploadDirectUseCase;
+      multipartInit: MultipartInitUseCase;
+      multipartPart: MultipartPartUseCase;
+      multipartComplete: MultipartCompleteUseCase;
+      multipartAbort: MultipartAbortUseCase;
+      browse: BrowseMediaUseCase;
+      getFile: GetMediaFileUseCase;
+      downloadFile: DownloadMediaFileUseCase;
+      updateFile: UpdateMediaFileUseCase;
+      deleteFile: DeleteMediaFileUseCase;
     };
     access: {
       getMe: GetMeUseCase;
@@ -198,6 +235,17 @@ export async function createContainer(config: AppConfig): Promise<Container> {
     stock: repos.stock,
     productImages: repos.productImages,
     storage,
+  };
+
+  const mediaUploadDeps = {
+    folders: repos.folders,
+    media: repos.media,
+    storage,
+    detector,
+    ids,
+    clock,
+    logger,
+    limits: config.storage,
   };
 
   const userAuth = createUserAuth({
@@ -291,6 +339,26 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       getAdminOrder: new GetAdminOrderUseCase({ orders: repos.orders }),
       updateOrderStatus: new UpdateOrderStatusUseCase({ clock, ids, uow, logger }),
     },
+    media: {
+      createFolder: new CreateFolderUseCase({ folders: repos.folders, ids }),
+      updateFolder: new UpdateFolderUseCase({ folders: repos.folders, uow }),
+      deleteFolder: new DeleteFolderUseCase({ folders: repos.folders, uow }),
+      uploadDirect: new UploadDirectUseCase(mediaUploadDeps),
+      multipartInit: new MultipartInitUseCase(mediaUploadDeps),
+      multipartPart: new MultipartPartUseCase({ media: repos.media, storage }),
+      multipartComplete: new MultipartCompleteUseCase({
+        media: repos.media,
+        storage,
+        detector,
+        limits: config.storage,
+      }),
+      multipartAbort: new MultipartAbortUseCase({ media: repos.media, storage }),
+      browse: new BrowseMediaUseCase({ folders: repos.folders, media: repos.media }),
+      getFile: new GetMediaFileUseCase({ media: repos.media }),
+      downloadFile: new DownloadMediaFileUseCase({ media: repos.media, storage }),
+      updateFile: new UpdateMediaFileUseCase({ media: repos.media, folders: repos.folders }),
+      deleteFile: new DeleteMediaFileUseCase({ media: repos.media }),
+    },
     access: {
       getMe: new GetMeUseCase(),
       issueCsrfToken: new IssueCsrfTokenUseCase({ csrf }),
@@ -336,6 +404,7 @@ export async function createContainer(config: AppConfig): Promise<Container> {
 
   return {
     config,
+    storage,
     logger,
     auth: {
       userHandler: (request) => userAuth.handler(request),

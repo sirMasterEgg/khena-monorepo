@@ -9,6 +9,8 @@ import type { ProductRepository } from "../../domain/catalog/product.repository"
 import type { ProductImageRepository } from "../../domain/catalog/product-image.repository";
 import type { StockRepository } from "../../domain/catalog/stock.repository";
 import type { VariantRepository } from "../../domain/catalog/variant.repository";
+import type { FolderRepository } from "../../domain/media/folder.repository";
+import type { MediaRepository } from "../../domain/media/media.repository";
 import type {
   InvoiceSequenceRepository,
   OrderRepository,
@@ -33,6 +35,8 @@ export interface Repositories {
   productImages: ProductImageRepository;
   orders: OrderRepository;
   invoiceSequences: InvoiceSequenceRepository;
+  folders: FolderRepository;
+  media: MediaRepository;
 }
 
 /**

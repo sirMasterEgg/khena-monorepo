@@ -41,6 +41,25 @@ import { UpdateProductImageUseCase } from "../../src/application/catalog/update-
 import { UpdateVariantUseCase } from "../../src/application/catalog/update-variant.use-case";
 import { UploadProductImagesUseCase } from "../../src/application/catalog/upload-product-images.use-case";
 import { RecordClientLogsUseCase } from "../../src/application/logging/record-client-logs.use-case";
+import {
+  BrowseMediaUseCase,
+  DeleteMediaFileUseCase,
+  DownloadMediaFileUseCase,
+  GetMediaFileUseCase,
+  UpdateMediaFileUseCase,
+} from "../../src/application/media/browse-and-file-use-cases";
+import {
+  CreateFolderUseCase,
+  DeleteFolderUseCase,
+  UpdateFolderUseCase,
+} from "../../src/application/media/folder-use-cases";
+import {
+  MultipartAbortUseCase,
+  MultipartCompleteUseCase,
+  MultipartInitUseCase,
+  MultipartPartUseCase,
+  UploadDirectUseCase,
+} from "../../src/application/media/upload-use-cases";
 import { CalculateShippingUseCase } from "../../src/application/order/calculate-shipping.use-case";
 import { CheckoutUseCase } from "../../src/application/order/checkout.use-case";
 import { GetAdminOrderUseCase } from "../../src/application/order/get-admin-order.use-case";
@@ -150,6 +169,17 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
     storage,
   };
 
+  const mediaUploadDeps = {
+    folders: access.folders,
+    media: access.media,
+    storage,
+    detector,
+    ids,
+    clock,
+    logger,
+    limits: TEST_CONFIG.storage,
+  };
+
   // Handler better-auth palsu: mencatat request yang diteruskan dan membalas `response`.
   const handlers = {
     user: { calls: [] as Request[], response: () => Response.json({ handler: "user" }) },
@@ -158,6 +188,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
 
   const container = {
     config: { ...TEST_CONFIG, ...overrides.config },
+    storage,
     logger,
     auth: {
       userHandler: async (request: Request) => {
@@ -263,6 +294,26 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         listAdminOrders: new ListAdminOrdersUseCase({ orders: access.orders }),
         getAdminOrder: new GetAdminOrderUseCase({ orders: access.orders }),
         updateOrderStatus: new UpdateOrderStatusUseCase({ clock, ids, uow, logger }),
+      },
+      media: {
+        createFolder: new CreateFolderUseCase({ folders: access.folders, ids }),
+        updateFolder: new UpdateFolderUseCase({ folders: access.folders, uow }),
+        deleteFolder: new DeleteFolderUseCase({ folders: access.folders, uow }),
+        uploadDirect: new UploadDirectUseCase(mediaUploadDeps),
+        multipartInit: new MultipartInitUseCase(mediaUploadDeps),
+        multipartPart: new MultipartPartUseCase({ media: access.media, storage }),
+        multipartComplete: new MultipartCompleteUseCase({
+          media: access.media,
+          storage,
+          detector,
+          limits: TEST_CONFIG.storage,
+        }),
+        multipartAbort: new MultipartAbortUseCase({ media: access.media, storage }),
+        browse: new BrowseMediaUseCase({ folders: access.folders, media: access.media }),
+        getFile: new GetMediaFileUseCase({ media: access.media }),
+        downloadFile: new DownloadMediaFileUseCase({ media: access.media, storage }),
+        updateFile: new UpdateMediaFileUseCase({ media: access.media, folders: access.folders }),
+        deleteFile: new DeleteMediaFileUseCase({ media: access.media }),
       },
       access: {
         getMe: new GetMeUseCase(),

@@ -8,6 +8,11 @@ import { InMemoryCatalogStore } from "../fakes/in-memory-catalog-store";
 import { InMemoryCategoryRepository } from "../fakes/in-memory-category.repository";
 import { InMemoryColorRepository } from "../fakes/in-memory-color.repository";
 import {
+  InMemoryFolderRepository,
+  InMemoryMediaRepository,
+  InMemoryMediaStore,
+} from "../fakes/in-memory-media.repository";
+import {
   InMemoryInvoiceSequenceRepository,
   InMemoryOrderRepository,
 } from "../fakes/in-memory-order.repository";
@@ -34,6 +39,9 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
   const productImages = new InMemoryProductImageRepository(catalogStore);
   const orders = new InMemoryOrderRepository();
   const invoiceSequences = new InMemoryInvoiceSequenceRepository();
+  const mediaStore = new InMemoryMediaStore();
+  const folders = new InMemoryFolderRepository(mediaStore);
+  const media = new InMemoryMediaRepository(mediaStore);
   const repos: Repositories = {
     administrators,
     roles,
@@ -48,6 +56,8 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     productImages,
     orders,
     invoiceSequences,
+    folders,
+    media,
   };
   if (options.syncedPermissions ?? true) {
     for (const code of ALL_PERMISSION_CODES) {
@@ -67,6 +77,9 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     store,
     catalogStore,
     repos,
+    mediaStore,
+    folders,
+    media,
     uow: new FakeUnitOfWork(repos),
     administrators,
     roles,
