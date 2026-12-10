@@ -16,6 +16,11 @@ export const PERMISSION_REGISTRY = {
   role: ["create", "read", "update", "delete"],
   administrator: ["create", "read", "update", "delete"],
   permission: ["read"],
+  room_type: ["create", "read", "update", "delete"],
+  finish: ["create", "read", "update", "delete"],
+  collection: ["create", "read", "update", "delete"],
+  media: ["create", "read", "update", "delete"],
+  care_instruction: ["read"],
 } as const;
 
 type Registry = typeof PERMISSION_REGISTRY;

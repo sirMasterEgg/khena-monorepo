@@ -139,3 +139,27 @@ export interface PublicProductDetailDto {
   images: PublicImageDto[];
   variants: PublicVariantDto[];
 }
+
+// ---------- Taksonomi katalog lanjutan (instruksi 11) ----------
+
+/** Lama: roomTypes (khena-backpanel `src/api/roomTypes.ts`). */
+export interface RoomTypeDto extends AuditDto {
+  id: string;
+  name: string;
+  slug: string;
+  sortOrder: number;
+  categoryCount: number;
+}
+
+/** Lama: finishes. */
+export interface FinishDto extends AuditDto {
+  id: string;
+  name: string;
+}
+
+/** Lama: careInstructions. */
+export interface CareInstructionDto {
+  id: string;
+  instruction: string;
+  sortOrder: number;
+}

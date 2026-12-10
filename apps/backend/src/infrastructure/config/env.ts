@@ -23,6 +23,10 @@ export interface AppConfig {
     secretAccessKey: string;
     /** Base URL publik file (CDN / bucket publik), tanpa trailing slash. */
     publicBaseUrl: string;
+    /** Batas satu file upload langsung (byte). */
+    maxDirectUploadBytes: number;
+    /** Batas satu file upload multipart (byte). */
+    maxMultipartUploadBytes: number;
   };
   shipping: {
     provider: "biteship" | "fake";
@@ -58,6 +62,14 @@ const MIN_SECRET_LENGTH = 32;
 function required(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`Missing env: ${name}`);
+  return value;
+}
+
+function positiveInt(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (raw === undefined || raw === "") return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value <= 0) throw new Error(`${name} must be a positive integer`);
   return value;
 }
 
@@ -111,6 +123,8 @@ export function loadConfig(): AppConfig {
     accessKeyId: required("S3_ACCESS_KEY_ID"),
     secretAccessKey: required("S3_SECRET_ACCESS_KEY"),
     publicBaseUrl: required("MEDIA_PUBLIC_BASE_URL").replace(/\/+$/, ""),
+    maxDirectUploadBytes: positiveInt("MEDIA_MAX_DIRECT_UPLOAD_BYTES", 10 * 1024 * 1024),
+    maxMultipartUploadBytes: positiveInt("MEDIA_MAX_MULTIPART_UPLOAD_BYTES", 500 * 1024 * 1024),
   };
   const shippingProvider = oneOf("SHIPPING_PROVIDER", ["biteship", "fake"] as const, "biteship");
   const paymentProvider = oneOf("PAYMENT_PROVIDER", ["midtrans", "fake"] as const, "midtrans");

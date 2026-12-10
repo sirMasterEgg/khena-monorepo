@@ -6,8 +6,17 @@
 export const CATEGORY_STATUSES = ["draft", "published"] as const;
 export type CategoryStatus = (typeof CATEGORY_STATUSES)[number];
 
-export const PRODUCT_STATUSES = ["draft", "published", "archived"] as const;
+export const PRODUCT_STATUSES = ["draft", "published", "scheduled", "archived"] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
+
+export const COLLECTION_STATUSES = ["draft", "published"] as const;
+export type CollectionStatus = (typeof COLLECTION_STATUSES)[number];
+
+export const MEDIA_TYPES = ["image", "video", "audio", "document"] as const;
+export type MediaType = (typeof MEDIA_TYPES)[number];
+
+export const MEDIA_STATUSES = ["pending", "ready"] as const;
+export type MediaStatus = (typeof MEDIA_STATUSES)[number];
 
 export const VARIANT_VISIBILITIES = ["visible", "hidden"] as const;
 export type VariantVisibility = (typeof VARIANT_VISIBILITIES)[number];

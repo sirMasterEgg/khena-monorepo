@@ -89,6 +89,8 @@ export const TEST_CONFIG: AppConfig = {
     accessKeyId: "minioadmin",
     secretAccessKey: "minioadmin",
     publicBaseUrl: "http://localhost:9010/khena-media-test",
+    maxDirectUploadBytes: 10 * 1024 * 1024,
+    maxMultipartUploadBytes: 500 * 1024 * 1024,
   },
   shipping: {
     provider: "fake",

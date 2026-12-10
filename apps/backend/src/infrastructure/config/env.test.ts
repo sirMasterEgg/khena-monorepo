@@ -57,6 +57,8 @@ describe("loadConfig", () => {
     const { storage } = loadConfig();
     expect(storage).toMatchObject({ bucket: "khena-media", region: "us-east-1" });
     expect(storage.publicBaseUrl).toBe("http://localhost:9010/khena-media");
+    expect(storage.maxDirectUploadBytes).toBe(10_485_760);
+    expect(storage.maxMultipartUploadBytes).toBe(524_288_000);
   });
 
   it("membaca konfigurasi pengiriman dan pembayaran", () => {

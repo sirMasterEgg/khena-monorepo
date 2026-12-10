@@ -15,3 +15,18 @@ describe("permission registry", () => {
     expect(isPermissionCode("product.create")).toBe(true);
   });
 });
+
+describe("permission modul katalog lanjutan", () => {
+  it("memuat kode baru", () => {
+    for (const code of [
+      "room_type.create",
+      "finish.delete",
+      "collection.update",
+      "media.read",
+      "care_instruction.read",
+    ]) {
+      expect(isPermissionCode(code)).toBe(true);
+    }
+    expect(isPermissionCode("care_instruction.create")).toBe(false);
+  });
+});

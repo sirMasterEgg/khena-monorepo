@@ -1,4 +1,5 @@
 // DTO response API per modul. Diisi oleh instruksi 04 (access), 05 (catalog), 06 (order).
 export * from "./access";
 export * from "./catalog";
+export * from "./media";
 export * from "./order";
