@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "parity": "playwright test"
+    "parity": "playwright test",
+    "fixtures": "bun generators/index.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

@@ -1,0 +1,12 @@
+{
+  "GET /api/media": {
+    "status": 200,
+    "body": {
+      "data": {
+        "path": "/",
+        "folders": [],
+        "files": []
+      }
+    }
+  }
+}

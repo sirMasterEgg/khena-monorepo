@@ -35,7 +35,24 @@
           "administrator.read",
           "administrator.update",
           "administrator.delete",
-          "permission.read"
+          "permission.read",
+          "room_type.create",
+          "room_type.read",
+          "room_type.update",
+          "room_type.delete",
+          "finish.create",
+          "finish.read",
+          "finish.update",
+          "finish.delete",
+          "collection.create",
+          "collection.read",
+          "collection.update",
+          "collection.delete",
+          "media.create",
+          "media.read",
+          "media.update",
+          "media.delete",
+          "care_instruction.read"
         ]
       }
     }

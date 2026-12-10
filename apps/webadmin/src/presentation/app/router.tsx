@@ -8,6 +8,7 @@ import { ForbiddenPage } from "../pages/errors/ForbiddenPage";
 import { NotFoundPage } from "../pages/errors/NotFoundPage";
 import { RouteErrorPage } from "../pages/errors/RouteErrorPage";
 import { SignInPage } from "../pages/login/SignInPage";
+import { MediaLibrary } from "../pages/media/MediaLibrary";
 import { OrderDetailPage } from "../pages/orders/OrderDetailPage";
 import { OrdersPage } from "../pages/orders/OrdersPage";
 import { PlaceholderPage } from "../pages/placeholder/PlaceholderPage";
@@ -33,7 +34,6 @@ const PLACEHOLDER_ROUTES: { path: string; title: string }[] = [
   { path: "/jobs", title: "Jobs" },
   { path: "/applications", title: "Applications" },
   { path: "/pages", title: "Pages" },
-  { path: "/media", title: "Media Library" },
   { path: "/deliveries", title: "Deliveries" },
   { path: "/customers", title: "Customers" },
   { path: "/discounts", title: "Discounts" },
@@ -72,6 +72,15 @@ export const router = createBrowserRouter([
             path,
             element: <PlaceholderPage title={title} />,
           })),
+          {
+            id: "/media",
+            path: "/media",
+            element: (
+              <RequirePermission code="media.read">
+                <MediaLibrary />
+              </RequirePermission>
+            ),
+          },
           {
             id: "/categories",
             path: "/categories",

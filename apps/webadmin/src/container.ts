@@ -4,8 +4,10 @@ import { HttpActionLogger } from "./infrastructure/logging/http-action-logger";
 import { HttpAccessRepository } from "./infrastructure/repositories/http-access.repository";
 import { HttpCategoryRepository } from "./infrastructure/repositories/http-category.repository";
 import { HttpColorRepository } from "./infrastructure/repositories/http-color.repository";
+import { HttpMediaRepository } from "./infrastructure/repositories/http-media.repository";
 import { HttpOrderRepository } from "./infrastructure/repositories/http-order.repository";
 import { HttpProductRepository } from "./infrastructure/repositories/http-product.repository";
+import { FileUploadSource } from "./infrastructure/upload/file-upload-source";
 
 export { setUnauthorizedHandler } from "./infrastructure/http/api-client";
 
@@ -15,6 +17,9 @@ export const container = {
   categories: new HttpCategoryRepository(),
   colors: new HttpColorRepository(),
   products: new HttpProductRepository(),
+  media: new HttpMediaRepository(),
+  /** Membungkus `File` browser untuk use case upload (presentation tidak boleh import infrastructure). */
+  toUploadSource: (file: File) => new FileUploadSource(file),
   orders: new HttpOrderRepository(),
   access: new HttpAccessRepository(),
 };

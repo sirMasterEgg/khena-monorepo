@@ -1,0 +1,19 @@
+{
+  "GET /api/admin/media": {
+    "status": 200,
+    "body": {
+      "data": {
+        "path": "/",
+        "breadcrumb": [],
+        "folders": [],
+        "files": []
+      },
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  }
+}

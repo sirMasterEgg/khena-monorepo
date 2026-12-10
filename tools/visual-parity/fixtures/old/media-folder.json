@@ -1,0 +1,109 @@
+{
+  "GET /api/media/produk": {
+    "status": 200,
+    "body": {
+      "data": {
+        "path": "/produk",
+        "folders": [
+          {
+            "id": "fld-1",
+            "name": "Sofa",
+            "parentId": "fld-0",
+            "path": "/produk/sofa",
+            "createdAt": "2026-11-20T03:00:00.000Z",
+            "updatedAt": "2026-11-20T03:00:00.000Z"
+          },
+          {
+            "id": "fld-2",
+            "name": "Kursi",
+            "parentId": "fld-0",
+            "path": "/produk/kursi",
+            "createdAt": "2026-11-20T03:00:00.000Z",
+            "updatedAt": "2026-11-20T03:00:00.000Z"
+          }
+        ],
+        "files": [
+          {
+            "id": "med-1",
+            "folderId": "fld-0",
+            "name": "sofa-front.png",
+            "originalName": "sofa-front.png",
+            "type": "image",
+            "mimeType": "image/png",
+            "extension": "png",
+            "sizeBytes": 245760,
+            "storageProvider": "s3",
+            "bucket": "khena-media",
+            "objectKey": "produk/sofa-front.png",
+            "url": "http://localhost:9000/assets/sofa-1.png",
+            "width": 1200,
+            "height": 800,
+            "duration": null,
+            "thumbnailKey": null,
+            "altText": "Sofa tampak depan",
+            "metadata": null,
+            "status": "ready",
+            "createdAt": "2026-11-22T05:15:00.000Z",
+            "updatedAt": "2026-11-22T05:15:00.000Z"
+          },
+          {
+            "id": "med-2",
+            "folderId": "fld-0",
+            "name": "sofa-side.png",
+            "originalName": "sofa-side.png",
+            "type": "image",
+            "mimeType": "image/png",
+            "extension": "png",
+            "sizeBytes": 1258291,
+            "storageProvider": "s3",
+            "bucket": "khena-media",
+            "objectKey": "produk/sofa-side.png",
+            "url": "http://localhost:9000/assets/sofa-1.png",
+            "width": 1200,
+            "height": 800,
+            "duration": null,
+            "thumbnailKey": null,
+            "altText": null,
+            "metadata": null,
+            "status": "ready",
+            "createdAt": "2026-11-21T04:30:00.000Z",
+            "updatedAt": "2026-11-21T04:30:00.000Z"
+          },
+          {
+            "id": "med-3",
+            "folderId": "fld-0",
+            "name": "katalog-2026.pdf",
+            "originalName": "katalog-2026.pdf",
+            "type": "document",
+            "mimeType": "application/pdf",
+            "extension": "pdf",
+            "sizeBytes": 3145728,
+            "storageProvider": "s3",
+            "bucket": "khena-media",
+            "objectKey": "produk/katalog-2026.pdf",
+            "url": "http://localhost:9000/assets/sofa-1.png",
+            "width": null,
+            "height": null,
+            "duration": null,
+            "thumbnailKey": null,
+            "altText": null,
+            "metadata": null,
+            "status": "ready",
+            "createdAt": "2026-11-20T03:00:00.000Z",
+            "updatedAt": "2026-11-20T03:00:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  "GET /api/media": {
+    "status": 200,
+    "body": {
+      "data": {
+        "path": "/",
+        "folders": [],
+        "files": []
+      }
+    }
+  }
+}
