@@ -124,6 +124,13 @@ test("katalog: permintaan katalog terkirim", async ({ page }) => {
   await expect(page.getByText("Thank You")).toBeVisible();
 });
 
+test("katalog: berkas PDF placeholder tersedia di /downloads", async ({ request }) => {
+  const response = await request.get("/downloads/khena-catalogue.pdf");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("application/pdf");
+  expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
+});
+
 test("katalog: tanpa persetujuan privasi tidak terkirim", async ({ page }) => {
   await page.goto("/info/catalogue");
   await page.getByLabel("First Name").fill("Dewi");
