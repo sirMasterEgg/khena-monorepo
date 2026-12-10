@@ -1,4 +1,4 @@
-import type { Category, CategoryWithCount } from "../../src/domain/catalog/category";
+import type { Category, CategoryStats, CategoryWithCount } from "../../src/domain/catalog/category";
 import type {
   CategoryListQuery,
   CategoryRepository,
@@ -18,6 +18,7 @@ export class InMemoryCategoryRepository implements CategoryRepository {
   private toCategory(row: StoredCategory): Category {
     return {
       id: row.id,
+      roomTypeId: row.roomTypeId,
       name: row.name,
       slug: row.slug,
       status: row.status,
@@ -30,7 +31,12 @@ export class InMemoryCategoryRepository implements CategoryRepository {
   }
 
   private withCount(row: StoredCategory): CategoryWithCount {
-    return { ...this.toCategory(row), productCount: this.countSync(row.id) };
+    const roomType = this.store.roomTypes.find((r) => r.id === row.roomTypeId);
+    return {
+      ...this.toCategory(row),
+      roomType: { id: row.roomTypeId, name: roomType?.name ?? "General" },
+      productCount: this.countSync(row.id),
+    };
   }
 
   private countSync(id: string): number {
@@ -46,6 +52,7 @@ export class InMemoryCategoryRepository implements CategoryRepository {
     const at = this.store.now();
     const row: StoredCategory = {
       id: this.store.nextId(),
+      roomTypeId: this.store.defaultRoomType().id,
       slug: data.name.toLowerCase().replace(/\s+/g, "-"),
       status: "published",
       sortOrder: 0,
@@ -75,6 +82,7 @@ export class InMemoryCategoryRepository implements CategoryRepository {
     const matching = this.sorted(
       this.active()
         .filter((c) => !query.status || c.status === query.status)
+        .filter((c) => !query.roomTypeId || c.roomTypeId === query.roomTypeId)
         .filter((c) => !search || c.name.toLowerCase().includes(search)),
     );
     return {
@@ -132,5 +140,15 @@ export class InMemoryCategoryRepository implements CategoryRepository {
 
   async countActiveProducts(id: string) {
     return this.countSync(id);
+  }
+
+  async stats(): Promise<CategoryStats> {
+    const rows = this.active();
+    return {
+      totalCategories: rows.length,
+      publishedCategories: rows.filter((c) => c.status === "published").length,
+      draftCategories: rows.filter((c) => c.status === "draft").length,
+      roomGroups: new Set(rows.map((c) => c.roomTypeId)).size,
+    };
   }
 }

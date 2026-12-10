@@ -57,6 +57,13 @@
       "when": 1796870038342,
       "tag": "0007_media_library",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796873747952,
+      "tag": "0008_catalog_taxonomy",
+      "breakpoints": true
     }
   ]
 }

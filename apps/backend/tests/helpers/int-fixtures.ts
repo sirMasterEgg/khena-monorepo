@@ -4,6 +4,15 @@ import { unique } from "./int-context";
 
 type Ctx = ReturnType<typeof createIntegrationContext>;
 
+/** Room type unik untuk fixture kategori. */
+export async function createRoomTypeFixture(ctx: Ctx) {
+  const tag = unique();
+  return ctx.repos.roomTypes.create(
+    { id: Bun.randomUUIDv7(), name: `Ruang ${tag}`, slug: `ruang-${tag}`, sortOrder: 0 },
+    ctx.actor,
+  );
+}
+
 /** Kategori + produk + varian langsung lewat repository (tanpa use case). */
 export async function createProductFixture(
   ctx: Ctx,
@@ -19,9 +28,11 @@ export async function createProductFixture(
   } = {},
 ) {
   const tag = unique();
+  const roomType = await createRoomTypeFixture(ctx);
   const category = await ctx.repos.categories.create(
     {
       id: Bun.randomUUIDv7(),
+      roomTypeId: roomType.id,
       name: `Kat ${tag}`,
       slug: `kat-${tag}`,
       status: options.categoryStatus ?? "published",

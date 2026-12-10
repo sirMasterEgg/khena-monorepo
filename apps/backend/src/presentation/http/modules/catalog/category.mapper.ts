@@ -9,6 +9,7 @@ export function toCategoryDto(category: CategoryWithCount): CategoryDto {
     status: category.status,
     sortOrder: category.sortOrder,
     productCount: category.productCount,
+    roomType: category.roomType,
     createdAt: category.createdAt.toISOString(),
     createdBy: category.createdBy,
     updatedAt: category.updatedAt.toISOString(),

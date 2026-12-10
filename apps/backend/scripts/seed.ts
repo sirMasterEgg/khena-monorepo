@@ -82,11 +82,17 @@ export async function seed(options: { sample: boolean }): Promise<void> {
 
 type Log = (message: string) => void;
 
+const SAMPLE_ROOM_TYPES = [
+  { name: "Living Room", slug: "living-room", sortOrder: 1 },
+  { name: "Dining Room", slug: "dining-room", sortOrder: 2 },
+  { name: "Bedroom", slug: "bedroom", sortOrder: 3 },
+] as const;
+
 const SAMPLE_CATEGORIES = [
-  { name: "Sofa", slug: "sofa", status: "published", sortOrder: 1 },
-  { name: "Meja", slug: "meja", status: "published", sortOrder: 2 },
-  { name: "Kursi", slug: "kursi", status: "published", sortOrder: 3 },
-  { name: "Lemari", slug: "lemari", status: "draft", sortOrder: 4 },
+  { name: "Sofa", slug: "sofa", status: "published", sortOrder: 1, roomType: "living-room" },
+  { name: "Meja", slug: "meja", status: "published", sortOrder: 2, roomType: "dining-room" },
+  { name: "Kursi", slug: "kursi", status: "published", sortOrder: 3, roomType: "dining-room" },
+  { name: "Lemari", slug: "lemari", status: "draft", sortOrder: 4, roomType: "bedroom" },
 ] as const;
 
 const SAMPLE_COLORS = [
@@ -191,10 +197,19 @@ async function seedSampleCatalog(
   const run = <I, O>(useCase: Parameters<typeof runAction<I, O>>[1], input: I) =>
     runAction(container.logger, useCase, input, ctx);
 
+  const roomTypeIds = new Map<string, string>();
+  for (const roomType of SAMPLE_ROOM_TYPES) {
+    const existing = await repos.roomTypes.findBySlug(roomType.slug);
+    roomTypeIds.set(roomType.slug, existing?.id ?? (await run(uc.createRoomType, roomType)).id);
+  }
+
   const categoryIds = new Map<string, string>();
-  for (const category of SAMPLE_CATEGORIES) {
+  for (const { roomType, ...category } of SAMPLE_CATEGORIES) {
     const existing = await repos.categories.findBySlug(category.slug);
-    const id = existing?.id ?? (await run(uc.createCategory, category)).id;
+    const id =
+      existing?.id ??
+      (await run(uc.createCategory, { ...category, roomTypeId: roomTypeIds.get(roomType) ?? "" }))
+        .id;
     categoryIds.set(category.slug, id);
   }
 

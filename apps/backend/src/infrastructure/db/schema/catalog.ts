@@ -16,11 +16,48 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { auditColumns } from "./audit-columns";
+import { media } from "./media";
+
+export const roomTypes = pgTable(
+  "room_types",
+  {
+    id: uuid("id").primaryKey(),
+    name: varchar("name", { length: 120 }).notNull(),
+    slug: varchar("slug", { length: 120 }).notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    ...auditColumns,
+  },
+  (t) => [uniqueIndex("room_types_slug_unique").on(t.slug).where(sql`${t.deletedAt} is null`)],
+);
+
+export const finishes = pgTable(
+  "finishes",
+  {
+    id: uuid("id").primaryKey(),
+    name: varchar("name", { length: 120 }).notNull(),
+    ...auditColumns,
+  },
+  (t) => [
+    uniqueIndex("finishes_name_unique")
+      .on(sql`lower(${t.name})`)
+      .where(sql`${t.deletedAt} is null`),
+  ],
+);
+
+export const careInstructions = pgTable("care_instructions", {
+  id: uuid("id").primaryKey(),
+  instruction: text("instruction").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  ...auditColumns,
+});
 
 export const categories = pgTable(
   "categories",
   {
     id: uuid("id").primaryKey(),
+    roomTypeId: uuid("room_type_id")
+      .notNull()
+      .references(() => roomTypes.id),
     name: varchar("name", { length: 120 }).notNull(),
     slug: varchar("slug", { length: 120 }).notNull(),
     status: varchar("status", { length: 30 }).notNull().$type<CategoryStatus>(),
@@ -68,6 +105,9 @@ export const colors = pgTable(
     id: uuid("id").primaryKey(),
     name: varchar("name", { length: 60 }).notNull(),
     hexCode: varchar("hex_code", { length: 7 }).notNull(),
+    finishId: uuid("finish_id").references(() => finishes.id),
+    swatchMediaId: uuid("swatch_media_id").references(() => media.id),
+    notes: text("notes"),
     ...auditColumns,
   },
   (t) => [

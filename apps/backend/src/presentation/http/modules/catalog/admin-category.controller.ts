@@ -1,5 +1,6 @@
 import { Elysia, t } from "elysia";
 import type { Container } from "../../../../container";
+import { CATEGORY_SORT_FIELDS } from "../../../../domain/catalog/category.repository";
 import { adminSessionPlugin } from "../../plugins/admin-session.plugin";
 import { contextOf } from "../../request-state";
 import { runAction } from "../../run-action";
@@ -7,11 +8,18 @@ import {
   dataEnvelope,
   errorResponses,
   listEnvelope,
+  literalUnion,
   paginationQuery,
   toListBody,
   toPageQuery,
 } from "../../schemas/common";
-import { categoryDtoSchema, categoryStatusSchema, idParams, searchQuery } from "./catalog.schemas";
+import {
+  categoryDtoSchema,
+  categoryStatsDtoSchema,
+  categoryStatusSchema,
+  idParams,
+  searchQuery,
+} from "./catalog.schemas";
 import { toCategoryDto } from "./category.mapper";
 
 export const adminCategoryController = (c: Container) => {
@@ -24,7 +32,14 @@ export const adminCategoryController = (c: Container) => {
         const result = await runAction(
           c.logger,
           uc.listCategories,
-          { ...toPageQuery(query), search: query.search, status: query.status },
+          {
+            ...toPageQuery(query),
+            search: query.search,
+            status: query.status,
+            roomTypeId: query.roomTypeId,
+            sort: query.sort,
+            order: query.order,
+          },
           contextOf(request),
         );
         return toListBody(result, toCategoryDto);
@@ -35,8 +50,22 @@ export const adminCategoryController = (c: Container) => {
           ...paginationQuery,
           ...searchQuery,
           status: t.Optional(categoryStatusSchema),
+          roomTypeId: t.Optional(t.String({ format: "uuid" })),
+          sort: t.Optional(literalUnion(CATEGORY_SORT_FIELDS)),
+          order: t.Optional(literalUnion(["asc", "desc"] as const)),
         }),
         response: { 200: listEnvelope(categoryDtoSchema), ...errorResponses },
+      },
+    )
+    .get(
+      "/stats",
+      async ({ request }) => {
+        const stats = await runAction(c.logger, uc.categoryStats, undefined, contextOf(request));
+        return { data: stats };
+      },
+      {
+        requirePermission: "category.read",
+        response: { 200: dataEnvelope(categoryStatsDtoSchema), ...errorResponses },
       },
     )
     .get(
@@ -68,6 +97,7 @@ export const adminCategoryController = (c: Container) => {
         requirePermission: "category.create",
         parse: "json",
         body: t.Object({
+          roomTypeId: t.String({ format: "uuid" }),
           name: t.String({ minLength: 2, maxLength: 120 }),
           slug: t.Optional(t.String({ maxLength: 120 })),
           status: categoryStatusSchema,
@@ -94,6 +124,7 @@ export const adminCategoryController = (c: Container) => {
         params: idParams,
         body: t.Object(
           {
+            roomTypeId: t.Optional(t.String({ format: "uuid" })),
             name: t.Optional(t.String({ minLength: 2, maxLength: 120 })),
             slug: t.Optional(t.String({ minLength: 1, maxLength: 120 })),
             status: t.Optional(categoryStatusSchema),

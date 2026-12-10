@@ -16,6 +16,8 @@ import { toColorDto } from "./color.mapper";
 
 const name = t.String({ minLength: 2, maxLength: 60 });
 const hexCode = t.String({ minLength: 7, maxLength: 7 });
+const nullableId = t.Union([t.String({ format: "uuid" }), t.Null()]);
+const notes = t.Union([t.String({ maxLength: 500 }), t.Null()]);
 
 export const adminColorController = (c: Container) => {
   const uc = c.useCases.catalog;
@@ -30,7 +32,7 @@ export const adminColorController = (c: Container) => {
           { ...toPageQuery(query), search: query.search },
           contextOf(request),
         );
-        return toListBody(result, toColorDto);
+        return toListBody(result, (x) => toColorDto(x, c.storage));
       },
       {
         requirePermission: "color.read",
@@ -42,7 +44,7 @@ export const adminColorController = (c: Container) => {
       "/:id",
       async ({ params, request }) => {
         const color = await runAction(c.logger, uc.getColor, { id: params.id }, contextOf(request));
-        return { data: toColorDto(color) };
+        return { data: toColorDto(color, c.storage) };
       },
       {
         requirePermission: "color.read",
@@ -56,12 +58,18 @@ export const adminColorController = (c: Container) => {
         const created = await runAction(c.logger, uc.createColor, body, contextOf(request), {
           entityId: (x) => x.id,
         });
-        return status(201, { data: toColorDto(created) });
+        return status(201, { data: toColorDto(created, c.storage) });
       },
       {
         requirePermission: "color.create",
         parse: "json",
-        body: t.Object({ name, hexCode }),
+        body: t.Object({
+          name,
+          hexCode,
+          finishId: t.Optional(nullableId),
+          swatchMediaId: t.Optional(nullableId),
+          notes: t.Optional(notes),
+        }),
         response: { 201: dataEnvelope(colorDtoSchema), ...errorResponses },
       },
     )
@@ -75,14 +83,20 @@ export const adminColorController = (c: Container) => {
           contextOf(request),
           { entityId: (x) => x.id },
         );
-        return { data: toColorDto(updated) };
+        return { data: toColorDto(updated, c.storage) };
       },
       {
         requirePermission: "color.update",
         parse: "json",
         params: idParams,
         body: t.Object(
-          { name: t.Optional(name), hexCode: t.Optional(hexCode) },
+          {
+            name: t.Optional(name),
+            hexCode: t.Optional(hexCode),
+            finishId: t.Optional(nullableId),
+            swatchMediaId: t.Optional(nullableId),
+            notes: t.Optional(notes),
+          },
           { minProperties: 1 },
         ),
         response: { 200: dataEnvelope(colorDtoSchema), ...errorResponses },

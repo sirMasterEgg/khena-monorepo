@@ -2,8 +2,10 @@ import type { Repositories } from "../../../application/ports/unit-of-work.port"
 import type { DbExecutor } from "../executor";
 import { DrizzleAdminLoginRepository } from "./drizzle-admin-login.repository";
 import { DrizzleAdministratorRepository } from "./drizzle-administrator.repository";
+import { DrizzleCareInstructionRepository } from "./drizzle-care-instruction.repository";
 import { DrizzleCategoryRepository } from "./drizzle-category.repository";
 import { DrizzleColorRepository } from "./drizzle-color.repository";
+import { DrizzleFinishRepository } from "./drizzle-finish.repository";
 import { DrizzleFolderRepository } from "./drizzle-folder.repository";
 import { DrizzleInvoiceSequenceRepository } from "./drizzle-invoice-sequence.repository";
 import { DrizzleMediaRepository } from "./drizzle-media.repository";
@@ -12,6 +14,7 @@ import { DrizzlePermissionRepository } from "./drizzle-permission.repository";
 import { DrizzleProductRepository } from "./drizzle-product.repository";
 import { DrizzleProductImageRepository } from "./drizzle-product-image.repository";
 import { DrizzleRoleRepository } from "./drizzle-role.repository";
+import { DrizzleRoomTypeRepository } from "./drizzle-room-type.repository";
 import { DrizzleStockRepository } from "./drizzle-stock.repository";
 import { DrizzleUserAccountRepository } from "./drizzle-user-account.repository";
 import { DrizzleVariantRepository } from "./drizzle-variant.repository";
@@ -37,6 +40,9 @@ export function createRepositories(executor: DbExecutor): Repositories {
     orders: new DrizzleOrderRepository(executor),
     invoiceSequences: new DrizzleInvoiceSequenceRepository(executor),
     folders: new DrizzleFolderRepository(executor),
+    roomTypes: new DrizzleRoomTypeRepository(executor),
+    finishes: new DrizzleFinishRepository(executor),
+    careInstructions: new DrizzleCareInstructionRepository(executor),
     media: new DrizzleMediaRepository(executor),
   };
 }

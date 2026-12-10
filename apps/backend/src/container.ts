@@ -15,6 +15,7 @@ import { UpdateAdministratorUseCase } from "./application/access/update-administ
 import { UpdateRoleUseCase } from "./application/access/update-role.use-case";
 import { UserAccountPolicy } from "./application/account/user-account.policy";
 import { AdjustStockUseCase } from "./application/catalog/adjust-stock.use-case";
+import { CategoryStatsUseCase } from "./application/catalog/category-stats.use-case";
 import { CreateCategoryUseCase } from "./application/catalog/create-category.use-case";
 import { CreateColorUseCase } from "./application/catalog/create-color.use-case";
 import { CreateProductUseCase } from "./application/catalog/create-product.use-case";
@@ -24,16 +25,28 @@ import { DeleteColorUseCase } from "./application/catalog/delete-color.use-case"
 import { DeleteProductUseCase } from "./application/catalog/delete-product.use-case";
 import { DeleteProductImageUseCase } from "./application/catalog/delete-product-image.use-case";
 import { DeleteVariantUseCase } from "./application/catalog/delete-variant.use-case";
+import {
+  CreateFinishUseCase,
+  DeleteFinishUseCase,
+  ListFinishesUseCase,
+} from "./application/catalog/finish-use-cases";
 import { GetCategoryUseCase } from "./application/catalog/get-category.use-case";
 import { GetColorUseCase } from "./application/catalog/get-color.use-case";
 import { GetProductUseCase } from "./application/catalog/get-product.use-case";
 import { GetPublicProductUseCase } from "./application/catalog/get-public-product.use-case";
+import { ListCareInstructionsUseCase } from "./application/catalog/list-care-instructions.use-case";
 import { ListCategoriesUseCase } from "./application/catalog/list-categories.use-case";
 import { ListColorsUseCase } from "./application/catalog/list-colors.use-case";
 import { ListProductsUseCase } from "./application/catalog/list-products.use-case";
 import { ListPublicCategoriesUseCase } from "./application/catalog/list-public-categories.use-case";
 import { ListPublicProductsUseCase } from "./application/catalog/list-public-products.use-case";
 import { ListStockMovementsUseCase } from "./application/catalog/list-stock-movements.use-case";
+import {
+  CreateRoomTypeUseCase,
+  DeleteRoomTypeUseCase,
+  ListRoomTypesUseCase,
+  UpdateRoomTypeUseCase,
+} from "./application/catalog/room-type-use-cases";
 import { UpdateCategoryUseCase } from "./application/catalog/update-category.use-case";
 import { UpdateColorUseCase } from "./application/catalog/update-color.use-case";
 import { UpdateProductUseCase } from "./application/catalog/update-product.use-case";
@@ -134,6 +147,15 @@ export interface Container {
       updateCategory: UpdateCategoryUseCase;
       deleteCategory: DeleteCategoryUseCase;
       listPublicCategories: ListPublicCategoriesUseCase;
+      categoryStats: CategoryStatsUseCase;
+      listRoomTypes: ListRoomTypesUseCase;
+      createRoomType: CreateRoomTypeUseCase;
+      updateRoomType: UpdateRoomTypeUseCase;
+      deleteRoomType: DeleteRoomTypeUseCase;
+      listFinishes: ListFinishesUseCase;
+      createFinish: CreateFinishUseCase;
+      deleteFinish: DeleteFinishUseCase;
+      listCareInstructions: ListCareInstructionsUseCase;
       listColors: ListColorsUseCase;
       getColor: GetColorUseCase;
       createColor: CreateColorUseCase;
@@ -262,14 +284,41 @@ export async function createContainer(config: AppConfig): Promise<Container> {
     catalog: {
       listCategories: new ListCategoriesUseCase({ categories: repos.categories }),
       getCategory: new GetCategoryUseCase({ categories: repos.categories }),
-      createCategory: new CreateCategoryUseCase({ categories: repos.categories, ids }),
-      updateCategory: new UpdateCategoryUseCase({ categories: repos.categories }),
+      createCategory: new CreateCategoryUseCase({
+        categories: repos.categories,
+        roomTypes: repos.roomTypes,
+        ids,
+      }),
+      updateCategory: new UpdateCategoryUseCase({
+        categories: repos.categories,
+        roomTypes: repos.roomTypes,
+      }),
       deleteCategory: new DeleteCategoryUseCase({ categories: repos.categories }),
       listPublicCategories: new ListPublicCategoriesUseCase({ categories: repos.categories }),
-      listColors: new ListColorsUseCase({ colors: repos.colors }),
-      getColor: new GetColorUseCase({ colors: repos.colors }),
-      createColor: new CreateColorUseCase({ colors: repos.colors, ids }),
-      updateColor: new UpdateColorUseCase({ colors: repos.colors }),
+      categoryStats: new CategoryStatsUseCase({ categories: repos.categories }),
+      listRoomTypes: new ListRoomTypesUseCase({ roomTypes: repos.roomTypes }),
+      createRoomType: new CreateRoomTypeUseCase({ roomTypes: repos.roomTypes, ids }),
+      updateRoomType: new UpdateRoomTypeUseCase({ roomTypes: repos.roomTypes }),
+      deleteRoomType: new DeleteRoomTypeUseCase({ roomTypes: repos.roomTypes }),
+      listFinishes: new ListFinishesUseCase({ finishes: repos.finishes }),
+      createFinish: new CreateFinishUseCase({ finishes: repos.finishes, ids }),
+      deleteFinish: new DeleteFinishUseCase({ finishes: repos.finishes }),
+      listCareInstructions: new ListCareInstructionsUseCase({
+        careInstructions: repos.careInstructions,
+      }),
+      listColors: new ListColorsUseCase({ colors: repos.colors, media: repos.media }),
+      getColor: new GetColorUseCase({ colors: repos.colors, media: repos.media }),
+      createColor: new CreateColorUseCase({
+        colors: repos.colors,
+        finishes: repos.finishes,
+        media: repos.media,
+        ids,
+      }),
+      updateColor: new UpdateColorUseCase({
+        colors: repos.colors,
+        finishes: repos.finishes,
+        media: repos.media,
+      }),
       deleteColor: new DeleteColorUseCase({ colors: repos.colors }),
       listProducts: new ListProductsUseCase({ products: repos.products, storage }),
       getProduct: new GetProductUseCase(catalogDeps),

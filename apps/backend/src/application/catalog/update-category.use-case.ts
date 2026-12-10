@@ -1,6 +1,7 @@
 import type { CategoryStatus } from "@khena/shared";
 import type { CategoryWithCount } from "../../domain/catalog/category";
 import type { CategoryRepository, NewCategory } from "../../domain/catalog/category.repository";
+import type { RoomTypeRepository } from "../../domain/catalog/room-type.repository";
 import { ConflictError, NotFoundError } from "../../domain/shared/errors";
 import { assertValidSlug } from "../../domain/shared/slug";
 import type { ActionContext } from "../shared/action-context";
@@ -8,6 +9,7 @@ import type { UseCase } from "../shared/use-case";
 
 export interface UpdateCategoryInput {
   id: string;
+  roomTypeId?: string;
   name?: string;
   slug?: string;
   status?: CategoryStatus;
@@ -17,13 +19,21 @@ export interface UpdateCategoryInput {
 export class UpdateCategoryUseCase implements UseCase<UpdateCategoryInput, CategoryWithCount> {
   readonly name = "catalog.category.update";
 
-  constructor(private readonly deps: { categories: CategoryRepository }) {}
+  constructor(
+    private readonly deps: { categories: CategoryRepository; roomTypes: RoomTypeRepository },
+  ) {}
 
   async execute(input: UpdateCategoryInput, ctx: ActionContext): Promise<CategoryWithCount> {
     const existing = await this.deps.categories.findById(input.id);
     if (!existing) throw new NotFoundError("category not found");
 
     const patch: Partial<Omit<NewCategory, "id">> = {};
+    if (input.roomTypeId !== undefined && input.roomTypeId !== existing.roomTypeId) {
+      if (!(await this.deps.roomTypes.findById(input.roomTypeId))) {
+        throw new NotFoundError("room type not found");
+      }
+      patch.roomTypeId = input.roomTypeId;
+    }
     if (input.name !== undefined) patch.name = input.name.trim();
     if (input.status !== undefined) patch.status = input.status;
     if (input.sortOrder !== undefined) patch.sortOrder = input.sortOrder;
@@ -34,7 +44,9 @@ export class UpdateCategoryUseCase implements UseCase<UpdateCategoryInput, Categ
       patch.slug = input.slug;
     }
 
-    const updated = await this.deps.categories.update(existing.id, patch, ctx.actor);
-    return { ...updated, productCount: existing.productCount };
+    await this.deps.categories.update(existing.id, patch, ctx.actor);
+    const reloaded = await this.deps.categories.findById(existing.id);
+    if (!reloaded) throw new NotFoundError("category not found");
+    return reloaded;
   }
 }

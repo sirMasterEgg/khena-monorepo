@@ -21,6 +21,11 @@ import { InMemoryProductRepository } from "../fakes/in-memory-product.repository
 import { InMemoryProductImageRepository } from "../fakes/in-memory-product-image.repository";
 import { InMemoryRoleRepository } from "../fakes/in-memory-role.repository";
 import { InMemoryStockRepository } from "../fakes/in-memory-stock.repository";
+import {
+  InMemoryCareInstructionRepository,
+  InMemoryFinishRepository,
+  InMemoryRoomTypeRepository,
+} from "../fakes/in-memory-taxonomy.repository";
 import { InMemoryVariantRepository } from "../fakes/in-memory-variant.repository";
 
 /** Satu set fake repository (akses + katalog) yang berbagi data, plus UnitOfWork-nya. */
@@ -33,6 +38,9 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
   const catalogStore = new InMemoryCatalogStore();
   const categories = new InMemoryCategoryRepository(catalogStore);
   const colors = new InMemoryColorRepository(catalogStore);
+  const roomTypes = new InMemoryRoomTypeRepository(catalogStore);
+  const finishes = new InMemoryFinishRepository(catalogStore);
+  const careInstructions = new InMemoryCareInstructionRepository(catalogStore);
   const products = new InMemoryProductRepository(catalogStore);
   const variants = new InMemoryVariantRepository(catalogStore);
   const stock = new InMemoryStockRepository(catalogStore);
@@ -50,6 +58,9 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     userAccounts: { isPhoneTaken: async () => false },
     categories,
     colors,
+    roomTypes,
+    finishes,
+    careInstructions,
     products,
     variants,
     stock,
@@ -87,6 +98,9 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     adminLogins,
     categories,
     colors,
+    roomTypes,
+    finishes,
+    careInstructions,
     products,
     variants,
     stock,

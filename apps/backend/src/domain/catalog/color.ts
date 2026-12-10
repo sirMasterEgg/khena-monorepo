@@ -4,6 +4,9 @@ export interface Color {
   id: string;
   name: string;
   hexCode: string; // "#RRGGBB" huruf besar
+  finish: { id: string; name: string } | null;
+  swatchMediaId: string | null;
+  notes: string | null;
   createdAt: Date;
   createdBy: string;
   updatedAt: Date;

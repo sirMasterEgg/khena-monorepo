@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { createIntegrationContext, unique } from "../../../tests/helpers/int-context";
+import { createRoomTypeFixture } from "../../../tests/helpers/int-fixtures";
 
 const ctx = createIntegrationContext();
 afterAll(() => ctx.pool.end());
@@ -7,9 +8,11 @@ afterAll(() => ctx.pool.end());
 describe("DrizzleUnitOfWork (DB)", () => {
   async function category() {
     const tag = unique();
+    const roomType = await createRoomTypeFixture(ctx);
     return ctx.repos.categories.create(
       {
         id: Bun.randomUUIDv7(),
+        roomTypeId: roomType.id,
         name: `UoW ${tag}`,
         slug: `uow-${tag}`,
         status: "published",

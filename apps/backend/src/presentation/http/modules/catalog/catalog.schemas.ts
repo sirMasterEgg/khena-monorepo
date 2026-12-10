@@ -6,6 +6,7 @@ import {
 } from "@khena/shared";
 import { type TSchema, t } from "elysia";
 import { literalUnion } from "../../schemas/common";
+import { mediaFileDtoSchema } from "../media/media.schemas";
 
 // Skema response untuk DTO di @khena/shared/dto/catalog.ts. Bentuknya HARUS sama dengan DTO.
 const audit = {
@@ -27,13 +28,41 @@ export const categoryDtoSchema = t.Object({
   status: categoryStatusSchema,
   sortOrder: t.Number(),
   productCount: t.Number(),
+  roomType: t.Object({ id: t.String(), name: t.String() }),
   ...audit,
+});
+
+export const categoryStatsDtoSchema = t.Object({
+  totalCategories: t.Number(),
+  publishedCategories: t.Number(),
+  draftCategories: t.Number(),
+  roomGroups: t.Number(),
+});
+
+export const roomTypeDtoSchema = t.Object({
+  id: t.String(),
+  name: t.String(),
+  slug: t.String(),
+  sortOrder: t.Number(),
+  categoryCount: t.Number(),
+  ...audit,
+});
+
+export const finishDtoSchema = t.Object({ id: t.String(), name: t.String(), ...audit });
+
+export const careInstructionDtoSchema = t.Object({
+  id: t.String(),
+  instruction: t.String(),
+  sortOrder: t.Number(),
 });
 
 export const colorDtoSchema = t.Object({
   id: t.String(),
   name: t.String(),
   hexCode: t.String(),
+  finish: t.Union([t.Object({ id: t.String(), name: t.String() }), t.Null()]),
+  swatch: t.Union([mediaFileDtoSchema, t.Null()]),
+  notes: t.Union([t.String(), t.Null()]),
   ...audit,
 });
 

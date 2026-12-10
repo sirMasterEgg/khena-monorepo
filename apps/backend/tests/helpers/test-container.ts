@@ -15,6 +15,7 @@ import { SyncPermissionsUseCase } from "../../src/application/access/sync-permis
 import { UpdateAdministratorUseCase } from "../../src/application/access/update-administrator.use-case";
 import { UpdateRoleUseCase } from "../../src/application/access/update-role.use-case";
 import { AdjustStockUseCase } from "../../src/application/catalog/adjust-stock.use-case";
+import { CategoryStatsUseCase } from "../../src/application/catalog/category-stats.use-case";
 import { CreateCategoryUseCase } from "../../src/application/catalog/create-category.use-case";
 import { CreateColorUseCase } from "../../src/application/catalog/create-color.use-case";
 import { CreateProductUseCase } from "../../src/application/catalog/create-product.use-case";
@@ -24,16 +25,28 @@ import { DeleteColorUseCase } from "../../src/application/catalog/delete-color.u
 import { DeleteProductUseCase } from "../../src/application/catalog/delete-product.use-case";
 import { DeleteProductImageUseCase } from "../../src/application/catalog/delete-product-image.use-case";
 import { DeleteVariantUseCase } from "../../src/application/catalog/delete-variant.use-case";
+import {
+  CreateFinishUseCase,
+  DeleteFinishUseCase,
+  ListFinishesUseCase,
+} from "../../src/application/catalog/finish-use-cases";
 import { GetCategoryUseCase } from "../../src/application/catalog/get-category.use-case";
 import { GetColorUseCase } from "../../src/application/catalog/get-color.use-case";
 import { GetProductUseCase } from "../../src/application/catalog/get-product.use-case";
 import { GetPublicProductUseCase } from "../../src/application/catalog/get-public-product.use-case";
+import { ListCareInstructionsUseCase } from "../../src/application/catalog/list-care-instructions.use-case";
 import { ListCategoriesUseCase } from "../../src/application/catalog/list-categories.use-case";
 import { ListColorsUseCase } from "../../src/application/catalog/list-colors.use-case";
 import { ListProductsUseCase } from "../../src/application/catalog/list-products.use-case";
 import { ListPublicCategoriesUseCase } from "../../src/application/catalog/list-public-categories.use-case";
 import { ListPublicProductsUseCase } from "../../src/application/catalog/list-public-products.use-case";
 import { ListStockMovementsUseCase } from "../../src/application/catalog/list-stock-movements.use-case";
+import {
+  CreateRoomTypeUseCase,
+  DeleteRoomTypeUseCase,
+  ListRoomTypesUseCase,
+  UpdateRoomTypeUseCase,
+} from "../../src/application/catalog/room-type-use-cases";
 import { UpdateCategoryUseCase } from "../../src/application/catalog/update-category.use-case";
 import { UpdateColorUseCase } from "../../src/application/catalog/update-color.use-case";
 import { UpdateProductUseCase } from "../../src/application/catalog/update-product.use-case";
@@ -213,14 +226,41 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
       catalog: {
         listCategories: new ListCategoriesUseCase({ categories: access.categories }),
         getCategory: new GetCategoryUseCase({ categories: access.categories }),
-        createCategory: new CreateCategoryUseCase({ categories: access.categories, ids }),
-        updateCategory: new UpdateCategoryUseCase({ categories: access.categories }),
+        createCategory: new CreateCategoryUseCase({
+          categories: access.categories,
+          roomTypes: access.roomTypes,
+          ids,
+        }),
+        updateCategory: new UpdateCategoryUseCase({
+          categories: access.categories,
+          roomTypes: access.roomTypes,
+        }),
         deleteCategory: new DeleteCategoryUseCase({ categories: access.categories }),
         listPublicCategories: new ListPublicCategoriesUseCase({ categories: access.categories }),
-        listColors: new ListColorsUseCase({ colors: access.colors }),
-        getColor: new GetColorUseCase({ colors: access.colors }),
-        createColor: new CreateColorUseCase({ colors: access.colors, ids }),
-        updateColor: new UpdateColorUseCase({ colors: access.colors }),
+        categoryStats: new CategoryStatsUseCase({ categories: access.categories }),
+        listRoomTypes: new ListRoomTypesUseCase({ roomTypes: access.roomTypes }),
+        createRoomType: new CreateRoomTypeUseCase({ roomTypes: access.roomTypes, ids }),
+        updateRoomType: new UpdateRoomTypeUseCase({ roomTypes: access.roomTypes }),
+        deleteRoomType: new DeleteRoomTypeUseCase({ roomTypes: access.roomTypes }),
+        listFinishes: new ListFinishesUseCase({ finishes: access.finishes }),
+        createFinish: new CreateFinishUseCase({ finishes: access.finishes, ids }),
+        deleteFinish: new DeleteFinishUseCase({ finishes: access.finishes }),
+        listCareInstructions: new ListCareInstructionsUseCase({
+          careInstructions: access.careInstructions,
+        }),
+        listColors: new ListColorsUseCase({ colors: access.colors, media: access.media }),
+        getColor: new GetColorUseCase({ colors: access.colors, media: access.media }),
+        createColor: new CreateColorUseCase({
+          colors: access.colors,
+          finishes: access.finishes,
+          media: access.media,
+          ids,
+        }),
+        updateColor: new UpdateColorUseCase({
+          colors: access.colors,
+          finishes: access.finishes,
+          media: access.media,
+        }),
         deleteColor: new DeleteColorUseCase({ colors: access.colors }),
         listProducts: new ListProductsUseCase({ products: access.products, storage }),
         getProduct: new GetProductUseCase(catalogDeps),

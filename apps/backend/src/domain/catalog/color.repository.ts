@@ -10,6 +10,9 @@ export interface NewColor {
   id: string;
   name: string;
   hexCode: string;
+  finishId?: string | null;
+  swatchMediaId?: string | null;
+  notes?: string | null;
 }
 
 /** Semua query baca hanya mengembalikan baris yang belum di-soft delete. */

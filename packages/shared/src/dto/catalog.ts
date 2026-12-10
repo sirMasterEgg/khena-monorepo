@@ -5,6 +5,7 @@ import type {
   VariantVisibility,
 } from "../enums";
 import type { AuditDto } from "./access";
+import type { MediaFileDto } from "./media";
 
 // ---------- Admin ----------
 
@@ -15,12 +16,19 @@ export interface CategoryDto extends AuditDto {
   status: CategoryStatus;
   sortOrder: number;
   productCount: number;
+  /** Lama: roomType. Wajib sejak instruksi 11. */
+  roomType: { id: string; name: string };
 }
 
 export interface ColorDto extends AuditDto {
   id: string;
   name: string;
   hexCode: string; // "#RRGGBB"
+  /** Lama: finishesId + finishes. */
+  finish: { id: string; name: string } | null;
+  /** Lama: swatchPhoto. */
+  swatch: MediaFileDto | null;
+  notes: string | null;
 }
 
 export interface ProductImageDto {
@@ -162,4 +170,12 @@ export interface CareInstructionDto {
   id: string;
   instruction: string;
   sortOrder: number;
+}
+
+/** Lama: CategoryStats. */
+export interface CategoryStatsDto {
+  totalCategories: number;
+  publishedCategories: number;
+  draftCategories: number;
+  roomGroups: number;
 }

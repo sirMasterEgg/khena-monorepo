@@ -1,5 +1,5 @@
-import { and, asc, eq, getTableColumns, ilike, sql } from "drizzle-orm";
-import type { Category, CategoryWithCount } from "../../../domain/catalog/category";
+import { and, asc, desc, eq, getTableColumns, ilike, sql } from "drizzle-orm";
+import type { Category, CategoryStats, CategoryWithCount } from "../../../domain/catalog/category";
 import type {
   CategoryListQuery,
   CategoryRepository,
@@ -11,13 +11,14 @@ import { offsetOf, type PageQuery, type Paginated } from "../../../domain/shared
 import { auditDelete, auditInsert, auditUpdate } from "../audit";
 import type { DbExecutor } from "../executor";
 import { countAll, escapeLike, notDeleted } from "../query-helpers";
-import { categories, products } from "../schema";
+import { categories, products, roomTypes } from "../schema";
 
 type CategoryRow = typeof categories.$inferSelect;
 
 function toCategory(row: CategoryRow): Category {
   return {
     id: row.id,
+    roomTypeId: row.roomTypeId,
     name: row.name,
     slug: row.slug,
     status: row.status,
@@ -40,14 +41,25 @@ export class DrizzleCategoryRepository implements CategoryRepository {
     where "products"."category_id" = "categories"."id" and "products"."deleted_at" is null
   )`;
 
-  private withCount(row: CategoryRow & { productCount: number }): CategoryWithCount {
-    return { ...toCategory(row), productCount: row.productCount };
+  private withCount(
+    row: CategoryRow & { productCount: number; roomTypeName: string },
+  ): CategoryWithCount {
+    return {
+      ...toCategory(row),
+      roomType: { id: row.roomTypeId, name: row.roomTypeName },
+      productCount: row.productCount,
+    };
   }
 
   async findById(id: string) {
     const [row] = await this.db
-      .select({ ...getTableColumns(categories), productCount: this.productCount })
+      .select({
+        ...getTableColumns(categories),
+        productCount: this.productCount,
+        roomTypeName: roomTypes.name,
+      })
       .from(categories)
+      .innerJoin(roomTypes, eq(categories.roomTypeId, roomTypes.id))
       .where(and(eq(categories.id, id), notDeleted(categories)))
       .limit(1);
     return row ? this.withCount(row) : null;
@@ -66,14 +78,20 @@ export class DrizzleCategoryRepository implements CategoryRepository {
     const where = and(
       notDeleted(categories),
       query.status ? eq(categories.status, query.status) : undefined,
+      query.roomTypeId ? eq(categories.roomTypeId, query.roomTypeId) : undefined,
       query.search ? ilike(categories.name, `%${escapeLike(query.search)}%`) : undefined,
     );
     const [rows, [counted]] = await Promise.all([
       this.db
-        .select({ ...getTableColumns(categories), productCount: this.productCount })
+        .select({
+          ...getTableColumns(categories),
+          productCount: this.productCount,
+          roomTypeName: roomTypes.name,
+        })
         .from(categories)
+        .innerJoin(roomTypes, eq(categories.roomTypeId, roomTypes.id))
         .where(where)
-        .orderBy(asc(categories.sortOrder), asc(categories.name), asc(categories.id))
+        .orderBy(...this.orderBy(query))
         .limit(query.limit)
         .offset(offsetOf(query)),
       this.db.select({ total: countAll }).from(categories).where(where),
@@ -83,6 +101,38 @@ export class DrizzleCategoryRepository implements CategoryRepository {
       total: counted?.total ?? 0,
       page: query.page,
       limit: query.limit,
+    };
+  }
+
+  private orderBy(query: CategoryListQuery) {
+    const direction = query.order === "desc" ? desc : asc;
+    switch (query.sort) {
+      case "name":
+        return [direction(categories.name), asc(categories.id)];
+      case "roomType":
+        return [direction(roomTypes.name), asc(categories.sortOrder), asc(categories.name)];
+      case "createdAt":
+        return [direction(categories.createdAt), asc(categories.id)];
+      default:
+        return [direction(categories.sortOrder), direction(categories.name), asc(categories.id)];
+    }
+  }
+
+  async stats(): Promise<CategoryStats> {
+    const [row] = await this.db
+      .select({
+        total: countAll,
+        published: sql<number>`cast(count(*) filter (where ${categories.status} = 'published') as integer)`,
+        draft: sql<number>`cast(count(*) filter (where ${categories.status} = 'draft') as integer)`,
+        rooms: sql<number>`cast(count(distinct ${categories.roomTypeId}) as integer)`,
+      })
+      .from(categories)
+      .where(notDeleted(categories));
+    return {
+      totalCategories: row?.total ?? 0,
+      publishedCategories: row?.published ?? 0,
+      draftCategories: row?.draft ?? 0,
+      roomGroups: row?.rooms ?? 0,
     };
   }
 

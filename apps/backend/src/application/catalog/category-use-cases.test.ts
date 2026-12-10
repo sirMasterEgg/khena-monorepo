@@ -18,8 +18,9 @@ function setup() {
   return {
     access,
     categories,
-    create: new CreateCategoryUseCase({ categories, ids }),
-    update: new UpdateCategoryUseCase({ categories }),
+    roomTypeId: access.catalogStore.defaultRoomType().id,
+    create: new CreateCategoryUseCase({ categories, roomTypes: access.roomTypes, ids }),
+    update: new UpdateCategoryUseCase({ categories, roomTypes: access.roomTypes }),
     remove: new DeleteCategoryUseCase({ categories }),
     get: new GetCategoryUseCase({ categories }),
     list: new ListCategoriesUseCase({ categories }),
@@ -29,9 +30,9 @@ function setup() {
 
 describe("CreateCategoryUseCase", () => {
   it("membuat slug otomatis dari nama dan mencatat actor", async () => {
-    const { create } = setup();
+    const { create, roomTypeId } = setup();
     const created = await create.execute(
-      { name: " Sofa & Kursi Tamu ", status: "published" },
+      { roomTypeId, name: " Sofa & Kursi Tamu ", status: "published" },
       adminCtx("a-1"),
     );
     expect(created).toMatchObject({
@@ -47,49 +48,52 @@ describe("CreateCategoryUseCase", () => {
   });
 
   it("memakai slug custom dan sortOrder dari input", async () => {
-    const { create } = setup();
+    const { create, roomTypeId } = setup();
     const created = await create.execute(
-      { name: "Meja", slug: "meja-makan", status: "draft", sortOrder: 5 },
+      { roomTypeId, name: "Meja", slug: "meja-makan", status: "draft", sortOrder: 5 },
       adminCtx(),
     );
     expect(created).toMatchObject({ slug: "meja-makan", status: "draft", sortOrder: 5 });
   });
 
   it("menolak slug custom yang tidak valid", async () => {
-    const { create } = setup();
+    const { create, roomTypeId } = setup();
     const error = await create
-      .execute({ name: "Meja", slug: "Meja Makan", status: "draft" }, adminCtx())
+      .execute({ roomTypeId, name: "Meja", slug: "Meja Makan", status: "draft" }, adminCtx())
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(BusinessRuleError);
     expect((error as Error).message).toBe("invalid slug");
   });
 
   it("menolak nama yang menghasilkan slug kosong", async () => {
-    const { create } = setup();
-    await expect(create.execute({ name: "!!!", status: "draft" }, adminCtx())).rejects.toThrow(
-      "invalid slug",
-    );
+    const { create, roomTypeId } = setup();
+    await expect(
+      create.execute({ roomTypeId, name: "!!!", status: "draft" }, adminCtx()),
+    ).rejects.toThrow("invalid slug");
   });
 
   it("menolak slug duplikat, tapi slug kategori yang sudah dihapus boleh dipakai lagi", async () => {
-    const { create, access } = setup();
+    const { create, access, roomTypeId } = setup();
     const old = access.categories.seed({ name: "Sofa", slug: "sofa" });
     const error = await create
-      .execute({ name: "Sofa", status: "published" }, adminCtx())
+      .execute({ roomTypeId, name: "Sofa", status: "published" }, adminCtx())
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ConflictError);
     expect((error as Error).message).toBe("slug already exists");
     old.deletedBy = "admin:x";
-    expect((await create.execute({ name: "Sofa", status: "published" }, adminCtx())).slug).toBe(
-      "sofa",
-    );
+    expect(
+      (await create.execute({ roomTypeId, name: "Sofa", status: "published" }, adminCtx())).slug,
+    ).toBe("sofa");
   });
 });
 
 describe("UpdateCategoryUseCase", () => {
   it("mengubah field dan mencatat updatedBy tanpa mengubah createdBy", async () => {
-    const { create, update } = setup();
-    const created = await create.execute({ name: "Sofa", status: "draft" }, adminCtx("a-1"));
+    const { create, update, roomTypeId } = setup();
+    const created = await create.execute(
+      { roomTypeId, name: "Sofa", status: "draft" },
+      adminCtx("a-1"),
+    );
     const updated = await update.execute(
       { id: created.id, name: "Sofa Baru", status: "published", sortOrder: 3 },
       adminCtx("a-2"),

@@ -3,10 +3,13 @@ import type { AdministratorRepository } from "../../domain/access/administrator.
 import type { PermissionRepository } from "../../domain/access/permission.repository";
 import type { RoleRepository } from "../../domain/access/role.repository";
 import type { UserAccountRepository } from "../../domain/account/user-account.repository";
+import type { CareInstructionRepository } from "../../domain/catalog/care-instruction";
 import type { CategoryRepository } from "../../domain/catalog/category.repository";
 import type { ColorRepository } from "../../domain/catalog/color.repository";
+import type { FinishRepository } from "../../domain/catalog/finish.repository";
 import type { ProductRepository } from "../../domain/catalog/product.repository";
 import type { ProductImageRepository } from "../../domain/catalog/product-image.repository";
+import type { RoomTypeRepository } from "../../domain/catalog/room-type.repository";
 import type { StockRepository } from "../../domain/catalog/stock.repository";
 import type { VariantRepository } from "../../domain/catalog/variant.repository";
 import type { FolderRepository } from "../../domain/media/folder.repository";
@@ -37,6 +40,9 @@ export interface Repositories {
   invoiceSequences: InvoiceSequenceRepository;
   folders: FolderRepository;
   media: MediaRepository;
+  roomTypes: RoomTypeRepository;
+  finishes: FinishRepository;
+  careInstructions: CareInstructionRepository;
 }
 
 /**

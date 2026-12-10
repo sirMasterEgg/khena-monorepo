@@ -24,7 +24,11 @@ describe("kategori (admin)", () => {
     const created = await call(app, "/admin/categories", {
       method: "POST",
       headers: s.write,
-      body: JSON.stringify({ name: "Sofa & Kursi", status: "published" }),
+      body: JSON.stringify({
+        roomTypeId: container.fakes.access.catalogStore.defaultRoomType().id,
+        name: "Sofa & Kursi",
+        status: "published",
+      }),
     });
     expect(created.res.status).toBe(201);
     expect(created.body.data).toMatchObject({
@@ -87,11 +91,12 @@ describe("kategori (admin)", () => {
     const container = createTestContainer();
     const app = createApp(container);
     const s = signInAdmin(container, ["category.create"]);
-    const post = (body: unknown) =>
+    const roomTypeId = container.fakes.access.catalogStore.defaultRoomType().id;
+    const post = (body: Record<string, unknown>) =>
       call(app, "/admin/categories", {
         method: "POST",
         headers: s.write,
-        body: JSON.stringify(body),
+        body: JSON.stringify({ roomTypeId, ...body }),
       });
     await post({ name: "Sofa", status: "draft" });
     const dup = await post({ name: "Sofa", status: "draft" });
@@ -114,7 +119,11 @@ describe("kategori (admin)", () => {
     const noPerm = await call(app, "/admin/categories", {
       method: "POST",
       headers: s.write,
-      body: JSON.stringify({ name: "Sofa", status: "draft" }),
+      body: JSON.stringify({
+        roomTypeId: container.fakes.access.catalogStore.defaultRoomType().id,
+        name: "Sofa",
+        status: "draft",
+      }),
     });
     expect(noPerm.res.status).toBe(403);
     expect(noPerm.body.error.message).toBe("forbidden");

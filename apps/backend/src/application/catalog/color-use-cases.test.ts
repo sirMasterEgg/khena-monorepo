@@ -17,11 +17,16 @@ function setup() {
   return {
     access,
     colors,
-    create: new CreateColorUseCase({ colors, ids }),
-    update: new UpdateColorUseCase({ colors }),
+    create: new CreateColorUseCase({
+      colors,
+      finishes: access.finishes,
+      media: access.media,
+      ids,
+    }),
+    update: new UpdateColorUseCase({ colors, finishes: access.finishes, media: access.media }),
     remove: new DeleteColorUseCase({ colors }),
-    get: new GetColorUseCase({ colors }),
-    list: new ListColorsUseCase({ colors }),
+    get: new GetColorUseCase({ colors, media: access.media }),
+    list: new ListColorsUseCase({ colors, media: access.media }),
   };
 }
 

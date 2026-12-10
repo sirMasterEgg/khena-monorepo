@@ -13,8 +13,19 @@ export interface CatalogAudit {
   deletedBy: string | null;
 }
 
+export interface StoredRoomType extends CatalogAudit {
+  id: string;
+  name: string;
+  slug: string;
+  sortOrder: number;
+}
+export interface StoredFinish extends CatalogAudit {
+  id: string;
+  name: string;
+}
 export interface StoredCategory extends CatalogAudit {
   id: string;
+  roomTypeId: string;
   name: string;
   slug: string;
   status: CategoryStatus;
@@ -24,6 +35,9 @@ export interface StoredColor extends CatalogAudit {
   id: string;
   name: string;
   hexCode: string;
+  finishId?: string | null;
+  swatchMediaId?: string | null;
+  notes?: string | null;
 }
 export interface StoredProduct extends CatalogAudit {
   id: string;
@@ -77,6 +91,9 @@ export interface StoredImage extends CatalogAudit {
  * konsisten tanpa database. Baris yang di-soft delete tetap disimpan (`deletedBy` terisi).
  */
 export class InMemoryCatalogStore {
+  readonly roomTypes: StoredRoomType[] = [];
+  readonly finishes: StoredFinish[] = [];
+  readonly careInstructions: { id: string; instruction: string; sortOrder: number }[] = [];
   readonly categories: StoredCategory[] = [];
   readonly colors: StoredColor[] = [];
   readonly products: StoredProduct[] = [];
@@ -85,6 +102,26 @@ export class InMemoryCatalogStore {
   readonly images: StoredImage[] = [];
   /** Waktu tetap; ditambah 1 ms setiap pemanggilan supaya urutan kronologis tetap terjaga. */
   private tick = Date.parse("2026-01-01T00:00:00.000Z");
+
+  /** Room type bawaan untuk fixture test yang tidak peduli room type. */
+  defaultRoomType(): StoredRoomType {
+    const existing = this.roomTypes.find((r) => r.slug === "general" && r.deletedBy === null);
+    if (existing) return existing;
+    const at = this.now();
+    const row: StoredRoomType = {
+      id: this.nextId(),
+      name: "General",
+      slug: "general",
+      sortOrder: 0,
+      createdAt: at,
+      createdBy: "system",
+      updatedAt: at,
+      updatedBy: "system",
+      deletedBy: null,
+    };
+    this.roomTypes.push(row);
+    return row;
+  }
 
   now(): Date {
     this.tick += 1;

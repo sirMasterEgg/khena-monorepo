@@ -20,11 +20,19 @@ export class InMemoryColorRepository implements ColorRepository {
       id: row.id,
       name: row.name,
       hexCode: row.hexCode,
+      finish: this.finishOf(row.finishId),
+      swatchMediaId: row.swatchMediaId ?? null,
+      notes: row.notes ?? null,
       createdAt: row.createdAt,
       createdBy: row.createdBy,
       updatedAt: row.updatedAt,
       updatedBy: row.updatedBy,
     };
+  }
+
+  private finishOf(id: string | null | undefined) {
+    const finish = this.store.finishes.find((f) => f.id === id && f.deletedBy === null);
+    return finish ? { id: finish.id, name: finish.name } : null;
   }
 
   /** Helper test. */

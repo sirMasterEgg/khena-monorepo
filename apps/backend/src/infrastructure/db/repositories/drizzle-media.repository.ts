@@ -12,7 +12,7 @@ import { offsetOf, type Paginated } from "../../../domain/shared/pagination";
 import { auditDelete, auditInsert, auditUpdate } from "../audit";
 import type { DbExecutor } from "../executor";
 import { countAll, escapeLike, notDeleted } from "../query-helpers";
-import { folders, media } from "../schema";
+import { colors, folders, media } from "../schema";
 
 type Row = typeof media.$inferSelect;
 
@@ -118,8 +118,12 @@ export class DrizzleMediaRepository implements MediaRepository {
       .where(and(inArray(media.folderId, folderIds), notDeleted(media)));
   }
 
-  /** Dilengkapi tiap tahap yang menambah rujukan ke media (warna, produk, collection). */
-  async isInUse(_id: string) {
-    return false;
+  /** Rujukan: swatch warna. Tahap berikutnya menambah produk, gambar varian, dan collection. */
+  async isInUse(id: string) {
+    const [swatch] = await this.db
+      .select({ total: countAll })
+      .from(colors)
+      .where(and(eq(colors.swatchMediaId, id), notDeleted(colors)));
+    return (swatch?.total ?? 0) > 0;
   }
 }

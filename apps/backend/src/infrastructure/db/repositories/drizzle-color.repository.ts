@@ -1,4 +1,4 @@
-import { and, asc, eq, ilike, sql } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, ilike, sql } from "drizzle-orm";
 import type { Color } from "../../../domain/catalog/color";
 import type {
   ColorListQuery,
@@ -11,15 +11,20 @@ import { offsetOf, type Paginated } from "../../../domain/shared/pagination";
 import { auditDelete, auditInsert, auditUpdate } from "../audit";
 import type { DbExecutor } from "../executor";
 import { countAll, escapeLike, notDeleted } from "../query-helpers";
-import { colors, productVariants } from "../schema";
+import { colors, finishes, productVariants } from "../schema";
 
 type ColorRow = typeof colors.$inferSelect;
 
-function toColor(row: ColorRow): Color {
+type ColorJoined = ColorRow & { finishName: string | null };
+
+function toColor(row: ColorJoined): Color {
   return {
     id: row.id,
     name: row.name,
     hexCode: row.hexCode,
+    finish: row.finishId && row.finishName ? { id: row.finishId, name: row.finishName } : null,
+    swatchMediaId: row.swatchMediaId,
+    notes: row.notes,
     createdAt: row.createdAt,
     createdBy: row.createdBy,
     updatedAt: row.updatedAt,
@@ -30,19 +35,22 @@ function toColor(row: ColorRow): Color {
 export class DrizzleColorRepository implements ColorRepository {
   constructor(private readonly db: DbExecutor) {}
 
-  async findById(id: string) {
-    const [row] = await this.db
-      .select()
+  private selectJoined() {
+    return this.db
+      .select({ ...getTableColumns(colors), finishName: finishes.name })
       .from(colors)
+      .leftJoin(finishes, eq(colors.finishId, finishes.id));
+  }
+
+  async findById(id: string) {
+    const [row] = await this.selectJoined()
       .where(and(eq(colors.id, id), notDeleted(colors)))
       .limit(1);
     return row ? toColor(row) : null;
   }
 
   async findByName(name: string) {
-    const [row] = await this.db
-      .select()
-      .from(colors)
+    const [row] = await this.selectJoined()
       .where(and(sql`lower(${colors.name}) = lower(${name})`, notDeleted(colors)))
       .limit(1);
     return row ? toColor(row) : null;
@@ -54,9 +62,7 @@ export class DrizzleColorRepository implements ColorRepository {
       query.search ? ilike(colors.name, `%${escapeLike(query.search)}%`) : undefined,
     );
     const [rows, [counted]] = await Promise.all([
-      this.db
-        .select()
-        .from(colors)
+      this.selectJoined()
         .where(where)
         .orderBy(asc(colors.name), asc(colors.id))
         .limit(query.limit)
@@ -77,7 +83,7 @@ export class DrizzleColorRepository implements ColorRepository {
       .values({ ...data, ...auditInsert(actor) })
       .returning();
     if (!row) throw new Error("insert color returned no row");
-    return toColor(row);
+    return this.reload(row.id);
   }
 
   async update(id: string, patch: Partial<Omit<NewColor, "id">>, actor: Actor) {
@@ -87,7 +93,13 @@ export class DrizzleColorRepository implements ColorRepository {
       .where(and(eq(colors.id, id), notDeleted(colors)))
       .returning();
     if (!row) throw new NotFoundError("color not found");
-    return toColor(row);
+    return this.reload(row.id);
+  }
+
+  private async reload(id: string): Promise<Color> {
+    const color = await this.findById(id);
+    if (!color) throw new NotFoundError("color not found");
+    return color;
   }
 
   async softDelete(id: string, actor: Actor) {

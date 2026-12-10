@@ -1,11 +1,18 @@
-import { afterAll, describe, expect, it } from "bun:test";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { createIntegrationContext, unique } from "../../../../tests/helpers/int-context";
+import { createRoomTypeFixture } from "../../../../tests/helpers/int-fixtures";
 
 const ctx = createIntegrationContext();
 afterAll(() => ctx.pool.end());
 
+let roomTypeId = "";
+beforeAll(async () => {
+  roomTypeId = (await createRoomTypeFixture(ctx)).id;
+});
+
 const newCategory = (slug: string) => ({
   id: Bun.randomUUIDv7(),
+  roomTypeId,
   name: `Kategori ${slug}`,
   slug,
   status: "published" as const,
