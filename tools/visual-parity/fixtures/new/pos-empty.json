@@ -1,0 +1,65 @@
+{
+  "GET /api/admin/pos/product-variants": {
+    "status": 200,
+    "body": {
+      "data": []
+    }
+  },
+  "POST /api/admin/pos": {
+    "status": 201,
+    "body": {
+      "data": {
+        "id": "pos-1",
+        "invoiceNumber": "POS-202612-0001",
+        "orderDate": "2026-12-01T03:00:00.000Z",
+        "customer": null,
+        "paymentMethod": "cash",
+        "cashierName": "Admin Khena",
+        "subtotal": 6200000,
+        "discountCode": null,
+        "discountAmount": 0,
+        "total": 6200000,
+        "items": [
+          {
+            "sku": "SOFA-001-GRY",
+            "name": "Sofa Minimalis - Abu-abu",
+            "quantity": 1,
+            "unitPrice": 4500000,
+            "lineTotal": 4500000
+          },
+          {
+            "sku": "KURSI-001-BLK",
+            "name": "Kursi Makan - Hitam",
+            "quantity": 2,
+            "unitPrice": 850000,
+            "lineTotal": 1700000
+          }
+        ]
+      }
+    }
+  },
+  "GET /api/admin/categories": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/admin/customers": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  }
+}

@@ -10,16 +10,19 @@ import { CollectionsList } from "../pages/collections/CollectionsList";
 import { ColorList } from "../pages/color/ColorList";
 import { CustomerDetail } from "../pages/customers/CustomerDetail";
 import { CustomersList } from "../pages/customers/CustomersList";
+import { DeliveriesPage } from "../pages/deliveries/DeliveriesPage";
 import { DiscountsPage } from "../pages/discounts/DiscountsPage";
 import { ForbiddenPage } from "../pages/errors/ForbiddenPage";
 import { NotFoundPage } from "../pages/errors/NotFoundPage";
 import { RouteErrorPage } from "../pages/errors/RouteErrorPage";
 import { SignInPage } from "../pages/login/SignInPage";
+import { MarketplacesPage } from "../pages/marketplaces/MarketplacesPage";
 import { MediaLibrary } from "../pages/media/MediaLibrary";
 import { OrderDetail } from "../pages/orders/OrderDetail";
 import { OrderSales } from "../pages/orders/OrderSales";
 import { OrdersList } from "../pages/orders/OrdersList";
 import { PlaceholderPage } from "../pages/placeholder/PlaceholderPage";
+import { PointOfSalePage } from "../pages/pos/PointOfSalePage";
 import { ProductDetail } from "../pages/products/ProductDetail";
 import { ProductEditor } from "../pages/products/ProductEditor";
 import { ProductsList } from "../pages/products/ProductsList";
@@ -38,12 +41,9 @@ function LoginRedirect() {
 /** Halaman yang modulnya belum dibangun (instruksi 11–16): placeholder persis backpanel lama. */
 const PLACEHOLDER_ROUTES: { path: string; title: string }[] = [
   { path: "/", title: "Dashboard" },
-  { path: "/pos", title: "Point of Sale" },
   { path: "/jobs", title: "Jobs" },
   { path: "/applications", title: "Applications" },
   { path: "/pages", title: "Pages" },
-  { path: "/deliveries", title: "Deliveries" },
-  { path: "/marketplaces", title: "Marketplaces" },
   { path: "/messages", title: "Contact Messages" },
   { path: "/newsletter", title: "Newsletter" },
   { path: "/settings/general", title: "General Settings" },
@@ -192,6 +192,33 @@ export const router = createBrowserRouter([
             element: (
               <RequirePermission code="collection.update">
                 <CollectionEditor />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/pos",
+            path: "/pos",
+            element: (
+              <RequirePermission code="pos.create">
+                <PointOfSalePage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/deliveries",
+            path: "/deliveries",
+            element: (
+              <RequirePermission code="delivery.read">
+                <DeliveriesPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/marketplaces",
+            path: "/marketplaces",
+            element: (
+              <RequirePermission code="marketplace.read">
+                <MarketplacesPage />
               </RequirePermission>
             ),
           },

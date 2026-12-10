@@ -1,0 +1,181 @@
+{
+  "GET /api/admin/deliveries/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "thisWeek": 4,
+        "overdue": 2
+      }
+    }
+  },
+  "GET /api/admin/deliveries/overdue": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "ord-9",
+          "invoiceNumber": "SO-202611-0009",
+          "status": "pending",
+          "customer": {
+            "id": "cus-ord-9",
+            "name": "Rina Kusuma",
+            "phone": "081234567890"
+          },
+          "shippingDetail": {
+            "address": "Jl. Merdeka No. 1",
+            "city": "Tangerang",
+            "province": "Jawa Barat",
+            "zipCode": "40115",
+            "timeSlot": null,
+            "notes": null,
+            "trackingNumber": null
+          },
+          "deliveryDate": "2026-11-27",
+          "daysOverdue": 4
+        },
+        {
+          "id": "ord-10",
+          "invoiceNumber": "SO-202611-0010",
+          "status": "processing",
+          "customer": {
+            "id": "cus-ord-10",
+            "name": "Hadi Pranoto",
+            "phone": "081234567890"
+          },
+          "shippingDetail": {
+            "address": "Jl. Merdeka No. 1",
+            "city": "Bogor",
+            "province": "Jawa Barat",
+            "zipCode": "40115",
+            "timeSlot": null,
+            "notes": null,
+            "trackingNumber": null
+          },
+          "deliveryDate": "2026-11-29",
+          "daysOverdue": 2
+        }
+      ]
+    }
+  },
+  "GET /api/admin/deliveries": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "date": "2026-11-30",
+          "dayName": "Monday",
+          "deliveries": [
+            {
+              "id": "ord-1",
+              "invoiceNumber": "SO-202611-0001",
+              "status": "shipped",
+              "customer": {
+                "id": "cus-ord-1",
+                "name": "Budi Santoso",
+                "phone": "081234567890"
+              },
+              "shippingDetail": {
+                "address": "Jl. Merdeka No. 1",
+                "city": "Bandung",
+                "province": "Jawa Barat",
+                "zipCode": "40115",
+                "timeSlot": "morning",
+                "notes": null,
+                "trackingNumber": null
+              }
+            }
+          ]
+        },
+        {
+          "date": "2026-12-01",
+          "dayName": "Tuesday",
+          "deliveries": [
+            {
+              "id": "ord-2",
+              "invoiceNumber": "SO-202611-0002",
+              "status": "processing",
+              "customer": {
+                "id": "cus-ord-2",
+                "name": "Siti Rahma",
+                "phone": "081234567890"
+              },
+              "shippingDetail": {
+                "address": "Jl. Merdeka No. 1",
+                "city": "Jakarta Selatan",
+                "province": "Jawa Barat",
+                "zipCode": "40115",
+                "timeSlot": "afternoon",
+                "notes": null,
+                "trackingNumber": null
+              }
+            },
+            {
+              "id": "ord-3",
+              "invoiceNumber": "SO-202611-0003",
+              "status": "pending",
+              "customer": {
+                "id": "cus-ord-3",
+                "name": "Andi Wijaya",
+                "phone": "081234567890"
+              },
+              "shippingDetail": {
+                "address": "Jl. Merdeka No. 1",
+                "city": "Bekasi",
+                "province": "Jawa Barat",
+                "zipCode": "40115",
+                "timeSlot": null,
+                "notes": null,
+                "trackingNumber": null
+              }
+            }
+          ]
+        },
+        {
+          "date": "2026-12-02",
+          "dayName": "Wednesday",
+          "deliveries": []
+        },
+        {
+          "date": "2026-12-03",
+          "dayName": "Thursday",
+          "deliveries": [
+            {
+              "id": "ord-4",
+              "invoiceNumber": "SO-202611-0004",
+              "status": "pending",
+              "customer": {
+                "id": "cus-ord-4",
+                "name": "Dewi Lestari",
+                "phone": "081234567890"
+              },
+              "shippingDetail": {
+                "address": "Jl. Merdeka No. 1",
+                "city": "Depok",
+                "province": "Jawa Barat",
+                "zipCode": "40115",
+                "timeSlot": "evening",
+                "notes": null,
+                "trackingNumber": null
+              }
+            }
+          ]
+        },
+        {
+          "date": "2026-12-04",
+          "dayName": "Friday",
+          "deliveries": []
+        },
+        {
+          "date": "2026-12-05",
+          "dayName": "Saturday",
+          "deliveries": []
+        },
+        {
+          "date": "2026-12-06",
+          "dayName": "Sunday",
+          "deliveries": []
+        }
+      ]
+    }
+  }
+}

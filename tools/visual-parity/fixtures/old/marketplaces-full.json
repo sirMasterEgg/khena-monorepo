@@ -1,0 +1,130 @@
+{
+  "GET /api/marketplace/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalRevenue": 9450000,
+        "totalOrders": 2,
+        "uniqueSkus": 3,
+        "channels": [
+          {
+            "marketplace": "Tokopedia",
+            "revenue": 8200000,
+            "orders": 1,
+            "skus": 2
+          },
+          {
+            "marketplace": "Shopee",
+            "revenue": 1250000,
+            "orders": 1,
+            "skus": 1
+          }
+        ]
+      }
+    }
+  },
+  "GET /api/marketplace/orders": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "mo-1",
+          "orderId": "TKP-1001",
+          "marketplace": "tokopedia",
+          "date": "2026-11-28",
+          "buyerName": "Budi Santoso",
+          "totalRevenue": 6200000,
+          "items": [
+            {
+              "id": "mo-1-i0",
+              "variantSku": "SOFA-001-GRY",
+              "productName": "Sofa Minimalis - Abu-abu",
+              "quantity": 1,
+              "revenue": 4500000
+            },
+            {
+              "id": "mo-1-i1",
+              "variantSku": "KURSI-001-BLK",
+              "productName": "Kursi Makan - Hitam",
+              "quantity": 2,
+              "revenue": 1700000
+            }
+          ]
+        },
+        {
+          "id": "mo-2",
+          "orderId": "SHP-2002",
+          "marketplace": "shopee",
+          "date": "2026-11-29",
+          "buyerName": "Siti Rahma",
+          "totalRevenue": 1250000,
+          "items": [
+            {
+              "id": "mo-2-i0",
+              "variantSku": "RAK-001-WHT",
+              "productName": "Rak Buku - Putih",
+              "quantity": 1,
+              "revenue": 1250000
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "POST /api/marketplace/log": {
+    "status": 201,
+    "body": {
+      "data": {
+        "id": "mo-1",
+        "orderId": "TKP-1001",
+        "marketplace": "tokopedia",
+        "date": "2026-11-28",
+        "buyerName": "Budi Santoso",
+        "totalRevenue": 6200000,
+        "items": [
+          {
+            "id": "mo-1-i0",
+            "variantSku": "SOFA-001-GRY",
+            "productName": "Sofa Minimalis - Abu-abu",
+            "quantity": 1,
+            "revenue": 4500000
+          },
+          {
+            "id": "mo-1-i1",
+            "variantSku": "KURSI-001-BLK",
+            "productName": "Kursi Makan - Hitam",
+            "quantity": 2,
+            "revenue": 1700000
+          }
+        ]
+      }
+    }
+  },
+  "GET /api/point-of-sales/product-variants": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "detailProductId": "var-1",
+          "variantName": "Sofa Minimalis - Abu-abu",
+          "sku": "SOFA-001-GRY",
+          "price": 4500000,
+          "stock": 12,
+          "imageUrl": null
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  }
+}

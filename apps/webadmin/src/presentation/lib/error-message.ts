@@ -46,6 +46,17 @@ const BAD_REQUEST_MESSAGES: Record<string, string> = {
     "Draft harus punya minimal 1 item sebelum di-order.",
   "expected delivery date must not be before order date":
     "Tanggal pengiriman tidak boleh lebih awal dari tanggal order.",
+  "marketplace order already recorded": "Order marketplace dengan ID ini sudah tercatat.",
+  "order id already in use": "ID order ini sudah dipakai kanal atau marketplace lain.",
+  "marketplace order not found": "Order marketplace tidak ditemukan.",
+  "invalid csv file": "File CSV tidak valid.",
+  "csv file has no rows": "File CSV tidak berisi baris data.",
+  "too many rows": "Baris CSV terlalu banyak (maksimal 1000).",
+  "order id is too long": "ID order terlalu panjang (maksimal 30 karakter).",
+  "buyer name is required": "Nama pembeli wajib diisi.",
+  "invalid marketplace": "Marketplace tidak valid.",
+  "customer not found": "Customer tidak ditemukan.",
+  "items must not be empty": "Item tidak boleh kosong.",
 };
 
 const PREFIX_MESSAGES: [string, (rest: string) => string][] = [
@@ -53,6 +64,14 @@ const PREFIX_MESSAGES: [string, (rest: string) => string][] = [
   ["variant sku must start with ", (prefix) => `SKU varian harus diawali ${prefix}`],
   ["cannot change status from ", () => "Perubahan status tersebut tidak diizinkan."],
   ["unknown permission: ", (code) => `Permission tidak dikenal: ${code}`],
+  ["sku not found: ", (list) => `SKU tidak ditemukan: ${list}`],
+  [
+    "revenue must be divisible by quantity for ",
+    (sku) => `Revenue harus habis dibagi qty untuk ${sku}.`,
+  ],
+  ["missing csv columns: ", (cols) => `Kolom CSV kurang: ${cols}`],
+  ["product not available: ", (sku) => `Produk tidak tersedia: ${sku}`],
+  ["order already in status ", (status) => `Order sudah berstatus ${status}.`],
 ];
 
 function translateBadRequest(message: string): string {

@@ -1,0 +1,59 @@
+{
+  "GET /api/admin/deliveries/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "thisWeek": 0,
+        "overdue": 0
+      }
+    }
+  },
+  "GET /api/admin/deliveries/overdue": {
+    "status": 200,
+    "body": {
+      "data": []
+    }
+  },
+  "GET /api/admin/deliveries": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "date": "2026-11-30",
+          "dayName": "Monday",
+          "deliveries": []
+        },
+        {
+          "date": "2026-12-01",
+          "dayName": "Tuesday",
+          "deliveries": []
+        },
+        {
+          "date": "2026-12-02",
+          "dayName": "Wednesday",
+          "deliveries": []
+        },
+        {
+          "date": "2026-12-03",
+          "dayName": "Thursday",
+          "deliveries": []
+        },
+        {
+          "date": "2026-12-04",
+          "dayName": "Friday",
+          "deliveries": []
+        },
+        {
+          "date": "2026-12-05",
+          "dayName": "Saturday",
+          "deliveries": []
+        },
+        {
+          "date": "2026-12-06",
+          "dayName": "Sunday",
+          "deliveries": []
+        }
+      ]
+    }
+  }
+}

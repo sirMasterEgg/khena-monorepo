@@ -11,6 +11,11 @@ import { HttpDiscountRepository } from "./infrastructure/repositories/http-disco
 import { HttpFinishRepository } from "./infrastructure/repositories/http-finish.repository";
 import { HttpMediaRepository } from "./infrastructure/repositories/http-media.repository";
 import { HttpOrderRepository } from "./infrastructure/repositories/http-order.repository";
+import {
+  HttpDeliveryRepository,
+  HttpMarketplaceRepository,
+  HttpPosRepository,
+} from "./infrastructure/repositories/http-order-channel.repository";
 import { HttpProductRepository } from "./infrastructure/repositories/http-product.repository";
 import {
   HttpPurchaseOrderRepository,
@@ -36,6 +41,9 @@ export const container = {
   /** Membungkus `File` browser untuk use case upload (presentation tidak boleh import infrastructure). */
   toUploadSource: (file: File) => new FileUploadSource(file),
   orders: new HttpOrderRepository(),
+  pos: new HttpPosRepository(),
+  deliveries: new HttpDeliveryRepository(),
+  marketplace: new HttpMarketplaceRepository(),
   access: new HttpAccessRepository(),
   stocks: new HttpStockRepository(),
   suppliers: new HttpSupplierRepository(),
