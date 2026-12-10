@@ -1,5 +1,4 @@
 import type { Actor } from "../shared/actor";
-import type { PageQuery, Paginated } from "../shared/pagination";
 
 /** Satu produk yang disimpan user. `id` adalah id baris wishlist, bukan id produk. */
 export interface WishlistEntry {
@@ -20,8 +19,11 @@ export interface WishlistRepository {
    * tahan balapan (tidak melempar error unik).
    */
   addIfAbsent(data: NewWishlistEntry, actor: Actor): Promise<boolean>;
-  /** Terbaru dulu. */
-  listByUser(userId: string, query: PageQuery): Promise<Paginated<WishlistEntry>>;
+  /**
+   * Semua isi wishlist user, terbaru dulu, tanpa paginasi. Paginasi dilakukan use case setelah
+   * produk yang tidak layak tayang dibuang, supaya `total` dan isi halaman konsisten.
+   */
+  listAllByUser(userId: string): Promise<WishlistEntry[]>;
   /** `false` bila produk tidak ada di wishlist user. */
   softDelete(userId: string, productId: string, actor: Actor): Promise<boolean>;
 }

@@ -356,3 +356,10 @@ Satu panggilan menggantikan satu `GET /products?category=<slug>&limit=1` per kat
 `published` pada room type aktif (kategori kosong bernilai 0), urut slug. Syarat tayang sama dengan `GET /products` (produk `published`,
 kategori `published`, room type aktif, minimal satu varian `visible`), jadi angkanya sama dengan `meta.total` daftar produk per kategori.
 Tidak dipaginasi (himpunan kecil): `meta` selalu `page: 1`, `limit: max(jumlah, 1)`.
+
+### Wishlist hanya produk yang tayang
+
+`GET /api/wishlists` hanya menghitung (`meta.total`) dan menampilkan produk yang masih layak tayang. Penyaringan dilakukan sebelum paginasi, jadi
+halaman tidak bolong. Produk yang di-unpublish atau dihapus setelah disimpan tetap ada di tabel dan muncul lagi bila tayang kembali.
+`WishlistRepository.listByUser` (berpaginasi) diganti `listAllByUser`. Status `404` untuk produk yang tidak ada (backend lama `400`) dibiarkan.
+

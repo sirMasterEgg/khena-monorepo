@@ -1,6 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { Actor } from "../../../domain/shared/actor";
-import { offsetOf, type PageQuery, type Paginated } from "../../../domain/shared/pagination";
 import type {
   NewWishlistEntry,
   WishlistEntry,
@@ -8,7 +7,7 @@ import type {
 } from "../../../domain/wishlist/wishlist.repository";
 import { auditDelete, auditInsert } from "../audit";
 import type { DbExecutor } from "../executor";
-import { countAll, notDeleted } from "../query-helpers";
+import { notDeleted } from "../query-helpers";
 import { wishlists } from "../schema";
 
 export class DrizzleWishlistRepository implements WishlistRepository {
@@ -24,23 +23,12 @@ export class DrizzleWishlistRepository implements WishlistRepository {
     return inserted.length > 0;
   }
 
-  async listByUser(userId: string, query: PageQuery): Promise<Paginated<WishlistEntry>> {
-    const where = and(eq(wishlists.userId, userId), notDeleted(wishlists));
-    const [rows, [counted]] = await Promise.all([
-      this.db
-        .select({
-          id: wishlists.id,
-          productId: wishlists.productId,
-          createdAt: wishlists.createdAt,
-        })
-        .from(wishlists)
-        .where(where)
-        .orderBy(desc(wishlists.createdAt), desc(wishlists.id))
-        .limit(query.limit)
-        .offset(offsetOf(query)),
-      this.db.select({ total: countAll }).from(wishlists).where(where),
-    ]);
-    return { items: rows, total: counted?.total ?? 0, page: query.page, limit: query.limit };
+  async listAllByUser(userId: string): Promise<WishlistEntry[]> {
+    return this.db
+      .select({ id: wishlists.id, productId: wishlists.productId, createdAt: wishlists.createdAt })
+      .from(wishlists)
+      .where(and(eq(wishlists.userId, userId), notDeleted(wishlists)))
+      .orderBy(desc(wishlists.createdAt), desc(wishlists.id));
   }
 
   async softDelete(userId: string, productId: string, actor: Actor): Promise<boolean> {

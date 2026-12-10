@@ -50,17 +50,22 @@ export class ListWishlistItemsUseCase
   ) {}
 
   async execute(input: PageQuery & { userId: string }): Promise<Paginated<WishlistItemDto>> {
-    const page = await this.deps.uow.run((repos) =>
-      repos.wishlists.listByUser(input.userId, { page: input.page, limit: input.limit }),
-    );
-    const rows = await this.deps.catalog.listProductsByIds(page.items.map((e) => e.productId));
+    const entries = await this.deps.uow.run((repos) => repos.wishlists.listAllByUser(input.userId));
+    const rows = await this.deps.catalog.listProductsByIds(entries.map((e) => e.productId));
     const byId = new Map(rows.map((row) => [row.id, row]));
-    // Produk yang sudah tidak layak tayang (di-unpublish/dihapus) disembunyikan, urutan wishlist dipertahankan.
-    const items = page.items.flatMap((entry): WishlistItemDto[] => {
+    // Hanya produk layak tayang yang dihitung dan ditampilkan (yang di-unpublish/dihapus tersimpan
+    // tapi tersembunyi). Penyaringan dilakukan sebelum paginasi supaya `total` dan halaman konsisten.
+    const visible = entries.flatMap((entry): WishlistItemDto[] => {
       const row = byId.get(entry.productId);
       return row ? [{ id: entry.id, product: toPublicProductSummary(row, this.deps.storage) }] : [];
     });
-    return { ...page, items };
+    const start = (input.page - 1) * input.limit;
+    return {
+      items: visible.slice(start, start + input.limit),
+      total: visible.length,
+      page: input.page,
+      limit: input.limit,
+    };
   }
 }
 

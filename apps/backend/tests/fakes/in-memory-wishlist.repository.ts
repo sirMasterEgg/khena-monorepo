@@ -1,5 +1,4 @@
 import { type Actor, actorToAuditString } from "../../src/domain/shared/actor";
-import { offsetOf, type PageQuery, type Paginated } from "../../src/domain/shared/pagination";
 import type {
   NewWishlistEntry,
   WishlistEntry,
@@ -33,19 +32,11 @@ export class InMemoryWishlistRepository implements WishlistRepository {
     return true;
   }
 
-  async listByUser(userId: string, query: PageQuery): Promise<Paginated<WishlistEntry>> {
-    const mine = this.rows
+  async listAllByUser(userId: string): Promise<WishlistEntry[]> {
+    return this.rows
       .filter((r) => r.userId === userId && r.deletedBy === null)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-    const offset = offsetOf(query);
-    return {
-      items: mine
-        .slice(offset, offset + query.limit)
-        .map((r) => ({ id: r.id, productId: r.productId, createdAt: r.createdAt })),
-      total: mine.length,
-      page: query.page,
-      limit: query.limit,
-    };
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .map((r) => ({ id: r.id, productId: r.productId, createdAt: r.createdAt }));
   }
 
   async softDelete(userId: string, productId: string, actor: Actor): Promise<boolean> {

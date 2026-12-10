@@ -117,6 +117,22 @@ describe("wishlist.item.list", () => {
     stored.status = "draft";
     const result = await s.wishlist.list.execute({ userId: "u1", page: 1, limit: 20 });
     expect(result.items.map((i) => i.product.sku)).toEqual(["KURSI-002"]);
+    // Total ikut mengecualikan produk yang tidak tayang.
+    expect(result.total).toBe(1);
+  });
+
+  it("paginasi dihitung setelah produk tidak tayang dibuang (halaman tidak bolong)", async () => {
+    const s = setup();
+    await s.wishlist.add.execute({ userId: "u1", sku: "KURSI-001" }, userCtx("u1"));
+    await s.wishlist.add.execute({ userId: "u1", sku: "KURSI-002" }, userCtx("u1"));
+    const newest = s.catalogStore.products.find((p) => p.baseSku === "KURSI-002");
+    if (!newest) throw new Error("product missing");
+    newest.status = "draft";
+    const first = await s.wishlist.list.execute({ userId: "u1", page: 1, limit: 1 });
+    expect(first.total).toBe(1);
+    expect(first.items.map((i) => i.product.sku)).toEqual(["KURSI-001"]);
+    const second = await s.wishlist.list.execute({ userId: "u1", page: 2, limit: 1 });
+    expect(second.items).toEqual([]);
   });
 });
 

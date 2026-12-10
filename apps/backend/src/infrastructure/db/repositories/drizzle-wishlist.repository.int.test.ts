@@ -34,9 +34,9 @@ describe("wishlist (DB)", () => {
       user.actor,
     );
     expect([first, second]).toEqual([true, false]);
-    const list = await repo.listByUser(user.id, { page: 1, limit: 10 });
-    expect(list.total).toBe(1);
-    expect(list.items[0]?.productId).toBe(product.id);
+    const list = await repo.listAllByUser(user.id);
+    expect(list).toHaveLength(1);
+    expect(list[0]?.productId).toBe(product.id);
   });
 
   it("dua penyimpanan paralel hanya menghasilkan satu baris", async () => {
@@ -62,7 +62,7 @@ describe("wishlist (DB)", () => {
     );
     expect(await repo.softDelete(user.id, product.id, user.actor)).toBe(true);
     expect(await repo.softDelete(user.id, product.id, user.actor)).toBe(false);
-    expect((await repo.listByUser(user.id, { page: 1, limit: 10 })).total).toBe(0);
+    expect(await repo.listAllByUser(user.id)).toHaveLength(0);
     const again = await repo.addIfAbsent(
       { id: Bun.randomUUIDv7(), userId: user.id, productId: product.id },
       user.actor,
@@ -70,7 +70,7 @@ describe("wishlist (DB)", () => {
     expect(again).toBe(true);
   });
 
-  it("daftar terbaru dulu, dipaginasi, dan terpisah per user", async () => {
+  it("daftar terbaru dulu dan terpisah per user", async () => {
     const user = await createUser();
     const other = await createUser();
     const a = await createProductFixture(ctx);
@@ -88,11 +88,8 @@ describe("wishlist (DB)", () => {
       { id: Bun.randomUUIDv7(), userId: other.id, productId: a.product.id },
       other.actor,
     );
-    const page1 = await repo.listByUser(user.id, { page: 1, limit: 1 });
-    expect(page1.total).toBe(2);
-    expect(page1.items.map((i) => i.productId)).toEqual([b.product.id]);
-    const page2 = await repo.listByUser(user.id, { page: 2, limit: 1 });
-    expect(page2.items.map((i) => i.productId)).toEqual([a.product.id]);
+    const all = await repo.listAllByUser(user.id);
+    expect(all.map((i) => i.productId)).toEqual([b.product.id, a.product.id]);
   });
 
   it("listProductsByIds hanya mengembalikan produk layak tayang", async () => {
