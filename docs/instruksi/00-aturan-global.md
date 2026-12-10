@@ -1,6 +1,6 @@
 # 00 — Aturan Global (Berlaku untuk Semua Instruksi)
 
-> Dokumen ini adalah **kontrak**. Setiap instruksi (02–09) mengasumsikan kamu sudah membaca dan
+> Dokumen ini adalah **kontrak**. Setiap instruksi (02–17) mengasumsikan kamu sudah membaca dan
 > mematuhi seluruh isinya. Kalau sebuah instruksi tampak bertentangan dengan dokumen ini,
 > **berhenti dan tanyakan** (format di [README](README.md#cara-bertanya-ke-owner)).
 
@@ -89,6 +89,7 @@ Tambahan sesuai konteks:
 | Mengubah schema DB | `bun run --cwd apps/backend db:generate` lalu `db:migrate` (lihat [bagian 11](#11-migrasi-database)) |
 | Mengubah halaman webadmin/webclient | `bun run test:e2e` (butuh `bun run db:up`) |
 | Mengubah dependency | `bun install` di root, lalu commit `bun.lock` |
+| Mengubah tampilan webadmin/webclient (instruksi 10–17) | `bun run parity -- --grep <halaman>` (screenshot banding dengan project lama, lihat 10 §1) |
 
 Kalau sebuah perintah gagal karena hal di luar perubahanmu (mis. docker mati), **laporkan**, jangan
 mengakalinya dengan menonaktifkan test, menambah `// @ts-ignore`, `biome-ignore`, atau `any`.
@@ -252,6 +253,7 @@ Client **wajib** membedakan error lewat `error.code`, bukan lewat teks `message`
 |---|---|
 | `/api/auth/*` (better-auth user), **kecuali** route milik repo | Format native better-auth, supaya `better-auth/client` bisa dipakai apa adanya |
 | `/api/admin/auth/*` (better-auth admin), **kecuali** `GET /me` dan `GET /csrf` | Sama |
+| Respons **sukses** berupa file (unduh media, ekspor/template CSV, CV pelamar, lampiran pesan, instruksi 11–16) | Isi file dikirim apa adanya dengan `Content-Type` dan `Content-Disposition`. Respons **error** endpoint yang sama tetap envelope. Keputusan K29 |
 
 `GET /api/health` dan webhook Midtrans **tetap** memakai envelope.
 
@@ -424,7 +426,9 @@ maksimal 20 key, string maksimal 500 karakter (batas ada di `@khena/shared/loggi
 - Dijalankan terhadap **backend sungguhan** (port e2e `5100`) dengan database `khena_test` yang di-reset +
   di-seed oleh script `test:e2e` sebelum Playwright jalan, `PAYMENT_PROVIDER=fake`, `SHIPPING_PROVIDER=fake`,
   bucket `khena-media-test`. Jalankan e2e **setelah** menghentikan `bun run dev`.
-- Setiap halaman/alur yang dibuat instruksi 07/08 punya minimal satu skenario sukses dan satu skenario gagal.
+- Setiap halaman/alur yang dibuat instruksi 07/08 dan 10–17 punya minimal satu skenario sukses dan satu skenario gagal.
+- Sejak K19 teks UI berbahasa Inggris: saat sebuah halaman dirombak, selector e2e-nya (`getByRole(..., { name })`,
+  `getByLabel`) ikut diperbarui ke teks baru di tahap yang sama.
 - Selector memakai `getByRole`/`getByLabel`/`getByTestId`. **Jangan** memakai selector CSS kelas Mantine/Tailwind.
 - E2E tidak boleh bergantung pada urutan antar file spec. Data yang dibuat test memakai nama unik
   (mis. `E2E Sofa ${Date.now()}`).
@@ -440,7 +444,8 @@ maksimal 20 key, string maksimal 500 karakter (batas ada di `@khena/shared/loggi
   Backend memakai logger, frontend memakai `ActionLogger`.
 - Komentar kode **bahasa Indonesia**, menjelaskan **kenapa**, bukan apa.
 - Pesan error API: bahasa Inggris, huruf kecil (`"product not found"`).
-- Teks UI: bahasa Indonesia.
+- Teks UI: **bahasa Inggris, identik dengan project lama** (K19, berlaku mulai instruksi 10). Halaman yang
+  belum dirombak instruksi 10–17 boleh tetap berbahasa Indonesia sampai giliran instruksinya.
 - Uang selalu integer rupiah. Format tampilan memakai `Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 })`.
 - Tanggal di API: string ISO 8601 UTC. Tampilan di frontend memakai zona `Asia/Jakarta`.
 - ENV dibaca **hanya** di `infrastructure/config/` (backend) atau `src/infrastructure/config/env.ts`
@@ -505,7 +510,7 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 
 | # | Keputusan |
 |---|---|
-| K1 | Monorepo dibangun **dari nol**. Project lama (`khena-backend`, `khena-backpanel`, `khena-website`) hanya referensi proses bisnis |
+| K1 | Monorepo dibangun **dari nol**. Project lama (`khena-backend`, `khena-backpanel`, `khena-website`) hanya referensi proses bisnis. **Direvisi K20** untuk kode presentation |
 | K2 | Tooling: **Bun workspaces + Turborepo**. Biome untuk lint/format semua app |
 | K3 | Cakupan: **MVP bertahap**. Fase 1 = fondasi, auth, RBAC, katalog (kategori, warna, produk, varian, stok, gambar), checkout + pembayaran, order. Modul lain di instruksi 09 |
 | K4 | **Tanpa JWT.** Webclient dan webadmin memakai **dua instance better-auth berbeda** (mengadopsi instruksi 01) |
@@ -522,3 +527,20 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 | K15 | Actor audit berformat **`<tipe>:<id>`** (`admin:<id>`, `user:<id>`, `guest:<email>`, `system`, `midtrans`) |
 | K16 | Unit test untuk backend, E2E (Playwright) untuk webadmin dan webclient |
 | K17 | Semua app memakai clean architecture (domain, application, infrastructure, presentation) |
+
+### 13.1 Keputusan tambahan (2026-12-10, berlaku untuk instruksi 10–17)
+
+| # | Keputusan |
+|---|---|
+| K18 | Tampilan webadmin dan webclient **identik 100%** dengan `khena-backpanel` dan `khena-website`, termasuk halaman yang dibuat instruksi 07/08. Bukti: screenshot banding otomatis (instruksi 10 §1) |
+| K19 | Teks UI **bahasa Inggris** persis seperti project lama (mengganti aturan lama "Teks UI bahasa Indonesia"). Komentar kode, pesan commit, dan dokumen tetap bahasa Indonesia. Pesan error API tetap bahasa Inggris huruf kecil |
+| K20 | Kode **presentation** lama (JSX, CSS, kelas Tailwind, tema Mantine, ikon, aset `public/`) serta tipe/fungsi murni tanpa I/O (entitas `domain/`, fungsi sort, format) **boleh disalin** lalu diadaptasi. Pemanggilan API, state server, auth, dan seluruh backend **ditulis ulang** mengikuti aturan 00 (layer, envelope, soft delete, audit, log) |
+| K21 | Modul yang sudah ada (katalog, order, access) **boleh diperluas** mengikuti model data lama: kolom/tabel baru lewat migrasi baru. `DROP` hanya kalau instruksi menyebutnya eksplisit |
+| K22 | Halaman placeholder backpanel (Settings General/Payments/Integrations/Shipping & Returns) disalin **sebagai placeholder**. Data dummy/hardcode di UI lama (mis. badge "12" di menu Orders, `SegmentBadge`) diganti data backend |
+| K23 | Dokumen `../khena-backend/docs/` dan `issue.md` **tidak tersedia**. Proses bisnis diambil dari **kode** `khena-backend` (service, repository, controller). Instruksi bernomor menang kalau berbeda dengan kode lama |
+| K24 | Route webclient mengikuti website lama (`/shop`, `/product/[sku]`, `/account`, `/checkout/finish`, …). Keranjang dan login/daftar memakai **drawer** seperti lama. Riwayat order (K10) tetap ada, di dalam `/account`, memakai gaya website lama |
+| K25 | Form yang di website lama masih mock (permintaan katalog, newsletter) **disimpan ke backend** (tabel `leads`, `newsletter_subscribers`) dan tampil di webadmin (menu Newsletter). Site settings (interval carousel) menjadi konstanta config webclient |
+| K26 | Email memakai port `Mailer`. Adapter dev/test menulis ke folder outbox lokal; SMTP production **di luar scope** (owner) |
+| K27 | Semua penjualan (online, POS, order sales, marketplace) disimpan di tabel `orders` yang sama, dibedakan kolom `channel`. Tidak ada tabel `sales_orders` |
+| K28 | Dependency yang **disebut eksplisit** di instruksi 10–17 boleh dipasang tanpa bertanya lagi. Dependency lain tetap mengikuti 00 §12 butir 2 |
+| K29 | Respons **sukses** berupa file dikecualikan dari envelope (00 §4.3); respons error tetap envelope |

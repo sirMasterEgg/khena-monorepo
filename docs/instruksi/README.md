@@ -25,9 +25,21 @@ Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebe
 | 06 | [Backend: Checkout & Order](06-backend-checkout-order.md) | Ongkir Biteship, checkout, Midtrans + webhook, order admin, riwayat order user | 05 | Selesai (e91aa00) |
 | 07 | [Webadmin](07-webadmin.md) | Dashboard admin (Vite + Mantine): login, RBAC, katalog, order, admin/role, log, e2e | 06 | Selesai (57b1275) |
 | 08 | [Webclient](08-webclient.md) | Storefront (Next.js): katalog, keranjang, akun, checkout + bayar, riwayat order, log, e2e | 06 | Selesai (f5038b4) |
-| 09 | [Roadmap Fase Lanjutan](09-roadmap-fase-lanjutan.md) | Modul project lama yang belum masuk MVP | 07, 08 | Rencana |
+| 09 | [Roadmap Fase Lanjutan](09-roadmap-fase-lanjutan.md) | Sisa rencana setelah 10–17 (operasional, CI, deploy) | 17 | Rencana |
+| 10 | [Fondasi Paritas UI](10-fondasi-paritas-ui.md) | Repo lama sebagai saudara, harness screenshot banding, tema + layout + navigasi webadmin identik, halaman placeholder | 07, 08 | Belum |
+| 11 | [Backend: Katalog Lanjutan & Media Library](11-backend-katalog-lanjutan-media.md) | Media library (folder, multipart), room type, finish, care instruction, collection, field produk/varian/warna lama, API publik katalog versi lama | 10 | Belum |
+| 12 | [Webadmin: Katalog Identik](12-webadmin-katalog-identik.md) | Media Library, Categories, Color, Products, Collections persis backpanel | 11 | Belum |
+| 13 | [Stok, Supplier & Purchase Order](13-stok-supplier-purchase-order.md) | Backend + webadmin: halaman Stocks, CSV stok, supplier, PO draft → received | 12 | Belum |
+| 14 | [Customer & Diskon](14-customer-diskon.md) | Backend + webadmin: customer + segmen, diskon/promo, validasi promo di checkout | 13 | Belum |
+| 15 | [Order Lanjutan: Order Sales, POS, Delivery, Marketplace](15-order-lanjutan.md) | Backend + webadmin: Orders identik, Order Sales, POS, packing, cetak dokumen, Deliveries, Marketplaces + CSV | 14 | Belum |
+| 16 | [CMS, Karier, Pesan, Dashboard, Users & Roles](16-cms-karier-pesan-dashboard.md) | Backend + webadmin: Pages (CMS), Jobs, Applications, Contact Messages, Newsletter, Dashboard, Pending Tasks, Users & Roles, Settings placeholder | 15 | Belum |
+| 17 | [Webclient Identik](17-webclient-identik.md) | Seluruh storefront persis khena-website: landing, shop, PDP, wishlist, drawer, akun + riwayat order, lupa password, checkout + promo, info/about/contact/showroom/career | 16 | Belum |
 
 07 dan 08 boleh dikerjakan setelah 06 dalam urutan apa pun, tetapi **jangan paralel dalam satu sesi**.
+
+10–17 **wajib berurutan** (setiap instruksi bergantung pada sebelumnya). Instruksi 10–17 ditulis untuk
+model yang lebih murah: setiap tahap menyebut file lama yang disalin, file baru yang dibuat, aturan bisnis,
+dan perintah verifikasi. Keputusan owner untuk seri ini: K18–K29 di [00 §13.1](00-aturan-global.md#131-keputusan-tambahan-2026-12-10-berlaku-untuk-instruksi-1017).
 
 Ubah kolom **Status** di tabel ini menjadi `Selesai (<hash commit terakhir>)` setiap kali satu instruksi
 selesai, lalu commit bersama tahap terakhir instruksi itu.
@@ -73,14 +85,16 @@ Yang **berubah** dibanding aturan instruksi 01 (keputusan owner, 2026-12-09):
 
 ## Project Lama sebagai Referensi Bisnis
 
-Monorepo ini **dibangun dari nol**. Project lama **hanya** menjadi referensi proses bisnis, bukan sumber
-kode untuk disalin:
+Monorepo ini **dibangun dari nol**. Project lama menjadi referensi proses bisnis. Sejak K20, kode
+**presentation** lama boleh disalin untuk mencapai tampilan identik (K18); kode data/backend tidak:
 
 | Project lama | Padanan di monorepo | Dokumen yang berguna |
 |---|---|---|
-| `../khena-backend` | `apps/backend` | `docs/01`–`09` (terutama `07-alur-bisnis.md`, `04-database.md`, `06-api-publik.md`) |
-| `../khena-backpanel` | `apps/webadmin` | `contract.md`, halaman di `src/pages/` |
-| `../khena-website` | `apps/webclient` | `README.md`, halaman di `app/` |
+| `../khena-backend` | `apps/backend` | `src/models/`, `src/services/`, `src/repositories/`, `src/controllers/` (docs lama tidak tersedia, K23) |
+| `../khena-backpanel` | `apps/webadmin` | `src/pages/`, `src/components/`, `src/api/` (bentuk data yang dipakai UI) |
+| `../khena-website` | `apps/webclient` | `app/`, `presentation/`, `domain/entities/`, `infrastructure/api/schemas/` |
+
+Cara menyiapkan ketiganya sebagai folder saudara monorepo: [10 §1.1](10-fondasi-paritas-ui.md#11-siapkan-repo-lama).
 
 Kalau instruksi monorepo dan project lama berbeda, **instruksi monorepo yang benar**. Jangan menyalin
 pola lama yang tidak sesuai dengan aturan global (mis. layer `route → controller → service → repository`

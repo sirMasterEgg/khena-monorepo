@@ -1,37 +1,43 @@
 # 09 — Roadmap Fase Lanjutan (Rencana, BELUM untuk Dikerjakan)
 
-> Dokumen ini **bukan** instruksi kerja. Isinya daftar modul project lama yang sengaja ditunda dari
-> MVP (keputusan owner K3), urutan yang disarankan, dan aturan adaptasinya ke monorepo.
-> **Jangan mengerjakan apa pun dari dokumen ini** sampai owner menulis instruksi bernomor (10, 11, …)
+> Dokumen ini **bukan** instruksi kerja. Sejak 2026-12-10 hampir semua modul di sini sudah dijadikan
+> instruksi bernomor **10–17** (keputusan owner K18–K29). Yang tersisa hanya modul operasional.
+> **Jangan mengerjakan apa pun dari dokumen ini** sampai owner menulis instruksi bernomor (18, …)
 > memakai [template di bagian 3](#3-template-instruksi-baru).
 
 ## Hubungan dengan Instruksi Sebelumnya
 
-- Semua modul di bawah dibangun **di atas** hasil 02–08 dan wajib mematuhi [00](00-aturan-global.md).
-- Sumber proses bisnis tetap project lama: `../khena-backend/docs/`, `../khena-backpanel/src/pages/`,
-  `../khena-website/app/`.
+- Semua modul dibangun **di atas** hasil 02–17 dan wajib mematuhi [00](00-aturan-global.md).
+- Sumber proses bisnis: **kode** `../khena-backend/src/`, `../khena-backpanel/src/`, `../khena-website/`
+  (docs lama tidak tersedia, K23).
 
 ---
 
 ## 1. Daftar Modul
 
-Urutan disarankan dari atas ke bawah. Kolom "Bergantung" menyebut instruksi/modul yang harus selesai dulu.
+### 1.1 Sudah dijadikan instruksi
+
+| Usulan lama | Modul | Instruksi |
+|---|---|---|
+| 10 | Kode promo / diskon | [14](14-customer-diskon.md) |
+| 11 | Customer & segmen | [14](14-customer-diskon.md) |
+| 12 | Wishlist | [17](17-webclient-identik.md) |
+| 13 | Lupa password & email (mailer) | [17](17-webclient-identik.md) |
+| 14 | Katalog lanjutan: room type, finish, collection, care instruction | [11](11-backend-katalog-lanjutan-media.md), [12](12-webadmin-katalog-identik.md) |
+| 15 | Media library | [11](11-backend-katalog-lanjutan-media.md), [12](12-webadmin-katalog-identik.md) |
+| 16 | CMS halaman | [16](16-cms-karier-pesan-dashboard.md), [17](17-webclient-identik.md) |
+| 17 | Supplier & purchase order | [13](13-stok-supplier-purchase-order.md) |
+| 18 | POS, order sales, packing, delivery | [15](15-order-lanjutan.md) |
+| 19 | Marketplace + CSV | [15](15-order-lanjutan.md) (CSV katalog di [11](11-backend-katalog-lanjutan-media.md), CSV stok di [13](13-stok-supplier-purchase-order.md)) |
+| 20 | Karier & form kontak | [16](16-cms-karier-pesan-dashboard.md), [17](17-webclient-identik.md) |
+| 21 | Dashboard statistik | [16](16-cms-karier-pesan-dashboard.md) |
+
+### 1.2 Masih rencana
 
 | Usulan no. | Modul | App | Bergantung | Referensi lama |
 |---|---|---|---|---|
-| 10 | **Kode promo / diskon** (`percentage`, `fixed_amount`, `free_shipping`; sasaran semua produk, produk, kategori, customer, order ≥ Rp10 jt) + validasi di checkout | backend, webadmin, webclient | 06 | `07-alur-bisnis.md` "Diskon dan Promo", `06-api-publik.md` "Promo", `issue.md` |
-| 11 | **Customer & segmen** (vip, loyal, new, regular) + penautan `auth_users` ↔ `customers` saat checkout + `totalOrder`/`lifetimeValue` | backend, webadmin | 06 | `03-autentikasi.md` "User dan Customer", `07-alur-bisnis.md` "Customer" |
-| 12 | **Wishlist** | backend, webclient | 05, 04 | `06-api-publik.md` "Wishlist" |
-| 13 | **Lupa password & email** (mailer, reset password user, opsional verifikasi email) | backend, webclient | 04 | `03-autentikasi.md` (endpoint reset), `src/utils/mailer.ts` |
-| 14 | **Katalog lanjutan**: room type, finish (warna → finish), collection (anggota = varian), care instruction | backend, webadmin, webclient | 05 | `04-database.md` "Relasi Katalog", `08-media-dan-konten.md` |
-| 15 | **Media library** (folder, browse, upload multipart s/d 500 MB, pindah objek) | backend, webadmin | 05 | `08-media-dan-konten.md` "Media Library" |
-| 16 | **CMS halaman** (`pages` page+section JSON, mekanisme `@file:<key>`, konten beranda dinamis di webclient) | backend, webadmin, webclient | 15 | `08-media-dan-konten.md` "CMS Halaman" |
-| 17 | **Supplier & purchase order** (draft → ordered → received menambah stok) | backend, webadmin | 05 | `07-alur-bisnis.md` "Purchase Order" |
-| 18 | **POS & order sales manual** (channel `pos`, `order_sales`, invoice `POS-`/`SO-`), packing item, jadwal delivery | backend, webadmin | 06, 11 | `07-alur-bisnis.md` "Channel Penjualan", "Delivery" |
-| 19 | **Marketplace** (channel `marketplace`, import CSV) + export/import CSV katalog & stok | backend, webadmin | 18 | `07-alur-bisnis.md`, CSV contoh di `../*.csv` |
-| 20 | **Karier & form kontak** (department, employment type, job, applicant + CV, inquiry + lampiran) | backend, webadmin, webclient | 15 | `06-api-publik.md` "Form Kontak", "Karier" |
-| 21 | **Dashboard statistik** (pendapatan, order, produk terlaris, stok menipis) | backend, webadmin | 06, 18 | `07-alur-bisnis.md` "Dashboard" |
-| 22 | **Operasional**: CI (GitHub Actions: `bun run verify` + e2e), Dockerfile per app, deploy, rotasi & pengiriman file log, backup DB, rate limit terdistribusi | root | semua | `02-setup.md`, `09-catatan-dan-temuan.md` |
+| 18 | **Operasional**: CI (GitHub Actions: `bun run verify` + e2e + parity), Dockerfile per app, deploy, rotasi & pengiriman file log, backup DB, rate limit terdistribusi, **SMTP production** untuk `Mailer` (K26) | root, backend | 17 | `khena-backend/README.md` |
+| 19 | Fitur yang di project lama baru placeholder: Settings General/Payments/Integrations/Shipping & Returns, diskon sasaran `vip_customer`/`newsletter_subscribers` | backend, webadmin | 16 | `khena-backpanel/src/router.tsx` (PlaceholderPage) |
 
 ---
 
@@ -47,7 +53,7 @@ Saat menulis instruksi untuk modul di atas, perhatikan perbedaan berikut dengan 
 | Status data tidak ditemukan/duplikat → 400 | 404 / 409 (00 §4.2) |
 | Actor = email, `AsyncLocalStorage` | `<tipe>:<id>` lewat `ActionContext` (00 §6) |
 | Stok dipotong tanpa lock | `lockForUpdate` varian di dalam UoW (pola 06 §3.2) |
-| Angka `used` promo menghitung order `cancelled` | Tentukan ke owner: konsisten dengan validasi (tidak menghitung cancelled) |
+| Angka `used` promo menghitung order `cancelled` | Tidak menghitung order `cancelled`, konsisten dengan validasi (diatur di 14 §2) |
 | Log hanya request, level `warn` di production | Log `request` + `action` + `client`, level `info` (00 §7) |
 | Permission baru tidak otomatis masuk role | Tetap sama, **kecuali** role sistem Owner (seeder menambahkannya) |
 
@@ -58,8 +64,8 @@ mengubah kode yang sudah ada.
 
 ## 3. Template Instruksi Baru
 
-Instruksi 10 dan seterusnya **wajib** memakai kerangka ini supaya serinya tetap berkesinambungan
-(sama dengan format 01–08):
+Instruksi 18 dan seterusnya **wajib** memakai kerangka ini supaya serinya tetap berkesinambungan
+(sama dengan format 01–17):
 
 ````markdown
 # NN — <Judul>
