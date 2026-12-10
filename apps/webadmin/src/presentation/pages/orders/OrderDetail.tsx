@@ -307,7 +307,9 @@ export function OrderDetail() {
           icon={<IconAlertTriangle size={18} />}
           title="Order was cancelled"
         >
-          <Text size="sm">Order ini sudah dibatalkan. Langkah pemenuhan hanya bisa ditinjau.</Text>
+          <Text size="sm">
+            This order has been cancelled. Fulfillment steps can only be reviewed.
+          </Text>
         </Alert>
       )}
 
@@ -333,7 +335,7 @@ export function OrderDetail() {
                     mb="md"
                     color="blue"
                     icon={<IconSettings size={18} />}
-                    title="Order belum diproses"
+                    title="Order not processed yet"
                   >
                     <Stack gap="sm">
                       <Text size="sm">
@@ -526,13 +528,13 @@ export function OrderDetail() {
                         <InfoField label="Delivery notes" value={order.shipping.notes ?? ""} />
                       </Group>
                     ) : (
-                      <Text c="dimmed">Belum ada jadwal pengiriman.</Text>
+                      <Text c="dimmed">No delivery scheduled yet.</Text>
                     )
                   ) : (
                     <Stack gap="sm">
                       <Switch
                         label="Schedule delivery"
-                        description="Langkah opsional — nonaktifkan bila pengiriman belum dijadwalkan."
+                        description="Optional step — turn off if delivery is not scheduled yet."
                         checked={deliveryEnabled}
                         onChange={(e) => setDeliveryEnabled(e.currentTarget.checked)}
                       />

@@ -105,7 +105,7 @@ export function JobEditor() {
     };
     const callbacks = {
       onSuccess: () => {
-        notify.success(isEdit ? "Position diperbarui" : "Position dibuat");
+        notify.success(isEdit ? "Position updated" : "Position created");
         navigate("/jobs");
       },
       onError: (error: unknown) => notify.error(errorMessage(error)),

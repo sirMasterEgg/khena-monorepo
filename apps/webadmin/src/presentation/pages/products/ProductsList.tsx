@@ -182,7 +182,7 @@ export function ProductsList() {
 
   const handleDelete = (id: string) =>
     deleteMutation.mutate(id, {
-      onSuccess: () => notify.success("Product dihapus"),
+      onSuccess: () => notify.success("Product deleted"),
       onError: (err) => notify.error(errorMessage(err)),
     });
 
@@ -196,7 +196,7 @@ export function ProductsList() {
         a.download = filename;
         a.click();
         URL.revokeObjectURL(url);
-        notify.success("Products berhasil di-export");
+        notify.success("Products exported");
       },
       onError: (err) => notify.error(errorMessage(err)),
     });
@@ -224,9 +224,9 @@ export function ProductsList() {
     const onSuccess = ({ ok, failed }: { ok: number; failed: number }) => {
       setSelectedIds([]);
       if (failed === 0) {
-        notify.success(`${ok} product berhasil diproses`);
+        notify.success(`${ok} product processed`);
       } else {
-        notify.error(`${ok} berhasil, ${failed} gagal diproses`);
+        notify.error(`${ok} succeeded, ${failed} failed`);
       }
     };
     if (action === "delete") {

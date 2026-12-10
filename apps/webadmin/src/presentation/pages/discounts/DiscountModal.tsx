@@ -159,7 +159,7 @@ export function DiscountModal({ opened, discountId, onClose }: DiscountModalProp
       base = [
         {
           value: initial.appliesToId,
-          label: initial.targetName ?? "(target tidak ditemukan)",
+          label: initial.targetName ?? "(target not found)",
         },
         ...base,
       ];
@@ -181,7 +181,7 @@ export function DiscountModal({ opened, discountId, onClose }: DiscountModalProp
       { id: discountId, values: data },
       {
         onSuccess: () => {
-          notify.success(isEditing ? "Discount diperbarui" : "Discount dibuat");
+          notify.success(isEditing ? "Discount updated" : "Discount created");
           onClose();
         },
         onError: (error) => {
@@ -225,7 +225,7 @@ export function DiscountModal({ opened, discountId, onClose }: DiscountModalProp
                     label="Discount code"
                     required
                     placeholder="e.g. WELCOME10"
-                    description="Pelanggan memasukkan kode ini saat checkout. Huruf besar & tanpa spasi."
+                    description="Customers enter this code at checkout. Uppercase, no spaces."
                     value={field.value}
                     onChange={(e) =>
                       field.onChange(e.currentTarget.value.toUpperCase().replace(/\s+/g, ""))
@@ -296,7 +296,7 @@ export function DiscountModal({ opened, discountId, onClose }: DiscountModalProp
                 render={({ field }) => (
                   <Select
                     label="Target"
-                    placeholder="Cari target…"
+                    placeholder="Search target…"
                     required
                     searchable
                     data={targetOptions}
@@ -350,7 +350,7 @@ export function DiscountModal({ opened, discountId, onClose }: DiscountModalProp
                 render={({ field }) => (
                   <NumberInput
                     label="Usage limit"
-                    description="Kosongkan untuk tanpa batas"
+                    description="Leave empty for no limit"
                     inputWrapperOrder={["label", "input", "description"]}
                     placeholder="No limit"
                     min={1}

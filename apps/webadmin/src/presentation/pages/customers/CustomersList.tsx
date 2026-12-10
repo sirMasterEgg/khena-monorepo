@@ -131,7 +131,7 @@ export function CustomersList() {
         a.download = filename;
         a.click();
         URL.revokeObjectURL(url);
-        notify.success("Customers berhasil di-export");
+        notify.success("Customers exported");
       },
       // Body error blob sudah di-parse interceptor menjadi AppError.
       onError: (err) => notify.error(errorMessage(err)),

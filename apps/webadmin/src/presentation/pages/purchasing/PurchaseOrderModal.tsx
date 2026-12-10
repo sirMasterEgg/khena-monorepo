@@ -190,13 +190,13 @@ export function PurchaseOrderModal({ opened, purchaseOrderId, onClose }: Purchas
 
   const poId = purchaseOrderId as string;
   const doCreate = (data: PurchaseOrderFormData) =>
-    createMutation.mutate(data, handlers("Purchase order dibuat"));
+    createMutation.mutate(data, handlers("Purchase order created"));
   const doDraft = (data: PurchaseOrderFormData) =>
-    draftMutation.mutate(data, handlers("Draft disimpan"));
+    draftMutation.mutate(data, handlers("Draft saved"));
   const doPromote = (data: PurchaseOrderFormData) =>
     promoteMutation.mutate({ id: poId, values: data }, handlers("Purchase order ditandai ordered"));
   const doReceive = () =>
-    receiveMutation.mutate(poId, handlers("Purchase order diterima — stok bertambah"));
+    receiveMutation.mutate(poId, handlers("Purchase order received — stock increased"));
   const doCancel = () => cancelMutation.mutate(poId, handlers("Purchase order dibatalkan"));
 
   // PATCH tidak bisa mengosongkan item (server menolak `products: []`), jadi
@@ -204,11 +204,11 @@ export function PurchaseOrderModal({ opened, purchaseOrderId, onClose }: Purchas
   const submitSave = handleSubmit((data) => {
     if (data.products.length === 0 && (detail?.products.length ?? 0) > 0) {
       setError("products", {
-        message: "Item tidak bisa dikosongkan — hapus PO ini atau sisakan minimal 1 item",
+        message: "Items cannot be emptied — delete this PO or keep at least 1 item",
       });
       return;
     }
-    saveMutation.mutate({ id: poId, values: data }, handlers("Purchase order diperbarui"));
+    saveMutation.mutate({ id: poId, values: data }, handlers("Purchase order updated"));
   });
 
   // Konfirmasi dibuka dari dalam Modal yang sedang terbuka, jadi z-index-nya harus
@@ -248,7 +248,7 @@ export function PurchaseOrderModal({ opened, purchaseOrderId, onClose }: Purchas
       title: "Cancel order",
       zIndex: CONFIRM_Z_INDEX,
       children: (
-        <Text size="sm">Purchase order akan dibatalkan dan tidak bisa diaktifkan kembali.</Text>
+        <Text size="sm">The purchase order will be cancelled and cannot be reactivated.</Text>
       ),
       labels: { confirm: "Cancel order", cancel: "Back" },
       confirmProps: { color: "red" },
@@ -280,10 +280,12 @@ export function PurchaseOrderModal({ opened, purchaseOrderId, onClose }: Purchas
       ) : (
         <Stack gap="md">
           {status === "received" && (
-            <Alert color="green">PO ini sudah diterima — stok sudah masuk ke inventory.</Alert>
+            <Alert color="green">
+              This PO has been received — stock has been added to inventory.
+            </Alert>
           )}
           {status === "cancelled" && (
-            <Alert color="gray">Purchase order ini sudah dibatalkan.</Alert>
+            <Alert color="gray">This purchase order has been cancelled.</Alert>
           )}
 
           <Group grow align="flex-start">
@@ -329,7 +331,7 @@ export function PurchaseOrderModal({ opened, purchaseOrderId, onClose }: Purchas
               <Group align="flex-end" gap="sm">
                 <Select
                   label="Product"
-                  placeholder="Cari produk…"
+                  placeholder="Search products…"
                   searchable
                   w={280}
                   data={productOptions}
@@ -343,7 +345,7 @@ export function PurchaseOrderModal({ opened, purchaseOrderId, onClose }: Purchas
                 />
                 <Select
                   label="Variant (SKU)"
-                  placeholder="Pilih varian"
+                  placeholder="Select variant"
                   w={220}
                   data={variantOptions}
                   value={variantId}
@@ -351,7 +353,7 @@ export function PurchaseOrderModal({ opened, purchaseOrderId, onClose }: Purchas
                   disabled={!productId}
                 />
                 <Button type="button" variant="light" disabled={!variantId} onClick={addItem}>
-                  + Tambah ke item
+                  + Add to items
                 </Button>
               </Group>
             </Stack>
@@ -362,7 +364,7 @@ export function PurchaseOrderModal({ opened, purchaseOrderId, onClose }: Purchas
             <Table verticalSpacing="sm">
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>Produk / SKU</Table.Th>
+                  <Table.Th>Product / SKU</Table.Th>
                   <Table.Th style={{ width: 90 }}>Qty</Table.Th>
                   <Table.Th style={{ width: 140 }}>Unit cost</Table.Th>
                   <Table.Th style={{ width: 140 }}>Subtotal</Table.Th>
@@ -464,7 +466,7 @@ export function PurchaseOrderModal({ opened, purchaseOrderId, onClose }: Purchas
 
           <Textarea
             label="Notes"
-            placeholder="Catatan pesanan (opsional)"
+            placeholder="Order note (optional)"
             autosize
             minRows={2}
             {...register("note")}
@@ -536,7 +538,7 @@ export function PurchaseOrderModal({ opened, purchaseOrderId, onClose }: Purchas
                         Mark as ordered
                       </Button>
                     ) : (
-                      <Tooltip label="Simpan perubahan dulu" disabled={!isDirty}>
+                      <Tooltip label="Save changes first" disabled={!isDirty}>
                         <Box>
                           <Button
                             type="button"

@@ -23,7 +23,7 @@ test("stocks: kurangi stok melebihi persediaan ditolak", async ({ page }) => {
   await page.getByLabel("Change").fill("99999");
   await page.getByRole("combobox", { name: "Reason" }).fill("E2E too many");
   await page.getByRole("button", { name: "Apply update" }).click();
-  await expect(page.getByText(`Stok tidak mencukupi untuk ${SKU}.`)).toBeVisible();
+  await expect(page.getByText(`Insufficient stock for ${SKU}.`)).toBeVisible();
 });
 
 test("stocks: SKU tidak dikenal menampilkan peringatan", async ({ page }) => {
@@ -48,6 +48,6 @@ test("stocks: import CSV campuran menampilkan baris sukses dan gagal", async ({ 
       ),
     });
   await page.getByRole("button", { name: "Upload" }).click();
-  await expect(page.getByText("1 sukses, 1 gagal dari 2 total")).toBeVisible();
+  await expect(page.getByText("1 succeeded, 1 failed out of 2 total")).toBeVisible();
   await expect(page.getByRole("dialog").getByText("NOPE-404")).toBeVisible();
 });

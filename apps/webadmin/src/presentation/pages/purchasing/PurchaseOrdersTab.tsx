@@ -63,7 +63,7 @@ export function PurchaseOrdersTab({ formOpened, onFormOpenedChange }: PurchaseOr
   const deleteMutation = useDeletePurchaseOrder();
   const deletePurchaseOrder = (id: string) =>
     deleteMutation.mutate(id, {
-      onSuccess: () => notify.success("Purchase order dihapus"),
+      onSuccess: () => notify.success("Purchase order deleted"),
       onError: (err) => notify.error(errorMessage(err)),
     });
 

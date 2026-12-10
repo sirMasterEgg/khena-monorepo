@@ -23,7 +23,7 @@ export function ReplyComposer({ inquiry, canUpdate, onSent }: ReplyComposerProps
         onClick={() =>
           replyMutation.mutate(inquiry.id, {
             onSuccess: (updated) => {
-              notify.success("Ditandai sudah dibalas");
+              notify.success("Marked as replied");
               onSent(updated);
             },
             onError: (err) => notify.error(errorMessage(err)),

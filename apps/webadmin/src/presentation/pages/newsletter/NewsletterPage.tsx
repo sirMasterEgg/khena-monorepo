@@ -95,14 +95,14 @@ export function NewsletterPage() {
   const removeSubscriber = (id: string, email: string) =>
     confirmRemove(email, () =>
       deleteSubscriber.mutate(id, {
-        onSuccess: () => notify.success("Subscriber dihapus"),
+        onSuccess: () => notify.success("Subscriber deleted"),
         onError: (err) => notify.error(errorMessage(err)),
       }),
     );
   const removeLead = (id: string, name: string) =>
     confirmRemove(name, () =>
       deleteLead.mutate(id, {
-        onSuccess: () => notify.success("Request dihapus"),
+        onSuccess: () => notify.success("Request deleted"),
         onError: (err) => notify.error(errorMessage(err)),
       }),
     );

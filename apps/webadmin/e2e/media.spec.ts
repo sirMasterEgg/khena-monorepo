@@ -12,7 +12,7 @@ test("buat folder, rename, lalu hapus", async ({ page }) => {
   await page.getByRole("button", { name: "New folder" }).click();
   await page.getByLabel("Folder name").fill(name);
   await page.getByRole("button", { name: "Create folder" }).click();
-  await expect(page.getByText("Folder dibuat")).toBeVisible();
+  await expect(page.getByText("Folder created")).toBeVisible();
   await expect(page.getByTestId("folder-card").filter({ hasText: name })).toBeVisible();
 
   await page.getByLabel(`Folder menu ${name}`).click();
@@ -25,7 +25,7 @@ test("buat folder, rename, lalu hapus", async ({ page }) => {
   await page.getByLabel(`Folder menu ${name} Baru`).click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText("Folder dihapus")).toBeVisible();
+  await expect(page.getByText("Folder deleted")).toBeVisible();
   await expect(page.getByTestId("folder-card").filter({ hasText: name })).toHaveCount(0);
 });
 
@@ -35,13 +35,13 @@ test("upload PNG lalu hapus file", async ({ page }) => {
   await page.goto("/media");
 
   await page.locator('input[type="file"]').setInputFiles(CHAIR);
-  await expect(page.getByText("1 file diunggah")).toBeVisible();
+  await expect(page.getByText("1 file uploaded")).toBeVisible();
   await expect(page.getByText("chair.png").first()).toBeVisible();
 
   await page.getByLabel("File menu chair.png").first().click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText("File dihapus")).toBeVisible();
+  await expect(page.getByText("File deleted")).toBeVisible();
 });
 
 test("upload file teks bernama .png ditolak", async ({ page }) => {
@@ -49,5 +49,5 @@ test("upload file teks bernama .png ditolak", async ({ page }) => {
   await page.goto("/media");
 
   await page.locator('input[type="file"]').setInputFiles(FAKE_IMAGE);
-  await expect(page.getByText("Format file harus JPG, PNG, atau WebP.")).toBeVisible();
+  await expect(page.getByText("File must be JPG, PNG, or WebP.")).toBeVisible();
 });

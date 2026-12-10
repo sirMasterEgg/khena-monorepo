@@ -177,11 +177,11 @@ export function UserFormModal({ opened, administrator, onClose, onSuccess }: Use
                 <PasswordInput
                   label={isEditing ? "New password" : "Password"}
                   required={!isEditing}
-                  placeholder={isEditing ? undefined : "Minimal 8 karakter"}
+                  placeholder={isEditing ? undefined : "At least 8 characters"}
                   description={
                     isEditing
-                      ? "Kosongkan jika tidak ingin mengubah password."
-                      : "Minimal 8 karakter"
+                      ? "Leave empty to keep the current password."
+                      : "At least 8 characters"
                   }
                   {...field}
                   error={errors.password?.message}
@@ -190,8 +190,8 @@ export function UserFormModal({ opened, administrator, onClose, onSuccess }: Use
             />
 
             {isEditing && password.length > 0 && (
-              <Alert color="yellow" icon={<IconAlertTriangle size={16} />} title="Perhatian">
-                Mengganti password akan mengeluarkan user ini dari semua sesi aktifnya.
+              <Alert color="yellow" icon={<IconAlertTriangle size={16} />} title="Notice">
+                Changing the password will sign this user out of all active sessions.
               </Alert>
             )}
 

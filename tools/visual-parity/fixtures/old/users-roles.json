@@ -157,20 +157,13 @@
           "id": "role-2",
           "name": "Warehouse Staff",
           "description": "Akses stok & PO",
-          "permissions": [
-            "stock.read",
-            "stock.create",
-            "product.read"
-          ]
+          "permissions": ["stock.read", "stock.create", "product.read"]
         },
         {
           "id": "role-3",
           "name": "Cashier",
           "description": null,
-          "permissions": [
-            "order.read",
-            "order.create"
-          ]
+          "permissions": ["order.read", "order.create"]
         }
       ],
       "meta": {

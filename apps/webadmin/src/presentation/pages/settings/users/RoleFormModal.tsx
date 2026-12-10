@@ -125,7 +125,7 @@ export function RoleFormModal({ opened, role, onClose, onSuccess }: RoleFormModa
               name="description"
               control={control}
               render={({ field }) => (
-                <Textarea label="Description" placeholder="e.g. Akses stok & PO" {...field} />
+                <Textarea label="Description" placeholder="e.g. Stock & PO access" {...field} />
               )}
             />
 

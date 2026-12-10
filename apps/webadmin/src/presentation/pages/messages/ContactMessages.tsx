@@ -86,7 +86,7 @@ export function ContactMessages() {
       onConfirm: () =>
         deleteMutation.mutate(inquiry.id, {
           onSuccess: () => {
-            notify.success("Pesan dihapus");
+            notify.success("Message deleted");
             navigate(`/messages${location.search}`);
           },
           onError: (err) => notify.error(errorMessage(err)),

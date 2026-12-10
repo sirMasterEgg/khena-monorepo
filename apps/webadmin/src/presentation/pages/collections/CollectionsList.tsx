@@ -141,7 +141,7 @@ export function CollectionsList() {
 
   const handleDelete = (id: string) =>
     deleteMutation.mutate(id, {
-      onSuccess: () => notify.success("Collection dihapus"),
+      onSuccess: () => notify.success("Collection deleted"),
       onError: (err) => notify.error(errorMessage(err)),
     });
 
@@ -168,9 +168,9 @@ export function CollectionsList() {
     const onSuccess = ({ ok, failed }: { ok: number; failed: number }) => {
       setSelectedIds([]);
       if (failed === 0) {
-        notify.success(`${ok} collection berhasil diproses`);
+        notify.success(`${ok} collection processed`);
       } else {
-        notify.error(`${ok} berhasil, ${failed} gagal diproses`);
+        notify.error(`${ok} succeeded, ${failed} failed`);
       }
     };
     if (action === "delete") {

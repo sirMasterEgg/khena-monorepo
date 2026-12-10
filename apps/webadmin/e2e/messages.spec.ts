@@ -9,7 +9,7 @@ test("messages: tandai dibaca, bintang, balas, dan hapus", async ({ page, reques
     email: "pengirim.e2e@example.com",
     phone: "081234567890",
     subject,
-    message: "Apakah tersedia ukuran lain?",
+    message: "Is another size available?",
   });
 
   await loginAsOwner(page);

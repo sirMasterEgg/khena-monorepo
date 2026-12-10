@@ -103,7 +103,7 @@ export function MediaDetailModal({
                 <TextInput
                   label="Alt text"
                   placeholder="Describe this file"
-                  description="Perubahan disimpan saat modal ditutup."
+                  description="Changes are saved when the modal is closed."
                   maxLength={ALT_TEXT_MAX_LENGTH}
                   value={altText}
                   onChange={(e) => setAltText(e.currentTarget.value)}

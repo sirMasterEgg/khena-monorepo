@@ -64,7 +64,7 @@ export function ImageUploadCard({
     if (fileInputRef.current) fileInputRef.current.value = "";
     if (!file) return;
     if (file.size > PAGES_MAX_IMAGE_BYTES) {
-      notify.error("Ukuran gambar melebihi 5 MB");
+      notify.error("Image exceeds 5 MB");
       return;
     }
     if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);

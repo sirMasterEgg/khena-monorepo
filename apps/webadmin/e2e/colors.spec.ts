@@ -16,7 +16,7 @@ test("tambah material type dan warna, lalu hapus material type yang dipakai gaga
   await page.getByRole("button", { name: "Add material type" }).click();
   await page.getByPlaceholder("Material type name").fill(finish);
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(page.getByText("Material type dibuat")).toBeVisible();
+  await expect(page.getByText("Material type created")).toBeVisible();
   await expect(page.getByText(`${finish} (0)`)).toBeVisible();
 
   // Tambah warna ke finish itu.
@@ -24,7 +24,7 @@ test("tambah material type dan warna, lalu hapus material type yang dipakai gaga
   await page.getByLabel("Color name").fill(colorName);
   await page.getByLabel("Colour").fill("b23a2f");
   await page.getByRole("button", { name: "Add color" }).click();
-  await expect(page.getByText("Color dibuat")).toBeVisible();
+  await expect(page.getByText("Color created")).toBeVisible();
   await expect(page.getByText(`${finish} (1)`)).toBeVisible();
   await expect(page.getByText(colorName).first()).toBeVisible();
 
@@ -52,7 +52,7 @@ test("tambah material type dan warna, lalu hapus material type yang dipakai gaga
   // Hapus finish yang (di server) sudah dipakai → 409, notifikasi tampil.
   await page.getByLabel(`Delete material type ${other}`).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText("Finish masih dipakai oleh warna.")).toBeVisible();
+  await expect(page.getByText("This finish is still used by colors.")).toBeVisible();
 });
 
 test("validasi hex warna ditampilkan di modal", async ({ page }) => {
@@ -65,5 +65,5 @@ test("validasi hex warna ditampilkan di modal", async ({ page }) => {
   await page.getByLabel("Color name").fill("Tanpa Hex");
   await page.getByLabel("Colour").fill("abc");
   await page.getByRole("button", { name: "Add color" }).click();
-  await expect(page.getByText("Hex harus 6 karakter, contoh b23a2f")).toBeVisible();
+  await expect(page.getByText("Hex must be 6 characters, e.g. b23a2f")).toBeVisible();
 });

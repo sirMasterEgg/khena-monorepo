@@ -2,76 +2,76 @@ import { isAppError } from "../../application/shared/app-error";
 
 /** Terjemahan pesan BAD_REQUEST backend yang dikenal. Pesan lain ditampilkan apa adanya. */
 const BAD_REQUEST_MESSAGES: Record<string, string> = {
-  "category has products": "Kategori masih memiliki produk.",
-  "color is in use": "Warna masih dipakai oleh varian produk.",
-  "room type is in use": "Room type masih dipakai oleh category.",
-  "finish is in use": "Finish masih dipakai oleh warna.",
-  "base sku already exists": "Base SKU sudah dipakai produk lain.",
-  "sku already exists": "SKU varian sudah dipakai.",
-  "invalid dimension": "Dimensi harus bilangan bulat lebih dari 0.",
-  "role is in use": "Role masih dipakai oleh administrator.",
-  "insufficient stock": "Stok tidak mencukupi.",
-  "invalid hex code": "Kode warna harus berformat #RRGGBB.",
-  "invalid slug": "Slug hanya boleh huruf kecil, angka, dan tanda hubung.",
-  "invalid base sku": "Base SKU hanya boleh huruf besar, angka, dan tanda hubung.",
-  "invalid price": "Harga harus bilangan bulat lebih dari 0.",
-  "invalid weight": "Berat harus bilangan bulat gram (1–1.000.000).",
-  "invalid quantity": "Jumlah tidak valid.",
-  "invalid note": "Catatan harus 3–500 karakter.",
-  "compare at price must be greater than price": "Harga coret harus lebih besar dari harga.",
-  "base sku cannot be changed": "Base SKU tidak bisa diubah setelah produk punya varian.",
-  "product must have at least one variant": "Produk harus punya minimal satu varian.",
+  "category has products": "This category still has products.",
+  "color is in use": "This color is still used by product variants.",
+  "room type is in use": "This room type is still used by categories.",
+  "finish is in use": "This finish is still used by colors.",
+  "base sku already exists": "This base SKU is already used by another product.",
+  "sku already exists": "This variant SKU is already in use.",
+  "invalid dimension": "Dimensions must be whole numbers greater than 0.",
+  "role is in use": "This role is still assigned to administrators.",
+  "insufficient stock": "Insufficient stock.",
+  "invalid hex code": "Color code must use the #RRGGBB format.",
+  "invalid slug": "Slug may only contain lowercase letters, numbers, and hyphens.",
+  "invalid base sku": "Base SKU may only contain uppercase letters, numbers, and hyphens.",
+  "invalid price": "Price must be a whole number greater than 0.",
+  "invalid weight": "Weight must be a whole number of grams (1-1,000,000).",
+  "invalid quantity": "Invalid quantity.",
+  "invalid note": "Note must be 3-500 characters.",
+  "compare at price must be greater than price": "Compare-at price must be greater than the price.",
+  "base sku cannot be changed": "Base SKU cannot be changed once the product has variants.",
+  "product must have at least one variant": "A product must have at least one variant.",
   "published product requires a visible variant":
-    "Produk yang dipublikasikan wajib punya minimal satu varian yang tampil.",
-  "online order has not been paid": "Order online yang belum dibayar hanya bisa dibatalkan.",
-  "tracking number is required to ship order": "Nomor resi wajib diisi untuk status Dikirim.",
-  "system role cannot be modified": "Role sistem tidak bisa diubah atau dihapus.",
-  "cannot delete your own account": "Anda tidak bisa menghapus akun sendiri.",
-  "invalid email or password": "Email atau password salah.",
-  "invalid current password": "Password lama salah.",
-  "variant does not belong to product": "Varian bukan milik produk ini.",
-  "duplicate variant sku in request": "SKU varian tidak boleh dobel.",
-  "administrator has no login": "Administrator ini belum punya akun login.",
-  "supplier already exists": "Nama supplier sudah dipakai.",
+    "A published product needs at least one visible variant.",
+  "online order has not been paid": "An unpaid online order can only be cancelled.",
+  "tracking number is required to ship order":
+    "A tracking number is required to mark an order as shipped.",
+  "system role cannot be modified": "System roles cannot be changed or deleted.",
+  "cannot delete your own account": "You cannot delete your own account.",
+  "invalid email or password": "Incorrect email or password.",
+  "invalid current password": "Current password is incorrect.",
+  "variant does not belong to product": "This variant does not belong to the product.",
+  "duplicate variant sku in request": "Variant SKUs must be unique.",
+  "administrator has no login": "This administrator has no login account yet.",
+  "supplier already exists": "This supplier name is already in use.",
   "supplier still has purchase orders":
-    "Supplier masih punya purchase order. Hapus atau batalkan PO-nya dulu.",
-  "received purchase order cannot be deleted":
-    "Purchase order yang sudah diterima tidak bisa dihapus.",
-  "invalid status transition": "Perubahan status tersebut tidak diizinkan.",
-  "purchase order can no longer be edited": "Purchase order ini tidak bisa diubah lagi.",
-  "products must not be empty": "Item purchase order tidak boleh kosong.",
-  "duplicate product in items": "Ada produk yang ditambahkan dua kali.",
-  "invalid unit cost": "Harga modal tidak valid.",
+    "This supplier still has purchase orders. Delete or cancel them first.",
+  "received purchase order cannot be deleted": "A received purchase order cannot be deleted.",
+  "invalid status transition": "That status change is not allowed.",
+  "purchase order can no longer be edited": "This purchase order can no longer be edited.",
+  "products must not be empty": "Purchase order items must not be empty.",
+  "duplicate product in items": "A product was added more than once.",
+  "invalid unit cost": "Invalid unit cost.",
   "draft must have at least one product before ordering":
-    "Draft harus punya minimal 1 item sebelum di-order.",
+    "A draft needs at least 1 item before it can be ordered.",
   "expected delivery date must not be before order date":
-    "Tanggal pengiriman tidak boleh lebih awal dari tanggal order.",
-  "marketplace order already recorded": "Order marketplace dengan ID ini sudah tercatat.",
-  "order id already in use": "ID order ini sudah dipakai kanal atau marketplace lain.",
-  "marketplace order not found": "Order marketplace tidak ditemukan.",
-  "invalid csv file": "File CSV tidak valid.",
-  "csv file has no rows": "File CSV tidak berisi baris data.",
-  "too many rows": "Baris CSV terlalu banyak (maksimal 1000).",
-  "order id is too long": "ID order terlalu panjang (maksimal 30 karakter).",
-  "buyer name is required": "Nama pembeli wajib diisi.",
-  "invalid marketplace": "Marketplace tidak valid.",
-  "customer not found": "Customer tidak ditemukan.",
-  "items must not be empty": "Item tidak boleh kosong.",
+    "Delivery date must not be earlier than the order date.",
+  "marketplace order already recorded": "A marketplace order with this ID is already recorded.",
+  "order id already in use": "This order ID is already used by another channel or marketplace.",
+  "marketplace order not found": "Marketplace order not found.",
+  "invalid csv file": "Invalid CSV file.",
+  "csv file has no rows": "The CSV file has no data rows.",
+  "too many rows": "Too many CSV rows (maximum 1000).",
+  "order id is too long": "Order ID is too long (maximum 30 characters).",
+  "buyer name is required": "Buyer name is required.",
+  "invalid marketplace": "Invalid marketplace.",
+  "customer not found": "Customer not found.",
+  "items must not be empty": "Items must not be empty.",
 };
 
 const PREFIX_MESSAGES: [string, (rest: string) => string][] = [
-  ["insufficient stock for ", (sku) => `Stok tidak mencukupi untuk ${sku}.`],
-  ["variant sku must start with ", (prefix) => `SKU varian harus diawali ${prefix}`],
-  ["cannot change status from ", () => "Perubahan status tersebut tidak diizinkan."],
-  ["unknown permission: ", (code) => `Permission tidak dikenal: ${code}`],
-  ["sku not found: ", (list) => `SKU tidak ditemukan: ${list}`],
+  ["insufficient stock for ", (sku) => `Insufficient stock for ${sku}.`],
+  ["variant sku must start with ", (prefix) => `Variant SKU must start with ${prefix}`],
+  ["cannot change status from ", () => "That status change is not allowed."],
+  ["unknown permission: ", (code) => `Unknown permission: ${code}`],
+  ["sku not found: ", (list) => `SKU not found: ${list}`],
   [
     "revenue must be divisible by quantity for ",
-    (sku) => `Revenue harus habis dibagi qty untuk ${sku}.`,
+    (sku) => `Revenue must be divisible by quantity for ${sku}.`,
   ],
-  ["missing csv columns: ", (cols) => `Kolom CSV kurang: ${cols}`],
-  ["product not available: ", (sku) => `Produk tidak tersedia: ${sku}`],
-  ["order already in status ", (status) => `Order sudah berstatus ${status}.`],
+  ["missing csv columns: ", (cols) => `Missing CSV columns: ${cols}`],
+  ["product not available: ", (sku) => `Product not available: ${sku}`],
+  ["order already in status ", (status) => `Order is already ${status}.`],
 ];
 
 function translateBadRequest(message: string): string {
@@ -83,33 +83,33 @@ function translateBadRequest(message: string): string {
   return message;
 }
 
-/** Teks Indonesia untuk notifikasi, dari `AppError.code`. Klien membedakan error lewat code, bukan teks. */
+/** Teks Inggris untuk notifikasi, dari `AppError.code`. Klien membedakan error lewat code, bukan teks. */
 export function errorMessage(error: unknown): string {
-  if (!isAppError(error)) return "Terjadi kesalahan. Coba lagi.";
+  if (!isAppError(error)) return "Something went wrong. Please try again.";
   switch (error.code) {
     case "VALIDATION_ERROR":
-      return "Data tidak valid. Periksa kembali isian Anda.";
+      return "Invalid data. Please check your input.";
     case "UNAUTHORIZED":
-      return "Sesi Anda berakhir. Silakan masuk kembali.";
+      return "Your session has expired. Please sign in again.";
     case "FORBIDDEN":
-      return "Anda tidak punya akses untuk aksi ini.";
+      return "You do not have access to this action.";
     case "NOT_FOUND":
-      return "Data tidak ditemukan atau sudah dihapus.";
+      return "Data not found or already deleted.";
     case "CONFLICT": {
       // Sebagian CONFLICT adalah aturan relasi ("category has products"), bukan duplikat.
       const known = BAD_REQUEST_MESSAGES[error.message];
-      return known ?? `Data sudah ada: ${error.message}`;
+      return known ?? `Already exists: ${error.message}`;
     }
     case "BAD_REQUEST":
       return translateBadRequest(error.message);
     case "PAYLOAD_TOO_LARGE":
-      return "Ukuran file maksimal 5 MB.";
+      return "Maximum file size is 5 MB.";
     case "UNSUPPORTED_MEDIA_TYPE":
-      return "Format file harus JPG, PNG, atau WebP.";
+      return "File must be JPG, PNG, or WebP.";
     case "NETWORK_ERROR":
-      return "Tidak dapat terhubung ke server.";
+      return "Unable to connect to the server.";
     default:
-      return "Terjadi kesalahan. Coba lagi.";
+      return "Something went wrong. Please try again.";
   }
 }
 

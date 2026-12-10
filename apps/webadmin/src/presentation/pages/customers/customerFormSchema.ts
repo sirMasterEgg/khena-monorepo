@@ -10,23 +10,23 @@ export const customerFormSchema = z.object({
     .string()
     .trim()
     .min(1, "Full name is required")
-    .max(255, "Maksimal 255 karakter")
-    .regex(NAME_PATTERN, "Nama hanya boleh huruf, spasi, dan tanda . , ' -"),
+    .max(255, "At most 255 characters")
+    .regex(NAME_PATTERN, "Name may only contain letters, spaces, and . , ' -"),
   email: z
     .string()
     .trim()
     .min(1, "Email is required")
-    .max(255, "Maksimal 255 karakter")
+    .max(255, "At most 255 characters")
     // Cek format lewat pipe supaya jalan SETELAH trim — z.email().trim() akan
     // mengecek format sebelum trim, menolak email yang di-paste dengan spasi.
-    .pipe(z.email("Masukkan email yang valid")),
+    .pipe(z.email("Enter a valid email address")),
   // WAJIB (beda dengan customerSchema.ts lama yang opsional).
   phone: z
     .string()
     .trim()
     .min(1, "Phone is required")
-    .max(20, "Maksimal 20 karakter")
-    .regex(PHONE_PATTERN, "Masukkan nomor HP yang valid, mis. 081234567890"),
+    .max(20, "At most 20 characters")
+    .regex(PHONE_PATTERN, "Enter a valid phone number, e.g. 081234567890"),
 });
 
 export type CustomerFormData = z.infer<typeof customerFormSchema>;

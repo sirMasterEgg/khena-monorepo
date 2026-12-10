@@ -82,13 +82,13 @@ export function ColorList() {
     const duplicate = finishes.find((f) => f.name.trim().toLowerCase() === name.toLowerCase());
     if (duplicate) {
       setFinishError("name", {
-        message: `Material type "${duplicate.name}" sudah ada`,
+        message: `Material type "${duplicate.name}" already exists`,
       });
       return;
     }
     createFinishMutation.mutate(name, {
       onSuccess: () => {
-        notify.success("Material type dibuat");
+        notify.success("Material type created");
         closeAddFinish();
       },
       onError: (err) => {
@@ -117,7 +117,7 @@ export function ColorList() {
       confirmProps: { color: "red" },
       onConfirm: () =>
         deleteFinishMutation.mutate(finish.id, {
-          onSuccess: () => notify.success("Material type dihapus"),
+          onSuccess: () => notify.success("Material type deleted"),
           // Mis. "finish is in use": user perlu tahu kenapa gagal.
           onError: (err) => notify.error(errorMessage(err)),
         }),
@@ -136,7 +136,7 @@ export function ColorList() {
       confirmProps: { color: "red" },
       onConfirm: () =>
         deleteColorMutation.mutate(color.id, {
-          onSuccess: () => notify.success("Color dihapus"),
+          onSuccess: () => notify.success("Color deleted"),
           onError: (err) => notify.error(errorMessage(err)),
         }),
     });

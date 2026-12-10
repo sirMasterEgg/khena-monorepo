@@ -56,7 +56,7 @@ export function SupplierModal({ opened, supplierId, onClose }: SupplierModalProp
       { id: supplierId, values: data },
       {
         onSuccess: () => {
-          notify.success(isEditing ? "Supplier diperbarui" : "Supplier dibuat");
+          notify.success(isEditing ? "Supplier updated" : "Supplier created");
           onClose();
         },
         onError: (error) => {
@@ -113,7 +113,7 @@ export function SupplierModal({ opened, supplierId, onClose }: SupplierModalProp
             />
             <Textarea
               label="Notes"
-              placeholder="Catatan internal (lead time, minimum order, dsb.)"
+              placeholder="Internal note (lead time, minimum order, etc.)"
               autosize
               minRows={2}
               {...register("note")}

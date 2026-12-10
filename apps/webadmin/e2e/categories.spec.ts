@@ -23,7 +23,7 @@ test("CRUD kategori, konflik slug, dan hapus kategori yang punya produk", async 
   await expect(page).toHaveURL(/\/categories\/new$/);
   await fillEditor(page, name);
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Category dibuat")).toBeVisible();
+  await expect(page.getByText("Category created")).toBeVisible();
   await expect(page).toHaveURL(/\/categories$/);
   await searchCategory(page, name);
 
@@ -31,7 +31,7 @@ test("CRUD kategori, konflik slug, dan hapus kategori yang punya produk", async 
   await page.getByRole("button", { name: "Add Category" }).click();
   await fillEditor(page, name);
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText(/Data sudah ada: slug already exists/)).toBeVisible();
+  await expect(page.getByText(/Already exists: slug already exists/)).toBeVisible();
   await page.getByRole("button", { name: "Cancel" }).click();
 
   // Ubah nama lewat editor.
@@ -40,7 +40,7 @@ test("CRUD kategori, konflik slug, dan hapus kategori yang punya produk", async 
   await expect(page).toHaveURL(/\/categories\/.+\/edit$/);
   await page.getByLabel("Category name").fill(`${name} Baru`);
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Category diperbarui")).toBeVisible();
+  await expect(page.getByText("Category updated")).toBeVisible();
   await searchCategory(page, `${name} Baru`);
 
   // Hapus kategori yang masih punya produk (Sofa, dari seed).
@@ -48,14 +48,14 @@ test("CRUD kategori, konflik slug, dan hapus kategori yang punya produk", async 
   await page.getByLabel("Category menu Sofa", { exact: true }).click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText("Kategori masih memiliki produk.")).toBeVisible();
+  await expect(page.getByText("This category still has products.")).toBeVisible();
 
   // Hapus kategori kosong.
   await page.getByPlaceholder("Search categories...").fill(`${name} Baru`);
   await page.getByLabel(`Category menu ${name} Baru`, { exact: true }).click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText("Category dihapus")).toBeVisible();
+  await expect(page.getByText("Category deleted")).toBeVisible();
   await expect(page.getByRole("cell", { name: `${name} Baru`, exact: true })).toHaveCount(0);
 });
 

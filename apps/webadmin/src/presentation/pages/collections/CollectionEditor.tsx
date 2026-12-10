@@ -228,7 +228,7 @@ export function CollectionEditor() {
         { id: id as string, values: data },
         {
           onSuccess: () => {
-            notify.success("Collection diperbarui");
+            notify.success("Collection updated");
             navigate("/collections");
           },
           onError: applyApiErrors,
@@ -237,7 +237,7 @@ export function CollectionEditor() {
     } else {
       createMutation.mutate(data, {
         onSuccess: () => {
-          notify.success("Collection dibuat");
+          notify.success("Collection created");
           navigate("/collections");
         },
         onError: applyApiErrors,

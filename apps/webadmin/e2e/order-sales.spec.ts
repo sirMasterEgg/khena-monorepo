@@ -13,7 +13,7 @@ async function createCustomer(page: Page, name: string) {
   await dialog.getByLabel("Email").fill(`sales.${stamp}@example.com`);
   await dialog.getByLabel("Phone").fill(`08${String(stamp).slice(-10)}`);
   await dialog.getByRole("button", { name: "Add customer" }).click();
-  await expect(page.getByText("Customer dibuat")).toBeVisible();
+  await expect(page.getByText("Customer created")).toBeVisible();
 }
 
 async function fillForm(page: Page, customerName: string, quantity?: string) {

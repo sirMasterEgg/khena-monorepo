@@ -20,7 +20,7 @@ test("jobs: buat lowongan dengan slug otomatis, lalu hapus", async ({ page }) =>
   await page.getByLabel("Role description").fill("Mendesain furnitur.");
   await page.getByLabel("Requirements").fill("Pengalaman 3 tahun.");
   await page.getByRole("button", { name: /Save|Create/ }).click();
-  await expect(page.getByText("Position dibuat")).toBeVisible();
+  await expect(page.getByText("Position created")).toBeVisible();
 
   await expect(page.getByRole("row", { name: new RegExp(title) })).toHaveCount(1);
   await page

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const singleSkuAdjustSchema = z.object({
-  sku: z.string().trim().min(1, "SKU wajib diisi"),
+  sku: z.string().trim().min(1, "SKU is required"),
   action: z.enum(["in", "out"]),
   // Change disimpan sebagai string (input teks), harus INTEGER positif.
   change: z

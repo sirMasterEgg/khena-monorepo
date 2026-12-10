@@ -7,7 +7,7 @@ const CHAIR = `${import.meta.dirname}/fixtures/chair.png`;
 async function uploadChair(page: Page) {
   await page.goto("/media");
   await page.locator('input[type="file"]').setInputFiles(CHAIR);
-  await expect(page.getByText("1 file diunggah")).toBeVisible();
+  await expect(page.getByText("1 file uploaded")).toBeVisible();
 }
 
 /** Cari produk, klik hasilnya, lalu pilih varian — alur dua tingkat seperti backpanel lama. */
@@ -39,7 +39,7 @@ test("collection: buat dengan 2 varian dan cover, ubah urutan, lalu hapus", asyn
   await chooseImage(page, 1);
 
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Collection dibuat")).toBeVisible();
+  await expect(page.getByText("Collection created")).toBeVisible();
   await expect(page).toHaveURL(/\/collections$/);
 
   // Ubah urutan: Meja Beta naik ke posisi pertama, lalu simpan.
@@ -48,7 +48,7 @@ test("collection: buat dengan 2 varian dan cover, ubah urutan, lalu hapus", asyn
   await expect(page.getByText("Sofa Alpha — SOFA-001-BLK")).toBeVisible();
   await page.getByRole("button", { name: "Move up" }).nth(1).click();
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Collection diperbarui")).toBeVisible();
+  await expect(page.getByText("Collection updated")).toBeVisible();
 
   // Urutan baru bertahan setelah dimuat ulang dari server.
   await page.getByPlaceholder("Search collections...").fill(name);
@@ -64,7 +64,7 @@ test("collection: buat dengan 2 varian dan cover, ubah urutan, lalu hapus", asyn
   await row.getByRole("button").last().click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText("Collection dihapus")).toBeVisible();
+  await expect(page.getByText("Collection deleted")).toBeVisible();
   await expect(page.getByText(name)).toHaveCount(0);
 });
 

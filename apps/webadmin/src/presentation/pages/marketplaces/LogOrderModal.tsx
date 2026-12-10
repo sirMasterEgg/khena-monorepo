@@ -205,7 +205,7 @@ export function LogOrderModal({ opened, onClose, onSuccess }: LogOrderModalProps
             <Group align="flex-end" gap="sm">
               <Select
                 label="SKU"
-                placeholder="Cari SKU…"
+                placeholder="Search SKU…"
                 searchable
                 flex={1}
                 data={variantOptions}

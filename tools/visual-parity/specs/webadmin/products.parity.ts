@@ -30,9 +30,13 @@ test("products import result with one success and one failure", async ({ page, a
     buffer: Buffer.from("baseSku,name\nSOFA100,Sofa\nCHAIR200,Chair\n"),
   });
   await page.getByRole("button", { name: "Upload" }).click();
-  await page.getByText("1 sukses, 1 gagal dari 2 total").waitFor();
+  await page.getByText(/^1 (sukses|succeeded), 1 (gagal|failed) (dari|out of) 2 total$/).waitFor();
   await stabilize(page);
-  await expect(page).toHaveScreenshot("products-import.png", { fullPage: true });
+  // Teks hasil impor berbahasa Inggris di app baru, Indonesia di app lama: hanya baris ini di-mask.
+  await expect(page).toHaveScreenshot("products-import.png", {
+    fullPage: true,
+    mask: [page.getByText(/^1 (sukses|succeeded), 1 (gagal|failed) (dari|out of) 2 total$/)],
+  });
 });
 
 test("product detail", async ({ page, app }) => {

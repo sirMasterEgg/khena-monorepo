@@ -89,7 +89,7 @@ export function JobsList() {
       confirmProps: { color: "red" },
       onConfirm: () =>
         deleteMutation.mutate(id, {
-          onSuccess: () => notify.success("Position dihapus"),
+          onSuccess: () => notify.success("Position deleted"),
           onError: (err) => notify.error(errorMessage(err)),
         }),
     });

@@ -61,7 +61,7 @@ export const productSchema = z
         ctx.addIssue({
           code: "custom",
           path: ["variant", idx, "sku"],
-          message: `Variant SKU harus diawali "${data.baseSku}"`,
+          message: `Variant SKU must start with "${data.baseSku}"`,
         });
       }
     });
