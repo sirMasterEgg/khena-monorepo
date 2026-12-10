@@ -1,0 +1,36 @@
+{
+  "GET /api/admin/inquiries": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/admin/inquiries/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "inq-1",
+        "name": "Maya Anggraini",
+        "email": "maya@example.com",
+        "phone": "081234567001",
+        "subject": "Custom dining table",
+        "message": "Hello,\nCan you build a dining table for 8 people in walnut?",
+        "attachment": {
+          "fileName": "denah.pdf",
+          "mimeType": "application/pdf",
+          "sizeBytes": 90000
+        },
+        "readAt": null,
+        "starredAt": null,
+        "repliedAt": null,
+        "createdAt": "2026-11-23T06:45:00.000Z"
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, useLocation } from "react-router";
 import { AppLayout } from "../components/AppLayout";
 import { RequirePermission } from "../components/RequirePermission";
 import { ChangePasswordPage } from "../pages/account/ChangePasswordPage";
+import { ApplicationsList } from "../pages/applications/ApplicationsList";
 import { CategoriesList } from "../pages/categories/CategoriesList";
 import { CategoryEditor } from "../pages/categories/CategoryEditor";
 import { CollectionDetail } from "../pages/collections/CollectionDetail";
@@ -15,12 +16,17 @@ import { DiscountsPage } from "../pages/discounts/DiscountsPage";
 import { ForbiddenPage } from "../pages/errors/ForbiddenPage";
 import { NotFoundPage } from "../pages/errors/NotFoundPage";
 import { RouteErrorPage } from "../pages/errors/RouteErrorPage";
+import { JobEditor } from "../pages/jobs/JobEditor";
+import { JobsList } from "../pages/jobs/JobsList";
 import { SignInPage } from "../pages/login/SignInPage";
 import { MarketplacesPage } from "../pages/marketplaces/MarketplacesPage";
 import { MediaLibrary } from "../pages/media/MediaLibrary";
+import { ContactMessages } from "../pages/messages/ContactMessages";
+import { NewsletterPage } from "../pages/newsletter/NewsletterPage";
 import { OrderDetail } from "../pages/orders/OrderDetail";
 import { OrderSales } from "../pages/orders/OrderSales";
 import { OrdersList } from "../pages/orders/OrdersList";
+import { PagesPage } from "../pages/pages/PagesPage";
 import { PlaceholderPage } from "../pages/placeholder/PlaceholderPage";
 import { PointOfSalePage } from "../pages/pos/PointOfSalePage";
 import { ProductDetail } from "../pages/products/ProductDetail";
@@ -41,11 +47,6 @@ function LoginRedirect() {
 /** Halaman yang modulnya belum dibangun (instruksi 11–16): placeholder persis backpanel lama. */
 const PLACEHOLDER_ROUTES: { path: string; title: string }[] = [
   { path: "/", title: "Dashboard" },
-  { path: "/jobs", title: "Jobs" },
-  { path: "/applications", title: "Applications" },
-  { path: "/pages", title: "Pages" },
-  { path: "/messages", title: "Contact Messages" },
-  { path: "/newsletter", title: "Newsletter" },
   { path: "/settings/general", title: "General Settings" },
   { path: "/settings/payments", title: "Payment Settings" },
   { path: "/settings/integrations", title: "Integrations" },
@@ -77,6 +78,96 @@ export const router = createBrowserRouter([
             path,
             element: <PlaceholderPage title={title} />,
           })),
+          {
+            id: "/jobs",
+            path: "/jobs",
+            element: (
+              <RequirePermission code="job.read">
+                <JobsList />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/jobs/new",
+            path: "/jobs/new",
+            element: (
+              <RequirePermission code="job.create">
+                <JobEditor />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/jobs/:id/edit",
+            path: "/jobs/:id/edit",
+            element: (
+              <RequirePermission code="job.update">
+                <JobEditor />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/applications",
+            path: "/applications",
+            element: (
+              <RequirePermission code="applicant.read">
+                <ApplicationsList />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/messages",
+            path: "/messages",
+            element: (
+              <RequirePermission code="inquiry.read">
+                <ContactMessages />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/messages/:id",
+            path: "/messages/:id",
+            element: (
+              <RequirePermission code="inquiry.read">
+                <ContactMessages />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/newsletter",
+            path: "/newsletter",
+            element: (
+              <RequirePermission code="newsletter.read">
+                <NewsletterPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/pages",
+            path: "/pages",
+            element: (
+              <RequirePermission code="page.read">
+                <PagesPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/pages/:section",
+            path: "/pages/:section",
+            element: (
+              <RequirePermission code="page.read">
+                <PagesPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/pages/:section/:sectionKey",
+            path: "/pages/:section/:sectionKey",
+            element: (
+              <RequirePermission code="page.read">
+                <PagesPage />
+              </RequirePermission>
+            ),
+          },
           {
             id: "/media",
             path: "/media",

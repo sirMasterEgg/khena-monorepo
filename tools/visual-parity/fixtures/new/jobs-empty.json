@@ -1,0 +1,93 @@
+{
+  "GET /api/admin/jobs": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "GET /api/admin/jobs/summary": {
+    "status": 200,
+    "body": {
+      "data": {
+        "total": 0,
+        "open": 0,
+        "closed": 0
+      }
+    }
+  },
+  "GET /api/admin/jobs/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "job-1",
+        "jobTitle": "Senior Furniture Designer",
+        "department": {
+          "id": "dep-1",
+          "name": "Design"
+        },
+        "employmentType": {
+          "id": "emp-1",
+          "name": "Full-time"
+        },
+        "location": "Bandung",
+        "status": "open",
+        "roleDescription": "Design new collections from sketch to production.",
+        "requirements": "5+ years of furniture design experience.",
+        "benefits": "Health insurance and annual bonus.",
+        "createdAt": "2026-11-20T03:00:00.000Z",
+        "updatedAt": "2026-11-21T04:30:00.000Z",
+        "slug": "job-1",
+        "createdBy": "admin:adm-1",
+        "updatedBy": "admin:adm-1"
+      }
+    }
+  },
+  "GET /api/admin/departments": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "dep-1",
+          "name": "Design"
+        },
+        {
+          "id": "dep-2",
+          "name": "Operations"
+        }
+      ]
+    }
+  },
+  "GET /api/admin/employment-types": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "emp-1",
+          "name": "Full-time"
+        },
+        {
+          "id": "emp-2",
+          "name": "Contract"
+        }
+      ]
+    }
+  },
+  "GET /api/admin/applicants": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 
 const API = `http://localhost:${process.env.E2E_API_PORT ?? "5100"}/api`;
 const SERVER_KEY = "test-server-key";
@@ -57,4 +57,43 @@ export async function publicStock(request: APIRequest, slug: string, sku: string
   const body = await (await request.get(`${API}/products/${slug}`)).json();
   const variant = body.data.variants.find((v: { sku: string }) => v.sku === sku);
   return variant.stock;
+}
+
+/** Panggilan admin API dengan sesi browser yang sedang login (cookie ikut terkirim). */
+export async function adminPost(
+  page: Page,
+  path: string,
+  body: unknown,
+): Promise<{ status: number; body: unknown }> {
+  return page.evaluate(
+    async ({ url, csrfUrl, payload }) => {
+      const csrf = await fetch(csrfUrl, { credentials: "include" });
+      const token = ((await csrf.json()) as { data: { csrfToken: string } }).data.csrfToken;
+      const res = await fetch(url, {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json", "X-CSRF-Token": token },
+        body: JSON.stringify(payload),
+      });
+      return { status: res.status, body: await res.json().catch(() => null) };
+    },
+    { url: `${API}${path}`, csrfUrl: `${API}/admin/auth/csrf`, payload: body },
+  );
+}
+
+/** POST publik (tanpa login) berbentuk JSON. */
+export async function publicPost(request: APIRequest, path: string, data: unknown) {
+  const response = await request.post(`${API}${path}`, { data });
+  if (!response.ok()) throw new Error(`POST ${path} gagal: ${response.status()}`);
+}
+
+/** POST publik multipart (form pesan kontak / lamaran). */
+export async function publicForm(
+  request: APIRequest,
+  path: string,
+  fields: Record<string, string>,
+) {
+  const response = await request.post(`${API}${path}`, { multipart: fields });
+  if (!response.ok())
+    throw new Error(`POST ${path} gagal: ${response.status()} ${await response.text()}`);
 }

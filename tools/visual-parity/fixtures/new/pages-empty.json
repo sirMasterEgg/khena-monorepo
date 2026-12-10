@@ -1,0 +1,20 @@
+{
+  "GET /api/admin/pages": {
+    "status": 200,
+    "body": {
+      "data": []
+    }
+  },
+  "GET /api/admin/products": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  }
+}

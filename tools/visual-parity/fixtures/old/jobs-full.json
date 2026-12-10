@@ -1,0 +1,172 @@
+{
+  "GET /api/jobs": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "job-1",
+          "jobTitle": "Senior Furniture Designer",
+          "department": {
+            "id": "dep-1",
+            "name": "Design"
+          },
+          "employmentType": {
+            "id": "emp-1",
+            "name": "Full-time"
+          },
+          "location": "Bandung",
+          "status": "open",
+          "roleDescription": "Design new collections from sketch to production.",
+          "requirements": "5+ years of furniture design experience.",
+          "benefits": "Health insurance and annual bonus.",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-21T04:30:00.000Z"
+        },
+        {
+          "id": "job-2",
+          "jobTitle": "Warehouse Coordinator",
+          "department": {
+            "id": "dep-2",
+            "name": "Operations"
+          },
+          "employmentType": {
+            "id": "emp-2",
+            "name": "Contract"
+          },
+          "location": "Jakarta",
+          "status": "closed",
+          "roleDescription": "Coordinate inbound and outbound shipments.",
+          "requirements": "Experience with inventory systems.",
+          "benefits": null,
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-21T04:30:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/jobs/summary": {
+    "status": 200,
+    "body": {
+      "data": {
+        "total": 2,
+        "open": 1,
+        "closed": 1,
+        "draft": 0
+      }
+    }
+  },
+  "GET /api/jobs/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "job-1",
+        "jobTitle": "Senior Furniture Designer",
+        "department": {
+          "id": "dep-1",
+          "name": "Design"
+        },
+        "employmentType": {
+          "id": "emp-1",
+          "name": "Full-time"
+        },
+        "location": "Bandung",
+        "status": "open",
+        "roleDescription": "Design new collections from sketch to production.",
+        "requirements": "5+ years of furniture design experience.",
+        "benefits": "Health insurance and annual bonus.",
+        "createdAt": "2026-11-20T03:00:00.000Z",
+        "updatedAt": "2026-11-21T04:30:00.000Z"
+      }
+    }
+  },
+  "GET /api/departments": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "dep-1",
+          "name": "Design",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "dep-2",
+          "name": "Operations",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "GET /api/employment-types": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "emp-1",
+          "name": "Full-time",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "emp-2",
+          "name": "Contract",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "GET /api/applicants": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "app-1",
+          "name": "Rani Putri",
+          "email": "rani@example.com",
+          "jobs": {
+            "id": "job-1",
+            "jobTitle": "Senior Furniture Designer",
+            "department": {
+              "id": "dep-1",
+              "name": "Design"
+            },
+            "employmentType": {
+              "id": "emp-1",
+              "name": "Full-time"
+            }
+          },
+          "date": "2026-11-22T05:15:00.000Z",
+          "cv": {
+            "id": "cv-app-1",
+            "objectKey": "cv/rani-cv.pdf",
+            "storageProvider": "s3",
+            "bucket": "khena",
+            "url": "http://localhost:9000/rani-cv.pdf"
+          }
+        },
+        {
+          "id": "app-2",
+          "name": "Doni Saputra",
+          "email": "doni@example.com",
+          "jobs": null,
+          "date": "2026-11-23T06:45:00.000Z",
+          "cv": null
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 2,
+        "totalPages": 1
+      }
+    }
+  }
+}

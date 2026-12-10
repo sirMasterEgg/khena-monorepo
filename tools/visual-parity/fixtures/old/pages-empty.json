@@ -1,0 +1,20 @@
+{
+  "GET /api/pages": {
+    "status": 200,
+    "body": {
+      "data": []
+    }
+  },
+  "GET /api/products": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  }
+}

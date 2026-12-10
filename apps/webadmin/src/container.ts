@@ -3,6 +3,14 @@ import { BetterAuthAdminGateway } from "./infrastructure/auth/better-auth-admin-
 import { HttpActionLogger } from "./infrastructure/logging/http-action-logger";
 import { HttpAccessRepository } from "./infrastructure/repositories/http-access.repository";
 import { HttpCareInstructionRepository } from "./infrastructure/repositories/http-care-instruction.repository";
+import {
+  HttpApplicantRepository,
+  HttpInquiryRepository,
+  HttpJobRepository,
+  HttpLeadRepository,
+  HttpNamedRefRepository,
+  HttpNewsletterRepository,
+} from "./infrastructure/repositories/http-career.repository";
 import { HttpCategoryRepository } from "./infrastructure/repositories/http-category.repository";
 import { HttpCollectionRepository } from "./infrastructure/repositories/http-collection.repository";
 import { HttpColorRepository } from "./infrastructure/repositories/http-color.repository";
@@ -16,6 +24,7 @@ import {
   HttpMarketplaceRepository,
   HttpPosRepository,
 } from "./infrastructure/repositories/http-order-channel.repository";
+import { HttpPageRepository } from "./infrastructure/repositories/http-page.repository";
 import { HttpProductRepository } from "./infrastructure/repositories/http-product.repository";
 import {
   HttpPurchaseOrderRepository,
@@ -50,4 +59,12 @@ export const container = {
   purchaseOrders: new HttpPurchaseOrderRepository(),
   customers: new HttpCustomerRepository(),
   discounts: new HttpDiscountRepository(),
+  pages: new HttpPageRepository(),
+  jobs: new HttpJobRepository(),
+  applicants: new HttpApplicantRepository(),
+  departments: new HttpNamedRefRepository("/admin/departments"),
+  employmentTypes: new HttpNamedRefRepository("/admin/employment-types"),
+  inquiries: new HttpInquiryRepository(),
+  leads: new HttpLeadRepository(),
+  newsletter: new HttpNewsletterRepository(),
 };

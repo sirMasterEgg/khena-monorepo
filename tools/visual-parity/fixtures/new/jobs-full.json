@@ -1,0 +1,174 @@
+{
+  "GET /api/admin/jobs": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "job-1",
+          "jobTitle": "Senior Furniture Designer",
+          "department": {
+            "id": "dep-1",
+            "name": "Design"
+          },
+          "employmentType": {
+            "id": "emp-1",
+            "name": "Full-time"
+          },
+          "location": "Bandung",
+          "status": "open",
+          "roleDescription": "Design new collections from sketch to production.",
+          "requirements": "5+ years of furniture design experience.",
+          "benefits": "Health insurance and annual bonus.",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-21T04:30:00.000Z",
+          "slug": "job-1",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "job-2",
+          "jobTitle": "Warehouse Coordinator",
+          "department": {
+            "id": "dep-2",
+            "name": "Operations"
+          },
+          "employmentType": {
+            "id": "emp-2",
+            "name": "Contract"
+          },
+          "location": "Jakarta",
+          "status": "closed",
+          "roleDescription": "Coordinate inbound and outbound shipments.",
+          "requirements": "Experience with inventory systems.",
+          "benefits": null,
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-21T04:30:00.000Z",
+          "slug": "job-2",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/admin/jobs/summary": {
+    "status": 200,
+    "body": {
+      "data": {
+        "total": 2,
+        "open": 1,
+        "closed": 1
+      }
+    }
+  },
+  "GET /api/admin/jobs/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "job-1",
+        "jobTitle": "Senior Furniture Designer",
+        "department": {
+          "id": "dep-1",
+          "name": "Design"
+        },
+        "employmentType": {
+          "id": "emp-1",
+          "name": "Full-time"
+        },
+        "location": "Bandung",
+        "status": "open",
+        "roleDescription": "Design new collections from sketch to production.",
+        "requirements": "5+ years of furniture design experience.",
+        "benefits": "Health insurance and annual bonus.",
+        "createdAt": "2026-11-20T03:00:00.000Z",
+        "updatedAt": "2026-11-21T04:30:00.000Z",
+        "slug": "job-1",
+        "createdBy": "admin:adm-1",
+        "updatedBy": "admin:adm-1"
+      }
+    }
+  },
+  "GET /api/admin/departments": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "dep-1",
+          "name": "Design"
+        },
+        {
+          "id": "dep-2",
+          "name": "Operations"
+        }
+      ]
+    }
+  },
+  "GET /api/admin/employment-types": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "emp-1",
+          "name": "Full-time"
+        },
+        {
+          "id": "emp-2",
+          "name": "Contract"
+        }
+      ]
+    }
+  },
+  "GET /api/admin/applicants": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "app-1",
+          "name": "Rani Putri",
+          "email": "rani@example.com",
+          "phone": "081234567890",
+          "description": null,
+          "job": {
+            "id": "job-1",
+            "jobTitle": "Senior Furniture Designer",
+            "department": {
+              "id": "dep-1",
+              "name": "Design"
+            },
+            "employmentType": {
+              "id": "emp-1",
+              "name": "Full-time"
+            }
+          },
+          "createdAt": "2026-11-22T05:15:00.000Z",
+          "cv": {
+            "fileName": "rani-cv.pdf",
+            "mimeType": "application/pdf",
+            "sizeBytes": 120000
+          }
+        },
+        {
+          "id": "app-2",
+          "name": "Doni Saputra",
+          "email": "doni@example.com",
+          "phone": "081234567890",
+          "description": null,
+          "job": null,
+          "createdAt": "2026-11-23T06:45:00.000Z",
+          "cv": null
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 2,
+        "totalPages": 1
+      }
+    }
+  }
+}

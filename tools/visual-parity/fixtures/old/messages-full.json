@@ -1,0 +1,84 @@
+{
+  "GET /api/inquiries": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "inq-1",
+          "name": "Maya Anggraini",
+          "email": "maya@example.com",
+          "phone": "081234567001",
+          "subject": "Custom dining table",
+          "message": "Hello,\nCan you build a dining table for 8 people in walnut?",
+          "attachment": {
+            "id": "att-inq-1",
+            "objectKey": "inquiry/2026/denah.pdf",
+            "storageProvider": "s3",
+            "bucket": "khena",
+            "url": "http://localhost:9000/denah.pdf"
+          },
+          "readAt": null,
+          "starredAt": null,
+          "repliedAt": null,
+          "createdAt": "2026-11-23T06:45:00.000Z"
+        },
+        {
+          "id": "inq-2",
+          "name": "Bagus Hartono",
+          "email": "bagus@example.com",
+          "phone": "081234567002",
+          "subject": "Delivery to Surabaya",
+          "message": "Do you deliver to Surabaya and how long does it take?",
+          "attachment": null,
+          "readAt": "2026-11-22T05:15:00.000Z",
+          "starredAt": "2026-11-22T05:15:00.000Z",
+          "repliedAt": null,
+          "createdAt": "2026-11-22T05:15:00.000Z"
+        },
+        {
+          "id": "inq-3",
+          "name": "Lina Marlina",
+          "email": "lina@example.com",
+          "phone": "081234567003",
+          "subject": "Warranty question",
+          "message": "What does the warranty cover for sofas?",
+          "attachment": null,
+          "readAt": "2026-11-21T04:30:00.000Z",
+          "starredAt": null,
+          "repliedAt": "2026-11-21T04:30:00.000Z",
+          "createdAt": "2026-11-21T04:30:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/inquiries/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "inq-1",
+        "name": "Maya Anggraini",
+        "email": "maya@example.com",
+        "phone": "081234567001",
+        "subject": "Custom dining table",
+        "message": "Hello,\nCan you build a dining table for 8 people in walnut?",
+        "attachment": {
+          "id": "att-inq-1",
+          "objectKey": "inquiry/2026/denah.pdf",
+          "storageProvider": "s3",
+          "bucket": "khena",
+          "url": "http://localhost:9000/denah.pdf"
+        },
+        "readAt": null,
+        "starredAt": null,
+        "repliedAt": null,
+        "createdAt": "2026-11-23T06:45:00.000Z"
+      }
+    }
+  }
+}
