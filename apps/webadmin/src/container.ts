@@ -4,6 +4,7 @@ import { HttpActionLogger } from "./infrastructure/logging/http-action-logger";
 import { HttpAccessRepository } from "./infrastructure/repositories/http-access.repository";
 import { HttpCategoryRepository } from "./infrastructure/repositories/http-category.repository";
 import { HttpColorRepository } from "./infrastructure/repositories/http-color.repository";
+import { HttpFinishRepository } from "./infrastructure/repositories/http-finish.repository";
 import { HttpMediaRepository } from "./infrastructure/repositories/http-media.repository";
 import { HttpOrderRepository } from "./infrastructure/repositories/http-order.repository";
 import { HttpProductRepository } from "./infrastructure/repositories/http-product.repository";
@@ -17,6 +18,7 @@ export const container = {
   auth: new BetterAuthAdminGateway(),
   categories: new HttpCategoryRepository(),
   colors: new HttpColorRepository(),
+  finishes: new HttpFinishRepository(),
   products: new HttpProductRepository(),
   roomTypes: new HttpRoomTypeRepository(),
   media: new HttpMediaRepository(),

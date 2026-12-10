@@ -1,0 +1,51 @@
+{
+  "GET /api/admin/finishes": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "fin-1",
+          "name": "Matte",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "fin-2",
+          "name": "Gloss",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "fin-3",
+          "name": "Velvet",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/admin/colors": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  }
+}

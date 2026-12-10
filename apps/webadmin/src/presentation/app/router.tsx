@@ -4,7 +4,7 @@ import { RequirePermission } from "../components/RequirePermission";
 import { ChangePasswordPage } from "../pages/account/ChangePasswordPage";
 import { CategoriesList } from "../pages/categories/CategoriesList";
 import { CategoryEditor } from "../pages/categories/CategoryEditor";
-import { ColorsPage } from "../pages/colors/ColorsPage";
+import { ColorList } from "../pages/color/ColorList";
 import { ForbiddenPage } from "../pages/errors/ForbiddenPage";
 import { NotFoundPage } from "../pages/errors/NotFoundPage";
 import { RouteErrorPage } from "../pages/errors/RouteErrorPage";
@@ -114,19 +114,11 @@ export const router = createBrowserRouter([
             path: "/color",
             element: (
               <RequirePermission code="color.read">
-                <ColorsPage />
+                <ColorList />
               </RequirePermission>
             ),
           },
-          {
-            id: "/colors",
-            path: "/colors",
-            element: (
-              <RequirePermission code="color.read">
-                <ColorsPage />
-              </RequirePermission>
-            ),
-          },
+          { id: "/colors", path: "/colors", element: <Navigate to="/color" replace /> },
           {
             id: "/products",
             path: "/products",

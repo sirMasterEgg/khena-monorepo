@@ -1,0 +1,88 @@
+{
+  "GET /api/finishes": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "fin-1",
+          "name": "Matte",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "colors": [
+            {
+              "id": "col-1",
+              "name": "Sand Linen",
+              "hexCode": "d8c3a5",
+              "swatchPhoto": null,
+              "notes": "Supplier code SL-01"
+            },
+            {
+              "id": "col-2",
+              "name": "Charcoal",
+              "hexCode": "36454f",
+              "swatchPhoto": null,
+              "notes": null
+            }
+          ]
+        },
+        {
+          "id": "fin-2",
+          "name": "Gloss",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "colors": [
+            {
+              "id": "col-3",
+              "name": "Ivory",
+              "hexCode": "fffff0",
+              "swatchPhoto": null,
+              "notes": null
+            },
+            {
+              "id": "col-4",
+              "name": "Terracotta",
+              "hexCode": "b23a2f",
+              "swatchPhoto": {
+                "id": "med-1",
+                "folderId": "fld-0",
+                "name": "sofa-front.png",
+                "originalName": "sofa-front.png",
+                "type": "image",
+                "mimeType": "image/png",
+                "extension": "png",
+                "sizeBytes": 245760,
+                "storageProvider": "s3",
+                "bucket": "khena-media",
+                "objectKey": "produk/sofa-front.png",
+                "url": "http://localhost:9000/assets/sofa-1.png",
+                "width": 1200,
+                "height": 800,
+                "duration": null,
+                "thumbnailKey": null,
+                "altText": "Sofa tampak depan",
+                "metadata": null,
+                "status": "ready",
+                "createdAt": "2026-11-22T05:15:00.000Z",
+                "updatedAt": "2026-11-22T05:15:00.000Z"
+              },
+              "notes": "Photo swatch"
+            }
+          ]
+        },
+        {
+          "id": "fin-3",
+          "name": "Velvet",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "colors": []
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  }
+}

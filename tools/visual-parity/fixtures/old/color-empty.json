@@ -1,0 +1,36 @@
+{
+  "GET /api/finishes": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "fin-1",
+          "name": "Matte",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "colors": []
+        },
+        {
+          "id": "fin-2",
+          "name": "Gloss",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "colors": []
+        },
+        {
+          "id": "fin-3",
+          "name": "Velvet",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "colors": []
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  }
+}

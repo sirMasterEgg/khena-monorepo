@@ -8,7 +8,11 @@ export interface ColorListQuery {
 
 export interface ColorInput {
   name: string;
+  /** "#RRGGBB". */
   hexCode: string;
+  finishId?: string | null;
+  swatchMediaId?: string | null;
+  notes?: string | null;
 }
 
 export interface ColorRepository {
