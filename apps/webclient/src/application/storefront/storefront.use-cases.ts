@@ -1,6 +1,8 @@
 import type { CatalogCategory, CatalogCollection } from "../../domain/entities/catalog";
 import type { FeaturedProduct } from "../../domain/entities/featured-product";
 import type { LandingContent } from "../../domain/entities/landing-content";
+import type { ProductDetail } from "../../domain/entities/product-detail";
+import type { ProductSummary } from "../../domain/entities/product-summary";
 import type {
   CatalogTaxonomyRepository,
   CollectionCatalogPage,
@@ -11,6 +13,7 @@ import type {
   ProductCatalogPage,
   ProductCatalogQuery,
   ProductCatalogRepository,
+  ProductDetailRepository,
 } from "../ports/storefront-repositories.port";
 
 /**
@@ -68,4 +71,28 @@ export async function getFeaturedProducts(
 ): Promise<FeaturedProduct[]> {
   if (ids.length === 0) return [];
   return repo.getByIds(ids);
+}
+
+/**
+ * Detail produk untuk PDP. `null` hanya untuk produk yang tidak ada atau tidak tayang; error lain
+ * dilempar supaya jatuh ke error boundary, bukan menyamar jadi 404.
+ */
+export function getProductDetail(
+  repo: ProductDetailRepository,
+  sku: string,
+): Promise<ProductDetail | null> {
+  return repo.getBySku(sku);
+}
+
+/** Related Pieces bukan konten kritis: gagal memuat cukup menyembunyikan section. */
+export async function getRelatedProductSummaries(
+  repo: ProductDetailRepository,
+  sku: string,
+): Promise<ProductSummary[]> {
+  try {
+    return await repo.getRelatedBySku(sku);
+  } catch (error) {
+    console.error(`[product-detail] gagal memuat related untuk ${sku}`, error);
+    return [];
+  }
 }

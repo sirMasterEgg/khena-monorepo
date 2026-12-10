@@ -42,6 +42,7 @@ import {
   InMemoryRoomTypeRepository,
 } from "../fakes/in-memory-taxonomy.repository";
 import { InMemoryVariantRepository } from "../fakes/in-memory-variant.repository";
+import { InMemoryWishlistRepository } from "../fakes/in-memory-wishlist.repository";
 
 /** Satu set fake repository (akses + katalog) yang berbagi data, plus UnitOfWork-nya. */
 export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) {
@@ -76,6 +77,7 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
   const inquiries = new InMemoryInquiryRepository(attachments);
   const leads = new InMemoryLeadRepository();
   const newsletter = new InMemoryNewsletterRepository();
+  const wishlists = new InMemoryWishlistRepository();
   const mediaStore = new InMemoryMediaStore();
   const folders = new InMemoryFolderRepository(mediaStore);
   const media = new InMemoryMediaRepository(mediaStore);
@@ -112,6 +114,7 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     inquiries,
     leads,
     newsletter,
+    wishlists,
   };
   if (options.syncedPermissions ?? true) {
     for (const code of ALL_PERMISSION_CODES) {
@@ -164,5 +167,6 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     inquiries,
     leads,
     newsletter,
+    wishlists,
   };
 }

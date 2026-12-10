@@ -3,6 +3,7 @@ import type { CollectionSummary } from "../../domain/entities/collection-summary
 import type { FeaturedProduct } from "../../domain/entities/featured-product";
 import type { LandingContent } from "../../domain/entities/landing-content";
 import type { PageMeta } from "../../domain/entities/pagination";
+import type { ProductDetail } from "../../domain/entities/product-detail";
 import type { ProductSummary } from "../../domain/entities/product-summary";
 import type {
   ProductCatalogOrderDir,
@@ -61,4 +62,11 @@ export interface LandingContentRepository {
 
 export interface FeaturedProductRepository {
   getByIds(ids: string[]): Promise<FeaturedProduct[]>;
+}
+
+export interface ProductDetailRepository {
+  /** `sku` adalah base SKU. `null` bila produk tidak ada atau tidak tayang (404). */
+  getBySku(sku: string): Promise<ProductDetail | null>;
+  /** Maksimal 8 produk terkait. */
+  getRelatedBySku(sku: string): Promise<ProductSummary[]>;
 }

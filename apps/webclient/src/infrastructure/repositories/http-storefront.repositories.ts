@@ -15,13 +15,18 @@ import type {
   ProductCatalogPage,
   ProductCatalogQuery,
   ProductCatalogRepository,
+  ProductDetailRepository,
 } from "../../application/ports/storefront-repositories.port";
+import { isAppError } from "../../application/shared/app-error";
 import { LANDING_FALLBACK } from "../../application/storefront/landing-fallback";
 import type { CatalogCategory, CatalogCollection } from "../../domain/entities/catalog";
 import type { FeaturedProduct } from "../../domain/entities/featured-product";
 import type { LandingContent } from "../../domain/entities/landing-content";
+import type { ProductDetail } from "../../domain/entities/product-detail";
+import type { ProductSummary } from "../../domain/entities/product-summary";
 import type { ServerHttp } from "../http/server-fetch";
 import { toLandingContent } from "../mappers/landing-content";
+import { toProductDetail } from "../mappers/product-detail";
 import { toProductSummary } from "../mappers/product-summary";
 import {
   toCatalogCategories,
@@ -174,5 +179,39 @@ export class HttpFeaturedProductRepository implements FeaturedProductRepository 
       products.push(toFeaturedProduct(result.value));
     });
     return products.slice(0, FEATURED_RESULT_LIMIT);
+  }
+}
+
+/** Harga dan stok berubah lebih sering daripada konten CMS. */
+const DETAIL_REVALIDATE_SECONDS = 60;
+
+export class HttpProductDetailRepository implements ProductDetailRepository {
+  constructor(private readonly http: ServerHttp) {}
+
+  async getBySku(sku: string): Promise<ProductDetail | null> {
+    try {
+      const dto = await this.http.getData<PublicProductDetailDto>(
+        `/products/${encodeURIComponent(sku)}`,
+        {
+          revalidateSeconds: DETAIL_REVALIDATE_SECONDS,
+          tags: ["products:detail", `products:detail:${sku}`],
+        },
+      );
+      return toProductDetail(dto);
+    } catch (error) {
+      if (isAppError(error) && error.code === "NOT_FOUND") return null;
+      throw error;
+    }
+  }
+
+  async getRelatedBySku(sku: string): Promise<ProductSummary[]> {
+    const rows = await this.http.getData<PublicProductSummaryDto[]>(
+      `/products/${encodeURIComponent(sku)}/related`,
+      {
+        revalidateSeconds: DETAIL_REVALIDATE_SECONDS,
+        tags: ["products", `products:related:${sku}`],
+      },
+    );
+    return rows.map(toProductSummary);
   }
 }

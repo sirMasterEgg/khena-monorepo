@@ -254,3 +254,136 @@ export function categoryCountFixtures(): Fixture {
   }
   return fixture;
 }
+
+interface VariantSeed {
+  suffix: string;
+  color: { name: string; hex: string } | null;
+  price: number;
+  discountPercent: number;
+  stock: number;
+  images: string[];
+}
+
+/** Detail produk lengkap untuk PDP. `withMedia` mengisi banner lifestyle (media showcase). */
+function pdpDetail(sku: string, name: string, variants: VariantSeed[], withMedia: boolean) {
+  return {
+    id: `pdp-${sku}`,
+    slug: sku.toLowerCase(),
+    name,
+    sku,
+    description: "A deep-seated sofa with a solid teak frame and removable linen covers.",
+    category: categoryOf("sofa"),
+    materialAndCare: {
+      materials: "Solid teak, linen blend",
+      careInstructions: ["Vacuum weekly", "Spot clean with mild soap"],
+    },
+    dimensions: {
+      product: { width: 200, depth: 90, height: 85, weight: null, image: null },
+      box: { width: 210, depth: 100, height: 95, weight: null, image: null },
+    },
+    media: withMedia ? [asset("sofa-1.png"), asset("sofa-1.png")] : [],
+    variants: variants.map((v) => ({
+      id: `${sku}-${v.suffix}`,
+      sku: `${sku}-${v.suffix}`,
+      image: v.images[0] ?? null,
+      images: v.images,
+      color: v.color
+        ? { id: `col-${v.suffix}`, name: v.color.name, hexCode: v.color.hex, swatch: null }
+        : null,
+      price: v.price,
+      discountPercent: v.discountPercent,
+      priceAfterDiscount: Math.round((v.price * (100 - v.discountPercent)) / 100),
+      stock: v.stock,
+    })),
+  };
+}
+
+const RELATED = ALL_SUMMARIES.slice(1, 4);
+
+function pdpFixture(sku: string, detail: ReturnType<typeof pdpDetail>): Fixture {
+  return {
+    [`GET /api/products/${sku}`]: ok({ data: detail }),
+    [`GET /api/products/${sku}/related`]: ok({ data: RELATED }),
+  };
+}
+
+/** Varian diskon (stok sedikit) + varian stok habis, dengan foto dan banner lifestyle. */
+export function pdpSaleFixtures(): Fixture {
+  const photos = [asset("sofa-1.png"), asset("sofa-1.png"), asset("sofa-1.png")];
+  return pdpFixture(
+    "SOFA-001",
+    pdpDetail(
+      "SOFA-001",
+      "Alpha Sofa",
+      [
+        {
+          suffix: "BLK",
+          color: { name: "Black", hex: "#1C1C1C" },
+          price: 4500000,
+          discountPercent: 10,
+          stock: 4,
+          images: photos,
+        },
+        {
+          suffix: "WHT",
+          color: { name: "White", hex: "#F2F0EB" },
+          price: 4500000,
+          discountPercent: 0,
+          stock: 0,
+          images: photos.slice(0, 2),
+        },
+      ],
+      true,
+    ),
+  );
+}
+
+/** Semua varian habis: tombol berubah menjadi waitlist. */
+export function pdpSoldOutFixtures(): Fixture {
+  return pdpFixture(
+    "SOFA-001",
+    pdpDetail(
+      "SOFA-001",
+      "Alpha Sofa",
+      [
+        {
+          suffix: "BLK",
+          color: { name: "Black", hex: "#1C1C1C" },
+          price: 4500000,
+          discountPercent: 0,
+          stock: 0,
+          images: [asset("sofa-1.png")],
+        },
+      ],
+      false,
+    ),
+  );
+}
+
+/** Produk tanpa gambar sama sekali dan tanpa warna. */
+export function pdpNoImageFixtures(): Fixture {
+  return pdpFixture(
+    "SOFA-001",
+    pdpDetail(
+      "SOFA-001",
+      "Alpha Sofa",
+      [{ suffix: "STD", color: null, price: 4500000, discountPercent: 0, stock: 12, images: [] }],
+      false,
+    ),
+  );
+}
+
+/** Produk yang tidak ada: backend lama menjawab 400, backend baru 404, keduanya code NOT_FOUND. */
+export function pdpNotFoundFixtures(set: "old" | "new"): Fixture {
+  const status = set === "old" ? 400 : 404;
+  const body = { error: { code: "NOT_FOUND", message: "product not found", details: null } };
+  return { "GET /api/products/TIDAK-ADA": { status, body } };
+}
+
+/** Wishlist user: dua produk tersimpan (muncul sebagai hati terisi di kartu Related Pieces). */
+export function wishlistFixtures(): Fixture {
+  const saved = RELATED.slice(0, 2).map((product, index) => ({ id: `wl-${index}`, product }));
+  return {
+    "GET /api/wishlists?limit=100&page=1": ok(list(saved, { page: 1, limit: 100 })),
+  };
+}

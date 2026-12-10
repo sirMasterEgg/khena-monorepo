@@ -127,6 +127,8 @@ export interface PublicCatalogQuery {
   ): Promise<{ items: PublicProductRow[]; total: number }>;
   /** null kalau produk tidak ada atau tidak layak tayang. */
   getProduct(lookup: PublicProductLookup): Promise<PublicProductDetailRow | null>;
+  /** Produk layak tayang dengan id ini; id yang tidak layak tayang dilewati. Urutan tidak dijamin. */
+  listProductsByIds(ids: string[]): Promise<PublicProductRow[]>;
   /** Terkait: collection yang sama dulu, lalu kategori yang sama; maksimal `limit`. */
   listRelatedProducts(productId: string, limit: number): Promise<PublicProductRow[]>;
   /** Room type aktif + kategori published (paginasi per room type). */

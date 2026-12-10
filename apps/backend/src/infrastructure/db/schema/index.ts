@@ -10,3 +10,4 @@ export * from "./discount";
 export * from "./media";
 export * from "./order";
 export * from "./purchasing";
+export * from "./wishlist";

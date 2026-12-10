@@ -190,6 +190,20 @@ export class DrizzlePublicCatalogQuery implements PublicCatalogQuery {
     return { items, total: counted.rows[0]?.total ?? 0 };
   }
 
+  async listProductsByIds(ids: string[]): Promise<PublicProductRow[]> {
+    if (ids.length === 0) return [];
+    return this.selectRows(
+      sql`where p.status = 'published' and p.deleted_at is null
+        and p.id in (${sql.join(
+          ids.map((id) => sql`${id}`),
+          sql`, `,
+        )})`,
+      ORDER_BY.name,
+      ids.length,
+      0,
+    );
+  }
+
   async listRelatedProducts(productId: string, limit: number): Promise<PublicProductRow[]> {
     const base = sql`where p.status = 'published' and p.deleted_at is null and p.id <> ${productId}`;
     const fromCollection = await this.selectRows(

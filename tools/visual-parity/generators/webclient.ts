@@ -3,6 +3,10 @@ import {
   categoryCountFixtures,
   landingFallback,
   landingFilled,
+  pdpNoImageFixtures,
+  pdpNotFoundFixtures,
+  pdpSaleFixtures,
+  pdpSoldOutFixtures,
   shopFixtures,
 } from "./webclient-catalog";
 import { webclientCommon } from "./webclient-data";
@@ -17,4 +21,10 @@ export function generateWebclient(): void {
   both("wc-landing-fallback", () => ({ ...webclientCommon(), ...landingFallback() }));
   both("wc-shop", () => ({ ...webclientCommon(), ...shopFixtures() }));
   both("wc-categories", () => ({ ...webclientCommon(), ...categoryCountFixtures() }));
+
+  // Tahap 3: detail produk (diskon + stok habis, semua habis, tanpa gambar, tidak ditemukan).
+  both("wc-pdp-sale", () => ({ ...webclientCommon(), ...pdpSaleFixtures() }));
+  both("wc-pdp-soldout", () => ({ ...webclientCommon(), ...pdpSoldOutFixtures() }));
+  both("wc-pdp-noimage", () => ({ ...webclientCommon(), ...pdpNoImageFixtures() }));
+  both("wc-pdp-notfound", (set) => ({ ...webclientCommon(), ...pdpNotFoundFixtures(set) }));
 }

@@ -28,7 +28,7 @@ export function resolveSort(sort: (typeof SORTS)[number] | undefined, orderDir?:
 const nullable = <T extends ReturnType<typeof t.String>>(schema: T) => t.Union([schema, t.Null()]);
 const categorySchema = t.Object({ id: t.String(), name: t.String(), slug: t.String() });
 
-const summarySchema = t.Object({
+export const summarySchema = t.Object({
   id: t.String(),
   slug: t.String(),
   name: t.String(),

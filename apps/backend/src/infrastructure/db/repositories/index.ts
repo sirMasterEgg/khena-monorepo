@@ -34,6 +34,7 @@ import { DrizzleStockRepository } from "./drizzle-stock.repository";
 import { DrizzleSupplierRepository } from "./drizzle-supplier.repository";
 import { DrizzleUserAccountRepository } from "./drizzle-user-account.repository";
 import { DrizzleVariantRepository } from "./drizzle-variant.repository";
+import { DrizzleWishlistRepository } from "./drizzle-wishlist.repository";
 
 /**
  * Membuat SEMUA repository Drizzle yang terikat ke satu executor. Dipakai
@@ -74,5 +75,6 @@ export function createRepositories(executor: DbExecutor): Repositories {
     inquiries: new DrizzleInquiryRepository(executor),
     leads: new DrizzleLeadRepository(executor),
     newsletter: new DrizzleNewsletterRepository(executor),
+    wishlists: new DrizzleWishlistRepository(executor),
   };
 }

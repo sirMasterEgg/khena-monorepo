@@ -10,6 +10,7 @@ import {
   HttpFeaturedProductRepository,
   HttpLandingContentRepository,
   HttpProductCatalogRepository,
+  HttpProductDetailRepository,
 } from "./infrastructure/repositories/http-storefront.repositories";
 
 const http = createHttpClient({ credentials: "omit" });
@@ -23,4 +24,5 @@ export const containerServer = {
   collections: new HttpCollectionCatalogRepository(serverHttp),
   landing: new HttpLandingContentRepository(serverHttp),
   featuredProducts: new HttpFeaturedProductRepository(serverHttp),
+  productDetail: new HttpProductDetailRepository(serverHttp),
 };

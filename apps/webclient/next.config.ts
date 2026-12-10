@@ -29,7 +29,10 @@ const nextConfig: NextConfig = {
   },
   // URL 08 (bahasa Indonesia) tetap hidup lewat 308. Ditambah bertahap: hanya bila rute pengganti sudah ada.
   async redirects() {
-    return [{ source: "/produk", destination: "/shop", permanent: true }];
+    return [
+      { source: "/produk", destination: "/shop", permanent: true },
+      { source: "/produk/:slug", destination: "/product/:slug", permanent: true },
+    ];
   },
   turbopack: {
     rules: {

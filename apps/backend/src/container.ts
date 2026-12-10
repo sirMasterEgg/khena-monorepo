@@ -220,6 +220,11 @@ import {
   UpdateSupplierUseCase,
 } from "./application/purchasing/supplier-use-cases";
 import { CheckHealthUseCase } from "./application/system/check-health.use-case";
+import {
+  AddWishlistItemUseCase,
+  ListWishlistItemsUseCase,
+  RemoveWishlistItemUseCase,
+} from "./application/wishlist/wishlist-use-cases";
 import { SYSTEM_ACTOR } from "./domain/shared/actor";
 import { createAdminAuth } from "./infrastructure/auth/admin-auth";
 import {
@@ -374,6 +379,11 @@ export interface Container {
       markReplied: MarkInquiryRepliedUseCase;
       delete: DeleteInquiryUseCase;
       downloadAttachment: DownloadInquiryAttachmentUseCase;
+    };
+    wishlist: {
+      add: AddWishlistItemUseCase;
+      list: ListWishlistItemsUseCase;
+      remove: RemoveWishlistItemUseCase;
     };
     marketing: {
       createLead: CreateLeadUseCase;
@@ -720,6 +730,11 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       markReplied: new MarkInquiryRepliedUseCase({ uow: uow, clock }),
       delete: new DeleteInquiryUseCase({ ...privateDeps, uow: uow }),
       downloadAttachment: new DownloadInquiryAttachmentUseCase({ storage, uow: uow }),
+    },
+    wishlist: {
+      add: new AddWishlistItemUseCase({ uow, ids, catalog: publicCatalog }),
+      list: new ListWishlistItemsUseCase({ uow, catalog: publicCatalog, storage }),
+      remove: new RemoveWishlistItemUseCase({ uow }),
     },
     marketing: {
       createLead: new CreateLeadUseCase({ leads: repos.leads, ids }),
