@@ -252,3 +252,55 @@ Error: 400 `unknown page section`, `data is not valid JSON`, `invalid page data:
 | GET `/api/pages?page=&section=` | `{ data: PublicPageDto[] }` hanya `published`, gambar sudah berupa URL publik, tanpa autentikasi |
 
 Seed `--sample` mengisi seluruh 11 section (status `published`, tanpa gambar; teks home dari fallback website lama, list lain kosong).
+
+## 16.2 Karier, pesan kontak, lead, newsletter (migrasi `0018_careers_messages`)
+
+Permission baru: `job: [create,read,update,delete]`, `department: [read]`, `employment_type: [read]`, `applicant: [read,delete]`, `inquiry: [read,update,delete]`,
+`lead: [read,delete]`, `newsletter: [read,delete]`. Enum baru: `JOB_STATUSES` (`open|closed`). DTO baru di `dto/career.ts` (`NamedRefDto`, `JobDto`, `CreateJobRequest`,
+`UpdateJobRequest`, `JobSummaryDto`, `PublicJobListItemDto`, `PublicJobDetailDto`, `AttachmentDto`, `ApplicantDto`, `PublicMessageDto`) dan `dto/inquiry.ts`
+(`InquiryDto`, `LeadDto`, `CreateLeadRequest`, `NewsletterSubscriberDto`).
+
+**PENTING (seed):** tabel `departments` dan `employment_types` TIDAK diisi seed. Backend lama tidak punya seed untuk keduanya (diisi manual di DB), jadi sesuai
+instruksi saya berhenti dan bertanya ([TANYA] di laporan akhir). Selama kosong, `POST /admin/jobs` selalu 404 `department not found`.
+
+Aturan umum: semua tabel baru memakai audit + soft delete. Baris dari pengunjung memakai actor `guest:<email lowercase>`. File privat (CV, lampiran pesan) disimpan di tabel
+`attachments` dengan object key `attachments/<applicants|inquiries>/<id>.<ext>`; TIDAK ADA URL publik, respons admin hanya memuat metadata
+`{ fileName, mimeType, sizeBytes }` dan unduhan lewat backend. Batas file 5 MB; tipe dideteksi dari isi: CV = PDF/DOC/DOCX, lampiran pesan = PDF/DOC/DOCX/JPEG/PNG.
+Hapus pelamar/pesan = soft delete baris + soft delete attachment + objek storage dihapus (data pribadi, sama dengan backend lama; gagal hapus objek hanya dicatat).
+Semua POST publik dibatasi 120 permintaan/menit per IP (429), sama dengan `/api/logs`.
+
+### Admin
+
+| Method & path | Permission | Respons / catatan |
+|---|---|---|
+| GET `/api/admin/departments`, `/api/admin/employment-types` | `department.read` / `employment_type.read` | `{ data: NamedRefDto[] }` urut nama, tanpa paginasi |
+| POST `/api/admin/jobs` | `job.create` | 201 `JobDto`. Body `CreateJobRequest` (`jobTitle, departmentId, employmentTypeId, location, status, roleDescription, requirements, benefits?`); slug otomatis dari judul (`-2`, `-3` bila bentrok) |
+| GET `/api/admin/jobs?page=&limit=&search=` | `job.read` | list `JobDto` (search: judul, lokasi, nama department) |
+| GET `/api/admin/jobs/summary` | `job.read` | `{ data: { total, open, closed } }` |
+| GET / PATCH / DELETE `/api/admin/jobs/:id` | `job.read` / `.update` / `.delete` | PATCH `UpdateJobRequest`; slug dibuat ulang hanya bila `jobTitle` berubah; DELETE = soft delete `{ data: { id } }` |
+| GET `/api/admin/applicants?page=&limit=&job=&department=&employmentType=` | `applicant.read` | list `ApplicantDto` (`job` null untuk lamaran spontan / lowongan terhapus; `cv` metadata atau null; `createdAt` menggantikan `date` lama) |
+| GET `/api/admin/applicants/:id/cv` | `applicant.read` | FILE (bukan envelope): `Content-Type` hasil deteksi isi, `Content-Disposition: attachment`. 404 `cv not found` / `file not found` |
+| DELETE `/api/admin/applicants/:id` | `applicant.delete` | `{ data: { id } }` |
+| GET `/api/admin/inquiries?page=&limit=&read=&starred=&replied=&search=` | `inquiry.read` | list `InquiryDto` (filter boolean `true`/`false`; search: nama, email, subjek) |
+| GET `/api/admin/inquiries/:id` | `inquiry.read` | `InquiryDto` |
+| GET `/api/admin/inquiries/:id/attachment` | `inquiry.read` | FILE; 404 `attachment not found` |
+| POST `/api/admin/inquiries/:id/read` | `inquiry.update` | `InquiryDto`; `readAt` diisi sekali (idempoten) |
+| POST `/api/admin/inquiries/:id/star` | `inquiry.update` | `InquiryDto`; toggle `starredAt` |
+| POST `/api/admin/inquiries/:id/reply` | `inquiry.update` | `InquiryDto`; hanya mengisi `repliedAt` (menimpa), TIDAK mengirim email |
+| DELETE `/api/admin/inquiries/:id` | `inquiry.delete` | `{ data: { id } }` |
+| GET `/api/admin/leads?page=&limit=&search=`, DELETE `/:id` | `lead.read` / `lead.delete` | list `LeadDto`; search: nama, email, negara, industri |
+| GET `/api/admin/newsletter-subscribers?page=&limit=&search=`, DELETE `/:id` | `newsletter.read` / `.delete` | list `NewsletterSubscriberDto`; search: email |
+
+### Publik (tanpa login, tanpa CSRF; rate limit per IP)
+
+| Method & path | Respons / catatan |
+|---|---|
+| GET `/api/careers?page=&limit=` | list `PublicJobListItemDto` (`id, slug, positionTitle, department, employmentType, location`), hanya `open` |
+| GET `/api/careers/:idOrSlug` | `PublicJobDetailDto` (+ `roleDescription, requirements, benefits`); 404 `job not found` untuk closed/tidak ada |
+| POST `/api/careers/apply` (multipart: `jobId?`, `name`, `email`, `phone`, `description?`, `cv?`) | 201 `{ data: { message: "application sent successfully" } }`. `jobId` kosong = lamaran spontan; `jobId` harus `open` (404 `job not found`). CV opsional (sama dengan lama). Nama field berubah dari lama: `message` -> `description`, `attachment` -> `cv` |
+| POST `/api/inquiries` (multipart: `name`, `email`, `phone`, `subject`, `message`, `attachment?`) | 201 `{ data: { message: "inquiry sent successfully" } }` |
+| POST `/api/leads` (JSON `CreateLeadRequest`) | 201 `{ data: { message: "request sent successfully" } }`; `privacyConsent` false -> 400 `privacy consent is required` |
+| POST `/api/newsletter/subscribe` `{ email }` | SELALU 200 `{ data: { message: "subscribed successfully" } }`, juga untuk email yang sudah terdaftar (tanpa duplikat, tidak membocorkan keberadaan email) |
+
+Error upload: 413 `file too large`, 415 `unsupported file type`, 400 `file is empty`. Catatan Elysia: ukuran file > 5 MB yang melewati skema multipart dijawab 422 oleh lapis skema
+(`t.File maxSize`); 413 berasal dari pemeriksaan domain.

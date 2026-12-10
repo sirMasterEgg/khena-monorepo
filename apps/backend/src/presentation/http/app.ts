@@ -6,6 +6,20 @@ import { adminAdministratorController } from "./modules/access/admin-administrat
 import { adminAuthController } from "./modules/access/admin-auth.controller";
 import { adminPermissionController } from "./modules/access/admin-permission.controller";
 import { adminRoleController } from "./modules/access/admin-role.controller";
+import {
+  adminApplicantController,
+  adminJobController,
+  adminReferenceController,
+  publicCareerController,
+} from "./modules/career/career.controllers";
+import {
+  adminInquiryController,
+  adminLeadController,
+  adminNewsletterController,
+  publicInquiryController,
+  publicLeadController,
+  publicNewsletterController,
+} from "./modules/career/inquiry.controllers";
 import { adminCategoryController } from "./modules/catalog/admin-category.controller";
 import { adminColorController } from "./modules/catalog/admin-color.controller";
 import {
@@ -89,6 +103,21 @@ function storefrontModules(container: Container) {
     .use(paymentWebhookController(container));
 }
 
+/** Karier, pesan kontak, lead, dan newsletter: admin dan publik (16). */
+function engagementModules(container: Container) {
+  return new Elysia({ name: "engagement-modules" })
+    .use(adminReferenceController(container))
+    .use(adminJobController(container))
+    .use(adminApplicantController(container))
+    .use(publicCareerController(container))
+    .use(adminInquiryController(container))
+    .use(publicInquiryController(container))
+    .use(adminLeadController(container))
+    .use(publicLeadController(container))
+    .use(adminNewsletterController(container))
+    .use(publicNewsletterController(container));
+}
+
 /** CMS halaman storefront (16). */
 function cmsModules(container: Container) {
   return new Elysia({ name: "cms-modules" })
@@ -135,7 +164,8 @@ export function createApp(container: Container) {
     .use(adminProductImageController(container))
     .use(storefrontModules(container))
     .use(adminSalesModules(container))
-    .use(cmsModules(container));
+    .use(cmsModules(container))
+    .use(engagementModules(container));
 }
 
 export type App = ReturnType<typeof createApp>;

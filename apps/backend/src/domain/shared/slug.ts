@@ -20,3 +20,21 @@ export function assertValidSlug(slug: string): void {
     throw new BusinessRuleError("invalid slug");
   }
 }
+
+/**
+ * Slug unik dari teks bebas: polos bila belum dipakai, bentrok diberi sufiks `-2`, `-3`, dst.
+ * `fallback` dipakai bila teks tidak menyisakan karakter valid (mis. hanya emoji).
+ */
+export async function uniqueSlug(
+  text: string,
+  isTaken: (slug: string) => Promise<boolean>,
+  fallback = "item",
+): Promise<string> {
+  const base = slugify(text) || fallback;
+  if (!(await isTaken(base))) return base;
+  for (let attempt = 2; attempt <= 100; attempt++) {
+    const candidate = `${base}-${attempt}`;
+    if (!(await isTaken(candidate))) return candidate;
+  }
+  throw new BusinessRuleError("failed to generate unique slug");
+}

@@ -119,3 +119,7 @@ export type DiscountStatus = (typeof DISCOUNT_STATUSES)[number];
 /** Status yang tampil/bisa difilter: scheduled dan expired dihitung dari tanggal saat dibaca. */
 export const DISCOUNT_DISPLAY_STATUSES = ["active", "inactive", "scheduled", "expired"] as const;
 export type DiscountDisplayStatus = (typeof DISCOUNT_DISPLAY_STATUSES)[number];
+
+/** Status lowongan; hanya `open` yang tampil di halaman karier publik. */
+export const JOB_STATUSES = ["open", "closed"] as const;
+export type JobStatus = (typeof JOB_STATUSES)[number];

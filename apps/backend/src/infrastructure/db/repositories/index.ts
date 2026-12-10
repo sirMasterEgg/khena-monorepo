@@ -2,6 +2,8 @@ import type { Repositories } from "../../../application/ports/unit-of-work.port"
 import type { DbExecutor } from "../executor";
 import { DrizzleAdminLoginRepository } from "./drizzle-admin-login.repository";
 import { DrizzleAdministratorRepository } from "./drizzle-administrator.repository";
+import { DrizzleApplicantRepository } from "./drizzle-applicant.repository";
+import { DrizzleAttachmentRepository } from "./drizzle-attachment.repository";
 import { DrizzleCareInstructionRepository } from "./drizzle-care-instruction.repository";
 import { DrizzleCategoryRepository } from "./drizzle-category.repository";
 import { DrizzleCollectionRepository } from "./drizzle-collection.repository";
@@ -10,14 +12,22 @@ import { DrizzleCustomerRepository } from "./drizzle-customer.repository";
 import { DrizzleDiscountRepository } from "./drizzle-discount.repository";
 import { DrizzleFinishRepository } from "./drizzle-finish.repository";
 import { DrizzleFolderRepository } from "./drizzle-folder.repository";
+import { DrizzleInquiryRepository } from "./drizzle-inquiry.repository";
 import { DrizzleInvoiceSequenceRepository } from "./drizzle-invoice-sequence.repository";
+import { DrizzleJobRepository } from "./drizzle-job.repository";
+import { DrizzleLeadRepository } from "./drizzle-lead.repository";
 import { DrizzleMediaRepository } from "./drizzle-media.repository";
+import { DrizzleNewsletterRepository } from "./drizzle-newsletter.repository";
 import { DrizzleOrderRepository } from "./drizzle-order.repository";
 import { DrizzlePageRepository } from "./drizzle-page.repository";
 import { DrizzlePermissionRepository } from "./drizzle-permission.repository";
 import { DrizzleProductRepository } from "./drizzle-product.repository";
 import { DrizzleProductImageRepository } from "./drizzle-product-image.repository";
 import { DrizzlePurchaseOrderRepository } from "./drizzle-purchase-order.repository";
+import {
+  DrizzleDepartmentRepository,
+  DrizzleEmploymentTypeRepository,
+} from "./drizzle-reference.repository";
 import { DrizzleRoleRepository } from "./drizzle-role.repository";
 import { DrizzleRoomTypeRepository } from "./drizzle-room-type.repository";
 import { DrizzleStockRepository } from "./drizzle-stock.repository";
@@ -56,5 +66,13 @@ export function createRepositories(executor: DbExecutor): Repositories {
     customers: new DrizzleCustomerRepository(executor),
     discounts: new DrizzleDiscountRepository(executor),
     pages: new DrizzlePageRepository(executor),
+    departments: new DrizzleDepartmentRepository(executor),
+    employmentTypes: new DrizzleEmploymentTypeRepository(executor),
+    jobs: new DrizzleJobRepository(executor),
+    attachments: new DrizzleAttachmentRepository(executor),
+    applicants: new DrizzleApplicantRepository(executor),
+    inquiries: new DrizzleInquiryRepository(executor),
+    leads: new DrizzleLeadRepository(executor),
+    newsletter: new DrizzleNewsletterRepository(executor),
   };
 }

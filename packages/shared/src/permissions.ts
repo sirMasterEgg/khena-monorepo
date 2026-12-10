@@ -29,6 +29,13 @@ export const PERMISSION_REGISTRY = {
   delivery: ["read"],
   marketplace: ["create", "read", "delete"],
   page: ["create", "read", "update"],
+  job: ["create", "read", "update", "delete"],
+  department: ["read"],
+  employment_type: ["read"],
+  applicant: ["read", "delete"],
+  inquiry: ["read", "update", "delete"],
+  lead: ["read", "delete"],
+  newsletter: ["read", "delete"],
 } as const;
 
 type Registry = typeof PERMISSION_REGISTRY;

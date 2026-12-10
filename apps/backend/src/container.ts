@@ -14,6 +14,22 @@ import { SyncPermissionsUseCase } from "./application/access/sync-permissions.us
 import { UpdateAdministratorUseCase } from "./application/access/update-administrator.use-case";
 import { UpdateRoleUseCase } from "./application/access/update-role.use-case";
 import { UserAccountPolicy } from "./application/account/user-account.policy";
+import {
+  ApplyToJobUseCase,
+  CreateJobUseCase,
+  DeleteApplicantUseCase,
+  DeleteJobUseCase,
+  DownloadApplicantCvUseCase,
+  GetJobUseCase,
+  GetPublicJobUseCase,
+  JobSummaryUseCase,
+  ListApplicantsUseCase,
+  ListDepartmentsUseCase,
+  ListEmploymentTypesUseCase,
+  ListJobsUseCase,
+  ListPublicJobsUseCase,
+  UpdateJobUseCase,
+} from "./application/career/career-use-cases";
 import { AdjustStockUseCase } from "./application/catalog/adjust-stock.use-case";
 import { CategoryStatsUseCase } from "./application/catalog/category-stats.use-case";
 import { CreateCategoryUseCase } from "./application/catalog/create-category.use-case";
@@ -105,6 +121,22 @@ import {
   ListDiscountsUseCase,
   UpdateDiscountUseCase,
 } from "./application/discount/discount-use-cases";
+import {
+  CreateLeadUseCase,
+  DeleteInquiryUseCase,
+  DeleteLeadUseCase,
+  DeleteNewsletterSubscriberUseCase,
+  DownloadInquiryAttachmentUseCase,
+  GetInquiryUseCase,
+  ListInquiriesUseCase,
+  ListLeadsUseCase,
+  ListNewsletterSubscribersUseCase,
+  MarkInquiryReadUseCase,
+  MarkInquiryRepliedUseCase,
+  SubmitInquiryUseCase,
+  SubscribeNewsletterUseCase,
+  ToggleInquiryStarUseCase,
+} from "./application/inquiry/inquiry-use-cases";
 import { RecordClientLogsUseCase } from "./application/logging/record-client-logs.use-case";
 import {
   BrowseMediaUseCase,
@@ -312,6 +344,40 @@ export interface Container {
       list: ListDeliveriesUseCase;
       overdue: ListOverdueDeliveriesUseCase;
     };
+    career: {
+      listDepartments: ListDepartmentsUseCase;
+      listEmploymentTypes: ListEmploymentTypesUseCase;
+      createJob: CreateJobUseCase;
+      updateJob: UpdateJobUseCase;
+      listJobs: ListJobsUseCase;
+      jobSummary: JobSummaryUseCase;
+      getJob: GetJobUseCase;
+      deleteJob: DeleteJobUseCase;
+      listPublicJobs: ListPublicJobsUseCase;
+      getPublicJob: GetPublicJobUseCase;
+      apply: ApplyToJobUseCase;
+      listApplicants: ListApplicantsUseCase;
+      deleteApplicant: DeleteApplicantUseCase;
+      downloadApplicantCv: DownloadApplicantCvUseCase;
+    };
+    inquiry: {
+      submit: SubmitInquiryUseCase;
+      list: ListInquiriesUseCase;
+      get: GetInquiryUseCase;
+      markRead: MarkInquiryReadUseCase;
+      toggleStar: ToggleInquiryStarUseCase;
+      markReplied: MarkInquiryRepliedUseCase;
+      delete: DeleteInquiryUseCase;
+      downloadAttachment: DownloadInquiryAttachmentUseCase;
+    };
+    marketing: {
+      createLead: CreateLeadUseCase;
+      listLeads: ListLeadsUseCase;
+      deleteLead: DeleteLeadUseCase;
+      subscribe: SubscribeNewsletterUseCase;
+      listSubscribers: ListNewsletterSubscribersUseCase;
+      deleteSubscriber: DeleteNewsletterSubscriberUseCase;
+    };
     cms: {
       createPage: CreatePageUseCase;
       updatePage: UpdatePageUseCase;
@@ -421,6 +487,13 @@ export async function createContainer(config: AppConfig): Promise<Container> {
   const storage = new BunS3FileStorage(config.storage);
   const detector = new MagicBytesFileTypeDetector();
   const clock = new SystemClock();
+  const privateDeps = { storage, detector, ids, logger };
+  const jobDeps = {
+    jobs: repos.jobs,
+    departments: repos.departments,
+    employmentTypes: repos.employmentTypes,
+    ids,
+  };
   const tokens = new CryptoSecureTokens();
   const shipping =
     config.shipping.provider === "biteship"
@@ -603,6 +676,42 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       stats: new DeliveryStatsUseCase({ orders: repos.orders, clock }),
       list: new ListDeliveriesUseCase({ orders: repos.orders, clock }),
       overdue: new ListOverdueDeliveriesUseCase({ orders: repos.orders, clock }),
+    },
+    career: {
+      listDepartments: new ListDepartmentsUseCase({ departments: repos.departments }),
+      listEmploymentTypes: new ListEmploymentTypesUseCase({
+        employmentTypes: repos.employmentTypes,
+      }),
+      createJob: new CreateJobUseCase(jobDeps),
+      updateJob: new UpdateJobUseCase(jobDeps),
+      listJobs: new ListJobsUseCase({ jobs: repos.jobs }),
+      jobSummary: new JobSummaryUseCase({ jobs: repos.jobs }),
+      getJob: new GetJobUseCase({ jobs: repos.jobs }),
+      deleteJob: new DeleteJobUseCase({ jobs: repos.jobs }),
+      listPublicJobs: new ListPublicJobsUseCase({ jobs: repos.jobs }),
+      getPublicJob: new GetPublicJobUseCase({ jobs: repos.jobs }),
+      apply: new ApplyToJobUseCase({ ...privateDeps, jobs: repos.jobs, uow: uow }),
+      listApplicants: new ListApplicantsUseCase({ uow: uow }),
+      deleteApplicant: new DeleteApplicantUseCase({ ...privateDeps, uow: uow }),
+      downloadApplicantCv: new DownloadApplicantCvUseCase({ storage, uow: uow }),
+    },
+    inquiry: {
+      submit: new SubmitInquiryUseCase({ ...privateDeps, uow: uow, clock }),
+      list: new ListInquiriesUseCase({ uow: uow }),
+      get: new GetInquiryUseCase({ uow: uow }),
+      markRead: new MarkInquiryReadUseCase({ uow: uow, clock }),
+      toggleStar: new ToggleInquiryStarUseCase({ uow: uow, clock }),
+      markReplied: new MarkInquiryRepliedUseCase({ uow: uow, clock }),
+      delete: new DeleteInquiryUseCase({ ...privateDeps, uow: uow }),
+      downloadAttachment: new DownloadInquiryAttachmentUseCase({ storage, uow: uow }),
+    },
+    marketing: {
+      createLead: new CreateLeadUseCase({ leads: repos.leads, ids }),
+      listLeads: new ListLeadsUseCase({ leads: repos.leads }),
+      deleteLead: new DeleteLeadUseCase({ leads: repos.leads }),
+      subscribe: new SubscribeNewsletterUseCase({ newsletter: repos.newsletter, ids }),
+      listSubscribers: new ListNewsletterSubscribersUseCase({ newsletter: repos.newsletter }),
+      deleteSubscriber: new DeleteNewsletterSubscriberUseCase({ newsletter: repos.newsletter }),
     },
     cms: {
       createPage: new CreatePageUseCase({ pages: repos.pages, storage, detector, ids, logger }),

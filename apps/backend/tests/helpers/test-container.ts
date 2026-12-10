@@ -14,6 +14,22 @@ import { ListRolesUseCase } from "../../src/application/access/list-roles.use-ca
 import { SyncPermissionsUseCase } from "../../src/application/access/sync-permissions.use-case";
 import { UpdateAdministratorUseCase } from "../../src/application/access/update-administrator.use-case";
 import { UpdateRoleUseCase } from "../../src/application/access/update-role.use-case";
+import {
+  ApplyToJobUseCase,
+  CreateJobUseCase,
+  DeleteApplicantUseCase,
+  DeleteJobUseCase,
+  DownloadApplicantCvUseCase,
+  GetJobUseCase,
+  GetPublicJobUseCase,
+  JobSummaryUseCase,
+  ListApplicantsUseCase,
+  ListDepartmentsUseCase,
+  ListEmploymentTypesUseCase,
+  ListJobsUseCase,
+  ListPublicJobsUseCase,
+  UpdateJobUseCase,
+} from "../../src/application/career/career-use-cases";
 import { AdjustStockUseCase } from "../../src/application/catalog/adjust-stock.use-case";
 import { CategoryStatsUseCase } from "../../src/application/catalog/category-stats.use-case";
 import { CreateCategoryUseCase } from "../../src/application/catalog/create-category.use-case";
@@ -105,6 +121,22 @@ import {
   ListDiscountsUseCase,
   UpdateDiscountUseCase,
 } from "../../src/application/discount/discount-use-cases";
+import {
+  CreateLeadUseCase,
+  DeleteInquiryUseCase,
+  DeleteLeadUseCase,
+  DeleteNewsletterSubscriberUseCase,
+  DownloadInquiryAttachmentUseCase,
+  GetInquiryUseCase,
+  ListInquiriesUseCase,
+  ListLeadsUseCase,
+  ListNewsletterSubscribersUseCase,
+  MarkInquiryReadUseCase,
+  MarkInquiryRepliedUseCase,
+  SubmitInquiryUseCase,
+  SubscribeNewsletterUseCase,
+  ToggleInquiryStarUseCase,
+} from "../../src/application/inquiry/inquiry-use-cases";
 import { RecordClientLogsUseCase } from "../../src/application/logging/record-client-logs.use-case";
 import {
   BrowseMediaUseCase,
@@ -263,6 +295,13 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   const storage = new InMemoryFileStorage();
   const detector = new FakeFileTypeDetector();
   const clock = new FakeClock(new Date("2026-12-09T10:00:00.000Z"));
+  const privateDeps = { storage, detector, ids, logger };
+  const jobDeps = {
+    jobs: access.jobs,
+    departments: access.departments,
+    employmentTypes: access.employmentTypes,
+    ids,
+  };
   const tokens = new CryptoSecureTokens();
   const shipping = new FakeShippingRateProvider();
   const payments = new FakePaymentGateway({
@@ -460,6 +499,42 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         stats: new DeliveryStatsUseCase({ orders: access.orders, clock }),
         list: new ListDeliveriesUseCase({ orders: access.orders, clock }),
         overdue: new ListOverdueDeliveriesUseCase({ orders: access.orders, clock }),
+      },
+      career: {
+        listDepartments: new ListDepartmentsUseCase({ departments: access.departments }),
+        listEmploymentTypes: new ListEmploymentTypesUseCase({
+          employmentTypes: access.employmentTypes,
+        }),
+        createJob: new CreateJobUseCase(jobDeps),
+        updateJob: new UpdateJobUseCase(jobDeps),
+        listJobs: new ListJobsUseCase({ jobs: access.jobs }),
+        jobSummary: new JobSummaryUseCase({ jobs: access.jobs }),
+        getJob: new GetJobUseCase({ jobs: access.jobs }),
+        deleteJob: new DeleteJobUseCase({ jobs: access.jobs }),
+        listPublicJobs: new ListPublicJobsUseCase({ jobs: access.jobs }),
+        getPublicJob: new GetPublicJobUseCase({ jobs: access.jobs }),
+        apply: new ApplyToJobUseCase({ ...privateDeps, jobs: access.jobs, uow: uow }),
+        listApplicants: new ListApplicantsUseCase({ uow: uow }),
+        deleteApplicant: new DeleteApplicantUseCase({ ...privateDeps, uow: uow }),
+        downloadApplicantCv: new DownloadApplicantCvUseCase({ storage, uow: uow }),
+      },
+      inquiry: {
+        submit: new SubmitInquiryUseCase({ ...privateDeps, uow: uow, clock }),
+        list: new ListInquiriesUseCase({ uow: uow }),
+        get: new GetInquiryUseCase({ uow: uow }),
+        markRead: new MarkInquiryReadUseCase({ uow: uow, clock }),
+        toggleStar: new ToggleInquiryStarUseCase({ uow: uow, clock }),
+        markReplied: new MarkInquiryRepliedUseCase({ uow: uow, clock }),
+        delete: new DeleteInquiryUseCase({ ...privateDeps, uow: uow }),
+        downloadAttachment: new DownloadInquiryAttachmentUseCase({ storage, uow: uow }),
+      },
+      marketing: {
+        createLead: new CreateLeadUseCase({ leads: access.leads, ids }),
+        listLeads: new ListLeadsUseCase({ leads: access.leads }),
+        deleteLead: new DeleteLeadUseCase({ leads: access.leads }),
+        subscribe: new SubscribeNewsletterUseCase({ newsletter: access.newsletter, ids }),
+        listSubscribers: new ListNewsletterSubscribersUseCase({ newsletter: access.newsletter }),
+        deleteSubscriber: new DeleteNewsletterSubscriberUseCase({ newsletter: access.newsletter }),
       },
       cms: {
         createPage: new CreatePageUseCase({ pages: access.pages, storage, detector, ids, logger }),

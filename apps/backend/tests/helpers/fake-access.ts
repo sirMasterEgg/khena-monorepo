@@ -4,6 +4,15 @@ import { FakeUnitOfWork } from "../fakes/fake-unit-of-work";
 import { InMemoryAccessStore } from "../fakes/in-memory-access-store";
 import { InMemoryAdminLoginRepository } from "../fakes/in-memory-admin-login.repository";
 import { InMemoryAdministratorRepository } from "../fakes/in-memory-administrator.repository";
+import {
+  InMemoryApplicantRepository,
+  InMemoryAttachmentRepository,
+  InMemoryInquiryRepository,
+  InMemoryJobRepository,
+  InMemoryLeadRepository,
+  InMemoryNamedRefRepository,
+  InMemoryNewsletterRepository,
+} from "../fakes/in-memory-career.repositories";
 import { InMemoryCatalogStore } from "../fakes/in-memory-catalog-store";
 import { InMemoryCategoryRepository } from "../fakes/in-memory-category.repository";
 import { InMemoryCollectionRepository } from "../fakes/in-memory-collection.repository";
@@ -59,6 +68,14 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
   const discounts = new InMemoryDiscountRepository(catalogStore, customers, orders);
   const invoiceSequences = new InMemoryInvoiceSequenceRepository();
   const pages = new InMemoryPageRepository();
+  const departments = new InMemoryNamedRefRepository();
+  const employmentTypes = new InMemoryNamedRefRepository();
+  const jobs = new InMemoryJobRepository(departments, employmentTypes);
+  const attachments = new InMemoryAttachmentRepository();
+  const applicants = new InMemoryApplicantRepository(jobs, attachments);
+  const inquiries = new InMemoryInquiryRepository(attachments);
+  const leads = new InMemoryLeadRepository();
+  const newsletter = new InMemoryNewsletterRepository();
   const mediaStore = new InMemoryMediaStore();
   const folders = new InMemoryFolderRepository(mediaStore);
   const media = new InMemoryMediaRepository(mediaStore);
@@ -87,6 +104,14 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     customers,
     discounts,
     pages,
+    departments,
+    employmentTypes,
+    jobs,
+    attachments,
+    applicants,
+    inquiries,
+    leads,
+    newsletter,
   };
   if (options.syncedPermissions ?? true) {
     for (const code of ALL_PERMISSION_CODES) {
@@ -131,5 +156,13 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     customers,
     discounts,
     pages,
+    departments,
+    employmentTypes,
+    jobs,
+    attachments,
+    applicants,
+    inquiries,
+    leads,
+    newsletter,
   };
 }

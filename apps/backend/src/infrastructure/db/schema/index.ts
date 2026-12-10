@@ -2,6 +2,7 @@ export * from "./access";
 export * from "./audit-columns";
 export * from "./auth-admin";
 export * from "./auth-user";
+export * from "./careers";
 export * from "./catalog";
 export * from "./cms";
 export * from "./customer";
