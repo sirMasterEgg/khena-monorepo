@@ -6,10 +6,16 @@ import { env } from "./infrastructure/config/env";
 import { createHttpClient } from "./infrastructure/http/http-client";
 import { HttpActionLogger } from "./infrastructure/logging/http-action-logger";
 import { HttpCatalogRepository } from "./infrastructure/repositories/http-catalog.repository";
+import { HttpCareerDetailRepository } from "./infrastructure/repositories/http-info.repositories";
 import { HttpOrderRepository } from "./infrastructure/repositories/http-order.repository";
 import { HttpProductSearchRepository } from "./infrastructure/repositories/http-product-search.repository";
 import { HttpWishlistRepository } from "./infrastructure/repositories/http-wishlist.repository";
 import { HttpNewsletterService } from "./infrastructure/services/http-newsletter.service";
+import {
+  HttpCareerApplicationService,
+  HttpInquiryService,
+  HttpLeadService,
+} from "./infrastructure/services/http-public-forms.service";
 import { LocalStorageCartStorage } from "./infrastructure/storage/local-storage-cart";
 import { LocalStorageOrderBookmarks } from "./infrastructure/storage/local-storage-order-bookmarks";
 
@@ -27,4 +33,8 @@ export const containerClient = {
   search: new HttpProductSearchRepository(http),
   newsletter: new HttpNewsletterService(http),
   wishlist: new HttpWishlistRepository(http),
+  careerDetail: new HttpCareerDetailRepository(http),
+  careerApplication: new HttpCareerApplicationService(http),
+  inquiries: new HttpInquiryService(http),
+  leads: new HttpLeadService(http),
 };

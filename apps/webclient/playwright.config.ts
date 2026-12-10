@@ -52,7 +52,7 @@ export default defineConfig({
       // `next dev` tidak bisa berjalan ganda di folder yang sama: hentikan `bun run dev` sebelum e2e.
       // Cache fetch `revalidate` (60 detik) disimpan di disk oleh `next dev`: dibuang tiap start supaya
       // spec tidak membaca daftar produk dari run sebelumnya (DB e2e di-reset antar run).
-      command: `rm -rf .next/cache/fetch-cache && bunx next dev --port ${APP_PORT}`,
+      command: `rm -rf .next/dev/cache/fetch-cache .next/cache/fetch-cache && bunx next dev --port ${APP_PORT}`,
       url: APP_URL,
       env: {
         NEXT_PUBLIC_API_BASE_URL: API_URL,

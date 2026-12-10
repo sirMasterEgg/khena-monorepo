@@ -1,0 +1,447 @@
+{
+  "GET /api/categories": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "room-living",
+          "name": "Living Room",
+          "slug": "living-room",
+          "categories": [
+            {
+              "id": "cat-sofa",
+              "name": "Sofa",
+              "slug": "sofa"
+            },
+            {
+              "id": "cat-lounge-chair",
+              "name": "Lounge Chair",
+              "slug": "lounge-chair"
+            },
+            {
+              "id": "cat-coffee-table",
+              "name": "Coffee Table",
+              "slug": "coffee-table"
+            }
+          ]
+        },
+        {
+          "id": "room-dining",
+          "name": "Dining Room",
+          "slug": "dining-room",
+          "categories": [
+            {
+              "id": "cat-dining-table",
+              "name": "Dining Table",
+              "slug": "dining-table"
+            },
+            {
+              "id": "cat-dining-chair",
+              "name": "Dining Chair",
+              "slug": "dining-chair"
+            }
+          ]
+        },
+        {
+          "id": "room-bed",
+          "name": "Bed Room",
+          "slug": "bed-room",
+          "categories": [
+            {
+              "id": "cat-bed-frame",
+              "name": "Bed Frame",
+              "slug": "bed-frame"
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 3,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/collections": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "col-1",
+          "name": "Signature",
+          "slug": "signature",
+          "coverImage": "http://localhost:9000/assets/sofa-1.png",
+          "heroImage": "http://localhost:9000/assets/sofa-1.png",
+          "totalProducts": 6,
+          "hasSoldOutProduct": false
+        },
+        {
+          "id": "col-2",
+          "name": "Linen Edit",
+          "slug": "linen-edit",
+          "coverImage": null,
+          "heroImage": null,
+          "totalProducts": 3,
+          "hasSoldOutProduct": true
+        },
+        {
+          "id": "col-3",
+          "name": "Oak Series",
+          "slug": "oak-series",
+          "coverImage": "http://localhost:9000/assets/sofa-1.png",
+          "heroImage": null,
+          "totalProducts": 4,
+          "hasSoldOutProduct": false
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/auth/get-session": {
+    "status": 200,
+    "body": null
+  },
+  "POST /api/logs": {
+    "status": 200,
+    "body": {
+      "data": {
+        "accepted": 0
+      }
+    }
+  },
+  "GET /api/pages?page=faq&section=items": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "faq-items",
+          "page": "faq",
+          "section": "items",
+          "data": {
+            "items": [
+              {
+                "id": "q1",
+                "question": "How long does delivery take?",
+                "answer": "Most pieces arrive within six to eight weeks of confirming your order.",
+                "category": "Delivery",
+                "updatedAt": "2026-10-01"
+              },
+              {
+                "id": "q2",
+                "question": "Can I change my order after paying?",
+                "answer": "Changes are possible until production starts. Contact us as soon as you can.",
+                "category": "Orders",
+                "updatedAt": "2026-10-02"
+              },
+              {
+                "id": "q3",
+                "question": "Do you ship outside Indonesia?",
+                "answer": "Not yet. We currently deliver within Indonesia only.",
+                "category": "Delivery",
+                "updatedAt": "2026-10-03"
+              }
+            ]
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/pages?page=care&section=items": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "care-items",
+          "page": "care",
+          "section": "items",
+          "data": {
+            "items": [
+              {
+                "id": "c1",
+                "question": "Solid wood",
+                "answer": "Dust with a soft dry cloth and avoid direct sunlight.",
+                "category": "Materials",
+                "updatedAt": "2026-10-01"
+              },
+              {
+                "id": "c2",
+                "question": "Upholstery",
+                "answer": "Vacuum weekly and blot spills immediately.",
+                "category": "Materials",
+                "updatedAt": "2026-10-02"
+              }
+            ]
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/pages?page=shipping&section=items": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "shipping-items",
+          "page": "shipping",
+          "section": "items",
+          "data": {
+            "items": [
+              {
+                "id": "s1",
+                "question": "Dispatch",
+                "answer": "Pieces are dispatched after quality inspection.",
+                "category": "",
+                "updatedAt": "2026-10-01"
+              },
+              {
+                "id": "s2",
+                "question": "White-glove delivery",
+                "answer": "Our crew carries the piece into your room and removes the packaging.",
+                "category": "",
+                "updatedAt": "2026-10-02"
+              }
+            ]
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/pages?page=returns&section=items": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "returns-items",
+          "page": "returns",
+          "section": "items",
+          "data": {
+            "items": [
+              {
+                "id": "r1",
+                "question": "Made-to-order pieces",
+                "answer": "Made-to-order pieces can only be returned if they arrive damaged.",
+                "category": "",
+                "updatedAt": "2026-10-01"
+              }
+            ]
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/pages?page=assembly&section=manuals": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "assembly-manuals",
+          "page": "assembly",
+          "section": "manuals",
+          "data": {
+            "manuals": [
+              {
+                "id": "m1",
+                "fileUrl": "http://localhost:9000/assets/manual-alpha.pdf",
+                "fileName": "alpha-sofa-assembly.pdf",
+                "fileSize": "700 KB",
+                "productSku": "SOFA-001",
+                "productName": "Alpha Sofa",
+                "updatedAt": "2026-10-05"
+              },
+              {
+                "id": "m2",
+                "fileUrl": "http://localhost:9000/assets/manual-gamma.pdf",
+                "fileName": "gamma-chair-assembly.pdf",
+                "fileSize": "1.2 MB",
+                "productSku": "",
+                "productName": "",
+                "updatedAt": "2026-10-06"
+              }
+            ]
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/pages?page=contract&section=projects": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "contract-projects",
+          "page": "contract",
+          "section": "projects",
+          "data": {
+            "projects": [
+              {
+                "id": "p1",
+                "field": "Hospitality",
+                "description": "Lobby and suite furnishing for a boutique hotel in Ubud.",
+                "status": "published",
+                "updatedAt": "2026-10-01"
+              },
+              {
+                "id": "p2",
+                "field": "Draft only",
+                "description": "This project must never show.",
+                "status": "draft",
+                "updatedAt": "2026-10-02"
+              }
+            ]
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/careers?limit=48&page=1": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "slug": "furniture-designer",
+          "positionTitle": "Furniture Designer",
+          "department": {
+            "id": "d1",
+            "name": "Design"
+          },
+          "employmentType": {
+            "id": "e1",
+            "name": "Full-time"
+          },
+          "location": "Jakarta"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "slug": "showroom-consultant",
+          "positionTitle": "Showroom Consultant",
+          "department": {
+            "id": "d2",
+            "name": "Sales"
+          },
+          "employmentType": {
+            "id": "e2",
+            "name": "Contract"
+          },
+          "location": "Bandung"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 48,
+        "total": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/careers/furniture-designer": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "slug": "furniture-designer",
+        "positionTitle": "Furniture Designer",
+        "department": {
+          "id": "d1",
+          "name": "Design"
+        },
+        "employmentType": {
+          "id": "e1",
+          "name": "Full-time"
+        },
+        "location": "Jakarta",
+        "roleDescription": "Shape the next Khena collection as Furniture Designer.\nWork closely with our workshop.",
+        "requirements": "Three years of experience.\nA portfolio of finished work.",
+        "benefits": "Health cover and a materials allowance."
+      }
+    }
+  },
+  "GET /api/careers/showroom-consultant": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "slug": "showroom-consultant",
+        "positionTitle": "Showroom Consultant",
+        "department": {
+          "id": "d2",
+          "name": "Sales"
+        },
+        "employmentType": {
+          "id": "e2",
+          "name": "Contract"
+        },
+        "location": "Bandung",
+        "roleDescription": "Shape the next Khena collection as Showroom Consultant.\nWork closely with our workshop.",
+        "requirements": "Three years of experience.\nA portfolio of finished work.",
+        "benefits": null
+      }
+    }
+  },
+  "POST /api/careers/apply": {
+    "status": 201,
+    "body": {
+      "data": {
+        "message": "application sent successfully"
+      }
+    }
+  },
+  "POST /api/inquiries": {
+    "status": 201,
+    "body": {
+      "data": {
+        "message": "inquiry sent successfully"
+      }
+    }
+  },
+  "POST /api/leads": {
+    "status": 201,
+    "body": {
+      "data": {
+        "message": "request sent successfully"
+      }
+    }
+  }
+}

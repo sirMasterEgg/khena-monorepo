@@ -3,6 +3,10 @@ import { env } from "./infrastructure/config/env";
 import { createHttpClient } from "./infrastructure/http/http-client";
 import { serverHttp } from "./infrastructure/http/server-fetch";
 import { HttpCatalogRepository } from "./infrastructure/repositories/http-catalog.repository";
+import {
+  HttpCareerListRepository,
+  HttpInfoContentRepository,
+} from "./infrastructure/repositories/http-info.repositories";
 import { HttpNavigationRepository } from "./infrastructure/repositories/http-navigation.repository";
 import {
   HttpCatalogTaxonomyRepository,
@@ -25,4 +29,6 @@ export const containerServer = {
   landing: new HttpLandingContentRepository(serverHttp),
   featuredProducts: new HttpFeaturedProductRepository(serverHttp),
   productDetail: new HttpProductDetailRepository(serverHttp),
+  infoContent: new HttpInfoContentRepository(serverHttp),
+  careers: new HttpCareerListRepository(serverHttp),
 };

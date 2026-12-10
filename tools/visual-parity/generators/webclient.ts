@@ -17,6 +17,12 @@ import {
   checkoutShippingFixtures,
 } from "./webclient-checkout";
 import { webclientCommon } from "./webclient-data";
+import {
+  infoCareerFailedFixtures,
+  infoCareerRejectedFixtures,
+  infoContentFixtures,
+  infoEmptyFixtures,
+} from "./webclient-info";
 
 /** Skenario webclient. Tiap tahap instruksi 17 menambah skenarionya di sini. */
 export function generateWebclient(): void {
@@ -49,5 +55,14 @@ export function generateWebclient(): void {
   both("wc-checkout-shipping-fails", () => ({
     ...webclientCommon(),
     ...checkoutShippingFailsFixtures(),
+  }));
+
+  // Tahap 6: halaman info, karier, katalog, dan kontak.
+  both("wc-info", () => ({ ...webclientCommon(), ...infoContentFixtures() }));
+  both("wc-info-empty", () => ({ ...webclientCommon(), ...infoEmptyFixtures() }));
+  both("wc-info-career-failed", () => ({ ...webclientCommon(), ...infoCareerFailedFixtures() }));
+  both("wc-info-career-rejected", () => ({
+    ...webclientCommon(),
+    ...infoCareerRejectedFixtures(),
   }));
 }

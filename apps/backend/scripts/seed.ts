@@ -4,6 +4,7 @@
  * Idempoten: aman dijalankan berkali-kali. Juga diekspor sebagai fungsi `seed()` untuk reset-test-db.ts.
  */
 import { ALL_PERMISSION_CODES } from "@khena/shared";
+import { eq } from "drizzle-orm";
 import type { Repositories } from "../src/application/ports/unit-of-work.port";
 import type { ActionContext } from "../src/application/shared/action-context";
 import type { Container } from "../src/container";
@@ -15,7 +16,7 @@ import { createDb } from "../src/infrastructure/db/client";
 import { DrizzleUnitOfWork } from "../src/infrastructure/db/drizzle-unit-of-work";
 import type { DbExecutor } from "../src/infrastructure/db/executor";
 import { createRepositories } from "../src/infrastructure/db/repositories";
-import { careInstructions } from "../src/infrastructure/db/schema";
+import { careInstructions, departments, employmentTypes } from "../src/infrastructure/db/schema";
 import { runAction } from "../src/presentation/http/run-action";
 
 const OWNER_ROLE_NAME = "Owner";
@@ -80,6 +81,7 @@ export async function seed(options: { sample: boolean }): Promise<void> {
       await seedSampleCatalog(container, repos, db, ctx, log);
       await seedSamplePages(container, repos, ctx, log);
       await seedSamplePromo(container, repos, ctx, log);
+      await seedSampleCareers(container, repos, db, ctx, log);
     }
   } finally {
     await container.shutdown();
@@ -344,6 +346,54 @@ async function seedSamplePromo(
     ctx,
   );
   log("promo PROMO10 dibuat");
+}
+
+/**
+ * Satu lowongan terbuka untuk e2e karier webclient. Departemen dan jenis pekerjaan belum punya
+ * endpoint tulis (daftar tetap), jadi dimasukkan langsung. Jangan ubah judul tanpa memperbarui e2e.
+ */
+async function seedSampleCareers(
+  container: Container,
+  repos: Repositories,
+  db: DbExecutor,
+  ctx: ActionContext,
+  log: Log,
+): Promise<void> {
+  const departmentId = await ensureNamed(db, departments, "Design");
+  const employmentTypeId = await ensureNamed(db, employmentTypes, "Full-time");
+  const title = "Sample Furniture Designer";
+  if (await repos.jobs.slugExists("sample-furniture-designer")) {
+    log("lowongan contoh sudah ada, dilewati");
+    return;
+  }
+  await runAction(
+    container.logger,
+    container.useCases.career.createJob,
+    {
+      jobTitle: title,
+      departmentId,
+      employmentTypeId,
+      location: "Jakarta",
+      status: "open",
+      roleDescription: "Design pieces that last.",
+      requirements: "Three years of furniture design experience.",
+      benefits: "Health cover.",
+    },
+    ctx,
+  );
+  log("lowongan contoh dibuat");
+}
+
+async function ensureNamed(
+  db: DbExecutor,
+  table: typeof departments | typeof employmentTypes,
+  name: string,
+): Promise<string> {
+  const [existing] = await db.select({ id: table.id }).from(table).where(eq(table.name, name));
+  if (existing) return existing.id;
+  const id = Bun.randomUUIDv7();
+  await db.insert(table).values({ id, name, ...auditInsert(SYSTEM_ACTOR) });
+  return id;
 }
 
 async function seedSampleCatalog(
