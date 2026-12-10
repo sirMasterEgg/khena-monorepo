@@ -1,0 +1,162 @@
+{
+  "GET /api/admin/categories": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "cat-1",
+          "name": "Sofas",
+          "slug": "sofas",
+          "status": "published",
+          "sortOrder": 1,
+          "productCount": 3,
+          "roomType": {
+            "id": "rt-1",
+            "name": "Living Room"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "cat-2",
+          "name": "Coffee Tables",
+          "slug": "coffee-tables",
+          "status": "published",
+          "sortOrder": 2,
+          "productCount": 3,
+          "roomType": {
+            "id": "rt-1",
+            "name": "Living Room"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "cat-3",
+          "name": "Storage",
+          "slug": "storage",
+          "status": "draft",
+          "sortOrder": 3,
+          "productCount": 3,
+          "roomType": {
+            "id": "rt-1",
+            "name": "Living Room"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "cat-4",
+          "name": "Beds",
+          "slug": "beds",
+          "status": "published",
+          "sortOrder": 1,
+          "productCount": 3,
+          "roomType": {
+            "id": "rt-2",
+            "name": "Bedroom"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "cat-5",
+          "name": "Wardrobes",
+          "slug": "wardrobes",
+          "status": "draft",
+          "sortOrder": 2,
+          "productCount": 3,
+          "roomType": {
+            "id": "rt-2",
+            "name": "Bedroom"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 5,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/admin/categories/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalCategories": 5,
+        "publishedCategories": 3,
+        "draftCategories": 2,
+        "roomGroups": 2
+      }
+    }
+  },
+  "GET /api/admin/room-types": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "rt-1",
+          "name": "Living Room",
+          "slug": "living-room",
+          "sortOrder": 0,
+          "categoryCount": 3,
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "rt-2",
+          "name": "Bedroom",
+          "slug": "bedroom",
+          "sortOrder": 1,
+          "categoryCount": 2,
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/admin/categories/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "cat-1",
+        "name": "Sofas",
+        "slug": "sofas",
+        "status": "published",
+        "sortOrder": 1,
+        "productCount": 3,
+        "roomType": {
+          "id": "rt-1",
+          "name": "Living Room"
+        },
+        "createdAt": "2026-11-20T03:00:00.000Z",
+        "updatedAt": "2026-11-20T03:00:00.000Z",
+        "createdBy": "admin:adm-1",
+        "updatedBy": "admin:adm-1"
+      }
+    }
+  }
+}

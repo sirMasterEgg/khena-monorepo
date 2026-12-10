@@ -2,7 +2,8 @@ import { createBrowserRouter, Navigate, useLocation } from "react-router";
 import { AppLayout } from "../components/AppLayout";
 import { RequirePermission } from "../components/RequirePermission";
 import { ChangePasswordPage } from "../pages/account/ChangePasswordPage";
-import { CategoriesPage } from "../pages/categories/CategoriesPage";
+import { CategoriesList } from "../pages/categories/CategoriesList";
+import { CategoryEditor } from "../pages/categories/CategoryEditor";
 import { ColorsPage } from "../pages/colors/ColorsPage";
 import { ForbiddenPage } from "../pages/errors/ForbiddenPage";
 import { NotFoundPage } from "../pages/errors/NotFoundPage";
@@ -86,7 +87,25 @@ export const router = createBrowserRouter([
             path: "/categories",
             element: (
               <RequirePermission code="category.read">
-                <CategoriesPage />
+                <CategoriesList />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/categories/new",
+            path: "/categories/new",
+            element: (
+              <RequirePermission code="category.create">
+                <CategoryEditor />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/categories/:id/edit",
+            path: "/categories/:id/edit",
+            element: (
+              <RequirePermission code="category.update">
+                <CategoryEditor />
               </RequirePermission>
             ),
           },

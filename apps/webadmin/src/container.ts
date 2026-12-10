@@ -7,6 +7,7 @@ import { HttpColorRepository } from "./infrastructure/repositories/http-color.re
 import { HttpMediaRepository } from "./infrastructure/repositories/http-media.repository";
 import { HttpOrderRepository } from "./infrastructure/repositories/http-order.repository";
 import { HttpProductRepository } from "./infrastructure/repositories/http-product.repository";
+import { HttpRoomTypeRepository } from "./infrastructure/repositories/http-room-type.repository";
 import { FileUploadSource } from "./infrastructure/upload/file-upload-source";
 
 export { setUnauthorizedHandler } from "./infrastructure/http/api-client";
@@ -17,6 +18,7 @@ export const container = {
   categories: new HttpCategoryRepository(),
   colors: new HttpColorRepository(),
   products: new HttpProductRepository(),
+  roomTypes: new HttpRoomTypeRepository(),
   media: new HttpMediaRepository(),
   /** Membungkus `File` browser untuk use case upload (presentation tidak boleh import infrastructure). */
   toUploadSource: (file: File) => new FileUploadSource(file),

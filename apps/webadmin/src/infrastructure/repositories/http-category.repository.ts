@@ -1,4 +1,4 @@
-import type { CategoryDto } from "@khena/shared";
+import type { CategoryDto, CategoryStatsDto } from "@khena/shared";
 import type {
   CategoryInput,
   CategoryListQuery,
@@ -9,6 +9,9 @@ import { getData, getList, sendData } from "../http/api-client";
 export class HttpCategoryRepository implements CategoryRepository {
   list(query: CategoryListQuery) {
     return getList<CategoryDto>("/admin/categories", query);
+  }
+  stats() {
+    return getData<CategoryStatsDto>("/admin/categories/stats");
   }
   get(id: string) {
     return getData<CategoryDto>(`/admin/categories/${id}`);

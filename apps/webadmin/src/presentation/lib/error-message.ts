@@ -4,6 +4,8 @@ import { isAppError } from "../../application/shared/app-error";
 const BAD_REQUEST_MESSAGES: Record<string, string> = {
   "category has products": "Kategori masih memiliki produk.",
   "color is in use": "Warna masih dipakai oleh varian produk.",
+  "room type is in use": "Room type masih dipakai oleh category.",
+  "finish is in use": "Finish masih dipakai oleh warna.",
   "role is in use": "Role masih dipakai oleh administrator.",
   "insufficient stock": "Stok tidak mencukupi.",
   "invalid hex code": "Kode warna harus berformat #RRGGBB.",

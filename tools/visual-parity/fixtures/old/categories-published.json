@@ -1,0 +1,95 @@
+{
+  "GET /api/categories": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "cat-1",
+          "category": "Sofas",
+          "order": 1,
+          "roomTypeId": "rt-1",
+          "status": "published",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "cat-2",
+          "category": "Coffee Tables",
+          "order": 2,
+          "roomTypeId": "rt-1",
+          "status": "published",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "cat-4",
+          "category": "Beds",
+          "order": 1,
+          "roomTypeId": "rt-2",
+          "status": "published",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/categories/stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "totalCategories": 3,
+        "publishedCategories": 3,
+        "draftCategories": 0,
+        "roomGroups": 2
+      }
+    }
+  },
+  "GET /api/room-types": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "rt-1",
+          "roomType": "Living Room",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        },
+        {
+          "id": "rt-2",
+          "roomType": "Bedroom",
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-20T03:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 100,
+        "total": 2,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/categories/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "cat-1",
+        "category": "Sofas",
+        "order": 1,
+        "status": "published",
+        "createdAt": "2026-11-20T03:00:00.000Z",
+        "updatedAt": "2026-11-20T03:00:00.000Z",
+        "roomType": {
+          "id": "rt-1",
+          "roomType": "Living Room"
+        }
+      }
+    }
+  }
+}
