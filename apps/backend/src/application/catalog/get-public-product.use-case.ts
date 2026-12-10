@@ -1,45 +1,44 @@
 import type { PublicProductDetailDto } from "@khena/shared";
 import { NotFoundError } from "../../domain/shared/errors";
 import type { FileStorage } from "../ports/file-storage.port";
-import type { PublicCatalogQuery } from "../ports/public-catalog.query";
+import type { PublicCatalogQuery, PublicProductLookup } from "../ports/public-catalog.query";
 import type { UseCase } from "../shared/use-case";
+import { toPublicProductDetail } from "./public-catalog-mapper";
 
-export class GetPublicProductUseCase implements UseCase<{ slug: string }, PublicProductDetailDto> {
+type Deps = { catalog: PublicCatalogQuery; storage: FileStorage };
+
+/** `:key` dicari sebagai base SKU (uppercase) dulu, lalu sebagai slug. */
+export async function findPublicProduct(deps: Deps, lookups: PublicProductLookup[]) {
+  for (const lookup of lookups) {
+    const row = await deps.catalog.getProduct(lookup);
+    if (row) return row;
+  }
+  throw new NotFoundError("product not found");
+}
+
+export class GetPublicProductUseCase implements UseCase<{ key: string }, PublicProductDetailDto> {
   readonly name = "catalog.public_product.get";
 
-  constructor(private readonly deps: { catalog: PublicCatalogQuery; storage: FileStorage }) {}
+  constructor(private readonly deps: Deps) {}
 
-  async execute(input: { slug: string }): Promise<PublicProductDetailDto> {
-    const row = await this.deps.catalog.getProductBySlug(input.slug);
-    if (!row) throw new NotFoundError("product not found");
-    const toImage = (image: { objectKey: string; altText: string | null }) => ({
-      url: this.deps.storage.publicUrl(image.objectKey),
-      altText: image.altText,
-    });
-    return {
-      id: row.id,
-      slug: row.slug,
-      name: row.name,
-      description: row.description,
-      materials: row.materials,
-      category: row.category,
-      dimensions: {
-        weightGrams: row.weightGrams,
-        depthCm: row.depthCm,
-        widthCm: row.widthCm,
-        heightCm: row.heightCm,
-      },
-      // Gambar umum di level produk; gambar berkaitan varian masuk ke varian masing-masing.
-      images: row.images.filter((image) => image.variantId === null).map(toImage),
-      variants: row.variants.map((variant) => ({
-        id: variant.id,
-        sku: variant.sku,
-        color: variant.color,
-        price: variant.price,
-        compareAtPrice: variant.compareAtPrice,
-        stock: variant.stock,
-        images: row.images.filter((image) => image.variantId === variant.id).map(toImage),
-      })),
-    };
+  async execute(input: { key: string }): Promise<PublicProductDetailDto> {
+    const row = await findPublicProduct(this.deps, [
+      { by: "baseSku", value: input.key.toUpperCase() },
+      { by: "slug", value: input.key },
+    ]);
+    return toPublicProductDetail(row, this.deps.storage);
+  }
+}
+
+export class GetPublicProductByIdUseCase
+  implements UseCase<{ id: string }, PublicProductDetailDto>
+{
+  readonly name = "catalog.public_product.get_by_id";
+
+  constructor(private readonly deps: Deps) {}
+
+  async execute(input: { id: string }): Promise<PublicProductDetailDto> {
+    const row = await findPublicProduct(this.deps, [{ by: "id", value: input.id }]);
+    return toPublicProductDetail(row, this.deps.storage);
   }
 }

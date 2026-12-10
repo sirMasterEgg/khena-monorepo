@@ -1,8 +1,8 @@
 "use client";
 
-import type { PublicCategoryDto } from "@khena/shared";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import type { CatalogCategory } from "@/domain/catalog/catalog-view";
 
 const SORTS = [
   { value: "terbaru", label: "Terbaru" },
@@ -12,7 +12,7 @@ const SORTS = [
 ];
 
 /** Kontrol filter: mengubah URL (router.push) tanpa reload penuh. Pencarian dengan debounce 400 ms. */
-export function ProductFilters({ categories }: { categories: PublicCategoryDto[] }) {
+export function ProductFilters({ categories }: { categories: CatalogCategory[] }) {
   const router = useRouter();
   const params = useSearchParams();
   const [q, setQ] = useState(params.get("q") ?? "");

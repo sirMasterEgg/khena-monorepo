@@ -1,9 +1,9 @@
+import type { ListEnvelope } from "@khena/shared";
 import type {
-  ListEnvelope,
-  PublicCategoryDto,
-  PublicProductDetailDto,
-  PublicProductSummaryDto,
-} from "@khena/shared";
+  CatalogCategory,
+  CatalogProductDetail,
+  CatalogProductSummary,
+} from "../../domain/catalog/catalog-view";
 
 export interface ProductQuery {
   search?: string;
@@ -14,8 +14,8 @@ export interface ProductQuery {
 }
 
 export interface CatalogRepository {
-  listCategories(query: { page: number; limit: number }): Promise<ListEnvelope<PublicCategoryDto>>;
-  listProducts(query: ProductQuery): Promise<ListEnvelope<PublicProductSummaryDto>>;
+  listCategories(query: { page: number; limit: number }): Promise<ListEnvelope<CatalogCategory>>;
+  listProducts(query: ProductQuery): Promise<ListEnvelope<CatalogProductSummary>>;
   /** 404 → null. */
-  getProduct(slug: string): Promise<PublicProductDetailDto | null>;
+  getProduct(slug: string): Promise<CatalogProductDetail | null>;
 }

@@ -33,13 +33,18 @@ import {
 import { GetCategoryUseCase } from "../../src/application/catalog/get-category.use-case";
 import { GetColorUseCase } from "../../src/application/catalog/get-color.use-case";
 import { GetProductUseCase } from "../../src/application/catalog/get-product.use-case";
-import { GetPublicProductUseCase } from "../../src/application/catalog/get-public-product.use-case";
+import {
+  GetPublicProductByIdUseCase,
+  GetPublicProductUseCase,
+} from "../../src/application/catalog/get-public-product.use-case";
 import { ListCareInstructionsUseCase } from "../../src/application/catalog/list-care-instructions.use-case";
 import { ListCategoriesUseCase } from "../../src/application/catalog/list-categories.use-case";
 import { ListColorsUseCase } from "../../src/application/catalog/list-colors.use-case";
 import { ListProductsUseCase } from "../../src/application/catalog/list-products.use-case";
 import { ListPublicCategoriesUseCase } from "../../src/application/catalog/list-public-categories.use-case";
+import { ListPublicCollectionsUseCase } from "../../src/application/catalog/list-public-collections.use-case";
 import { ListPublicProductsUseCase } from "../../src/application/catalog/list-public-products.use-case";
+import { ListRelatedPublicProductsUseCase } from "../../src/application/catalog/list-related-public-products.use-case";
 import { ListStockMovementsUseCase } from "../../src/application/catalog/list-stock-movements.use-case";
 import {
   ExportProductsCsvUseCase,
@@ -187,7 +192,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
     serverKey: "test-server-key",
     finishRedirectUrl: "http://localhost:3100/checkout/selesai",
   });
-  const publicCatalog = new InMemoryPublicCatalogQuery(access.catalogStore);
+  const publicCatalog = new InMemoryPublicCatalogQuery(access.catalogStore, access.mediaStore);
   const catalogDeps = {
     products: access.products,
     variants: access.variants,
@@ -258,7 +263,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
           roomTypes: access.roomTypes,
         }),
         deleteCategory: new DeleteCategoryUseCase({ categories: access.categories }),
-        listPublicCategories: new ListPublicCategoriesUseCase({ categories: access.categories }),
+        listPublicCategories: new ListPublicCategoriesUseCase({ catalog: publicCatalog }),
         categoryStats: new CategoryStatsUseCase({ categories: access.categories }),
         listRoomTypes: new ListRoomTypesUseCase({ roomTypes: access.roomTypes }),
         createRoomType: new CreateRoomTypeUseCase({ roomTypes: access.roomTypes, ids }),
@@ -328,6 +333,15 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         deleteProductImage: new DeleteProductImageUseCase({ productImages: access.productImages }),
         listPublicProducts: new ListPublicProductsUseCase({ catalog: publicCatalog, storage }),
         getPublicProduct: new GetPublicProductUseCase({ catalog: publicCatalog, storage }),
+        getPublicProductById: new GetPublicProductByIdUseCase({ catalog: publicCatalog, storage }),
+        listRelatedPublicProducts: new ListRelatedPublicProductsUseCase({
+          catalog: publicCatalog,
+          storage,
+        }),
+        listPublicCollections: new ListPublicCollectionsUseCase({
+          catalog: publicCatalog,
+          storage,
+        }),
       },
       order: {
         calculateShipping: new CalculateShippingUseCase({ variants: access.variants, shipping }),

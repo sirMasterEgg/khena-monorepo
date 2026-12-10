@@ -5,6 +5,7 @@ import {
   setupCatalog,
 } from "../../../tests/helpers/catalog-setup";
 import { adminCtx } from "../../../tests/helpers/contexts";
+import { addMedia } from "../../../tests/helpers/media-fixtures";
 import { NotFoundError } from "../../domain/shared/errors";
 
 const listQuery = { sort: "newest" as const, page: 1, limit: 12 };
@@ -58,10 +59,15 @@ describe("ListPublicProductsUseCase", () => {
       adminCtx(),
     );
     const sofa = (await s.listPublic.execute(listQuery)).items.find((i) => i.slug === "sofa-alpha");
+    // Bentuk lama: price = sebelum diskon, priceAfterDiscount = harga bayar.
     expect(sofa).toMatchObject({
-      price: 4_000_000,
-      compareAtPrice: 5_000_000,
+      price: 5_000_000,
+      discountPercent: 20,
+      priceAfterDiscount: 4_000_000,
+      stock: 5,
       inStock: true,
+      sku: "SOFA-001",
+      baseSku: "SOFA-001",
       category: { slug: "sofa" },
     });
   });
@@ -75,7 +81,8 @@ describe("ListPublicProductsUseCase", () => {
       adminCtx(),
     );
     expect(
-      (await s.listPublic.execute(listQuery)).items.find((i) => i.slug === "sofa-alpha")?.price,
+      (await s.listPublic.execute(listQuery)).items.find((i) => i.slug === "sofa-alpha")
+        ?.priceAfterDiscount,
     ).toBe(4_500_000);
     await s.updateProduct.execute({ id: beta.product.id, status: "draft" }, adminCtx());
     expect((await s.listPublic.execute(listQuery)).items.map((i) => i.slug)).toEqual([
@@ -149,21 +156,22 @@ describe("ListPublicProductsUseCase", () => {
       altText: "Umum",
     });
     const sofa = (await s.listPublic.execute(listQuery)).items.find((i) => i.slug === "sofa-alpha");
-    expect(sofa?.image).toEqual({ url: "http://storage.test/k/umum.png", altText: "Umum" });
+    expect(sofa?.image).toBe("http://storage.test/k/umum.png");
+    expect(sofa?.imageAlt).toBe("Umum");
     expect(
       (await s.listPublic.execute(listQuery)).items.find((i) => i.slug === "meja-beta")?.image,
     ).toBeNull();
   });
 
-  it("respons tidak memuat kolom audit, baseSku, atau data internal", async () => {
+  it("respons tidak memuat kolom audit, harga modal, atau data internal", async () => {
     const s = setupCatalog();
     await seedCatalog(s);
     const json = JSON.stringify(await s.listPublic.execute(listQuery));
     for (const secret of [
       "createdBy",
       "updatedBy",
-      "baseSku",
-      'SOFA-001"',
+      "capitalPrice",
+      "marketplacePrice",
       "minStockAlert",
       "admin:",
     ]) {
@@ -193,22 +201,25 @@ describe("GetPublicProductUseCase", () => {
       { id: alpha.product.id, materials: "Kulit", depthCm: 200 },
       adminCtx(),
     );
-    const detail = await s.getPublic.execute({ slug: "sofa-alpha" });
+    const detail = await s.getPublic.execute({ key: "sofa-alpha" });
     expect(detail).toMatchObject({
       slug: "sofa-alpha",
-      materials: "Kulit",
+      sku: "SOFA-001",
+      materialAndCare: { materials: "Kulit", careInstructions: [] },
       category: { slug: "sofa" },
-      dimensions: { weightGrams: 40_000, depthCm: 200, widthCm: null, heightCm: null },
+      dimensions: {
+        product: { width: null, depth: 200, height: null, weight: 40_000, image: null },
+        box: { width: null, depth: null, height: null, weight: null, image: null },
+      },
+      media: [],
     });
-    expect(detail.images).toEqual([{ url: "http://storage.test/k/umum.png", altText: null }]);
     expect(detail.variants.map((v) => [v.sku, v.stock, v.color?.name ?? null])).toEqual([
       ["SOFA-001-BLK", 5, "Hitam"],
       ["SOFA-001-WHT", 0, "Putih"],
     ]);
-    expect(detail.variants[0]?.images).toEqual([
-      { url: "http://storage.test/k/blk.png", altText: "Hitam" },
-    ]);
-    expect(detail.variants[1]?.images).toEqual([]);
+    expect(detail.variants[0]?.images).toEqual(["http://storage.test/k/blk.png"]);
+    // Varian tanpa gambar sendiri memakai gambar umum produk.
+    expect(detail.variants[1]?.images).toEqual(["http://storage.test/k/umum.png"]);
     expect(wht).toBeDefined();
   });
 
@@ -219,7 +230,7 @@ describe("GetPublicProductUseCase", () => {
       { id: alpha.variants[1]?.id ?? "", visibility: "hidden" },
       adminCtx(),
     );
-    expect((await s.getPublic.execute({ slug: "sofa-alpha" })).variants.map((v) => v.sku)).toEqual([
+    expect((await s.getPublic.execute({ key: "sofa-alpha" })).variants.map((v) => v.sku)).toEqual([
       "SOFA-001-BLK",
     ]);
   });
@@ -227,21 +238,192 @@ describe("GetPublicProductUseCase", () => {
   it("404 product not found untuk slug yang tidak ada, produk draft, kategori draft, atau tanpa varian visible", async () => {
     const s = setupCatalog();
     const { alpha, draft } = await seedCatalog(s);
-    const missing = await s.getPublic.execute({ slug: "tidak-ada" }).catch((e: unknown) => e);
+    const missing = await s.getPublic.execute({ key: "tidak-ada" }).catch((e: unknown) => e);
     expect(missing).toBeInstanceOf(NotFoundError);
     expect((missing as Error).message).toBe("product not found");
-    await expect(s.getPublic.execute({ slug: draft.product.slug })).rejects.toBeInstanceOf(
+    await expect(s.getPublic.execute({ key: draft.product.slug })).rejects.toBeInstanceOf(
       NotFoundError,
     );
     const category = s.store.categories.find((c) => c.id === alpha.product.categoryId);
     if (category) category.status = "draft";
-    await expect(s.getPublic.execute({ slug: "sofa-alpha" })).rejects.toBeInstanceOf(NotFoundError);
+    await expect(s.getPublic.execute({ key: "sofa-alpha" })).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it("produk terhapus tidak tampil", async () => {
     const s = setupCatalog();
     const { alpha } = await seedCatalog(s);
     await s.deleteProduct.execute({ id: alpha.product.id }, adminCtx());
-    await expect(s.getPublic.execute({ slug: "sofa-alpha" })).rejects.toBeInstanceOf(NotFoundError);
+    await expect(s.getPublic.execute({ key: "sofa-alpha" })).rejects.toBeInstanceOf(NotFoundError);
+  });
+});
+
+describe("kompatibilitas storefront lama (instruksi 11 §6)", () => {
+  it("base SKU (huruf kecil pun) dan slug sama-sama menemukan produk yang sama; id lewat jalur sendiri", async () => {
+    const s = setupCatalog();
+    const { alpha } = await seedCatalog(s);
+    const bySku = await s.getPublic.execute({ key: "sofa-001" });
+    const bySlug = await s.getPublic.execute({ key: "sofa-alpha" });
+    expect(bySku.id).toBe(bySlug.id);
+    expect(bySku.sku).toBe("SOFA-001");
+    expect((await s.getPublicById.execute({ id: alpha.product.id })).slug).toBe("sofa-alpha");
+    await expect(s.getPublicById.execute({ id: "nope" })).rejects.toBeInstanceOf(NotFoundError);
+    await expect(s.getPublic.execute({ key: "TIDAK-ADA" })).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("detail memuat dimensi dus + gambarnya, care instruction, showcase, dan swatch warna", async () => {
+    const s = setupCatalog();
+    const { alpha } = await seedCatalog(s);
+    for (const id of ["m-dim", "m-box", "m-show", "m-swatch"]) addMedia(s.access.mediaStore, id);
+    const store = s.store;
+    const product = store.products.find((p) => p.id === alpha.product.id);
+    Object.assign(product ?? {}, {
+      productDimensionMediaId: "m-dim",
+      boxDimensionMediaId: "m-box",
+      boxWidthCm: 210,
+      boxWeightGrams: 45_000,
+    });
+    store.careInstructions.push(
+      { id: "c2", instruction: "Lap kering", sortOrder: 2 },
+      { id: "c1", instruction: "Hindari matahari", sortOrder: 1 },
+    );
+    store.productCareInstructions.push(
+      { id: "l1", productId: alpha.product.id, careInstructionId: "c2", deletedBy: null },
+      { id: "l2", productId: alpha.product.id, careInstructionId: "c1", deletedBy: null },
+    );
+    store.productMedia.push({
+      id: "pm1",
+      productId: alpha.product.id,
+      mediaId: "m-show",
+      sortOrder: 0,
+      deletedBy: null,
+    });
+    const hitam = s.store.colors.find((c) => c.name === "Hitam");
+    if (hitam) hitam.swatchMediaId = "m-swatch";
+
+    const detail = await s.getPublic.execute({ key: "SOFA-001" });
+    expect(detail.materialAndCare.careInstructions).toEqual(["Hindari matahari", "Lap kering"]);
+    expect(detail.media).toEqual(["http://storage.test/media/m-show.png"]);
+    expect(detail.dimensions.product.image).toBe("http://storage.test/media/m-dim.png");
+    expect(detail.dimensions.box).toMatchObject({
+      width: 210,
+      weight: 45_000,
+      image: "http://storage.test/media/m-box.png",
+    });
+    expect(detail.variants[0]?.color).toMatchObject({
+      name: "Hitam",
+      swatch: "http://storage.test/media/m-swatch.png",
+    });
+    expect(detail.variants[1]?.color?.swatch).toBeNull();
+  });
+
+  it("harga sebelum diskon benar di detail; varian hidden tidak muncul; stok berupa angka", async () => {
+    const s = setupCatalog();
+    const { alpha } = await seedCatalog(s);
+    await s.updateVariant.execute(
+      { id: alpha.variants[0]?.id ?? "", discountPercent: 10 },
+      adminCtx(),
+    );
+    await s.updateVariant.execute(
+      { id: alpha.variants[1]?.id ?? "", visibility: "hidden" },
+      adminCtx(),
+    );
+    const detail = await s.getPublic.execute({ key: "SOFA-001" });
+    expect(detail.variants).toHaveLength(1);
+    expect(detail.variants[0]).toMatchObject({
+      price: 5_000_000,
+      discountPercent: 10,
+      priceAfterDiscount: 4_500_000,
+      stock: 5,
+    });
+  });
+
+  it("filter room, color, harga, dan sort price/name gaya lama", async () => {
+    const s = setupCatalog();
+    await seedCatalog(s);
+    const room = s.store.roomTypes[0]?.slug ?? "";
+    const all = await s.listPublic.execute({ ...listQuery, roomSlug: room });
+    expect(all.total).toBe(2);
+    expect((await s.listPublic.execute({ ...listQuery, roomSlug: "lain" })).total).toBe(0);
+    expect(
+      (await s.listPublic.execute({ ...listQuery, minPrice: 4_000_000 })).items.map((i) => i.slug),
+    ).toEqual(["sofa-alpha"]);
+    expect(
+      (await s.listPublic.execute({ ...listQuery, maxPrice: 3_000_000 })).items.map((i) => i.slug),
+    ).toEqual(["meja-beta"]);
+    expect(
+      (await s.listPublic.execute({ ...listQuery, colorId: s.black.id })).items.map((i) => i.slug),
+    ).toEqual(["sofa-alpha"]);
+    expect(
+      (await s.listPublic.execute({ ...listQuery, sort: "name_desc" })).items.map((i) => i.slug),
+    ).toEqual(["sofa-alpha", "meja-beta"]);
+  });
+
+  it("room type terhapus menyembunyikan produknya", async () => {
+    const s = setupCatalog();
+    await seedCatalog(s);
+    for (const room of s.store.roomTypes) room.deletedBy = "admin:x";
+    expect((await s.listPublic.execute(listQuery)).total).toBe(0);
+    await expect(s.getPublic.execute({ key: "SOFA-001" })).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("collection hanya tampil kalau published; produk terkait dari collection dulu lalu kategori", async () => {
+    const s = setupCatalog();
+    const { alpha, beta } = await seedCatalog(s);
+    const sofa2 = await s.createProduct.execute(
+      productInput(s, {
+        name: "Sofa Gamma",
+        baseSku: "SOFA-002",
+        variants: [{ sku: "SOFA-002-A", price: 1_000_000, visibility: "visible", initialStock: 0 }],
+      }),
+      adminCtx(),
+    );
+    const now = new Date();
+    const audit = {
+      createdAt: now,
+      createdBy: "t",
+      updatedAt: now,
+      updatedBy: "t",
+      deletedBy: null,
+    };
+    const add = (id: string, status: "published" | "draft", variantIds: string[]) => {
+      s.store.collections.push({
+        id,
+        name: `Koleksi ${id}`,
+        slug: id,
+        description: null,
+        coverMediaId: null,
+        bannerMediaId: null,
+        status,
+        ...audit,
+      });
+      for (const [i, variantId] of variantIds.entries()) {
+        s.store.collectionItems.push({
+          id: `${id}-${i}`,
+          collectionId: id,
+          variantId,
+          sortOrder: i,
+          ...audit,
+        });
+      }
+    };
+    add("sig", "published", [alpha.variants[0]?.id ?? "", beta.variants[0]?.id ?? ""]);
+    add("draft", "draft", [sofa2.variants[0]?.id ?? ""]);
+    addMedia(s.access.mediaStore, "m-cover");
+    const first = s.store.collections[0];
+    if (first) first.coverMediaId = "m-cover";
+
+    const collections = await s.listCollections.execute({ page: 1, limit: 10 });
+    expect(collections.items.map((c) => c.slug)).toEqual(["sig"]);
+    expect(collections.items[0]).toMatchObject({
+      totalProducts: 2,
+      hasSoldOutProduct: false,
+      coverImage: "http://storage.test/media/m-cover.png",
+      heroImage: null,
+    });
+
+    const related = await s.related.execute({ key: "SOFA-001" });
+    // Meja Beta satu collection (published) → dulu; Sofa Gamma sekategori → menyusul.
+    expect(related.map((r) => r.slug)).toEqual(["meja-beta", "sofa-gamma"]);
+    await expect(s.related.execute({ key: "nope" })).rejects.toBeInstanceOf(NotFoundError);
   });
 });

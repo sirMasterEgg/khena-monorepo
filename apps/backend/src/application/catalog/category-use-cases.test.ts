@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { InMemoryPublicCatalogQuery } from "../../../tests/fakes/in-memory-public-catalog.query";
 import { adminCtx } from "../../../tests/helpers/contexts";
 import { createFakeAccess } from "../../../tests/helpers/fake-access";
 import { fakeProduct } from "../../../tests/helpers/seed-catalog";
@@ -24,7 +25,9 @@ function setup() {
     remove: new DeleteCategoryUseCase({ categories }),
     get: new GetCategoryUseCase({ categories }),
     list: new ListCategoriesUseCase({ categories }),
-    listPublic: new ListPublicCategoriesUseCase({ categories }),
+    listPublic: new ListPublicCategoriesUseCase({
+      catalog: new InMemoryPublicCatalogQuery(access.catalogStore, access.mediaStore),
+    }),
   };
 }
 
@@ -207,14 +210,39 @@ describe("GetCategoryUseCase dan ListCategoriesUseCase", () => {
 });
 
 describe("ListPublicCategoriesUseCase", () => {
-  it("hanya mengembalikan kategori published yang belum dihapus", async () => {
-    const { access, listPublic } = setup();
+  it("mengembalikan room type beserta kategori published yang belum dihapus", async () => {
+    const { access, listPublic, roomTypeId } = setup();
     access.categories.seed({ name: "Sofa", slug: "sofa", sortOrder: 2 });
     access.categories.seed({ name: "Meja", slug: "meja", sortOrder: 1 });
     access.categories.seed({ name: "Lemari", slug: "lemari", status: "draft" });
     access.categories.seed({ name: "Kursi", slug: "kursi", deletedBy: "admin:x" });
     const result = await listPublic.execute({ page: 1, limit: 10 });
-    expect(result.items.map((c) => c.name)).toEqual(["Meja", "Sofa"]);
-    expect(result.total).toBe(2);
+    expect(result.total).toBe(1);
+    expect(result.items[0]).toMatchObject({ id: roomTypeId });
+    expect(result.items[0]?.categories.map((c) => c.name)).toEqual(["Meja", "Sofa"]);
+  });
+
+  it("room type tanpa kategori published tetap tampil dengan array kosong; room type terhapus tidak", async () => {
+    const { access, listPublic } = setup();
+    const store = access.catalogStore;
+    const now = new Date("2026-01-01T00:00:00.000Z");
+    const audit = {
+      createdAt: now,
+      createdBy: "t",
+      updatedAt: now,
+      updatedBy: "t",
+      deletedBy: null,
+    };
+    store.roomTypes.push(
+      { id: "r-kosong", name: "Kosong", slug: "kosong", sortOrder: 5, ...audit },
+      { id: "r-hapus", name: "Hapus", slug: "hapus", sortOrder: 6, ...audit, deletedBy: "admin:x" },
+    );
+    const all = await listPublic.execute({ page: 1, limit: 10 });
+    expect(all.items.map((r) => r.slug)).toEqual(["general", "kosong"]);
+    expect(all.items[1]?.categories).toEqual([]);
+    const only = await listPublic.execute({ roomSlug: "kosong", page: 1, limit: 10 });
+    expect(only.total).toBe(1);
+    const page2 = await listPublic.execute({ page: 2, limit: 1 });
+    expect(page2.items.map((r) => r.slug)).toEqual(["kosong"]);
   });
 });

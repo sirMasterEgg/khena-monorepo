@@ -140,6 +140,7 @@ export interface StockMovementDto {
 }
 
 // ---------- Publik (storefront) ----------
+// Bentuk mengikuti skema zod storefront lama (khena-website/infrastructure/api/schemas) — instruksi 11 §6.
 
 export interface PublicCategoryDto {
   id: string;
@@ -147,47 +148,78 @@ export interface PublicCategoryDto {
   slug: string;
 }
 
-export interface PublicImageDto {
-  url: string;
-  altText: string | null;
+/** `GET /categories`: room type aktif beserta kategori published-nya (array kosong kalau tidak ada). */
+export interface PublicRoomTypeDto {
+  id: string;
+  name: string;
+  slug: string;
+  categories: PublicCategoryDto[];
+}
+
+/** `GET /collections`: collection published. */
+export interface PublicCollectionDto {
+  id: string;
+  name: string;
+  slug: string;
+  coverImage: string | null;
+  /** Lama: heroImage (kolom banner). */
+  heroImage: string | null;
+  totalProducts: number;
+  hasSoldOutProduct: boolean;
 }
 
 export interface PublicProductSummaryDto {
   id: string;
   slug: string;
   name: string;
+  /** Base SKU produk (lama: `sku`). */
+  sku: string;
+  baseSku: string;
   category: PublicCategoryDto;
-  image: PublicImageDto | null;
-  /** Harga varian visible termurah. */
+  image: string | null;
+  imageAlt: string | null;
+  /** Harga SEBELUM diskon varian termurah. */
   price: number;
-  compareAtPrice: number | null;
+  discountPercent: number;
+  /** Harga yang dibayar (varian visible termurah). */
+  priceAfterDiscount: number;
+  /** Jumlah stok seluruh varian visible. */
+  stock: number;
   inStock: boolean;
+}
+
+export interface PublicDimensionDto {
+  width: number | null;
+  depth: number | null;
+  height: number | null;
+  weight: number | null;
+  image: string | null;
 }
 
 export interface PublicVariantDto {
   id: string;
   sku: string;
-  color: { name: string; hexCode: string } | null;
+  images: string[];
+  color: { id: string; name: string; hexCode: string; swatch: string | null } | null;
+  /** Harga sebelum diskon. */
   price: number;
-  compareAtPrice: number | null;
+  discountPercent: number;
+  priceAfterDiscount: number;
   stock: number;
-  images: PublicImageDto[];
 }
 
 export interface PublicProductDetailDto {
   id: string;
   slug: string;
   name: string;
+  /** Base SKU (lama: `sku`). */
+  sku: string;
   description: string;
-  materials: string | null;
   category: PublicCategoryDto;
-  dimensions: {
-    weightGrams: number;
-    depthCm: number | null;
-    widthCm: number | null;
-    heightCm: number | null;
-  };
-  images: PublicImageDto[];
+  materialAndCare: { materials: string | null; careInstructions: string[] };
+  dimensions: { product: PublicDimensionDto; box: PublicDimensionDto };
+  /** Showcase media (URL). */
+  media: string[];
   variants: PublicVariantDto[];
 }
 

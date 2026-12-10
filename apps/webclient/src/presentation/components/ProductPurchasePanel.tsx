@@ -1,16 +1,16 @@
 "use client";
 
-import type { PublicProductDetailDto } from "@khena/shared";
 import Image from "next/image";
 import { useState } from "react";
 import { containerClient } from "@/container.client";
 import { CartLimitError } from "@/domain/cart/cart";
+import type { CatalogProductDetail } from "@/domain/catalog/catalog-view";
 import { discountPercent, stockLabel } from "@/domain/catalog/pricing";
 import { useCart } from "../hooks/useCart";
 import { formatRupiah } from "../lib/format";
 
 /** Island client: pilih varian, lihat harga/stok, atur jumlah, tambah ke keranjang. */
-export function ProductPurchasePanel({ product }: { product: PublicProductDetailDto }) {
+export function ProductPurchasePanel({ product }: { product: CatalogProductDetail }) {
   const { add } = useCart();
   const [selectedSku, setSelectedSku] = useState(product.variants[0]?.sku ?? "");
   const [quantity, setQuantity] = useState(1);

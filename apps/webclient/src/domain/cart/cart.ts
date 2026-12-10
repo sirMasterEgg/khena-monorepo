@@ -1,4 +1,4 @@
-import type { PublicProductDetailDto } from "@khena/shared";
+import type { CatalogProductDetail } from "../catalog/catalog-view";
 
 export interface CartLine {
   /** SKU varian. */
@@ -78,7 +78,7 @@ export type CartIssue =
  */
 export function applyRefresh(
   cart: Cart,
-  products: Map<string, PublicProductDetailDto | null>,
+  products: Map<string, CatalogProductDetail | null>,
 ): { cart: Cart; issues: CartIssue[] } {
   const issues: CartIssue[] = [];
   const lines = cart.lines.map((line) => {

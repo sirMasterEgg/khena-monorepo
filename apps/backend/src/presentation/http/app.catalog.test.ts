@@ -139,7 +139,15 @@ describe("kategori (publik)", () => {
     categories.seed({ name: "Lemari", slug: "lemari", status: "draft" });
     const { res, body } = await call(app, "/categories");
     expect(res.status).toBe(200);
-    expect(body.data).toEqual([{ id: expect.any(String), name: "Sofa", slug: "sofa" }]);
+    // Bentuk lama: room type + kategori published-nya.
+    expect(body.data).toEqual([
+      {
+        id: expect.any(String),
+        name: expect.any(String),
+        slug: expect.any(String),
+        categories: [{ id: expect.any(String), name: "Sofa", slug: "sofa" }],
+      },
+    ]);
     expect(body.meta.total).toBe(1);
   });
 });
@@ -571,10 +579,15 @@ describe("katalog publik", () => {
       id: expect.any(String),
       slug: "sofa-alpha",
       name: "Sofa Alpha",
+      sku: "SOFA-001",
+      baseSku: "SOFA-001",
       category: { id: expect.any(String), name: "Sofa", slug: "sofa" },
       image: null,
-      price: 4500000,
-      compareAtPrice: 5000000,
+      imageAlt: null,
+      price: 5000000,
+      discountPercent: 10,
+      priceAfterDiscount: 4500000,
+      stock: 7,
       inStock: true,
     });
   });
@@ -587,6 +600,11 @@ describe("katalog publik", () => {
     expect((await call(app, "/products?category=meja")).body.meta.total).toBe(0);
     expect((await call(app, "/products?limit=49")).res.status).toBe(422);
     expect((await call(app, "/products?sort=termahal")).res.status).toBe(422);
+    expect(
+      (await call(app, "/products?sort=price&orderDir=desc&minPrice=1000")).body.meta.total,
+    ).toBe(1);
+    expect((await call(app, "/products?maxPrice=1000")).body.meta.total).toBe(0);
+    expect((await call(app, "/products?color=bukan-uuid")).res.status).toBe(422);
     expect((await call(app, "/products?limit=48")).res.status).toBe(200);
   });
 
@@ -596,21 +614,36 @@ describe("katalog publik", () => {
     expect(res.status).toBe(200);
     expect(body.data).toMatchObject({
       slug: "sofa-alpha",
+      sku: "SOFA-001",
       description: "Nyaman",
-      materials: null,
-      dimensions: { weightGrams: 40000, depthCm: null, widthCm: null, heightCm: null },
-      images: [],
+      materialAndCare: { materials: null, careInstructions: [] },
+      dimensions: {
+        product: { width: null, depth: null, height: null, weight: 40000, image: null },
+        box: { width: null, depth: null, height: null, weight: null, image: null },
+      },
+      media: [],
     });
     expect(body.data.variants[0]).toEqual({
       id: expect.any(String),
       sku: "SOFA-001-BLK",
-      color: { name: "Hitam", hexCode: "#000000" },
-      price: 4500000,
-      compareAtPrice: 5000000,
-      stock: 7,
       images: [],
+      color: { id: expect.any(String), name: "Hitam", hexCode: "#000000", swatch: null },
+      price: 5000000,
+      discountPercent: 10,
+      priceAfterDiscount: 4500000,
+      stock: 7,
     });
-    expect(JSON.stringify(body)).not.toMatch(/createdBy|updatedBy|baseSku|minStockAlert|admin:/);
+    // Base SKU (uppercase) dan id menemukan produk yang sama.
+    const bySku = await call(app, "/products/SOFA-001");
+    expect(bySku.body.data.id).toBe(body.data.id);
+    expect((await call(app, `/products/id/${body.data.id}`)).body.data.slug).toBe("sofa-alpha");
+    expect((await call(app, "/products/id/bukan-uuid")).res.status).toBe(422);
+    expect((await call(app, `/products/id/${crypto.randomUUID()}`)).res.status).toBe(404);
+    expect((await call(app, "/products/SOFA-001/related")).body.data).toEqual([]);
+    expect((await call(app, "/products/TIDAK-ADA/related")).res.status).toBe(404);
+    expect(JSON.stringify(body)).not.toMatch(
+      /createdBy|updatedBy|capitalPrice|marketplacePrice|minStockAlert|admin:/,
+    );
     for (const slug of ["lemari-delta", "tidak-ada"]) {
       const miss = await call(app, `/products/${slug}`);
       expect(miss.res.status).toBe(404);
@@ -620,5 +653,57 @@ describe("katalog publik", () => {
         details: null,
       });
     }
+  });
+
+  it("GET /api/collections hanya collection published, tanpa login", async () => {
+    const { app, container } = await seeded();
+    const store = container.fakes.access.catalogStore;
+    const now = new Date();
+    const audit = {
+      createdAt: now,
+      createdBy: "t",
+      updatedAt: now,
+      updatedBy: "t",
+      deletedBy: null,
+    };
+    const variant = store.variants[0];
+    for (const [id, status] of [
+      ["sig", "published"],
+      ["konsep", "draft"],
+    ] as const) {
+      store.collections.push({
+        id,
+        name: id,
+        slug: id,
+        description: null,
+        coverMediaId: null,
+        bannerMediaId: null,
+        status,
+        ...audit,
+      });
+      store.collectionItems.push({
+        id: `${id}-1`,
+        collectionId: id,
+        variantId: variant?.id ?? "",
+        sortOrder: 0,
+        ...audit,
+      });
+    }
+    const { res, body } = await call(app, "/collections");
+    expect(res.status).toBe(200);
+    expect(body.data).toEqual([
+      {
+        id: "sig",
+        name: "sig",
+        slug: "sig",
+        coverImage: null,
+        heroImage: null,
+        totalProducts: 1,
+        hasSoldOutProduct: false,
+      },
+    ]);
+    expect(body.meta).toEqual({ page: 1, limit: 20, total: 1, totalPages: 1 });
+    expect((await call(app, "/products?collection=sig")).body.meta.total).toBe(1);
+    expect((await call(app, "/products?collection=konsep")).body.meta.total).toBe(0);
   });
 });

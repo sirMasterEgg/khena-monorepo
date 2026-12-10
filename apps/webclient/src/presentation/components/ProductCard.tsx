@@ -1,10 +1,10 @@
-import type { PublicProductSummaryDto } from "@khena/shared";
 import Image from "next/image";
 import Link from "next/link";
+import type { CatalogProductSummary } from "@/domain/catalog/catalog-view";
 import { discountPercent } from "@/domain/catalog/pricing";
 import { formatRupiah } from "../lib/format";
 
-export function ProductCard({ product }: { product: PublicProductSummaryDto }) {
+export function ProductCard({ product }: { product: CatalogProductSummary }) {
   const discount = discountPercent(product.price, product.compareAtPrice);
   return (
     <Link

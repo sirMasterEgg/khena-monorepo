@@ -10,9 +10,18 @@ import {
   toPageQuery,
 } from "../../schemas/common";
 import { publicCategoryDtoSchema } from "./catalog.schemas";
-import { toPublicCategoryDto } from "./category.mapper";
 
-/** Storefront: tanpa guard. Hanya kategori `published`. */
+const roomTypeSchema = t.Object({
+  id: t.String(),
+  name: t.String(),
+  slug: t.String(),
+  categories: t.Array(publicCategoryDtoSchema),
+});
+
+/**
+ * Storefront: tanpa guard. Daftar room type aktif beserta kategori published-nya; paginasi per
+ * room type (room type tanpa kategori published tetap tampil dengan array kosong).
+ */
 export const publicCategoryController = (c: Container) =>
   new Elysia({ name: "public-category-controller", prefix: "/categories" }).get(
     "/",
@@ -20,13 +29,16 @@ export const publicCategoryController = (c: Container) =>
       const result = await runAction(
         c.logger,
         c.useCases.catalog.listPublicCategories,
-        toPageQuery(query),
+        { ...toPageQuery(query), roomSlug: query.roomType },
         contextOf(request),
       );
-      return toListBody(result, toPublicCategoryDto);
+      return toListBody(result, (item) => item);
     },
     {
-      query: t.Object({ ...paginationQuery }),
-      response: { 200: listEnvelope(publicCategoryDtoSchema), ...errorResponses },
+      query: t.Object({
+        ...paginationQuery,
+        roomType: t.Optional(t.String({ maxLength: 120 })),
+      }),
+      response: { 200: listEnvelope(roomTypeSchema), ...errorResponses },
     },
   );

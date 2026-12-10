@@ -29,12 +29,12 @@ describe("DrizzlePublicCatalogQuery (DB)", () => {
 
     const draftCategory = await createProductFixture(ctx, { categoryStatus: "draft" });
     expect((await list(draftCategory.category.slug)).total).toBe(0);
-    expect(await query.getProductBySlug(draftCategory.product.slug)).toBeNull();
+    expect(await query.getProduct({ by: "slug", value: draftCategory.product.slug })).toBeNull();
 
     const deleted = await createProductFixture(ctx);
     await ctx.repos.products.softDelete(deleted.product.id, ctx.actor);
     expect((await list(deleted.category.slug)).total).toBe(0);
-    expect(await query.getProductBySlug(deleted.product.slug)).toBeNull();
+    expect(await query.getProduct({ by: "slug", value: deleted.product.slug })).toBeNull();
   });
 
   it("price/compareAtPrice dari varian visible termurah (number), varian hidden diabaikan", async () => {
@@ -148,7 +148,7 @@ describe("DrizzlePublicCatalogQuery (DB)", () => {
       ],
       ctx.actor,
     );
-    const detail = await query.getProductBySlug(f.product.slug);
+    const detail = await query.getProduct({ by: "slug", value: f.product.slug });
     expect(detail?.variants.map((v) => [v.id, v.price, v.stock])).toEqual([
       [b.id, 4_000_000, 0],
       [a.id, 5_000_000, 4],
@@ -160,5 +160,155 @@ describe("DrizzlePublicCatalogQuery (DB)", () => {
       [`k/${f.tag}-a.png`, a.id],
     ]);
     expect(detail?.category.slug).toBe(f.category.slug);
+  });
+
+  it("room type terhapus menyembunyikan produk; pencarian by base SKU, slug, dan id", async () => {
+    const f = await createProductFixture(ctx);
+    expect((await query.getProduct({ by: "baseSku", value: f.product.baseSku }))?.id).toBe(
+      f.product.id,
+    );
+    expect((await query.getProduct({ by: "slug", value: f.product.slug }))?.baseSku).toBe(
+      f.product.baseSku,
+    );
+    expect((await query.getProduct({ by: "id", value: f.product.id }))?.slug).toBe(f.product.slug);
+    expect(
+      (await query.listRoomTypes({ roomSlug: undefined, page: 1, limit: 100 })).total,
+    ).toBeGreaterThan(0);
+
+    await ctx.repos.roomTypes.softDelete(f.category.roomTypeId, ctx.actor);
+    expect(await query.getProduct({ by: "id", value: f.product.id })).toBeNull();
+    expect((await list(f.category.slug)).total).toBe(0);
+  });
+
+  it("filter room, collection, color, harga, dan sort name_desc", async () => {
+    const a = await createProductFixture(ctx, { variants: [{ price: 1_000_000 }] });
+    const b = await createProductFixture(ctx, { variants: [{ price: 3_000_000 }] });
+    const va = a.variants[0];
+    if (!va) throw new Error("fixture");
+    const collection = await ctx.repos.collections.create(
+      {
+        id: Bun.randomUUIDv7(),
+        name: `Koleksi ${a.tag}`,
+        slug: `koleksi-${a.tag}`,
+        description: null,
+        coverMediaId: null,
+        bannerMediaId: null,
+        status: "published",
+      },
+      ctx.actor,
+    );
+    await ctx.repos.collections.replaceItems(
+      collection.id,
+      [va.id],
+      () => Bun.randomUUIDv7(),
+      ctx.actor,
+    );
+    const room = await ctx.repos.roomTypes.findById(a.category.roomTypeId);
+    const base = { sort: "name" as const, page: 1, limit: 12 };
+    expect(
+      (await query.listProducts({ ...base, roomSlug: room?.slug })).items.map((i) => i.id),
+    ).toEqual([a.product.id]);
+    expect(
+      (await query.listProducts({ ...base, collectionSlug: collection.slug })).items.map(
+        (i) => i.id,
+      ),
+    ).toEqual([a.product.id]);
+    expect(
+      (
+        await query.listProducts({
+          ...base,
+          roomSlug: room?.slug,
+          minPrice: 2_000_000,
+        })
+      ).total,
+    ).toBe(0);
+    expect(
+      (await query.listProducts({ ...base, categorySlug: b.category.slug, maxPrice: 3_000_000 }))
+        .total,
+    ).toBe(1);
+    expect(
+      (
+        await query.listProducts({
+          ...base,
+          categorySlug: b.category.slug,
+          colorId: Bun.randomUUIDv7(),
+        })
+      ).total,
+    ).toBe(0);
+
+    // Collection draft tidak ikut sebagai filter maupun daftar publik.
+    await ctx.repos.collections.update(collection.id, { status: "draft" }, ctx.actor);
+    expect((await query.listProducts({ ...base, collectionSlug: collection.slug })).total).toBe(0);
+    const listed = await query.listCollections({ page: 1, limit: 100 });
+    expect(listed.items.some((c) => c.id === collection.id)).toBe(false);
+  });
+
+  it("related: collection yang sama dulu, lalu kategori yang sama, tanpa produk itu sendiri", async () => {
+    const origin = await createProductFixture(ctx);
+    const sameCategory = await ctx.repos.products.create(
+      {
+        id: Bun.randomUUIDv7(),
+        categoryId: origin.category.id,
+        name: "Saudara Kategori",
+        slug: `saudara-${origin.tag}`,
+        baseSku: `S${origin.tag.toUpperCase()}`,
+        description: "x",
+        materials: null,
+        status: "published",
+        weightGrams: 1,
+        depthCm: null,
+        widthCm: null,
+        heightCm: null,
+        minStockAlert: 0,
+      },
+      ctx.actor,
+    );
+    await ctx.repos.variants.createMany(
+      [
+        {
+          id: Bun.randomUUIDv7(),
+          productId: sameCategory.id,
+          sku: `S${origin.tag.toUpperCase()}-V0`,
+          colorId: null,
+          price: 10,
+          compareAtPrice: null,
+          visibility: "visible" as const,
+          sortOrder: 0,
+        },
+      ],
+      ctx.actor,
+    );
+    const inCollection = await createProductFixture(ctx);
+    const [vo] = origin.variants;
+    const [vc] = inCollection.variants;
+    if (!vo || !vc) throw new Error("fixture");
+    const collection = await ctx.repos.collections.create(
+      {
+        id: Bun.randomUUIDv7(),
+        name: `Rel ${origin.tag}`,
+        slug: `rel-${origin.tag}`,
+        description: null,
+        coverMediaId: null,
+        bannerMediaId: null,
+        status: "published",
+      },
+      ctx.actor,
+    );
+    await ctx.repos.collections.replaceItems(
+      collection.id,
+      [vo.id, vc.id],
+      () => Bun.randomUUIDv7(),
+      ctx.actor,
+    );
+    const related = await query.listRelatedProducts(origin.product.id, 8);
+    expect(related.map((r) => r.id)).toEqual([inCollection.product.id, sameCategory.id]);
+    expect((await query.listRelatedProducts(origin.product.id, 1)).map((r) => r.id)).toEqual([
+      inCollection.product.id,
+    ]);
+
+    const stats = (await query.listCollections({ page: 1, limit: 100 })).items.find(
+      (c) => c.id === collection.id,
+    );
+    expect(stats).toMatchObject({ totalProducts: 2, hasSoldOutProduct: true });
   });
 });

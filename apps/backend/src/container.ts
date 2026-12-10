@@ -33,13 +33,18 @@ import {
 import { GetCategoryUseCase } from "./application/catalog/get-category.use-case";
 import { GetColorUseCase } from "./application/catalog/get-color.use-case";
 import { GetProductUseCase } from "./application/catalog/get-product.use-case";
-import { GetPublicProductUseCase } from "./application/catalog/get-public-product.use-case";
+import {
+  GetPublicProductByIdUseCase,
+  GetPublicProductUseCase,
+} from "./application/catalog/get-public-product.use-case";
 import { ListCareInstructionsUseCase } from "./application/catalog/list-care-instructions.use-case";
 import { ListCategoriesUseCase } from "./application/catalog/list-categories.use-case";
 import { ListColorsUseCase } from "./application/catalog/list-colors.use-case";
 import { ListProductsUseCase } from "./application/catalog/list-products.use-case";
 import { ListPublicCategoriesUseCase } from "./application/catalog/list-public-categories.use-case";
+import { ListPublicCollectionsUseCase } from "./application/catalog/list-public-collections.use-case";
 import { ListPublicProductsUseCase } from "./application/catalog/list-public-products.use-case";
+import { ListRelatedPublicProductsUseCase } from "./application/catalog/list-related-public-products.use-case";
 import { ListStockMovementsUseCase } from "./application/catalog/list-stock-movements.use-case";
 import {
   ExportProductsCsvUseCase,
@@ -193,6 +198,9 @@ export interface Container {
       deleteProductImage: DeleteProductImageUseCase;
       listPublicProducts: ListPublicProductsUseCase;
       getPublicProduct: GetPublicProductUseCase;
+      getPublicProductById: GetPublicProductByIdUseCase;
+      listRelatedPublicProducts: ListRelatedPublicProductsUseCase;
+      listPublicCollections: ListPublicCollectionsUseCase;
     };
     order: {
       calculateShipping: CalculateShippingUseCase;
@@ -327,7 +335,7 @@ export async function createContainer(config: AppConfig): Promise<Container> {
         roomTypes: repos.roomTypes,
       }),
       deleteCategory: new DeleteCategoryUseCase({ categories: repos.categories }),
-      listPublicCategories: new ListPublicCategoriesUseCase({ categories: repos.categories }),
+      listPublicCategories: new ListPublicCategoriesUseCase({ catalog: publicCatalog }),
       categoryStats: new CategoryStatsUseCase({ categories: repos.categories }),
       listRoomTypes: new ListRoomTypesUseCase({ roomTypes: repos.roomTypes }),
       createRoomType: new CreateRoomTypeUseCase({ roomTypes: repos.roomTypes, ids }),
@@ -392,6 +400,12 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       deleteProductImage: new DeleteProductImageUseCase({ productImages: repos.productImages }),
       listPublicProducts: new ListPublicProductsUseCase({ catalog: publicCatalog, storage }),
       getPublicProduct: new GetPublicProductUseCase({ catalog: publicCatalog, storage }),
+      getPublicProductById: new GetPublicProductByIdUseCase({ catalog: publicCatalog, storage }),
+      listRelatedPublicProducts: new ListRelatedPublicProductsUseCase({
+        catalog: publicCatalog,
+        storage,
+      }),
+      listPublicCollections: new ListPublicCollectionsUseCase({ catalog: publicCatalog, storage }),
     },
     order: {
       calculateShipping: new CalculateShippingUseCase({ variants: repos.variants, shipping }),
