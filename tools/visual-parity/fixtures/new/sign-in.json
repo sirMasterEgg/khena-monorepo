@@ -1,0 +1,19 @@
+{
+  "GET /api/admin/auth/me": {
+    "status": 401,
+    "body": {
+      "error": {
+        "code": "UNAUTHORIZED",
+        "message": "unauthorized",
+        "details": null
+      }
+    }
+  },
+  "POST /api/admin/auth/sign-in/email": {
+    "status": 401,
+    "body": {
+      "code": "INVALID_EMAIL_OR_PASSWORD",
+      "message": "Invalid email or password"
+    }
+  }
+}

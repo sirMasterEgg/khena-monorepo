@@ -1,0 +1,109 @@
+{
+  "POST /api/auth/refresh": {
+    "status": 200,
+    "body": {
+      "data": {
+        "accessToken": "parity"
+      }
+    }
+  },
+  "GET /api/auth/me": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "adm-1",
+        "name": "Admin Khena",
+        "email": "admin@khena.com",
+        "role": "Owner",
+        "permissions": [
+          "product.create",
+          "product.read",
+          "product.update",
+          "product.delete",
+          "color.create",
+          "color.read",
+          "color.update",
+          "color.delete",
+          "finish.create",
+          "finish.read",
+          "finish.update",
+          "finish.delete",
+          "category.create",
+          "category.read",
+          "category.update",
+          "category.delete",
+          "collection.create",
+          "collection.read",
+          "collection.update",
+          "collection.delete",
+          "roomType.create",
+          "roomType.read",
+          "roomType.update",
+          "roomType.delete",
+          "media.create",
+          "media.read",
+          "media.update",
+          "media.delete",
+          "role.create",
+          "role.read",
+          "role.update",
+          "role.delete",
+          "permission.read",
+          "administrator.create",
+          "administrator.read",
+          "administrator.update",
+          "administrator.delete",
+          "customer.create",
+          "customer.read",
+          "customer.update",
+          "supplier.create",
+          "supplier.read",
+          "supplier.update",
+          "supplier.delete",
+          "purchaseOrder.create",
+          "purchaseOrder.read",
+          "purchaseOrder.update",
+          "purchaseOrder.delete",
+          "discount.create",
+          "discount.read",
+          "discount.update",
+          "discount.delete",
+          "pointOfSale.create",
+          "pointOfSale.read",
+          "orderSales.create",
+          "orderSales.read",
+          "orderSales.update",
+          "delivery.read",
+          "stock.create",
+          "stock.read",
+          "marketplace.create",
+          "marketplace.read",
+          "marketplace.delete",
+          "job.create",
+          "job.read",
+          "job.update",
+          "job.delete",
+          "department.read",
+          "employmentType.read",
+          "applicant.read",
+          "applicant.delete",
+          "inquiry.read",
+          "inquiry.update",
+          "inquiry.delete",
+          "dashboard.read",
+          "page.create",
+          "page.read",
+          "page.update"
+        ]
+      }
+    }
+  },
+  "GET /api/auth/csrf": {
+    "status": 200,
+    "body": {
+      "data": {
+        "csrfToken": "parity"
+      }
+    }
+  }
+}

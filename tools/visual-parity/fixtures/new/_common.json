@@ -1,0 +1,63 @@
+{
+  "GET /api/admin/auth/me": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "adm-1",
+        "name": "Admin Khena",
+        "email": "admin@khena.com",
+        "role": {
+          "id": "role-1",
+          "name": "Owner"
+        },
+        "permissions": [
+          "category.create",
+          "category.read",
+          "category.update",
+          "category.delete",
+          "color.create",
+          "color.read",
+          "color.update",
+          "color.delete",
+          "product.create",
+          "product.read",
+          "product.update",
+          "product.delete",
+          "stock.create",
+          "stock.read",
+          "order.read",
+          "order.update",
+          "role.create",
+          "role.read",
+          "role.update",
+          "role.delete",
+          "administrator.create",
+          "administrator.read",
+          "administrator.update",
+          "administrator.delete",
+          "permission.read"
+        ]
+      }
+    }
+  },
+  "GET /api/admin/auth/csrf": {
+    "status": 200,
+    "body": {
+      "data": {
+        "csrfToken": "parity"
+      }
+    }
+  },
+  "GET /api/admin/orders": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 1,
+        "total": 12,
+        "totalPages": 12
+      }
+    }
+  }
+}

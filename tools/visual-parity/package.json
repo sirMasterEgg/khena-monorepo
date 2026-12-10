@@ -1,0 +1,12 @@
+{
+  "name": "@khena/visual-parity",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "parity": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11"
+  }
+}

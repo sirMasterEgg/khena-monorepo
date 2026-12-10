@@ -39,3 +39,5 @@ Thumbs.db
 
 # Claude Code lokal
 .claude/settings.local.json
+tools/visual-parity/test-results/
+tools/visual-parity/playwright-report/

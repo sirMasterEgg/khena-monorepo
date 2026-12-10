@@ -1,0 +1,32 @@
+{
+  "POST /api/auth/refresh": {
+    "status": 401,
+    "body": {
+      "error": {
+        "code": "UNAUTHORIZED",
+        "message": "unauthorized",
+        "details": null
+      }
+    }
+  },
+  "GET /api/auth/me": {
+    "status": 401,
+    "body": {
+      "error": {
+        "code": "UNAUTHORIZED",
+        "message": "unauthorized",
+        "details": null
+      }
+    }
+  },
+  "POST /api/auth/login": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "BAD_REQUEST",
+        "message": "invalid credentials",
+        "details": null
+      }
+    }
+  }
+}
