@@ -16,6 +16,7 @@ import { generatePos } from "./pos";
 import { generateProducts } from "./products";
 import { generatePurchasing } from "./purchasing";
 import { generateStocks } from "./stocks";
+import { generateWebclient } from "./webclient";
 
 generateMedia();
 generateCategories();
@@ -35,4 +36,5 @@ generateMessages();
 generatePages();
 generateDashboard();
 generateAccess();
+generateWebclient();
 process.stdout.write("fixtures parity dibuat ulang di tools/visual-parity/fixtures\n");

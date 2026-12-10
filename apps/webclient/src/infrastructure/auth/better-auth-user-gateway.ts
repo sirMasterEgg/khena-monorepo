@@ -11,6 +11,10 @@ function toAppError(error: NonNullable<AuthError>): AppError {
   const message = (error.message ?? "request failed").toLowerCase();
   if (error.code === "INVALID_EMAIL_OR_PASSWORD")
     return new AppError(401, "UNAUTHORIZED", "invalid email or password");
+  // Kode better-auth: USER_ALREADY_EXISTS (varian lama) / USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL.
+  if (error.code?.startsWith("USER_ALREADY_EXISTS"))
+    return new AppError(409, "CONFLICT", "user already exists");
+  if (error.code === "INVALID_TOKEN") return new AppError(400, "BAD_REQUEST", "invalid token");
   if (error.code === "INVALID_PASSWORD")
     return new AppError(400, "BAD_REQUEST", "invalid current password");
   if (error.status === 401) return new AppError(401, "UNAUTHORIZED", message);
@@ -60,6 +64,16 @@ export class BetterAuthUserGateway implements UserAuthGateway {
     revokeOtherSessions: boolean;
   }) {
     const { error } = await authClient.changePassword(input);
+    if (error) throw toAppError(error);
+  }
+
+  async requestPasswordReset(email: string, redirectTo: string) {
+    const { error } = await authClient.requestPasswordReset({ email, redirectTo });
+    if (error) throw toAppError(error);
+  }
+
+  async resetPassword(token: string, newPassword: string) {
+    const { error } = await authClient.resetPassword({ token, newPassword });
     if (error) throw toAppError(error);
   }
 }

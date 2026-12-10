@@ -3,6 +3,8 @@ import type {
   CheckoutResultDto,
   MyOrderDetailDto,
   MyOrderSummaryDto,
+  PromoValidateRequest,
+  PromoValidationResultDto,
   ShippingQuoteDto,
   ShippingQuoteRequest,
   TrackOrderDto,
@@ -17,8 +19,11 @@ export class HttpOrderRepository implements OrderRepository {
     this.http = http;
   }
 
-  quoteShipping(input: ShippingQuoteRequest) {
-    return this.http.sendData<ShippingQuoteDto>("POST", "/checkout/shipping-cost", input);
+  quoteShipping(input: ShippingQuoteRequest, signal?: AbortSignal) {
+    return this.http.sendData<ShippingQuoteDto>("POST", "/checkout/shipping-cost", input, signal);
+  }
+  validatePromo(input: PromoValidateRequest, signal?: AbortSignal) {
+    return this.http.sendData<PromoValidationResultDto>("POST", "/promo/validate", input, signal);
   }
   checkout(input: CheckoutRequest) {
     return this.http.sendData<CheckoutResultDto>("POST", "/checkout", input);

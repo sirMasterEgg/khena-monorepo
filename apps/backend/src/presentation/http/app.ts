@@ -54,6 +54,7 @@ import { paymentWebhookController } from "./modules/order/payment-webhook.contro
 import { adminPurchaseOrderController } from "./modules/purchasing/admin-purchase-order.controller";
 import { adminSupplierController } from "./modules/purchasing/admin-supplier.controller";
 import { healthController } from "./modules/system/health.controller";
+import { wishlistController } from "./modules/wishlist/wishlist.controller";
 import { adminSessionPlugin } from "./plugins/admin-session.plugin";
 import { errorHandlerPlugin } from "./plugins/error-handler.plugin";
 import { requestContextPlugin } from "./plugins/request-context.plugin";
@@ -101,6 +102,7 @@ function storefrontModules(container: Container) {
     .use(publicProductController(container))
     .use(checkoutController(container))
     .use(orderPublicController(container))
+    .use(wishlistController(container))
     .use(paymentWebhookController(container));
 }
 

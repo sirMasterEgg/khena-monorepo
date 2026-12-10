@@ -159,6 +159,13 @@ export class InMemoryPublicCatalogQuery implements PublicCatalogQuery {
     };
   }
 
+  async listProductsByIds(ids: string[]): Promise<PublicProductRow[]> {
+    const wanted = new Set(ids);
+    return this.publishable()
+      .filter((p) => wanted.has(p.id))
+      .map((p) => this.toRow(p));
+  }
+
   async listRelatedProducts(productId: string, limit: number): Promise<PublicProductRow[]> {
     const origin = this.store.products.find((p) => p.id === productId);
     if (!origin) return [];

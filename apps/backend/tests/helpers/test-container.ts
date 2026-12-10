@@ -219,6 +219,11 @@ import {
   UpdateSupplierUseCase,
 } from "../../src/application/purchasing/supplier-use-cases";
 import { CheckHealthUseCase } from "../../src/application/system/check-health.use-case";
+import {
+  AddWishlistItemUseCase,
+  ListWishlistItemsUseCase,
+  RemoveWishlistItemUseCase,
+} from "../../src/application/wishlist/wishlist-use-cases";
 import type { AppConfig, Container } from "../../src/container";
 import { NodeCsvCodec } from "../../src/infrastructure/csv/csv-codec";
 import { FakePaymentGateway } from "../../src/infrastructure/payment/fake-payment-gateway";
@@ -274,6 +279,7 @@ export const TEST_CONFIG: AppConfig = {
     midtransIsProduction: false,
     finishRedirectUrl: "http://localhost:3100/checkout/selesai",
   },
+  mail: { driver: "outbox", from: "Khena <no-reply@khena.test>", outboxDir: "./.mail-outbox" },
   auth: {
     baseUrl: "http://localhost:5100",
     userSecret: "test-user-secret-dummy-0123456789abcdef",
@@ -568,6 +574,11 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         markReplied: new MarkInquiryRepliedUseCase({ uow: uow, clock }),
         delete: new DeleteInquiryUseCase({ ...privateDeps, uow: uow }),
         downloadAttachment: new DownloadInquiryAttachmentUseCase({ storage, uow: uow }),
+      },
+      wishlist: {
+        add: new AddWishlistItemUseCase({ uow, ids, catalog: publicCatalog }),
+        list: new ListWishlistItemsUseCase({ uow, catalog: publicCatalog, storage }),
+        remove: new RemoveWishlistItemUseCase({ uow }),
       },
       marketing: {
         createLead: new CreateLeadUseCase({ leads: access.leads, ids }),

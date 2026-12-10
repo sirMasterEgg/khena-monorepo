@@ -52,6 +52,15 @@ export class UserAccountPolicy {
     return { name: name.trim(), email: normalizeEmail(email), phone: normalizedPhone };
   }
 
+  /** Kekuatan password baru saat reset (aturan sama dengan sign-up). */
+  validateNewPassword(password: unknown): void {
+    if (typeof password !== "string" || !isAcceptablePassword(password)) {
+      throw new BusinessRuleError(
+        "password must be 8-128 characters and contain letters and numbers",
+      );
+    }
+  }
+
   async validateProfileUpdate(body: unknown, userId: string): Promise<NormalizedProfileUpdate> {
     const fields = asRecord(body);
     if (Object.keys(fields).some((key) => key !== "name" && key !== "phone")) {

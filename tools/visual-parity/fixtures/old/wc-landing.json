@@ -1,0 +1,357 @@
+{
+  "GET /api/categories": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "room-living",
+          "name": "Living Room",
+          "slug": "living-room",
+          "categories": [
+            {
+              "id": "cat-sofa",
+              "name": "Sofa",
+              "slug": "sofa"
+            },
+            {
+              "id": "cat-lounge-chair",
+              "name": "Lounge Chair",
+              "slug": "lounge-chair"
+            },
+            {
+              "id": "cat-coffee-table",
+              "name": "Coffee Table",
+              "slug": "coffee-table"
+            }
+          ]
+        },
+        {
+          "id": "room-dining",
+          "name": "Dining Room",
+          "slug": "dining-room",
+          "categories": [
+            {
+              "id": "cat-dining-table",
+              "name": "Dining Table",
+              "slug": "dining-table"
+            },
+            {
+              "id": "cat-dining-chair",
+              "name": "Dining Chair",
+              "slug": "dining-chair"
+            }
+          ]
+        },
+        {
+          "id": "room-bed",
+          "name": "Bed Room",
+          "slug": "bed-room",
+          "categories": [
+            {
+              "id": "cat-bed-frame",
+              "name": "Bed Frame",
+              "slug": "bed-frame"
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 3,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/collections": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "col-1",
+          "name": "Signature",
+          "slug": "signature",
+          "coverImage": "http://localhost:9000/assets/sofa-1.png",
+          "heroImage": "http://localhost:9000/assets/sofa-1.png",
+          "totalProducts": 6,
+          "hasSoldOutProduct": false
+        },
+        {
+          "id": "col-2",
+          "name": "Linen Edit",
+          "slug": "linen-edit",
+          "coverImage": null,
+          "heroImage": null,
+          "totalProducts": 3,
+          "hasSoldOutProduct": true
+        },
+        {
+          "id": "col-3",
+          "name": "Oak Series",
+          "slug": "oak-series",
+          "coverImage": "http://localhost:9000/assets/sofa-1.png",
+          "heroImage": null,
+          "totalProducts": 4,
+          "hasSoldOutProduct": false
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/auth/get-session": {
+    "status": 200,
+    "body": null
+  },
+  "POST /api/logs": {
+    "status": 200,
+    "body": {
+      "data": {
+        "accepted": 0
+      }
+    }
+  },
+  "GET /api/pages": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "pg-main",
+          "page": "home",
+          "section": "mainHero",
+          "data": {
+            "eyebrow": "Autumn / Winter 2026",
+            "headline": "Quiet Rooms",
+            "image": {
+              "url": "http://localhost:9000/assets/sofa-1.png",
+              "alt": "A quiet living room"
+            },
+            "ctaLabel": "See the collection",
+            "ctaHref": "/collections"
+          }
+        },
+        {
+          "id": "pg-bottom",
+          "page": "home",
+          "section": "bottomHero",
+          "data": {
+            "eyebrow": "Made in small batches",
+            "headline": "Every Detail",
+            "image": {
+              "url": "http://localhost:9000/assets/sofa-1.png",
+              "alt": "Detail of a sofa arm"
+            },
+            "ctaLabel": "SHOP THE RANGE",
+            "ctaHref": "/shop"
+          }
+        },
+        {
+          "id": "pg-craft",
+          "page": "home",
+          "section": "craftmanship",
+          "data": {
+            "eyebrow": "Our craft",
+            "slides": [
+              {
+                "title": "Teak",
+                "body": "Kiln-dried and joined by hand.",
+                "image": "http://localhost:9000/assets/sofa-1.png"
+              },
+              {
+                "title": "Linen",
+                "body": "Woven in small batches.",
+                "image": "http://localhost:9000/assets/sofa-1.png"
+              }
+            ],
+            "intervalMs": 60000,
+            "ctaLabel": "ABOUT KHENA",
+            "ctaHref": "/about"
+          }
+        },
+        {
+          "id": "pg-sig",
+          "page": "home",
+          "section": "signatureCollection",
+          "data": {
+            "title": "Signature Edit",
+            "image": {
+              "url": "http://localhost:9000/assets/sofa-1.png",
+              "alt": "Signature collection"
+            }
+          }
+        },
+        {
+          "id": "pg-dfl",
+          "page": "home",
+          "section": "designedForLife",
+          "data": {
+            "productIds": ["prod-1", "prod-2", "prod-3"]
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 5,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/products/id/prod-1": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "prod-1",
+        "slug": "sofa-001",
+        "name": "Alpha Sofa",
+        "sku": "SOFA-001",
+        "description": "",
+        "category": {
+          "id": "cat-sofa",
+          "name": "Sofa",
+          "slug": "sofa"
+        },
+        "materialAndCare": {
+          "materials": null,
+          "careInstructions": []
+        },
+        "dimensions": {
+          "product": {
+            "width": null,
+            "depth": null,
+            "height": null,
+            "weight": null,
+            "image": null
+          },
+          "box": {
+            "width": null,
+            "depth": null,
+            "height": null,
+            "weight": null,
+            "image": null
+          }
+        },
+        "media": ["http://localhost:9000/assets/sofa-1.png"],
+        "variants": [
+          {
+            "id": "prod-1-v1",
+            "sku": "SOFA-001-A",
+            "image": "http://localhost:9000/assets/sofa-1.png",
+            "images": ["http://localhost:9000/assets/sofa-1.png"],
+            "color": null,
+            "price": 4500000,
+            "discountPercent": 10,
+            "priceAfterDiscount": 4050000,
+            "stock": 7
+          }
+        ]
+      }
+    }
+  },
+  "GET /api/products/id/prod-2": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "prod-2",
+        "slug": "dtbl-001",
+        "name": "Beta Dining Table",
+        "sku": "DTBL-001",
+        "description": "",
+        "category": {
+          "id": "cat-dining-table",
+          "name": "Dining Table",
+          "slug": "dining-table"
+        },
+        "materialAndCare": {
+          "materials": null,
+          "careInstructions": []
+        },
+        "dimensions": {
+          "product": {
+            "width": null,
+            "depth": null,
+            "height": null,
+            "weight": null,
+            "image": null
+          },
+          "box": {
+            "width": null,
+            "depth": null,
+            "height": null,
+            "weight": null,
+            "image": null
+          }
+        },
+        "media": [],
+        "variants": [
+          {
+            "id": "prod-2-v1",
+            "sku": "DTBL-001-A",
+            "image": null,
+            "images": [],
+            "color": null,
+            "price": 2250000,
+            "discountPercent": 0,
+            "priceAfterDiscount": 2250000,
+            "stock": 3
+          }
+        ]
+      }
+    }
+  },
+  "GET /api/products/id/prod-3": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "prod-3",
+        "slug": "lchr-001",
+        "name": "Gamma Lounge Chair",
+        "sku": "LCHR-001",
+        "description": "",
+        "category": {
+          "id": "cat-lounge-chair",
+          "name": "Lounge Chair",
+          "slug": "lounge-chair"
+        },
+        "materialAndCare": {
+          "materials": null,
+          "careInstructions": []
+        },
+        "dimensions": {
+          "product": {
+            "width": null,
+            "depth": null,
+            "height": null,
+            "weight": null,
+            "image": null
+          },
+          "box": {
+            "width": null,
+            "depth": null,
+            "height": null,
+            "weight": null,
+            "image": null
+          }
+        },
+        "media": ["http://localhost:9000/assets/sofa-1.png"],
+        "variants": [
+          {
+            "id": "prod-3-v1",
+            "sku": "LCHR-001-A",
+            "image": "http://localhost:9000/assets/sofa-1.png",
+            "images": ["http://localhost:9000/assets/sofa-1.png"],
+            "color": null,
+            "price": 750000,
+            "discountPercent": 0,
+            "priceAfterDiscount": 750000,
+            "stock": 0
+          }
+        ]
+      }
+    }
+  }
+}

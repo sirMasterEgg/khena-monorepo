@@ -1,23 +1,23 @@
 import type { OrderStatus, PaymentStatus } from "@khena/shared";
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
-  pending: "Menunggu",
-  processing: "Diproses",
-  shipped: "Dikirim",
-  completed: "Selesai",
-  cancelled: "Dibatalkan",
+  pending: "Pending",
+  processing: "Processing",
+  shipped: "Shipped",
+  completed: "Completed",
+  cancelled: "Cancelled",
 };
 
 export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
-  unpaid: "Menunggu pembayaran",
-  paid: "Lunas",
-  expired: "Kedaluwarsa",
-  failed: "Gagal",
+  unpaid: "Awaiting payment",
+  paid: "Paid",
+  expired: "Expired",
+  failed: "Failed",
 };
 
-/** Teks utama hasil pembayaran di halaman /checkout/selesai. */
+/** Teks utama hasil pembayaran di halaman /checkout/finish. */
 export function paymentHeadline(paymentStatus: PaymentStatus): string {
-  if (paymentStatus === "paid") return "Pembayaran berhasil";
-  if (paymentStatus === "unpaid") return "Menunggu pembayaran";
-  return "Pembayaran tidak berhasil, pesanan dibatalkan";
+  if (paymentStatus === "paid") return "Payment successful";
+  if (paymentStatus === "unpaid") return "Awaiting payment";
+  return "Payment was not successful, the order was cancelled";
 }

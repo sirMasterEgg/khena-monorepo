@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { APIRequestContext } from "@playwright/test";
 
-const API = "http://localhost:5100/api";
+const API = `http://localhost:${process.env.E2E_API_PORT ?? "5100"}/api`;
 const SERVER_KEY = "test-server-key";
 
 /** Menyimulasikan notifikasi Midtrans `settlement` dengan signature yang valid. */

@@ -22,6 +22,9 @@ next-env.d.ts
 logs/
 *.log
 
+# email outbox lokal (apps/backend, MAILER_DRIVER=outbox)
+.mail-outbox/
+
 # test output
 coverage/
 playwright-report/

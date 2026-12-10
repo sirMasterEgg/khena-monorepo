@@ -225,6 +225,11 @@ import {
   UpdateSupplierUseCase,
 } from "./application/purchasing/supplier-use-cases";
 import { CheckHealthUseCase } from "./application/system/check-health.use-case";
+import {
+  AddWishlistItemUseCase,
+  ListWishlistItemsUseCase,
+  RemoveWishlistItemUseCase,
+} from "./application/wishlist/wishlist-use-cases";
 import { SYSTEM_ACTOR } from "./domain/shared/actor";
 import { createAdminAuth } from "./infrastructure/auth/admin-auth";
 import {
@@ -245,6 +250,7 @@ import { DrizzlePublicCatalogQuery } from "./infrastructure/db/queries/drizzle-p
 import { DrizzleStockQuery } from "./infrastructure/db/queries/drizzle-stock.query";
 import { createRepositories } from "./infrastructure/db/repositories";
 import { createPinoLogger } from "./infrastructure/logging/pino-logger";
+import { OutboxFileMailer } from "./infrastructure/mail/outbox-file-mailer";
 import { FakePaymentGateway } from "./infrastructure/payment/fake-payment-gateway";
 import { MidtransPaymentGateway } from "./infrastructure/payment/midtrans-payment-gateway";
 import { CryptoSecureTokens } from "./infrastructure/security/crypto-secure-tokens";
@@ -385,6 +391,11 @@ export interface Container {
       markReplied: MarkInquiryRepliedUseCase;
       delete: DeleteInquiryUseCase;
       downloadAttachment: DownloadInquiryAttachmentUseCase;
+    };
+    wishlist: {
+      add: AddWishlistItemUseCase;
+      list: ListWishlistItemsUseCase;
+      remove: RemoveWishlistItemUseCase;
     };
     marketing: {
       createLead: CreateLeadUseCase;
@@ -563,10 +574,17 @@ export async function createContainer(config: AppConfig): Promise<Container> {
     limits: config.storage,
   };
 
+  const mailer = new OutboxFileMailer({
+    dir: config.mail.outboxDir,
+    from: config.mail.from,
+    nextId: () => ids.next(),
+    now: () => clock.now(),
+  });
   const userAuth = createUserAuth({
     db,
     config,
     policy: new UserAccountPolicy({ accounts: repos.userAccounts }),
+    mailer,
   });
   const adminAuth = createAdminAuth({ db, config, hasher });
   const adminSessions: SessionReader<AdminAuthSession> = new AdminSessionReader(adminAuth);
@@ -754,6 +772,11 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       markReplied: new MarkInquiryRepliedUseCase({ uow: uow, clock }),
       delete: new DeleteInquiryUseCase({ ...privateDeps, uow: uow }),
       downloadAttachment: new DownloadInquiryAttachmentUseCase({ storage, uow: uow }),
+    },
+    wishlist: {
+      add: new AddWishlistItemUseCase({ uow, ids, catalog: publicCatalog }),
+      list: new ListWishlistItemsUseCase({ uow, catalog: publicCatalog, storage }),
+      remove: new RemoveWishlistItemUseCase({ uow }),
     },
     marketing: {
       createLead: new CreateLeadUseCase({ leads: repos.leads, ids }),

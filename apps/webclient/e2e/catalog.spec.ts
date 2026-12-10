@@ -1,48 +1,80 @@
 import { expect, test } from "@playwright/test";
 
-test("beranda menampilkan produk published tanpa draft", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByTestId("product-card")).toHaveCount(3);
-  await expect(page.getByText("Sofa Alpha")).toBeVisible();
-  await expect(page.getByText("Meja Beta")).toBeVisible();
-  await expect(page.getByText("Kursi Gamma")).toBeVisible();
+// Data contoh dari seed backend (reset-test-db): Sofa Alpha, Meja Beta, Kursi Gamma (published),
+// Lemari Delta (draft), koleksi "Signature".
+
+test("shop menampilkan produk published tanpa draft", async ({ page }) => {
+  await page.goto("/shop");
+  await expect(page.getByRole("heading", { level: 1, name: "Every Piece" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Sofa Alpha/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Meja Beta/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Kursi Gamma/ })).toBeVisible();
   await expect(page.getByText("Lemari Delta")).toHaveCount(0);
 });
 
-test("filter kategori, pencarian, dan urutan harga", async ({ page }) => {
-  await page.goto("/produk?kategori=sofa");
-  await expect(page.getByTestId("result-count")).toHaveText("1 produk");
-
-  await page.goto("/produk?q=meja");
-  await expect(page.getByTestId("result-count")).toHaveText("1 produk");
-  await expect(page.getByText("Meja Beta")).toBeVisible();
-
-  await page.goto("/produk?urut=harga-terendah");
-  await expect(page.getByTestId("product-card")).toHaveCount(3);
-  await expect(page.getByTestId("product-card").locator("h3")).toHaveText([
-    "Kursi Gamma",
-    "Meja Beta",
-    "Sofa Alpha",
-  ]);
+test("filter kategori lewat chip menyaring produk dan mengganti judul", async ({ page }) => {
+  await page.goto("/shop");
+  await page.getByRole("button", { name: "Sofa", exact: true }).click();
+  await expect(page).toHaveURL(/category=sofa/);
+  await expect(page.getByRole("heading", { level: 1, name: "Sofa" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Sofa Alpha/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Meja Beta/ })).toHaveCount(0);
 });
 
-test("detail Sofa Alpha: varian Putih stok habis dan tombol nonaktif", async ({ page }) => {
-  await page.goto("/produk/sofa-alpha");
-  await expect(page.getByRole("heading", { level: 1, name: "Sofa Alpha" })).toBeVisible();
-  const priceBefore = await page.getByTestId("variant-price").textContent();
-  await page.getByRole("button", { name: "Putih" }).click();
-  await expect(page.getByTestId("stock-label")).toHaveText("Stok habis");
-  await expect(page.getByRole("button", { name: "Tambah ke keranjang" })).toBeDisabled();
-  expect(priceBefore).toBeTruthy();
+test("filter tanpa hasil menampilkan pesan kosong", async ({ page }) => {
+  await page.goto("/shop?category=tidak-ada");
+  await expect(page.getByText("No pieces match this filter.")).toBeVisible();
 });
 
-test("detail Kursi Gamma tidak punya varian Oak (tersembunyi)", async ({ page }) => {
-  await page.goto("/produk/kursi-gamma");
-  await expect(page.getByRole("heading", { level: 1, name: "Kursi Gamma" })).toBeVisible();
-  await expect(page.locator("fieldset button")).toHaveText(["Hitam"]);
+test("kartu produk menaut ke halaman detail berdasarkan SKU", async ({ page }) => {
+  await page.goto("/shop");
+  await expect(page.getByRole("link", { name: /Sofa Alpha/ })).toHaveAttribute(
+    "href",
+    "/product/SOFA-001",
+  );
 });
 
-test("slug tidak ada menampilkan 404", async ({ page }) => {
-  await page.goto("/produk/tidak-ada");
-  await expect(page.getByTestId("not-found")).toBeVisible();
+test("urutan harga: opsi sort mengubah query dan urutan kartu", async ({ page }) => {
+  await page.goto("/shop");
+  await page.getByRole("combobox").selectOption("price-asc");
+  await expect(page).toHaveURL(/sort=price-asc/);
+  // Termurah dulu: Kursi Gamma (750.000), lalu Meja Beta, lalu Sofa Alpha.
+  const cards = page.locator("a[href^='/product/']");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first()).toContainText("Kursi Gamma");
+  await expect(cards.last()).toContainText("Sofa Alpha");
+});
+
+test("categories menampilkan kategori published beserta jumlah produk", async ({ page }) => {
+  await page.goto("/categories");
+  await expect(page.getByRole("heading", { level: 1, name: "Categories" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Sofa/ })).toHaveAttribute(
+    "href",
+    "/shop?category=sofa",
+  );
+  await expect(page.getByText("1 Pieces").first()).toBeVisible();
+  await expect(page.getByText("Lemari")).toHaveCount(0);
+});
+
+test("collections menampilkan koleksi published dan menautkannya ke shop", async ({ page }) => {
+  await page.goto("/collections");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Signature Collections" }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: /Signature/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/collection=signature/);
+});
+
+test("landing memuat konten CMS dari seed", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: /collection/i }).first()).toBeVisible();
+});
+
+test("URL lama /produk dialihkan ke /shop", async ({ page }) => {
+  await page.goto("/produk");
+  await expect(page).toHaveURL(/\/shop$/);
 });

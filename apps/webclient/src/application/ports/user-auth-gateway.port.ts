@@ -17,4 +17,7 @@ export interface UserAuthGateway {
     newPassword: string;
     revokeOtherSessions: boolean;
   }): Promise<void>;
+  /** Kirim tautan reset ke email (selalu sukses untuk email apa pun, supaya akun tidak terbongkar). */
+  requestPasswordReset(email: string, redirectTo: string): Promise<void>;
+  resetPassword(token: string, newPassword: string): Promise<void>;
 }

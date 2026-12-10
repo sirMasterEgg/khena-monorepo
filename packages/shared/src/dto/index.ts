@@ -14,3 +14,4 @@ export * from "./page";
 export * from "./page-content";
 export * from "./purchasing";
 export * from "./stock";
+export * from "./wishlist";

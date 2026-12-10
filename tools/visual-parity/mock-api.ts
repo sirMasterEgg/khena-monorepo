@@ -20,6 +20,7 @@ function arg(name: string): string | undefined {
 const port = Number(arg("port") ?? 5999);
 const set = arg("set") ?? "new";
 const assetsOnly = process.argv.includes("--assets-only");
+let activeScenario: string | undefined;
 
 interface FixtureEntry {
   status: number;
@@ -53,7 +54,22 @@ function matchPattern(pattern: string, path: string): boolean {
   return a.every((segment, i) => segment.startsWith(":") || segment === b[i]);
 }
 
-function findEntry(fixture: Fixture, method: string, path: string): FixtureEntry | undefined {
+/** Query dinormalisasi (diurutkan per key) supaya kunci fixture `GET /api/products?category=sofa&page=1` stabil. */
+function normalizedQuery(url: URL): string {
+  const entries = [...url.searchParams.entries()].sort(([a], [b]) => a.localeCompare(b));
+  return entries.map(([k, v]) => `${k}=${v}`).join("&");
+}
+
+function findEntry(
+  fixture: Fixture,
+  method: string,
+  path: string,
+  query = "",
+): FixtureEntry | undefined {
+  if (query) {
+    const withQuery = fixture[`${method} ${path}?${query}`];
+    if (withQuery) return withQuery;
+  }
   const exact = fixture[`${method} ${path}`];
   if (exact) return exact;
   for (const [key, entry] of Object.entries(fixture)) {
@@ -96,13 +112,20 @@ Bun.serve({
     }
     if (assetsOnly) return new Response("not found", { status: 404, headers: cors });
 
+    // Kontrol skenario aktif untuk klien yang tidak bisa membawa header/cookie (fetch server-side website lama).
+    if (url.pathname === "/__scenario") {
+      activeScenario = url.searchParams.get("name") ?? undefined;
+      return Response.json({ scenario: activeScenario ?? null }, { headers: cors });
+    }
+
     const scenario =
       request.headers.get("x-parity-scenario") ??
       cookieValue(request.headers.get("cookie"), "parity_scenario") ??
+      activeScenario ??
       process.env.PARITY_DEFAULT_SCENARIO ??
       "_common";
     const fixture = loadScenario(scenario);
-    const entry = findEntry(fixture, request.method, url.pathname);
+    const entry = findEntry(fixture, request.method, url.pathname, normalizedQuery(url));
     if (!entry) {
       const message = `parity fixture missing: ${request.method} ${url.pathname}`;
       process.stderr.write(`[mock:${set}] (${scenario}) ${message}\n`);

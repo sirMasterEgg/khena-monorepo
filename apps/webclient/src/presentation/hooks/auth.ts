@@ -33,3 +33,15 @@ export const useChangePassword = () =>
     }) => auth.changePassword(input),
     meta: { action: "auth.change_password" },
   });
+export const useRequestPasswordReset = () =>
+  useMutation({
+    mutationFn: (v: { email: string; redirectTo: string }) =>
+      auth.requestPasswordReset(v.email, v.redirectTo),
+    meta: { action: "auth.request_password_reset" },
+  });
+export const useResetPassword = () =>
+  useMutation({
+    mutationFn: (v: { token: string; newPassword: string }) =>
+      auth.resetPassword(v.token, v.newPassword),
+    meta: { action: "auth.reset_password" },
+  });

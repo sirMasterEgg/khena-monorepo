@@ -36,6 +36,7 @@ import type {
 } from "../../domain/order/order.repository";
 import type { PurchaseOrderRepository } from "../../domain/purchasing/purchase-order.repository";
 import type { SupplierRepository } from "../../domain/purchasing/supplier.repository";
+import type { WishlistRepository } from "../../domain/wishlist/wishlist.repository";
 
 /**
  * Kumpulan semua repository. Bertambah di setiap instruksi:
@@ -75,6 +76,7 @@ export interface Repositories {
   inquiries: InquiryRepository;
   leads: LeadRepository;
   newsletter: NewsletterRepository;
+  wishlists: WishlistRepository;
 }
 
 /**

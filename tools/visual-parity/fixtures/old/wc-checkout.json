@@ -1,0 +1,126 @@
+{
+  "GET /api/categories": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "room-living",
+          "name": "Living Room",
+          "slug": "living-room",
+          "categories": [
+            {
+              "id": "cat-sofa",
+              "name": "Sofa",
+              "slug": "sofa"
+            },
+            {
+              "id": "cat-lounge-chair",
+              "name": "Lounge Chair",
+              "slug": "lounge-chair"
+            },
+            {
+              "id": "cat-coffee-table",
+              "name": "Coffee Table",
+              "slug": "coffee-table"
+            }
+          ]
+        },
+        {
+          "id": "room-dining",
+          "name": "Dining Room",
+          "slug": "dining-room",
+          "categories": [
+            {
+              "id": "cat-dining-table",
+              "name": "Dining Table",
+              "slug": "dining-table"
+            },
+            {
+              "id": "cat-dining-chair",
+              "name": "Dining Chair",
+              "slug": "dining-chair"
+            }
+          ]
+        },
+        {
+          "id": "room-bed",
+          "name": "Bed Room",
+          "slug": "bed-room",
+          "categories": [
+            {
+              "id": "cat-bed-frame",
+              "name": "Bed Frame",
+              "slug": "bed-frame"
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 3,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/collections": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "col-1",
+          "name": "Signature",
+          "slug": "signature",
+          "coverImage": "http://localhost:9000/assets/sofa-1.png",
+          "heroImage": "http://localhost:9000/assets/sofa-1.png",
+          "totalProducts": 6,
+          "hasSoldOutProduct": false
+        },
+        {
+          "id": "col-2",
+          "name": "Linen Edit",
+          "slug": "linen-edit",
+          "coverImage": null,
+          "heroImage": null,
+          "totalProducts": 3,
+          "hasSoldOutProduct": true
+        },
+        {
+          "id": "col-3",
+          "name": "Oak Series",
+          "slug": "oak-series",
+          "coverImage": "http://localhost:9000/assets/sofa-1.png",
+          "heroImage": null,
+          "totalProducts": 4,
+          "hasSoldOutProduct": false
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/auth/get-session": {
+    "status": 200,
+    "body": null
+  },
+  "POST /api/logs": {
+    "status": 200,
+    "body": {
+      "data": {
+        "accepted": 0
+      }
+    }
+  },
+  "POST /api/checkout/shipping-cost": {
+    "status": 200,
+    "body": {
+      "data": {
+        "shippingCost": 125000
+      }
+    }
+  }
+}

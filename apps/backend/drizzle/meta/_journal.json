@@ -134,6 +134,13 @@
       "when": 1796886668737,
       "tag": "0018_careers_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796890498079,
+      "tag": "0019_wishlists",
+      "breakpoints": true
     }
   ]
 }

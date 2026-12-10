@@ -1,56 +1,62 @@
 import { isAppError } from "../../application/shared/app-error";
 
-/** Terjemahan pesan BAD_REQUEST/CONFLICT backend yang dikenal. Pesan lain ditampilkan apa adanya. */
+/**
+ * Terjemahan pesan BAD_REQUEST/CONFLICT backend yang dikenal. Pesan lain ditampilkan apa adanya.
+ * Teks sama dengan website lama (K19: UI berbahasa Inggris).
+ */
 const KNOWN: Record<string, string> = {
-  "phone already exists": "Nomor telepon sudah terdaftar.",
-  "email already exists": "Email sudah terdaftar.",
-  "user already exists": "Email sudah terdaftar.",
-  "invalid email or password": "Email atau password salah.",
-  "invalid current password": "Password lama salah.",
-  "invalid name": "Nama tidak valid.",
-  "invalid email": "Email tidak valid.",
-  "invalid phone": "Nomor telepon tidak valid.",
-  "invalid postal code": "Kode pos harus 5 digit.",
+  "phone already exists": "This phone number is already registered.",
+  "email already exists": "An account with this email already exists.",
+  "user already exists": "An account with this email already exists.",
+  "invalid email or password": "Invalid login — check your email and password and try again.",
+  "invalid current password": "Your current password is incorrect.",
+  "invalid name": "Name must be between 2 and 255 characters.",
+  "invalid email": "Enter a valid email address.",
+  "invalid phone": "Enter a valid phone number.",
+  "invalid postal code": "Postal code must be 5 digits.",
+  "invalid token": "This reset link is invalid or has expired. Request a new one.",
   "password must be 8-128 characters and contain letters and numbers":
-    "Password harus 8–128 karakter dan berisi huruf serta angka.",
-  "only name and phone can be updated": "Hanya nama dan telepon yang bisa diubah.",
+    "Password must be at least 8 characters and contain a letter and a number.",
+  "only name and phone can be updated": "Only your name and phone number can be changed.",
 };
 
 function translate(message: string): string {
   const known = KNOWN[message];
   if (known) return known;
   if (message.startsWith("insufficient stock for "))
-    return `Stok tidak mencukupi untuk ${message.slice("insufficient stock for ".length)}.`;
+    return `Not enough stock for ${message.slice("insufficient stock for ".length)}.`;
   if (message.startsWith("product not available: "))
-    return `Produk tidak tersedia: ${message.slice("product not available: ".length)}.`;
+    return `This piece is not available: ${message.slice("product not available: ".length)}.`;
   return message;
 }
 
-/** Teks Indonesia untuk pesan ke pengguna, dari `AppError.code`. */
+const FALLBACK = "Something went wrong. Please try again.";
+
+/** Teks Inggris untuk pesan ke pengguna, dari `AppError.code`. */
 export function errorMessage(error: unknown): string {
-  if (!isAppError(error)) return "Terjadi kesalahan. Coba lagi.";
+  if (!isAppError(error)) return FALLBACK;
   switch (error.code) {
     case "VALIDATION_ERROR":
-      return "Data tidak valid. Periksa kembali isian Anda.";
+      return "Some details are not valid. Please check the form and try again.";
     case "UNAUTHORIZED":
       return translate(error.message) === error.message
-        ? "Sesi Anda berakhir. Silakan masuk kembali."
+        ? "Your session has expired. Please sign in again."
         : translate(error.message);
     case "NOT_FOUND":
-      return "Data tidak ditemukan.";
+      return "We could not find what you were looking for.";
     case "RATE_LIMITED":
-      return "Terlalu banyak percobaan. Coba lagi sebentar lagi.";
+      return "Too many attempts. Please try again in a moment.";
     case "SHIPPING_ERROR":
-      return "Ongkir ke kode pos ini tidak tersedia.";
+      return "Delivery to this postal code is not available.";
     case "PAYMENT_ERROR":
-      return "Pembayaran gagal dibuat, silakan coba lagi.";
+      return "We could not start the payment. Please try again.";
     case "NETWORK_ERROR":
-      return "Tidak dapat terhubung ke server.";
+      return "Cannot reach the server. Check your connection and try again.";
     case "BAD_REQUEST":
     case "CONFLICT":
       return translate(error.message);
     default:
-      return "Terjadi kesalahan. Coba lagi.";
+      return FALLBACK;
   }
 }
 

@@ -1,26 +1,38 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
-import { Footer } from "@/presentation/components/Footer";
-import { Header } from "@/presentation/components/Header";
-import { Providers } from "@/presentation/providers/Providers";
+import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import "./globals.css";
+import { SiteChrome } from "@/presentation/components/layout/site-chrome";
+import { APP_NAME } from "@/presentation/lib/constants";
+import { AppProviders } from "@/presentation/providers/app-providers";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+});
+
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "700"],
+});
 
 export const metadata: Metadata = {
-  title: { default: "Khena", template: "%s | Khena" },
-  description: "Khena",
+  title: APP_NAME,
+  description: "Timeless furniture, designed for quiet living.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <html lang="id" className={`${geistSans.variable} antialiased`}>
-      <body className="flex min-h-screen flex-col bg-white text-stone-900">
-        <Providers>
-          <Header />
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
-          <Footer />
-        </Providers>
+    <html lang="en" className={`${cormorant.variable} ${dmSans.variable} min-h-full antialiased`}>
+      <body className="bg-cream text-ink font-sans">
+        <AppProviders>
+          <SiteChrome>{children}</SiteChrome>
+        </AppProviders>
       </body>
     </html>
   );

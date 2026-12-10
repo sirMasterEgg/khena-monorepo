@@ -5,11 +5,14 @@ import { listMyOrders, loadOrder } from "@/application/order/order.use-cases";
 import { containerClient } from "@/container.client";
 
 /** Detail order (me atau bookmark). `refetchUnpaid`: ulangi tiap 5 detik maksimal 12 kali selagi unpaid. */
-export function useOrder(invoiceNumber: string, options: { refetchUnpaid?: boolean } = {}) {
+export function useOrder(
+  invoiceNumber: string,
+  options: { refetchUnpaid?: boolean; token?: string } = {},
+) {
   const { user, isPending } = containerClient.auth.useSession();
   return useQuery({
-    queryKey: ["order", invoiceNumber, user?.id ?? null],
-    queryFn: () => loadOrder(containerClient, invoiceNumber, Boolean(user)),
+    queryKey: ["order", invoiceNumber, user?.id ?? null, options.token ?? null],
+    queryFn: () => loadOrder(containerClient, invoiceNumber, Boolean(user), options.token),
     enabled: !isPending,
     refetchInterval: (query) =>
       options.refetchUnpaid &&

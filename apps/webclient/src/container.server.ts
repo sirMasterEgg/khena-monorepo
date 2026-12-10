@@ -1,8 +1,29 @@
-// Composition root untuk SERVER COMPONENT (katalog publik saja). TIDAK boleh diimpor dari client component.
+// Composition root untuk SERVER COMPONENT (konten publik). TIDAK boleh diimpor dari client component.
+import { env } from "./infrastructure/config/env";
+import { serverHttp } from "./infrastructure/http/server-fetch";
+import {
+  HttpCareerListRepository,
+  HttpInfoContentRepository,
+} from "./infrastructure/repositories/http-info.repositories";
+import { HttpNavigationRepository } from "./infrastructure/repositories/http-navigation.repository";
+import {
+  HttpCatalogTaxonomyRepository,
+  HttpCollectionCatalogRepository,
+  HttpFeaturedProductRepository,
+  HttpLandingContentRepository,
+  HttpProductCatalogRepository,
+  HttpProductDetailRepository,
+} from "./infrastructure/repositories/http-storefront.repositories";
 
-import { createHttpClient } from "./infrastructure/http/http-client";
-import { HttpCatalogRepository } from "./infrastructure/repositories/http-catalog.repository";
-
-const http = createHttpClient({ credentials: "omit" });
-
-export const containerServer = { catalog: new HttpCatalogRepository(http) };
+export const containerServer = {
+  config: { whatsappOrderNumber: env.whatsappOrderNumber, appUrl: env.appUrl },
+  navigation: new HttpNavigationRepository(serverHttp),
+  productCatalog: new HttpProductCatalogRepository(serverHttp),
+  taxonomy: new HttpCatalogTaxonomyRepository(serverHttp),
+  collections: new HttpCollectionCatalogRepository(serverHttp),
+  landing: new HttpLandingContentRepository(serverHttp),
+  featuredProducts: new HttpFeaturedProductRepository(serverHttp),
+  productDetail: new HttpProductDetailRepository(serverHttp),
+  infoContent: new HttpInfoContentRepository(serverHttp),
+  careers: new HttpCareerListRepository(serverHttp),
+};
