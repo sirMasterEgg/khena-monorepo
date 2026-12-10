@@ -1,0 +1,197 @@
+{
+  "GET /api/dashboard": {
+    "status": 200,
+    "body": {
+      "data": {
+        "period": {
+          "startDate": "2026-11-23",
+          "endDate": "2026-11-29",
+          "groupBy": "day"
+        },
+        "totalRevenue": 24350000,
+        "totalOrders": 9,
+        "totalNewCustomers": 4,
+        "totalContactMessages": 7,
+        "salesOverview": [
+          {
+            "period": "2026-11-23",
+            "revenue": 4500000,
+            "orders": 2
+          },
+          {
+            "period": "2026-11-24",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "period": "2026-11-25",
+            "revenue": 1700000,
+            "orders": 1
+          },
+          {
+            "period": "2026-11-26",
+            "revenue": 9100000,
+            "orders": 3
+          },
+          {
+            "period": "2026-11-27",
+            "revenue": 2300000,
+            "orders": 1
+          },
+          {
+            "period": "2026-11-28",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "period": "2026-11-29",
+            "revenue": 6750000,
+            "orders": 2
+          }
+        ],
+        "recentOrders": [
+          {
+            "id": "ord-1",
+            "invoiceNumber": "INV-2026-0101",
+            "orderDate": "2026-11-29T03:00:00.000Z",
+            "customerName": "Maya Anggraini",
+            "total": 4500000,
+            "status": "completed",
+            "createdVia": "online"
+          },
+          {
+            "id": "ord-2",
+            "invoiceNumber": "INV-2026-0100",
+            "orderDate": "2026-11-28T05:30:00.000Z",
+            "customerName": null,
+            "total": 850000,
+            "status": "processing",
+            "createdVia": "pos"
+          },
+          {
+            "id": "ord-3",
+            "invoiceNumber": "INV-2026-0099",
+            "orderDate": "2026-11-27T08:15:00.000Z",
+            "customerName": "Bagus Hartono",
+            "total": 2300000,
+            "status": "pending",
+            "createdVia": "marketplace"
+          }
+        ],
+        "topProducts": [
+          {
+            "detailProductId": "var-1",
+            "sku": "SOFA-001-GRY",
+            "productName": "Sofa Minimalis",
+            "colorName": "Abu-abu",
+            "quantitySold": 12,
+            "revenue": 54000000,
+            "imageUrl": "http://localhost:9000/assets/sofa-1.png"
+          },
+          {
+            "detailProductId": "var-2",
+            "sku": "KURSI-001-BLK",
+            "productName": "Kursi Makan",
+            "colorName": "Hitam",
+            "quantitySold": 30,
+            "revenue": 25500000,
+            "imageUrl": "http://localhost:9000/assets/sofa-1.png"
+          },
+          {
+            "detailProductId": "var-4",
+            "sku": "RAK-001-WHT",
+            "productName": "Rak Buku",
+            "colorName": "Putih",
+            "quantitySold": 5,
+            "revenue": 6250000,
+            "imageUrl": null
+          }
+        ],
+        "pendingTasks": {
+          "orderAwaitingFulfillment": 2,
+          "outOfStockProducts": 1,
+          "lowStockProducts": 1,
+          "unreadMessages": 3,
+          "draftProducts": 2
+        }
+      }
+    }
+  },
+  "GET /api/dashboard/pending": {
+    "status": 200,
+    "body": {
+      "data": {
+        "orderAwaitingAction": {
+          "total": 2,
+          "items": [
+            {
+              "id": "ord-2",
+              "invoiceNumber": "INV-2026-0100",
+              "orderDate": "2026-11-28T05:30:00.000Z",
+              "customerName": null,
+              "total": 850000,
+              "status": "processing"
+            },
+            {
+              "id": "ord-3",
+              "invoiceNumber": "INV-2026-0099",
+              "orderDate": "2026-11-27T08:15:00.000Z",
+              "customerName": "Bagus Hartono",
+              "total": 2300000,
+              "status": "pending"
+            }
+          ]
+        },
+        "outOfStockProducts": {
+          "total": 1,
+          "items": [
+            {
+              "detailProductId": "var-3",
+              "sku": "MEJA-001-OAK",
+              "productName": "Meja Kerja",
+              "quantity": 0,
+              "minStockAlert": 3,
+              "imageUrl": "http://localhost:9000/assets/sofa-1.png"
+            }
+          ]
+        },
+        "lowStockProducts": {
+          "total": 1,
+          "items": [
+            {
+              "detailProductId": "var-4",
+              "sku": "RAK-001-WHT",
+              "productName": "Rak Buku",
+              "quantity": 2,
+              "minStockAlert": 5,
+              "imageUrl": null
+            }
+          ]
+        },
+        "unreadMessages": {
+          "total": 3,
+          "items": [
+            {
+              "id": "inq-1",
+              "name": "Maya Anggraini",
+              "email": "maya@example.com",
+              "subject": "Custom dining table",
+              "createdAt": "2026-11-23T06:45:00.000Z"
+            }
+          ]
+        },
+        "draftProducts": {
+          "total": 2,
+          "items": [
+            {
+              "id": "prd-9",
+              "name": "Lemari Pakaian",
+              "baseSku": "LEMARI-001",
+              "updatedAt": "2026-11-25T05:15:00.000Z"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

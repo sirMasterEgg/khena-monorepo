@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate, useLocation } from "react-router";
+import { can } from "../../domain/access/permission";
 import { AppLayout } from "../components/AppLayout";
 import { RequirePermission } from "../components/RequirePermission";
 import { ChangePasswordPage } from "../pages/account/ChangePasswordPage";
@@ -11,6 +12,9 @@ import { CollectionsList } from "../pages/collections/CollectionsList";
 import { ColorList } from "../pages/color/ColorList";
 import { CustomerDetail } from "../pages/customers/CustomerDetail";
 import { CustomersList } from "../pages/customers/CustomersList";
+import { Dashboard } from "../pages/dashboard/Dashboard";
+import { Home } from "../pages/dashboard/Home";
+import { PendingTasksPage } from "../pages/dashboard/PendingTasksPage";
 import { DeliveriesPage } from "../pages/deliveries/DeliveriesPage";
 import { DiscountsPage } from "../pages/discounts/DiscountsPage";
 import { ForbiddenPage } from "../pages/errors/ForbiddenPage";
@@ -33,9 +37,9 @@ import { ProductDetail } from "../pages/products/ProductDetail";
 import { ProductEditor } from "../pages/products/ProductEditor";
 import { ProductsList } from "../pages/products/ProductsList";
 import { PurchasingPage } from "../pages/purchasing/PurchasingPage";
-import { AdministratorsPage } from "../pages/settings/AdministratorsPage";
-import { RolesPage } from "../pages/settings/RolesPage";
+import { UsersRolesPage } from "../pages/settings/users/UsersRolesPage";
 import { StocksPage } from "../pages/stocks/StocksPage";
+import { useSession } from "../stores/session.store";
 import { GuestOnly, RequireAuth } from "./guards";
 
 /** Bookmark lama `/login` diarahkan ke `/sign-in` (query `next` ikut dibawa). */
@@ -44,9 +48,14 @@ function LoginRedirect() {
   return <Navigate to={`/sign-in${search}`} replace />;
 }
 
+/** Beranda: dashboard penuh untuk yang berhak, selain itu sapaan sederhana. */
+function HomeRoute() {
+  const permissions = useSession((state) => state.me?.permissions ?? []);
+  return can(permissions, "dashboard.read") ? <Dashboard /> : <Home />;
+}
+
 /** Halaman yang modulnya belum dibangun (instruksi 11–16): placeholder persis backpanel lama. */
 const PLACEHOLDER_ROUTES: { path: string; title: string }[] = [
-  { path: "/", title: "Dashboard" },
   { path: "/settings/general", title: "General Settings" },
   { path: "/settings/payments", title: "Payment Settings" },
   { path: "/settings/integrations", title: "Integrations" },
@@ -395,31 +404,46 @@ export const router = createBrowserRouter([
             ),
           },
           {
+            id: "/",
+            path: "/",
+            element: <HomeRoute />,
+          },
+          {
+            id: "/pending-tasks",
+            path: "/pending-tasks",
+            element: (
+              <RequirePermission code="dashboard.read">
+                <PendingTasksPage />
+              </RequirePermission>
+            ),
+          },
+          {
             id: "/settings/users",
             path: "/settings/users",
             element: (
               <RequirePermission code="administrator.read">
-                <AdministratorsPage />
+                <UsersRolesPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            id: "/settings/users/:tab",
+            path: "/settings/users/:tab",
+            element: (
+              <RequirePermission code="administrator.read">
+                <UsersRolesPage />
               </RequirePermission>
             ),
           },
           {
             id: "/settings/roles",
             path: "/settings/roles",
-            element: (
-              <RequirePermission code="role.read">
-                <RolesPage />
-              </RequirePermission>
-            ),
+            element: <Navigate to="/settings/users/roles" replace />,
           },
           {
             id: "/settings/administrators",
             path: "/settings/administrators",
-            element: (
-              <RequirePermission code="administrator.read">
-                <AdministratorsPage />
-              </RequirePermission>
-            ),
+            element: <Navigate to="/settings/users" replace />,
           },
           { id: "/account/password", path: "/account/password", element: <ChangePasswordPage /> },
           { id: "/forbidden", path: "/forbidden", element: <ForbiddenPage /> },

@@ -1,8 +1,10 @@
+import { generateAccess } from "./access";
 import { generateCareers } from "./careers";
 import { generateCategories } from "./categories";
 import { generateCollections } from "./collections";
 import { generateColors } from "./colors";
 import { generateCustomers } from "./customers";
+import { generateDashboard } from "./dashboard";
 import { generateDeliveries } from "./deliveries";
 import { generateDiscounts } from "./discounts";
 import { generateMarketplaces } from "./marketplaces";
@@ -31,4 +33,6 @@ generateMarketplaces();
 generateCareers();
 generateMessages();
 generatePages();
+generateDashboard();
+generateAccess();
 process.stdout.write("fixtures parity dibuat ulang di tools/visual-parity/fixtures\n");

@@ -25,7 +25,7 @@ export const useRoles = (query: Query) =>
     queryFn: () => listRoles(container.access, query),
     placeholderData: keepPreviousData,
   });
-export const useAdministrators = (query: Query) =>
+export const useAdministrators = (query: Query & { roleId?: string }) =>
   useQuery({
     queryKey: [...accessKeys.administrators, query],
     queryFn: () => listAdministrators(container.access, query),

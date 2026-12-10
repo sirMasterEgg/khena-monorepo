@@ -1,5 +1,4 @@
 import type { PermissionCode } from "@khena/shared";
-import { ALL_PERMISSION_CODES } from "@khena/shared";
 import {
   IconBox,
   IconBriefcase,
@@ -22,31 +21,12 @@ import {
 import type { ComponentType } from "react";
 import { canAny } from "../../domain/access/permission";
 
-/** Permission modul yang belum didaftarkan di PERMISSION_REGISTRY (dibuat instruksi 11–16). */
-export type FuturePermission =
-  | "dashboard.read"
-  | "pos.create"
-  | "order.create"
-  | "collection.read"
-  | "job.read"
-  | "applicant.read"
-  | "page.read"
-  | "media.read"
-  | "delivery.read"
-  | "customer.read"
-  | "discount.read"
-  | "supplier.read"
-  | "purchase_order.read"
-  | "marketplace.read"
-  | "inquiry.read"
-  | "newsletter.read";
-
 export interface NavItem {
   label: string;
   icon: ComponentType<{ size?: number | string }>;
   path: string;
   /** Salah satu cukup. Kosong = semua admin yang login. */
-  permissions: (PermissionCode | FuturePermission)[];
+  permissions: PermissionCode[];
 }
 
 export interface NavSection {
@@ -158,18 +138,8 @@ export const NAV_SECTIONS: NavSection[] = [
   },
 ];
 
-const REGISTERED = new Set<string>(ALL_PERMISSION_CODES);
-
-/**
- * Menu tampil kalau tanpa permission, ATAU salah satu permission-nya dimiliki admin.
- * Permission yang belum terdaftar (modul belum dibangun) tidak bisa dicek, jadi item yang HANYA
- * memakai permission semacam itu tetap tampil dan mengarah ke halaman placeholder.
- */
+/** Menu tampil kalau tanpa permission, ATAU salah satu permission-nya dimiliki admin. */
 export function canSeeNavItem(item: NavItem, permissions: readonly PermissionCode[]): boolean {
   if (item.permissions.length === 0) return true;
-  const registered = item.permissions.filter((code): code is PermissionCode =>
-    REGISTERED.has(code),
-  );
-  if (registered.length === 0) return true;
-  return canAny(permissions, registered);
+  return canAny(permissions, item.permissions);
 }

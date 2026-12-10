@@ -1,0 +1,91 @@
+{
+  "GET /api/admin/dashboard": {
+    "status": 200,
+    "body": {
+      "data": {
+        "period": {
+          "startDate": "2026-11-23",
+          "endDate": "2026-11-29",
+          "groupBy": "day"
+        },
+        "totalRevenue": 0,
+        "totalOrders": 0,
+        "totalNewCustomers": 0,
+        "totalContactMessages": 0,
+        "salesOverview": [
+          {
+            "period": "2026-11-23",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "period": "2026-11-24",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "period": "2026-11-25",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "period": "2026-11-26",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "period": "2026-11-27",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "period": "2026-11-28",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "period": "2026-11-29",
+            "revenue": 0,
+            "orders": 0
+          }
+        ],
+        "recentOrders": [],
+        "topProducts": [],
+        "pendingTasks": {
+          "orderAwaitingFulfillment": 0,
+          "outOfStockProducts": 0,
+          "lowStockProducts": 0,
+          "unreadMessages": 0,
+          "draftProducts": 0
+        }
+      }
+    }
+  },
+  "GET /api/admin/dashboard/pending": {
+    "status": 200,
+    "body": {
+      "data": {
+        "orderAwaitingAction": {
+          "total": 0,
+          "items": []
+        },
+        "outOfStockProducts": {
+          "total": 0,
+          "items": []
+        },
+        "lowStockProducts": {
+          "total": 0,
+          "items": []
+        },
+        "unreadMessages": {
+          "total": 0,
+          "items": []
+        },
+        "draftProducts": {
+          "total": 0,
+          "items": []
+        }
+      }
+    }
+  }
+}

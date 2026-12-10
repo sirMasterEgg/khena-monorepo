@@ -19,7 +19,7 @@ export class HttpAccessRepository implements AccessRepository {
   async deleteRole(id: string) {
     await sendData<{ id: string }>("delete", `/admin/roles/${id}`);
   }
-  listAdministrators(query: { page: number; limit: number; search?: string }) {
+  listAdministrators(query: { page: number; limit: number; search?: string; roleId?: string }) {
     return getList<AdministratorDto>("/admin/administrators", query);
   }
   createAdministrator(input: AdministratorInput & { password: string }) {

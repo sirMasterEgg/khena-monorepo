@@ -26,6 +26,7 @@ export interface AccessRepository {
     page: number;
     limit: number;
     search?: string;
+    roleId?: string;
   }): Promise<ListEnvelope<AdministratorDto>>;
   createAdministrator(input: AdministratorInput & { password: string }): Promise<AdministratorDto>;
   updateAdministrator(id: string, input: Partial<AdministratorInput>): Promise<AdministratorDto>;

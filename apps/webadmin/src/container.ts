@@ -15,6 +15,7 @@ import { HttpCategoryRepository } from "./infrastructure/repositories/http-categ
 import { HttpCollectionRepository } from "./infrastructure/repositories/http-collection.repository";
 import { HttpColorRepository } from "./infrastructure/repositories/http-color.repository";
 import { HttpCustomerRepository } from "./infrastructure/repositories/http-customer.repository";
+import { HttpDashboardRepository } from "./infrastructure/repositories/http-dashboard.repository";
 import { HttpDiscountRepository } from "./infrastructure/repositories/http-discount.repository";
 import { HttpFinishRepository } from "./infrastructure/repositories/http-finish.repository";
 import { HttpMediaRepository } from "./infrastructure/repositories/http-media.repository";
@@ -59,6 +60,7 @@ export const container = {
   purchaseOrders: new HttpPurchaseOrderRepository(),
   customers: new HttpCustomerRepository(),
   discounts: new HttpDiscountRepository(),
+  dashboard: new HttpDashboardRepository(),
   pages: new HttpPageRepository(),
   jobs: new HttpJobRepository(),
   applicants: new HttpApplicantRepository(),

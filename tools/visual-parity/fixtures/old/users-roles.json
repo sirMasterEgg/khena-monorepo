@@ -1,0 +1,807 @@
+{
+  "GET /api/administrators": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "adm-1",
+          "name": "Admin Khena",
+          "email": "admin@khena.com",
+          "role": {
+            "id": "role-1",
+            "name": "Owner"
+          }
+        },
+        {
+          "id": "adm-2",
+          "name": "Rina Gudang",
+          "email": "rina@khena.com",
+          "role": {
+            "id": "role-2",
+            "name": "Warehouse Staff"
+          }
+        },
+        {
+          "id": "adm-3",
+          "name": "Doni Kasir",
+          "email": "doni@khena.com",
+          "role": {
+            "id": "role-3",
+            "name": "Cashier"
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/administrators/:id": {
+    "status": 200,
+    "body": {
+      "data": {
+        "id": "adm-1",
+        "name": "Admin Khena",
+        "email": "admin@khena.com",
+        "role": {
+          "id": "role-1",
+          "name": "Owner"
+        }
+      }
+    }
+  },
+  "GET /api/roles": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "role-1",
+          "name": "Owner",
+          "description": "Full access to everything",
+          "permissions": [
+            "category.create",
+            "category.read",
+            "category.update",
+            "category.delete",
+            "color.create",
+            "color.read",
+            "color.update",
+            "color.delete",
+            "product.create",
+            "product.read",
+            "product.update",
+            "product.delete",
+            "stock.create",
+            "stock.read",
+            "order.create",
+            "order.read",
+            "order.update",
+            "role.create",
+            "role.read",
+            "role.update",
+            "role.delete",
+            "administrator.create",
+            "administrator.read",
+            "administrator.update",
+            "administrator.delete",
+            "permission.read",
+            "room_type.create",
+            "room_type.read",
+            "room_type.update",
+            "room_type.delete",
+            "finish.create",
+            "finish.read",
+            "finish.update",
+            "finish.delete",
+            "collection.create",
+            "collection.read",
+            "collection.update",
+            "collection.delete",
+            "media.create",
+            "media.read",
+            "media.update",
+            "media.delete",
+            "care_instruction.read",
+            "supplier.create",
+            "supplier.read",
+            "supplier.update",
+            "supplier.delete",
+            "purchase_order.create",
+            "purchase_order.read",
+            "purchase_order.update",
+            "purchase_order.delete",
+            "customer.create",
+            "customer.read",
+            "customer.update",
+            "discount.create",
+            "discount.read",
+            "discount.update",
+            "discount.delete",
+            "pos.create",
+            "pos.read",
+            "delivery.read",
+            "marketplace.create",
+            "marketplace.read",
+            "marketplace.delete",
+            "page.create",
+            "page.read",
+            "page.update",
+            "job.create",
+            "job.read",
+            "job.update",
+            "job.delete",
+            "department.read",
+            "department.create",
+            "department.update",
+            "department.delete",
+            "employment_type.read",
+            "employment_type.create",
+            "employment_type.update",
+            "employment_type.delete",
+            "applicant.read",
+            "applicant.delete",
+            "inquiry.read",
+            "inquiry.update",
+            "inquiry.delete",
+            "lead.read",
+            "lead.delete",
+            "newsletter.read",
+            "newsletter.delete",
+            "dashboard.read"
+          ]
+        },
+        {
+          "id": "role-2",
+          "name": "Warehouse Staff",
+          "description": "Akses stok & PO",
+          "permissions": ["stock.read", "stock.create", "product.read"]
+        },
+        {
+          "id": "role-3",
+          "name": "Cashier",
+          "description": null,
+          "permissions": ["order.read", "order.create"]
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/permissions": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "perm-category-create",
+          "code": "category.create",
+          "module": "category",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-category-read",
+          "code": "category.read",
+          "module": "category",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-category-update",
+          "code": "category.update",
+          "module": "category",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-category-delete",
+          "code": "category.delete",
+          "module": "category",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-color-create",
+          "code": "color.create",
+          "module": "color",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-color-read",
+          "code": "color.read",
+          "module": "color",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-color-update",
+          "code": "color.update",
+          "module": "color",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-color-delete",
+          "code": "color.delete",
+          "module": "color",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-product-create",
+          "code": "product.create",
+          "module": "product",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-product-read",
+          "code": "product.read",
+          "module": "product",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-product-update",
+          "code": "product.update",
+          "module": "product",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-product-delete",
+          "code": "product.delete",
+          "module": "product",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-stock-create",
+          "code": "stock.create",
+          "module": "stock",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-stock-read",
+          "code": "stock.read",
+          "module": "stock",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-order-create",
+          "code": "order.create",
+          "module": "order",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-order-read",
+          "code": "order.read",
+          "module": "order",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-order-update",
+          "code": "order.update",
+          "module": "order",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-role-create",
+          "code": "role.create",
+          "module": "role",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-role-read",
+          "code": "role.read",
+          "module": "role",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-role-update",
+          "code": "role.update",
+          "module": "role",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-role-delete",
+          "code": "role.delete",
+          "module": "role",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-administrator-create",
+          "code": "administrator.create",
+          "module": "administrator",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-administrator-read",
+          "code": "administrator.read",
+          "module": "administrator",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-administrator-update",
+          "code": "administrator.update",
+          "module": "administrator",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-administrator-delete",
+          "code": "administrator.delete",
+          "module": "administrator",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-permission-read",
+          "code": "permission.read",
+          "module": "permission",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-room_type-create",
+          "code": "room_type.create",
+          "module": "room_type",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-room_type-read",
+          "code": "room_type.read",
+          "module": "room_type",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-room_type-update",
+          "code": "room_type.update",
+          "module": "room_type",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-room_type-delete",
+          "code": "room_type.delete",
+          "module": "room_type",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-finish-create",
+          "code": "finish.create",
+          "module": "finish",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-finish-read",
+          "code": "finish.read",
+          "module": "finish",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-finish-update",
+          "code": "finish.update",
+          "module": "finish",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-finish-delete",
+          "code": "finish.delete",
+          "module": "finish",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-collection-create",
+          "code": "collection.create",
+          "module": "collection",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-collection-read",
+          "code": "collection.read",
+          "module": "collection",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-collection-update",
+          "code": "collection.update",
+          "module": "collection",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-collection-delete",
+          "code": "collection.delete",
+          "module": "collection",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-media-create",
+          "code": "media.create",
+          "module": "media",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-media-read",
+          "code": "media.read",
+          "module": "media",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-media-update",
+          "code": "media.update",
+          "module": "media",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-media-delete",
+          "code": "media.delete",
+          "module": "media",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-care_instruction-read",
+          "code": "care_instruction.read",
+          "module": "care_instruction",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-supplier-create",
+          "code": "supplier.create",
+          "module": "supplier",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-supplier-read",
+          "code": "supplier.read",
+          "module": "supplier",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-supplier-update",
+          "code": "supplier.update",
+          "module": "supplier",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-supplier-delete",
+          "code": "supplier.delete",
+          "module": "supplier",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-purchase_order-create",
+          "code": "purchase_order.create",
+          "module": "purchase_order",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-purchase_order-read",
+          "code": "purchase_order.read",
+          "module": "purchase_order",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-purchase_order-update",
+          "code": "purchase_order.update",
+          "module": "purchase_order",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-purchase_order-delete",
+          "code": "purchase_order.delete",
+          "module": "purchase_order",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-customer-create",
+          "code": "customer.create",
+          "module": "customer",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-customer-read",
+          "code": "customer.read",
+          "module": "customer",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-customer-update",
+          "code": "customer.update",
+          "module": "customer",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-discount-create",
+          "code": "discount.create",
+          "module": "discount",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-discount-read",
+          "code": "discount.read",
+          "module": "discount",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-discount-update",
+          "code": "discount.update",
+          "module": "discount",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-discount-delete",
+          "code": "discount.delete",
+          "module": "discount",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-pos-create",
+          "code": "pos.create",
+          "module": "pos",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-pos-read",
+          "code": "pos.read",
+          "module": "pos",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-delivery-read",
+          "code": "delivery.read",
+          "module": "delivery",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-marketplace-create",
+          "code": "marketplace.create",
+          "module": "marketplace",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-marketplace-read",
+          "code": "marketplace.read",
+          "module": "marketplace",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-marketplace-delete",
+          "code": "marketplace.delete",
+          "module": "marketplace",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-page-create",
+          "code": "page.create",
+          "module": "page",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-page-read",
+          "code": "page.read",
+          "module": "page",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-page-update",
+          "code": "page.update",
+          "module": "page",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-job-create",
+          "code": "job.create",
+          "module": "job",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-job-read",
+          "code": "job.read",
+          "module": "job",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-job-update",
+          "code": "job.update",
+          "module": "job",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-job-delete",
+          "code": "job.delete",
+          "module": "job",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-department-read",
+          "code": "department.read",
+          "module": "department",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-department-create",
+          "code": "department.create",
+          "module": "department",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-department-update",
+          "code": "department.update",
+          "module": "department",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-department-delete",
+          "code": "department.delete",
+          "module": "department",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-employment_type-read",
+          "code": "employment_type.read",
+          "module": "employment_type",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-employment_type-create",
+          "code": "employment_type.create",
+          "module": "employment_type",
+          "action": "create",
+          "description": null
+        },
+        {
+          "id": "perm-employment_type-update",
+          "code": "employment_type.update",
+          "module": "employment_type",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-employment_type-delete",
+          "code": "employment_type.delete",
+          "module": "employment_type",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-applicant-read",
+          "code": "applicant.read",
+          "module": "applicant",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-applicant-delete",
+          "code": "applicant.delete",
+          "module": "applicant",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-inquiry-read",
+          "code": "inquiry.read",
+          "module": "inquiry",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-inquiry-update",
+          "code": "inquiry.update",
+          "module": "inquiry",
+          "action": "update",
+          "description": null
+        },
+        {
+          "id": "perm-inquiry-delete",
+          "code": "inquiry.delete",
+          "module": "inquiry",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-lead-read",
+          "code": "lead.read",
+          "module": "lead",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-lead-delete",
+          "code": "lead.delete",
+          "module": "lead",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-newsletter-read",
+          "code": "newsletter.read",
+          "module": "newsletter",
+          "action": "read",
+          "description": null
+        },
+        {
+          "id": "perm-newsletter-delete",
+          "code": "newsletter.delete",
+          "module": "newsletter",
+          "action": "delete",
+          "description": null
+        },
+        {
+          "id": "perm-dashboard-read",
+          "code": "dashboard.read",
+          "module": "dashboard",
+          "action": "read",
+          "description": null
+        }
+      ]
+    }
+  }
+}

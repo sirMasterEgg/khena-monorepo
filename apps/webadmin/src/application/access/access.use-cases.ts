@@ -24,7 +24,7 @@ export const deleteRole = (repo: AccessRepository, id: string) => repo.deleteRol
 
 export const listAdministrators = (
   repo: AccessRepository,
-  query: { page: number; limit: number; search?: string },
+  query: { page: number; limit: number; search?: string; roleId?: string },
 ) => repo.listAdministrators({ ...query, search: query.search?.trim() || undefined });
 
 export const createAdministrator = (

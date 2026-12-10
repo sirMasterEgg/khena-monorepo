@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { choose, login, loginAsOwner } from "./helpers/auth";
+import { login, loginAsOwner } from "./helpers/auth";
 
 async function menuOf(page: Page) {
   await page.locator("nav .mantine-NavLink-label").first().waitFor();
@@ -14,25 +14,26 @@ test("role terbatas: menu terbatas, /orders 403, tombol tambah produk tidak ada"
   const email = `staf${tag}@khena.local`;
   await loginAsOwner(page);
 
-  await page.goto("/settings/roles");
-  await page.getByRole("button", { name: "Tambah role" }).click();
-  await page.getByLabel("Nama").fill(`E2E Staf Katalog ${tag}`);
-  await page.getByRole("checkbox", { name: "category", exact: true }).check();
+  await page.goto("/settings/users/roles");
+  await page.getByRole("button", { name: "Add Role" }).click();
+  await page.getByLabel("Name").fill(`E2E Staf Katalog ${tag}`);
+  await page.getByRole("checkbox", { name: "category (all)", exact: true }).check();
   await page.getByRole("checkbox", { name: "product.read", exact: true }).check();
-  await page.getByRole("button", { name: "Simpan" }).click();
-  await expect(page.getByText("Role disimpan")).toBeVisible();
+  await page.getByRole("button", { name: "Create role" }).click();
+  await expect(page.getByText("Role created")).toBeVisible();
 
-  await page.goto("/settings/administrators");
-  await page.getByRole("button", { name: "Tambah administrator" }).click();
-  await page.getByLabel("Nama").fill(`Staf ${tag}`);
+  await page.goto("/settings/users");
+  await page.getByRole("button", { name: "Add User" }).click();
+  await page.getByLabel("Name").fill(`Staf ${tag}`);
   await page.getByLabel("Email").fill(email);
-  await choose(page, "Role", `E2E Staf Katalog ${tag}`);
-  await page.getByLabel("Password", { exact: true }).fill("rahasia123");
-  await page.getByLabel("Konfirmasi password").fill("rahasia123");
-  await page.getByRole("button", { name: "Simpan" }).click();
-  await expect(page.getByText("Administrator disimpan")).toBeVisible();
-  // Admin yang sedang login tidak bisa menghapus dirinya sendiri.
-  await expect(page.getByLabel("Hapus Super Admin")).toHaveCount(0);
+  await page.getByRole("dialog").getByRole("combobox", { name: "Role" }).click();
+  await page.getByRole("option", { name: `E2E Staf Katalog ${tag}`, exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByLabel(/^Password/)
+    .fill("rahasia123");
+  await page.getByRole("button", { name: "Create user" }).click();
+  await expect(page.getByText("User created")).toBeVisible();
 
   const staffPage = await (await browser.newContext()).newPage();
   await login(staffPage, email, "rahasia123");

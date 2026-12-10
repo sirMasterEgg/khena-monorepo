@@ -11,7 +11,9 @@ test("login benar menampilkan beranda dan nama admin, logout kembali ke login", 
   page,
 }) => {
   await loginAsOwner(page);
-  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening)/ }),
+  ).toBeVisible();
   await page.getByTestId("admin-name").click();
   await page.getByRole("menuitem", { name: "Logout" }).click();
   await expect(page).toHaveURL(/\/sign-in/);
