@@ -65,8 +65,8 @@ export interface BucketRows<T> {
 }
 
 /**
- * Read model dashboard (agregat lintas tabel). Hanya membaca. "Pendapatan" = order non-cancelled
- * yang sudah dibayar; order dihitung menurut `order_date`.
+ * Read model dashboard (agregat lintas tabel). Hanya membaca. "Pendapatan" = hanya order
+ * `completed` (mengikuti backend lama); order dihitung menurut `order_date`.
  */
 export interface DashboardQuery {
   summary(range: InstantRange): Promise<{ totalRevenue: number; totalOrders: number }>;

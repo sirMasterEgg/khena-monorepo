@@ -5,10 +5,17 @@ import type { Applicant } from "./applicant";
 import type { Attachment } from "./attachment";
 import type { Job, NamedRef } from "./job";
 
-/** Daftar tetap (departments, employment_types): hanya dibaca. */
+/** Referensi bernama (departments, employment_types) yang dikelola admin. */
 export interface NamedRefRepository {
   list(): Promise<NamedRef[]>;
   findById(id: string): Promise<NamedRef | null>;
+  /** Tanpa membedakan huruf besar/kecil. */
+  findByName(name: string): Promise<NamedRef | null>;
+  create(data: NamedRef, actor: Actor): Promise<NamedRef>;
+  update(id: string, name: string, actor: Actor): Promise<NamedRef>;
+  softDelete(id: string, actor: Actor): Promise<void>;
+  /** Jumlah lowongan aktif (belum dihapus) yang memakai referensi ini. */
+  countActiveJobs(id: string): Promise<number>;
 }
 export type DepartmentRepository = NamedRefRepository;
 export type EmploymentTypeRepository = NamedRefRepository;

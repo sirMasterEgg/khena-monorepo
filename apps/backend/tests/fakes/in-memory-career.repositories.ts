@@ -48,9 +48,13 @@ function paginate<T>(all: T[], query: PageQuery): Paginated<T> {
 const newestFirst = <T extends { createdAt: Date }>(a: T, b: T) =>
   b.createdAt.getTime() - a.createdAt.getTime();
 
-/** Department / employment type: daftar tetap yang diisi lewat `seed`. */
+/** Department / employment type; `seed` untuk data awal, `usage` menghitung lowongan yang memakai. */
 export class InMemoryNamedRefRepository implements NamedRefRepository {
   readonly rows: NamedRef[] = [];
+  /** Diisi fake-access setelah repository lowongan dibuat. */
+  usage: (id: string) => number = () => 0;
+  readonly deleted: string[] = [];
+  readonly actors: string[] = [];
 
   seed(name: string): NamedRef {
     const row = { id: crypto.randomUUID(), name };
@@ -64,6 +68,35 @@ export class InMemoryNamedRefRepository implements NamedRefRepository {
 
   async findById(id: string) {
     return this.rows.find((r) => r.id === id) ?? null;
+  }
+
+  async findByName(name: string) {
+    return this.rows.find((r) => r.name.toLowerCase() === name.toLowerCase()) ?? null;
+  }
+
+  async create(data: NamedRef, actor: Actor) {
+    this.actors.push(actorToAuditString(actor));
+    this.rows.push({ ...data });
+    return { ...data };
+  }
+
+  async update(id: string, name: string, actor: Actor) {
+    const row = this.rows.find((r) => r.id === id);
+    if (!row) throw new NotFoundError("reference not found");
+    this.actors.push(actorToAuditString(actor));
+    row.name = name;
+    return { ...row };
+  }
+
+  async softDelete(id: string, actor: Actor) {
+    this.actors.push(actorToAuditString(actor));
+    this.deleted.push(id);
+    const index = this.rows.findIndex((r) => r.id === id);
+    if (index >= 0) this.rows.splice(index, 1);
+  }
+
+  async countActiveJobs(id: string) {
+    return this.usage(id);
   }
 }
 

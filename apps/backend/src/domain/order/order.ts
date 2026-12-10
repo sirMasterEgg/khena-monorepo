@@ -96,13 +96,13 @@ export function assertCanTransition(
     throw new BusinessRuleError(`order already in status ${to}`);
   }
   if (!ORDER_TRANSITIONS[order.status].includes(to)) {
-    throw new BusinessRuleError(`cannot change status from ${order.status} to ${to}`);
+    throw new BusinessRuleError("invalid status transition");
   }
   if (order.paymentStatus !== "paid" && to !== "cancelled") {
-    throw new BusinessRuleError("unpaid order can only be cancelled");
+    throw new BusinessRuleError("online order has not been paid");
   }
   if (to === "shipped" && !input.trackingNumber?.trim()) {
-    throw new BusinessRuleError("tracking number is required");
+    throw new BusinessRuleError("tracking number is required to ship order");
   }
 }
 
