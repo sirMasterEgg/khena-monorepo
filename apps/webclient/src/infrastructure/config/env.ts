@@ -12,4 +12,8 @@ export const env = {
   appUrl: required("NEXT_PUBLIC_APP_URL", process.env.NEXT_PUBLIC_APP_URL),
   /** Base URL publik file gambar (sama dengan MEDIA_PUBLIC_BASE_URL backend). */
   mediaBaseUrl: required("NEXT_PUBLIC_MEDIA_BASE_URL", process.env.NEXT_PUBLIC_MEDIA_BASE_URL),
+  /** Nomor WhatsApp tujuan fallback checkout (62xxxxxxxxxx). Placeholder dilarang di production. */
+  whatsappOrderNumber: process.env.NEXT_PUBLIC_WHATSAPP_ORDER_NUMBER ?? "62XXXXXXXXXX",
+  /** Hanya server: harness visual-parity meneruskan cookie `parity_scenario` sebagai header (10 §1.3). */
+  parityMode: process.env.PARITY_MODE === "1",
 };

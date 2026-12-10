@@ -3,7 +3,7 @@ import type { CatalogProductDetail } from "../catalog/catalog-view";
 export interface CartLine {
   /** SKU varian. */
   sku: string;
-  /** Untuk refresh data produk. */
+  /** Base SKU produk (backend menerima slug atau SKU): dipakai untuk tautan PDP dan refresh data. */
   slug: string;
   productName: string;
   /** Nama warna. */
@@ -12,6 +12,11 @@ export interface CartLine {
   unitPrice: number;
   imageUrl: string | null;
   quantity: number;
+  /** Harga normal sebelum diskon (untuk teks dicoret di drawer). Opsional: keranjang lama tidak punya. */
+  compareAtPrice?: number | null;
+  /** Stok varian saat ditambahkan; membatasi tombol plus di drawer. */
+  stock?: number;
+  colorHex?: string | null;
 }
 
 export interface Cart {

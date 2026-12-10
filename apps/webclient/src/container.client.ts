@@ -1,16 +1,21 @@
 // Composition root untuk BROWSER. Aman diimpor saat server-render: tidak mengakses `window` saat import
 // (akses `window` hanya di dalam method dan konstruktor logger yang memeriksa `typeof window`).
+
 import { BetterAuthUserGateway } from "./infrastructure/auth/better-auth-user-gateway";
+import { env } from "./infrastructure/config/env";
 import { createHttpClient } from "./infrastructure/http/http-client";
 import { HttpActionLogger } from "./infrastructure/logging/http-action-logger";
 import { HttpCatalogRepository } from "./infrastructure/repositories/http-catalog.repository";
 import { HttpOrderRepository } from "./infrastructure/repositories/http-order.repository";
+import { HttpProductSearchRepository } from "./infrastructure/repositories/http-product-search.repository";
+import { HttpNewsletterService } from "./infrastructure/services/http-newsletter.service";
 import { LocalStorageCartStorage } from "./infrastructure/storage/local-storage-cart";
 import { LocalStorageOrderBookmarks } from "./infrastructure/storage/local-storage-order-bookmarks";
 
 const http = createHttpClient({ credentials: "include" });
 
 export const containerClient = {
+  config: { whatsappOrderNumber: env.whatsappOrderNumber, appUrl: env.appUrl },
   http,
   logger: new HttpActionLogger(),
   auth: new BetterAuthUserGateway(),
@@ -18,4 +23,6 @@ export const containerClient = {
   cart: new LocalStorageCartStorage(),
   orders: new HttpOrderRepository(http),
   bookmarks: new LocalStorageOrderBookmarks(),
+  search: new HttpProductSearchRepository(http),
+  newsletter: new HttpNewsletterService(http),
 };

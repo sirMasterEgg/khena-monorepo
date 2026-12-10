@@ -37,7 +37,7 @@ function createQueryClient() {
   });
 }
 
-export function Providers({ children }: { children: ReactNode }) {
+export function QueryProvider({ children }: { children: ReactNode }) {
   const [queryClient] = useState(createQueryClient);
 
   // Error global (di luar React) dan promise yang tidak ditangani dicatat sebagai app.error.

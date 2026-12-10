@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getProduct } from "@/application/catalog/catalog.use-cases";
 import { containerServer } from "@/container.server";
-import { PageView } from "@/presentation/components/PageView";
 import { ProductDetailContent } from "@/presentation/views/ProductDetailContent";
 
 export async function generateMetadata({ params }: PageProps<"/produk/[slug]">): Promise<Metadata> {
@@ -15,7 +14,6 @@ export async function generateMetadata({ params }: PageProps<"/produk/[slug]">):
 export default function ProductDetailPage({ params }: PageProps<"/produk/[slug]">) {
   return (
     <>
-      <PageView route="/produk/[slug]" />
       <Suspense fallback={<p className="py-10 text-center text-stone-500">Memuat produk…</p>}>
         <ProductDetailContent params={params} />
       </Suspense>

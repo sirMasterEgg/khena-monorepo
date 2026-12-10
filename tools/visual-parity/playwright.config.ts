@@ -2,7 +2,8 @@ import { defineConfig } from "@playwright/test";
 import type { ParityTarget } from "./helpers/apps";
 
 const here = import.meta.dirname;
-const legacy = (name: string) => `${here}/../../../${name}`;
+// Repo lama sebagai folder saudara monorepo; di git worktree lokasinya bisa diganti lewat env.
+const legacy = (name: string) => `${process.env.PARITY_LEGACY_DIR ?? `${here}/../../..`}/${name}`;
 
 export default defineConfig({
   testDir: "./specs",
@@ -65,6 +66,32 @@ export default defineConfig({
       url: "http://localhost:5373",
       reuseExistingServer: true,
       timeout: 120_000,
+    },
+    {
+      command: "bunx next dev --port 3100",
+      cwd: legacy("khena-website"),
+      env: {
+        NEXT_PUBLIC_API_BASE_URL: "http://localhost:5998/api",
+        NEXT_PUBLIC_APP_URL: "http://localhost:3100",
+        NEXT_PUBLIC_WHATSAPP_ORDER_NUMBER: "6281234567890",
+      },
+      url: "http://localhost:3100/about",
+      reuseExistingServer: true,
+      timeout: 180_000,
+    },
+    {
+      command: "bunx next dev --port 3200",
+      cwd: `${here}/../../apps/webclient`,
+      env: {
+        NEXT_PUBLIC_API_BASE_URL: "http://localhost:5999",
+        NEXT_PUBLIC_APP_URL: "http://localhost:3200",
+        NEXT_PUBLIC_MEDIA_BASE_URL: "http://localhost:9000/assets",
+        NEXT_PUBLIC_WHATSAPP_ORDER_NUMBER: "6281234567890",
+        PARITY_MODE: "1",
+      },
+      url: "http://localhost:3200/about",
+      reuseExistingServer: true,
+      timeout: 180_000,
     },
   ],
 });
