@@ -1,5 +1,5 @@
 import { and, desc, eq, ilike, sql } from "drizzle-orm";
-import type { NewsletterSubscriber } from "../../../domain/inquiry/inquiry";
+import { type NewsletterSubscriber, normalizeEmail } from "../../../domain/inquiry/inquiry";
 import type {
   NewNewsletterSubscriber,
   NewsletterRepository,
@@ -62,6 +62,20 @@ export class DrizzleNewsletterRepository implements NewsletterRepository {
       })
       .returning({ id: newsletterSubscribers.id });
     return inserted.length > 0;
+  }
+
+  async isSubscribed(email: string) {
+    const [row] = await this.db
+      .select({ id: newsletterSubscribers.id })
+      .from(newsletterSubscribers)
+      .where(
+        and(
+          eq(newsletterSubscribers.email, normalizeEmail(email)),
+          notDeleted(newsletterSubscribers),
+        ),
+      )
+      .limit(1);
+    return row !== undefined;
   }
 
   async softDelete(id: string, actor: Actor) {

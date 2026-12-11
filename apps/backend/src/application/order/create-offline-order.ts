@@ -77,11 +77,12 @@ export async function createOfflineOrder(
   const sequence = await repos.invoiceSequences.next(p.prefix, invoicePeriod(p.orderDate), actor);
   const subtotal = calculateTotals(p.lines, 0).subtotal;
   const promo = p.promoCode
-    ? await evaluatePromoForCart(repos.discounts, {
+    ? await evaluatePromoForCart(repos, {
         code: p.promoCode,
         lines: p.lines,
         subtotal,
         customerId: p.customerId,
+        email: customer?.email ?? null,
         now: p.now,
         lock: true,
       })

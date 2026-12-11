@@ -1,8 +1,20 @@
 import { describe, expect, it } from "bun:test";
-import { averageOrder, loyalWindowStart, resolveCustomerSegment } from "./customer";
+import {
+  averageOrder,
+  isVipLifetimeValue,
+  loyalWindowStart,
+  resolveCustomerSegment,
+} from "./customer";
 
 const now = new Date("2026-12-10T00:00:00.000Z");
 const old = new Date("2025-01-01T00:00:00.000Z");
+
+describe("isVipLifetimeValue", () => {
+  it("ambang 100 juta inklusif", () => {
+    expect(isVipLifetimeValue(99_999_999)).toBe(false);
+    expect(isVipLifetimeValue(100_000_000)).toBe(true);
+  });
+});
 
 describe("resolveCustomerSegment", () => {
   it("vip kalau lifetime value minimal 100 juta, walau baru bergabung", () => {

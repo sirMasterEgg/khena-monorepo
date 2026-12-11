@@ -32,12 +32,17 @@ export const LOYAL_WINDOW_MONTHS = 12;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Satu-satunya penentu VIP: dipakai segmen customer dan sasaran diskon `vip_customer`. */
+export function isVipLifetimeValue(lifetimeValue: number): boolean {
+  return lifetimeValue >= VIP_LIFETIME_VALUE;
+}
+
 /** Urutan cek: vip, loyal, new, regular. */
 export function resolveCustomerSegment(
   input: { lifetimeValue: number; recentCompletedOrders: number; joinedAt: Date },
   now: Date,
 ): CustomerSegment {
-  if (input.lifetimeValue >= VIP_LIFETIME_VALUE) return "vip";
+  if (isVipLifetimeValue(input.lifetimeValue)) return "vip";
   if (input.recentCompletedOrders >= LOYAL_MIN_RECENT_ORDERS) return "loyal";
   if (input.joinedAt.getTime() >= now.getTime() - NEW_CUSTOMER_DAYS * DAY_MS) return "new";
   return "regular";

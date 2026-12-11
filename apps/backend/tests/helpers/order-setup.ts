@@ -98,6 +98,7 @@ export async function setupOrders() {
     stock: access.stock,
     customers: access.customers,
     discounts: access.discounts,
+    newsletter: access.newsletter,
     shipping,
     payments: gateway,
     tokens,

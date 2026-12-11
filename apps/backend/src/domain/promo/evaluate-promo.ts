@@ -32,6 +32,10 @@ export interface EvaluatePromoInput {
   subtotal: number;
   /** Customer yang tertaut ke user login (null untuk guest). */
   customerId: string | null;
+  /** Lifetime value customer pembeli mencapai ambang VIP. */
+  isVipCustomer: boolean;
+  /** Email pembeli terdaftar di newsletter. */
+  isNewsletterSubscriber: boolean;
   /** productId → id collection yang memuat produk itu (lewat varian). */
   collectionsByProduct: ReadonlyMap<string, readonly string[]>;
   /** Jumlah order non-cancelled yang sudah memakai kode ini. */
@@ -49,6 +53,8 @@ export function eligibleSubtotal(input: {
   lines: readonly PromoLine[];
   subtotal: number;
   customerId: string | null;
+  isVipCustomer: boolean;
+  isNewsletterSubscriber: boolean;
   collectionsByProduct: ReadonlyMap<string, readonly string[]>;
 }): number {
   const { appliesToType, appliesToId, lines, subtotal } = input;
@@ -69,7 +75,10 @@ export function eligibleSubtotal(input: {
       return input.customerId !== null && input.customerId === appliesToId ? subtotal : 0;
     case "orders_over_10_million":
       return subtotal >= ORDERS_OVER_THRESHOLD ? subtotal : 0;
-    // vip_customer dan newsletter_subscribers boleh dipilih di UI tetapi belum berlaku (sama dengan lama).
+    case "vip_customer":
+      return input.isVipCustomer ? subtotal : 0;
+    case "newsletter_subscribers":
+      return input.isNewsletterSubscriber ? subtotal : 0;
     default:
       return 0;
   }
@@ -98,6 +107,8 @@ export function evaluatePromo(input: EvaluatePromoInput): PromoResult {
     lines: input.lines,
     subtotal: input.subtotal,
     customerId: input.customerId,
+    isVipCustomer: input.isVipCustomer,
+    isNewsletterSubscriber: input.isNewsletterSubscriber,
     collectionsByProduct: input.collectionsByProduct,
   });
   if (eligible === 0) throw new BusinessRuleError("promo code is not applicable to this order");

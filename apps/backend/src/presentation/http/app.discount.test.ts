@@ -160,5 +160,17 @@ describe("POST /api/promo/validate dan checkout", () => {
     expect(wrong.status).toBe(400);
     expect(((await wrong.json()) as Json).error?.message).toBe("promo code not found");
     expect((await call({ code: "HEMAT10", items: [] })).status).toBe(422);
+
+    // `email` diteruskan ke use case (bukan dibuang skema) dan formatnya divalidasi.
+    await json("POST", "/admin/discounts", {
+      ...payload,
+      code: "NEWS",
+      appliesToType: "newsletter_subscribers",
+    });
+    await json("POST", "/newsletter/subscribe", { email: "sub@example.com" });
+    const items = [{ sku: "K-1", quantity: 1 }];
+    expect((await call({ code: "NEWS", items, email: "Sub@Example.com" })).status).toBe(200);
+    expect((await call({ code: "NEWS", items })).status).toBe(400);
+    expect((await call({ code: "NEWS", items, email: "bukan-email" })).status).toBe(422);
   });
 });

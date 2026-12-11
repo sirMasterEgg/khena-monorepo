@@ -47,6 +47,7 @@ export const promoController = (c: Container) => {
           }),
           { minItems: 1, maxItems: 20 },
         ),
+        email: t.Optional(t.String({ format: "email", maxLength: 320 })),
       }),
       response: { 200: dataEnvelope(resultSchema), ...errorResponses, 429: errorEnvelope },
     },

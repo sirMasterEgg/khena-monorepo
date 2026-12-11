@@ -69,6 +69,8 @@ export type UpdateDiscountRequest = Partial<CreateDiscountRequest>;
 export interface PromoValidateRequest {
   code: string;
   items: CheckoutItemInput[];
+  /** Email form checkout, penentu sasaran newsletter subscribers. */
+  email?: string;
 }
 
 export interface PromoValidationResultDto {
