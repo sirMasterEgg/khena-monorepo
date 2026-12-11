@@ -60,6 +60,21 @@ export interface ContractProjectsData {
   projects: ContractProject[];
 }
 
+/* ── catalogue / file ───────────────────────────────────────────────── */
+
+/**
+ * Katalog PDF storefront. `sizeBytes` & `pageCount` diisi backend, nilai dari client diabaikan.
+ * Begitu juga `fileName` dan `updatedAt` (ISO 8601, bukan tanggal isian admin seperti section lain).
+ */
+export interface CatalogueFileData {
+  edition: string;
+  fileUrl: MediaUrl;
+  fileName: string;
+  sizeBytes: number;
+  pageCount: number;
+  updatedAt: string;
+}
+
 /* ── home ───────────────────────────────────────────────────────────── */
 
 /** Hero atas maupun bawah; bentuknya identik. */
@@ -118,6 +133,7 @@ export interface PageContentMap {
   returns: { items: QnaSectionData };
   assembly: { manuals: AssemblyManualsData };
   contract: { projects: ContractProjectsData };
+  catalogue: { file: CatalogueFileData };
 }
 
 export type PageName = keyof PageContentMap;

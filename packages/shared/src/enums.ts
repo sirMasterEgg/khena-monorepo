@@ -64,6 +64,7 @@ export const PAGE_SECTIONS = {
   returns: ["items"],
   assembly: ["manuals"],
   contract: ["projects"],
+  catalogue: ["file"],
 } as const satisfies Record<string, readonly string[]>;
 
 /** Urutan list order admin. */

@@ -23,6 +23,7 @@ const MAX_JSON_DEPTH = 20;
 
 export const MAX_PAGE_IMAGE_BYTES = 5 * 1024 * 1024;
 export const MAX_PAGE_PDF_BYTES = 20 * 1024 * 1024;
+export const MAX_CATALOGUE_PDF_BYTES = 50 * 1024 * 1024;
 export const PAGE_IMAGE_MIMES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const PAGE_PDF_MIME = "application/pdf";
 
@@ -37,15 +38,21 @@ export function assertKnownPageSection(page: string, section: string): void {
   if (!isKnownPageSection(page, section)) throw new BusinessRuleError("unknown page section");
 }
 
-/** Hanya section assembly/manuals yang menerima PDF. */
+export function isCatalogueFile(page: string, section: string): boolean {
+  return page === "catalogue" && section === "file";
+}
+
+/** Hanya section assembly/manuals dan catalogue/file yang menerima PDF. */
 export function allowsPdf(page: string, section: string): boolean {
-  return page === "assembly" && section === "manuals";
+  return (page === "assembly" && section === "manuals") || isCatalogueFile(page, section);
 }
 
 /** Batas ukuran per tipe terdeteksi, atau null kalau tipe tidak diizinkan untuk section ini. */
 export function maxBytesFor(page: string, section: string, mime: string): number | null {
   if ((PAGE_IMAGE_MIMES as readonly string[]).includes(mime)) return MAX_PAGE_IMAGE_BYTES;
-  if (mime === PAGE_PDF_MIME && allowsPdf(page, section)) return MAX_PAGE_PDF_BYTES;
+  if (mime === PAGE_PDF_MIME && allowsPdf(page, section)) {
+    return isCatalogueFile(page, section) ? MAX_CATALOGUE_PDF_BYTES : MAX_PAGE_PDF_BYTES;
+  }
   return null;
 }
 
@@ -114,13 +121,18 @@ export function normalizeStorageUrls(data: unknown, urlPrefix: string): unknown 
 
 type Shape =
   | { kind: "string" }
+  | { kind: "text"; min: number; max: number }
   | { kind: "number" }
+  | { kind: "count" }
   | { kind: "status" }
   | { kind: "array"; of: Shape }
   | { kind: "object"; fields: Record<string, Shape> };
 
 const str: Shape = { kind: "string" };
 const num: Shape = { kind: "number" };
+const text = (min: number, max: number): Shape => ({ kind: "text", min, max });
+/** Angka yang diisi backend: client boleh mengirim 0. */
+const count: Shape = { kind: "count" };
 const obj = (fields: Record<string, Shape>): Shape => ({ kind: "object", fields });
 const arr = (of: Shape): Shape => ({ kind: "array", of });
 
@@ -169,14 +181,32 @@ const SHAPES: Record<string, Record<string, Shape>> = {
       ),
     }),
   },
+  catalogue: {
+    file: obj({
+      edition: text(1, 100),
+      fileUrl: str,
+      fileName: text(0, 255),
+      sizeBytes: count,
+      pageCount: count,
+      updatedAt: str,
+    }),
+  },
 };
 
 function check(shape: Shape, value: unknown, path: string): string | null {
   switch (shape.kind) {
     case "string":
       return typeof value === "string" ? null : path;
+    case "text":
+      return typeof value === "string" &&
+        value.trim().length >= shape.min &&
+        value.length <= shape.max
+        ? null
+        : path;
     case "number":
       return typeof value === "number" && Number.isFinite(value) && value > 0 ? null : path;
+    case "count":
+      return typeof value === "number" && Number.isFinite(value) && value >= 0 ? null : path;
     case "status":
       return value === "draft" || value === "published" ? null : path;
     case "array": {

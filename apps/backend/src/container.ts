@@ -254,6 +254,7 @@ import { createPinoLogger } from "./infrastructure/logging/pino-logger";
 import { OutboxFileMailer } from "./infrastructure/mail/outbox-file-mailer";
 import { FakePaymentGateway } from "./infrastructure/payment/fake-payment-gateway";
 import { MidtransPaymentGateway } from "./infrastructure/payment/midtrans-payment-gateway";
+import { PdfLibInspector } from "./infrastructure/pdf/pdf-lib-inspector";
 import { CryptoSecureTokens } from "./infrastructure/security/crypto-secure-tokens";
 import { BiteshipShippingRateProvider } from "./infrastructure/shipping/biteship-shipping-rate-provider";
 import { FakeShippingRateProvider } from "./infrastructure/shipping/fake-shipping-rate-provider";
@@ -521,6 +522,15 @@ export async function createContainer(config: AppConfig): Promise<Container> {
   const detector = new MagicBytesFileTypeDetector();
   const clock = new SystemClock();
   const privateDeps = { storage, detector, ids, logger };
+  const pageWriteDeps = {
+    pages: repos.pages,
+    storage,
+    detector,
+    ids,
+    logger,
+    pdf: new PdfLibInspector(),
+    clock,
+  };
   const jobDeps = {
     jobs: repos.jobs,
     departments: repos.departments,
@@ -796,8 +806,8 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       getPending: new GetPendingTasksUseCase(dashboardDeps),
     },
     cms: {
-      createPage: new CreatePageUseCase({ pages: repos.pages, storage, detector, ids, logger }),
-      updatePage: new UpdatePageUseCase({ pages: repos.pages, storage, detector, ids, logger }),
+      createPage: new CreatePageUseCase(pageWriteDeps),
+      updatePage: new UpdatePageUseCase(pageWriteDeps),
       listPages: new ListPagesUseCase({ pages: repos.pages, storage }),
       getPage: new GetPageUseCase({ pages: repos.pages, storage }),
       listPublicPages: new ListPublicPagesUseCase({ pages: repos.pages, storage }),
