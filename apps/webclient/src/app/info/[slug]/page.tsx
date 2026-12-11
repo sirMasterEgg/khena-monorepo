@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import {
   getAssemblyManuals,
   getContractProjects,
@@ -65,7 +64,7 @@ export async function generateMetadata({ params }: InfoPageProps): Promise<Metad
 }
 
 /** Router untuk halaman /info/[slug] — bagian 4.9 issue.md + issue #27. */
-async function InfoPageContent({ params }: InfoPageProps) {
+export default async function InfoPage({ params }: InfoPageProps) {
   const { slug } = await params;
 
   if (isStaticSlug(slug)) {
@@ -119,13 +118,4 @@ async function InfoPageContent({ params }: InfoPageProps) {
     default:
       notFound();
   }
-}
-
-/** Data runtime (`params`/`searchParams`) dibaca di dalam Suspense supaya cangkang halaman tetap bisa diprerender. */
-export default function InfoPage(props: Parameters<typeof InfoPageContent>[0]) {
-  return (
-    <Suspense fallback={null}>
-      <InfoPageContent {...props} />
-    </Suspense>
-  );
 }

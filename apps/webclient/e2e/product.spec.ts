@@ -25,11 +25,8 @@ test("detail produk menampilkan varian, harga, dan produk terkait", async ({ pag
 });
 
 test("SKU yang tidak ada menampilkan halaman 404", async ({ page }) => {
-  await page.goto("/product/TIDAK-ADA");
-  // Dengan Cache Components cangkang halaman sudah terkirim (200) sebelum SKU diperiksa, jadi 404
-  // ditandai lewat isi halaman dan meta noindex, bukan status HTTP.
-  await expect(page.getByRole("heading", { level: 1, name: "Page Not Found" })).toBeVisible();
-  await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+  const response = await page.goto("/product/TIDAK-ADA");
+  expect(response?.status()).toBe(404);
 });
 
 test("redirect permanen dari /produk/:slug ke /product/:slug", async ({ request }) => {

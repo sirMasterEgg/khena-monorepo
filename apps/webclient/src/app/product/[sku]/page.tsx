@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import {
   getProductDetail,
   getRelatedProductSummaries,
@@ -24,7 +23,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   };
 }
 
-async function ProductPageContent({ params }: ProductPageProps) {
+export default async function ProductPage({ params }: ProductPageProps) {
   const { sku } = await params;
 
   const product = await getProductDetail(containerServer.productDetail, sku);
@@ -36,13 +35,4 @@ async function ProductPageContent({ params }: ProductPageProps) {
   );
 
   return <ProductDetailView product={product} relatedProducts={relatedProducts} />;
-}
-
-/** Data runtime (`params`/`searchParams`) dibaca di dalam Suspense supaya cangkang halaman tetap bisa diprerender. */
-export default function ProductPage(props: Parameters<typeof ProductPageContent>[0]) {
-  return (
-    <Suspense fallback={null}>
-      <ProductPageContent {...props} />
-    </Suspense>
-  );
 }

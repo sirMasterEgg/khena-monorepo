@@ -8,20 +8,11 @@ export const metadata: Metadata = {
 };
 
 // Tanpa RequireAuth: tamu bisa melacak order lewat `?token=` (atau bookmark perangkat ini).
-async function OrderPageContent({ params }: PageProps<"/account/orders/[invoice]">) {
+export default async function OrderPage({ params }: PageProps<"/account/orders/[invoice]">) {
   const { invoice } = await params;
   return (
     <Suspense fallback={null}>
       <OrderDetail invoice={invoice} />
-    </Suspense>
-  );
-}
-
-/** Data runtime (`params`/`searchParams`) dibaca di dalam Suspense supaya cangkang halaman tetap bisa diprerender. */
-export default function OrderPage(props: Parameters<typeof OrderPageContent>[0]) {
-  return (
-    <Suspense fallback={null}>
-      <OrderPageContent {...props} />
     </Suspense>
   );
 }

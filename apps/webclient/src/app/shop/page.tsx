@@ -27,7 +27,11 @@ function parsePageParam(value: string | string[] | undefined): number {
   return Number.isInteger(raw) && raw >= 1 ? raw : 1;
 }
 
-async function ShopPageContent({ searchParams }: { searchParams: Promise<ShopSearchParams> }) {
+export default async function ShopPage({
+  searchParams,
+}: {
+  searchParams: Promise<ShopSearchParams>;
+}) {
   const params = await searchParams;
   const categorySlug = typeof params.category === "string" ? params.category : undefined;
   const collectionSlug = typeof params.collection === "string" ? params.collection : undefined;
@@ -128,14 +132,5 @@ async function ShopPageContent({ searchParams }: { searchParams: Promise<ShopSea
         </div>
       </Container>
     </>
-  );
-}
-
-/** Data runtime (`params`/`searchParams`) dibaca di dalam Suspense supaya cangkang halaman tetap bisa diprerender. */
-export default function ShopPage(props: Parameters<typeof ShopPageContent>[0]) {
-  return (
-    <Suspense fallback={null}>
-      <ShopPageContent {...props} />
-    </Suspense>
   );
 }
