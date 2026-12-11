@@ -33,6 +33,7 @@ async function setup() {
       variants: s.access.variants,
       discounts,
       customers,
+      newsletter: s.access.newsletter,
       clock: s.clock,
     }),
   };
@@ -316,6 +317,96 @@ describe("ValidatePromoUseCase", () => {
     await expect(
       s.validate.execute({ code: "VIPKU", items: cart, userId: null }, guest),
     ).rejects.toThrow("promo code is not applicable to this order");
+  });
+});
+
+describe("sasaran vip_customer dan newsletter_subscribers", () => {
+  const notApplicable = "promo code is not applicable to this order";
+
+  async function targeted(appliesToType: "vip_customer" | "newsletter_subscribers") {
+    const s = await setup();
+    await s.create.execute({ ...base, code: "KHUSUS", appliesToType }, adminCtx());
+    const run = (userId: string | null, email?: string) =>
+      s.validate.execute({ code: "KHUSUS", items: cart, userId, email }, guest);
+    const subscribe = (id: string, email: string) =>
+      s.access.newsletter.createIfAbsent({ id, email, source: "footer" }, guest.actor);
+    return { ...s, run, subscribe };
+  }
+
+  it("vip: guest ditolak; user login dengan LTV >= 100 juta berlaku; di bawah ambang ditolak", async () => {
+    const s = await targeted("vip_customer");
+    s.customers.seed({
+      name: "Vina",
+      email: "vina@example.com",
+      phone: "0812",
+      userId: "u-vip",
+      lifetimeValue: 100_000_000,
+    });
+    s.customers.seed({
+      name: "Rudi",
+      email: "rudi@example.com",
+      phone: "0813",
+      userId: "u-biasa",
+      lifetimeValue: 99_999_999,
+    });
+    await expect(s.run(null, "vina@example.com")).rejects.toThrow(notApplicable);
+    await expect(s.run("u-biasa")).rejects.toThrow(notApplicable);
+    await expect(s.run("u-tanpa-customer")).rejects.toThrow(notApplicable);
+    expect((await s.run("u-vip")).discountAmount).toBe(150_000);
+  });
+
+  it("newsletter: email terdaftar berlaku walau beda huruf dan spasi", async () => {
+    const s = await targeted("newsletter_subscribers");
+    await s.subscribe("n-1", "langganan@example.com");
+    expect((await s.run(null, " Langganan@Example.COM ")).discountAmount).toBe(150_000);
+    await expect(s.run(null, "lain@example.com")).rejects.toThrow(notApplicable);
+  });
+
+  it("newsletter: tanpa email atau subscriber yang sudah dihapus ditolak", async () => {
+    const s = await targeted("newsletter_subscribers");
+    await s.subscribe("n-1", "hapus@example.com");
+    await expect(s.run(null)).rejects.toThrow(notApplicable);
+    await s.access.newsletter.softDelete("n-1");
+    await expect(s.run(null, "hapus@example.com")).rejects.toThrow(notApplicable);
+  });
+
+  it("sasaran lain tidak membaca customer maupun newsletter", async () => {
+    const s = await setup();
+    await s.create.execute(base, adminCtx());
+    const reads: string[] = [];
+    s.customers.findById = async () => {
+      reads.push("customer");
+      return null;
+    };
+    s.access.newsletter.isSubscribed = async () => {
+      reads.push("newsletter");
+      return false;
+    };
+    await s.validate.execute(
+      { code: "HEMAT10", items: cart, userId: null, email: "budi@example.com" },
+      guest,
+    );
+    expect(reads).toEqual([]);
+  });
+
+  it("checkout guest dengan email subscriber: promo berlaku dan discount_amount tersimpan", async () => {
+    const s = await targeted("newsletter_subscribers");
+    // Email form checkout `Budi@Example.com`, subscriber disimpan lowercase.
+    await s.subscribe("n-1", "budi@example.com");
+    const result = await s.checkout.execute(
+      { ...s.buyer, userId: null, promoCode: "KHUSUS", items: cart },
+      guest,
+    );
+    expect(result.discountAmount).toBe(150_000);
+    expect(s.orders.orders[0]).toMatchObject({ discountCode: "KHUSUS", discountAmount: 150_000 });
+  });
+
+  it("checkout guest dengan email lain: ditolak tanpa order", async () => {
+    const s = await targeted("newsletter_subscribers");
+    await expect(
+      s.checkout.execute({ ...s.buyer, userId: null, promoCode: "KHUSUS", items: cart }, guest),
+    ).rejects.toThrow(notApplicable);
+    expect(s.orders.orders).toHaveLength(0);
   });
 });
 

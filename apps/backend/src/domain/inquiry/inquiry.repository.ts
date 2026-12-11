@@ -65,5 +65,7 @@ export interface NewsletterRepository {
   list(query: PageQuery & { search?: string }): Promise<Paginated<NewsletterSubscriber>>;
   /** Menyimpan bila email belum terdaftar; false bila sudah ada (tahan balapan, tanpa error unik). */
   createIfAbsent(data: NewNewsletterSubscriber, actor: Actor): Promise<boolean>;
+  /** Email dinormalisasi di dalam method; subscriber yang sudah dihapus tidak dihitung. */
+  isSubscribed(email: string): Promise<boolean>;
   softDelete(id: string, actor: Actor): Promise<void>;
 }

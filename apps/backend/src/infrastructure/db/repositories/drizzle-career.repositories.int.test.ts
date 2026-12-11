@@ -249,8 +249,11 @@ describe("pesan, lead, dan newsletter (integrasi)", () => {
     expect(results.filter(Boolean)).toHaveLength(1);
 
     expect((await repos.newsletter.list({ page: 1, limit: 20, search: email })).total).toBe(1);
+    expect(await repos.newsletter.isSubscribed(` ${email.toUpperCase()} `)).toBe(true);
+    expect(await repos.newsletter.isSubscribed(`tidak-ada-${email}`)).toBe(false);
     await repos.newsletter.softDelete(first, actor);
     expect(await repos.newsletter.findById(first)).toBeNull();
+    expect(await repos.newsletter.isSubscribed(email)).toBe(false);
     expect(
       await repos.newsletter.createIfAbsent(
         { id: crypto.randomUUID(), email, source: "footer" },

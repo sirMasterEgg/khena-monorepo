@@ -12,7 +12,12 @@ import type {
   NewJob,
 } from "../../src/domain/career/career.repository";
 import { isUuid, type Job, type NamedRef } from "../../src/domain/career/job";
-import type { Inquiry, Lead, NewsletterSubscriber } from "../../src/domain/inquiry/inquiry";
+import {
+  type Inquiry,
+  type Lead,
+  type NewsletterSubscriber,
+  normalizeEmail,
+} from "../../src/domain/inquiry/inquiry";
 import type {
   InquiryFilter,
   InquiryPatch,
@@ -467,6 +472,11 @@ export class InMemoryNewsletterRepository implements NewsletterRepository {
       .map((r) => this.view(r))
       .sort(newestFirst);
     return paginate(all, query);
+  }
+
+  async isSubscribed(email: string) {
+    const normalized = normalizeEmail(email);
+    return this.rows.some((r) => !r.deleted && r.email === normalized);
   }
 
   async createIfAbsent(data: NewNewsletterSubscriber, actor: Actor) {

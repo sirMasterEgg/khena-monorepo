@@ -3,6 +3,7 @@ import type { StockRepository } from "../../domain/catalog/stock.repository";
 import type { VariantRepository } from "../../domain/catalog/variant.repository";
 import type { CustomerRepository } from "../../domain/customer/customer.repository";
 import type { DiscountRepository } from "../../domain/discount/discount.repository";
+import type { NewsletterRepository } from "../../domain/inquiry/inquiry.repository";
 import {
   assertCheckoutItems,
   assertOnlineOrderFields,
@@ -49,6 +50,7 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
       stock: StockRepository;
       customers: CustomerRepository;
       discounts: DiscountRepository;
+      newsletter: NewsletterRepository;
       shipping: ShippingRateProvider;
       payments: PaymentGateway;
       tokens: SecureTokens;
@@ -81,11 +83,12 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
       const linkedCustomer = input.userId
         ? await this.deps.customers.findByUserId(input.userId)
         : null;
-      await evaluatePromoForCart(this.deps.discounts, {
+      await evaluatePromoForCart(this.deps, {
         code: promoCode,
         lines,
         subtotal,
         customerId: linkedCustomer?.id ?? null,
+        email,
         now: this.deps.clock.now(),
         lock: false,
       });
@@ -129,11 +132,12 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
       // Promo dievaluasi setelah varian dikunci dan sebelum total dihitung. Baris diskon dikunci
       // (select for update) supaya batas pemakaian tidak terlampaui oleh checkout bersamaan.
       const promo = promoCode
-        ? await evaluatePromoForCart(repos.discounts, {
+        ? await evaluatePromoForCart(repos, {
             code: promoCode,
             lines,
             subtotal,
             customerId,
+            email,
             now,
             lock: true,
           })

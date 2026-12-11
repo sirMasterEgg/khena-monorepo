@@ -1,8 +1,10 @@
 import type { PromoValidationResultDto } from "@khena/shared";
 import type { VariantRepository } from "../../domain/catalog/variant.repository";
+import { isVipLifetimeValue } from "../../domain/customer/customer";
 import type { CustomerRepository } from "../../domain/customer/customer.repository";
 import { normalizeDiscountCode } from "../../domain/discount/discount";
 import type { DiscountRepository } from "../../domain/discount/discount.repository";
+import type { NewsletterRepository } from "../../domain/inquiry/inquiry.repository";
 import { assertCheckoutItems } from "../../domain/order/order";
 import { evaluatePromo, type PromoLine, type PromoResult } from "../../domain/promo/evaluate-promo";
 import { loadPurchasableLines, type PurchasableLine } from "../order/load-purchasable-lines";
@@ -25,16 +27,23 @@ export function toPromoLines(lines: readonly PurchasableLine[]): PromoLine[] {
  * checkout paralel tidak sama-sama lolos batas pemakaian).
  */
 export async function evaluatePromoForCart(
-  discounts: DiscountRepository,
+  repos: {
+    discounts: DiscountRepository;
+    customers: CustomerRepository;
+    newsletter: NewsletterRepository;
+  },
   input: {
     code: string;
     lines: readonly PurchasableLine[];
     subtotal: number;
     customerId: string | null;
+    /** Email pembeli, untuk sasaran newsletter. */
+    email: string | null;
     now: Date;
     lock: boolean;
   },
 ): Promise<PromoResult> {
+  const { discounts } = repos;
   const code = normalizeDiscountCode(input.code);
   const discount = input.lock
     ? await discounts.findByCodeForUpdate(code)
@@ -45,11 +54,22 @@ export async function evaluatePromoForCart(
       : new Map<string, string[]>();
   const used =
     discount && discount.usageLimit !== null ? await discounts.countUsage(discount.id) : 0;
+  // Data pembeli hanya dibaca untuk sasaran yang memerlukannya, bukan untuk setiap promo.
+  const customer =
+    discount?.appliesToType === "vip_customer" && input.customerId
+      ? await repos.customers.findById(input.customerId)
+      : null;
+  const isNewsletterSubscriber =
+    discount?.appliesToType === "newsletter_subscribers" && input.email
+      ? await repos.newsletter.isSubscribed(input.email)
+      : false;
   return evaluatePromo({
     discount,
     lines: toPromoLines(input.lines),
     subtotal: input.subtotal,
     customerId: input.customerId,
+    isVipCustomer: customer !== null && isVipLifetimeValue(customer.lifetimeValue),
+    isNewsletterSubscriber,
     collectionsByProduct,
     used,
     now: input.now,
@@ -60,6 +80,8 @@ export interface ValidatePromoInput {
   code: string;
   items: { sku: string; quantity: number }[];
   userId: string | null;
+  /** Email dari form checkout; hanya untuk sasaran newsletter. */
+  email?: string;
 }
 
 /** POST /api/promo/validate. Tidak membuat customer: hanya memakai tautan user yang sudah ada. */
@@ -70,6 +92,7 @@ export class ValidatePromoUseCase implements UseCase<ValidatePromoInput, PromoVa
       variants: VariantRepository;
       discounts: DiscountRepository;
       customers: CustomerRepository;
+      newsletter: NewsletterRepository;
       clock: Clock;
     },
   ) {}
@@ -81,11 +104,12 @@ export class ValidatePromoUseCase implements UseCase<ValidatePromoInput, PromoVa
     const customerId = input.userId
       ? ((await this.deps.customers.findByUserId(input.userId))?.id ?? null)
       : null;
-    const result = await evaluatePromoForCart(this.deps.discounts, {
+    const result = await evaluatePromoForCart(this.deps, {
       code: input.code,
       lines,
       subtotal,
       customerId,
+      email: input.email ?? null,
       now: this.deps.clock.now(),
       lock: false,
     });

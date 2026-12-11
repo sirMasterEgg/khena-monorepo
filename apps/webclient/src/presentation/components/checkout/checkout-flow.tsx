@@ -65,11 +65,13 @@ export function CheckoutFlow() {
   const [isPaying, setIsPaying] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
-  // Promo yang berhasil di-apply, dikunci ke isi cart saat itu (lihat `cartKey`
-  // di bawah) — kalau cart berubah sesudahnya, nominalnya sudah tidak valid.
+  // Promo yang berhasil di-apply, dikunci ke isi cart dan email saat itu (lihat
+  // `cartKey` dan `promoEmail` di bawah) — kalau salah satunya berubah
+  // sesudahnya, hasil validasinya sudah tidak bisa dipercaya.
   const [appliedPromo, setAppliedPromo] = useState<{
     result: PromoValidationResultDto;
     cartKey: string;
+    email: string;
   } | null>(null);
   // Estimasi ongkir — dikunci ke `shippingKey` (postal code + isi cart) di
   // bawah, sama seperti pola promo: kalau key berubah, nilai lama dianggap
@@ -134,8 +136,15 @@ export function CheckoutFlow() {
   // cart drawer), nominal promo sudah tidak valid — anggap belum di-apply dan
   // minta user apply ulang, bukan diam-diam memakai nominal lama.
   const cartKey = items.map((item) => `${item.variantSku}:${item.qty}`).join("|");
-  const activePromo = appliedPromo && appliedPromo.cartKey === cartKey ? appliedPromo.result : null;
-  const promoIsStale = appliedPromo !== null && activePromo === null;
+  // Email ikut dikunci karena sasaran newsletter subscribers bergantung padanya.
+  // Promo yang diterima tanpa email tidak bergantung pada email, jadi mengisi
+  // email sesudahnya tidak membatalkannya.
+  const parsedEmail = checkoutSchema.shape.email.safeParse(values.email);
+  const promoEmail = parsedEmail.success ? parsedEmail.data.toLowerCase() : "";
+  const bagChanged = appliedPromo !== null && appliedPromo.cartKey !== cartKey;
+  const emailChanged =
+    appliedPromo !== null && appliedPromo.email !== "" && appliedPromo.email !== promoEmail;
+  const activePromo = appliedPromo && !bagChanged && !emailChanged ? appliedPromo.result : null;
   const discountAmount = activePromo?.discountAmount ?? 0;
 
   // Sama seperti `cartKey`, tapi ikut mengunci postal code — ganti alamat
@@ -307,13 +316,15 @@ export function CheckoutFlow() {
             />
             <PromoCodeField
               items={items}
+              email={promoEmail}
               applied={activePromo}
-              onApply={(result) => setAppliedPromo({ result, cartKey })}
+              onApply={(result) => setAppliedPromo({ result, cartKey, email: promoEmail })}
               onRemove={() => setAppliedPromo(null)}
             />
-            {promoIsStale ? (
+            {bagChanged || emailChanged ? (
               <p className="mt-2 text-xs text-danger">
-                Your bag changed — please apply the code again.
+                {bagChanged ? "Your bag changed" : "Your email changed"} — please apply the code
+                again.
               </p>
             ) : null}
           </div>

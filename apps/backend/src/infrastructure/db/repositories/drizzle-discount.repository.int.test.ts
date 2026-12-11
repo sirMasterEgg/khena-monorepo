@@ -32,6 +32,7 @@ const checkout = new CheckoutUseCase({
   stock: ctx.repos.stock,
   customers: ctx.repos.customers,
   discounts: ctx.repos.discounts,
+  newsletter: ctx.repos.newsletter,
   shipping: new FakeShippingRateProvider(),
   payments: new FakePaymentGateway({
     serverKey: "test-server-key",

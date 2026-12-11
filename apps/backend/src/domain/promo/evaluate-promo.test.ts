@@ -40,6 +40,8 @@ function run(
     lines,
     subtotal,
     customerId: null,
+    isVipCustomer: false,
+    isNewsletterSubscriber: false,
     collectionsByProduct: new Map(),
     used: 0,
     now,
@@ -95,6 +97,8 @@ describe("evaluatePromo: nominal", () => {
       freeShipping: false,
     });
     const odd = evaluatePromo({
+      isVipCustomer: false,
+      isNewsletterSubscriber: false,
       discount: discount({ discountValue: 33 }),
       lines: [{ productId: "p", categoryId: "c", unitPrice: 1001, quantity: 1 }],
       subtotal: 1001,
@@ -169,11 +173,36 @@ describe("evaluatePromo: sasaran", () => {
     ).toBe(10_000_000);
   });
 
-  it("vip_customer dan newsletter_subscribers selalu not applicable", () => {
-    for (const appliesToType of ["vip_customer", "newsletter_subscribers"] as const) {
-      expect(messageOf(() => run({ appliesToType }))).toBe(
-        "promo code is not applicable to this order",
-      );
+  it("vip_customer hanya untuk pembeli VIP, seluruh subtotal", () => {
+    const target = { appliesToType: "vip_customer" } as const;
+    expect(run(target, { isVipCustomer: true }).eligibleSubtotal).toBe(subtotal);
+    // Status newsletter tidak membuka sasaran VIP.
+    expect(messageOf(() => run(target, { isNewsletterSubscriber: true }))).toBe(
+      "promo code is not applicable to this order",
+    );
+  });
+
+  it("newsletter_subscribers hanya untuk email terdaftar, seluruh subtotal", () => {
+    const target = { appliesToType: "newsletter_subscribers" } as const;
+    expect(run(target, { isNewsletterSubscriber: true }).eligibleSubtotal).toBe(subtotal);
+    expect(messageOf(() => run(target, { isVipCustomer: true }))).toBe(
+      "promo code is not applicable to this order",
+    );
+  });
+
+  it("vip dan newsletter: nilai percentage, fixed, dan free_shipping dihitung dari eligible", () => {
+    for (const [appliesToType, extra] of [
+      ["vip_customer", { isVipCustomer: true }],
+      ["newsletter_subscribers", { isNewsletterSubscriber: true }],
+    ] as const) {
+      expect(run({ appliesToType }, extra).discountAmount).toBe(130_000);
+      expect(
+        run({ appliesToType, discountType: "fixed_amount", discountValue: 2_000_000 }, extra)
+          .discountAmount,
+      ).toBe(subtotal);
+      expect(
+        run({ appliesToType, discountType: "free_shipping", discountValue: 0 }, extra),
+      ).toMatchObject({ freeShipping: true, discountAmount: 0 });
     }
   });
 });

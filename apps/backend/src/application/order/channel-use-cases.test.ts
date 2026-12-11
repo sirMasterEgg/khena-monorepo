@@ -97,6 +97,80 @@ describe("CreatePosOrderUseCase", () => {
     });
   });
 
+  it("promo VIP berlaku untuk customer VIP terpilih, ditolak untuk walk-in", async () => {
+    const s = await setup();
+    await s.access.discounts.create(
+      {
+        id: "d-vip",
+        code: "VIPPOS",
+        discountType: "percentage",
+        discountValue: 10,
+        appliesToType: "vip_customer",
+        appliesToId: null,
+        startDate: new Date("2026-12-01T00:00:00.000Z"),
+        endDate: new Date("2026-12-31T00:00:00.000Z"),
+        usageLimit: null,
+        status: "active",
+      },
+      adminCtx().actor,
+    );
+    const vip = s.access.customers.seed({
+      name: "Vina",
+      email: "vina@example.com",
+      phone: "0812",
+      lifetimeValue: 100_000_000,
+    });
+    const sale = {
+      items: [{ sku: "KURSI-001-BLK", quantity: 2 }],
+      paymentMethod: "cash" as const,
+      promoCode: "vippos",
+    };
+    await expect(s.pos.execute(sale, adminCtx())).rejects.toThrow(
+      "promo code is not applicable to this order",
+    );
+    expect(await s.pos.execute({ ...sale, customerId: vip.id }, adminCtx())).toMatchObject({
+      subtotal: 1_500_000,
+      total: 1_350_000,
+    });
+    expect(s.orders.orders.at(-1)).toMatchObject({
+      discountCode: "VIPPOS",
+      discountAmount: 150_000,
+    });
+  });
+
+  it("promo newsletter memakai email customer terpilih", async () => {
+    const s = await setup();
+    await s.access.discounts.create(
+      {
+        id: "d-news",
+        code: "NEWSPOS",
+        discountType: "fixed_amount",
+        discountValue: 50_000,
+        appliesToType: "newsletter_subscribers",
+        appliesToId: null,
+        startDate: new Date("2026-12-01T00:00:00.000Z"),
+        endDate: new Date("2026-12-31T00:00:00.000Z"),
+        usageLimit: null,
+        status: "active",
+      },
+      adminCtx().actor,
+    );
+    const sale = {
+      customerId: s.customer.id,
+      items: [{ sku: "KURSI-001-BLK", quantity: 1 }],
+      paymentMethod: "cash" as const,
+      promoCode: "NEWSPOS",
+    };
+    await expect(s.pos.execute(sale, adminCtx())).rejects.toThrow(
+      "promo code is not applicable to this order",
+    );
+    await s.access.newsletter.createIfAbsent(
+      { id: "n-1", email: s.customer.email, source: "footer" },
+      adminCtx().actor,
+    );
+    expect(await s.pos.execute(sale, adminCtx())).toMatchObject({ total: 700_000 });
+  });
+
   it("tanpa customer: tidak ada statistik customer yang berubah", async () => {
     const s = await setup();
     await s.pos.execute(
