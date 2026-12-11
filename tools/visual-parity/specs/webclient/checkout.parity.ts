@@ -14,6 +14,9 @@ async function fillDetails(page: Page) {
 }
 
 async function toReview(page: Page) {
+  // Isi keranjang hanya muncul setelah halaman ter-hydrate. Mengetik sebelum itu (dev server yang
+  // baru start) membuat isian pertama tertimpa nilai awal form.
+  await expect(page.getByText("Qty 2")).toBeVisible();
   await fillDetails(page);
   await page.getByRole("button", { name: /Review Order/ }).click();
   await expect(page.getByRole("heading", { name: /Review/ })).toBeVisible();
