@@ -15,7 +15,7 @@ import {
 import { DateInput } from "@mantine/dates";
 import { useDebouncedValue } from "@mantine/hooks";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import {
   useLogMarketplaceOrder,
@@ -88,6 +88,20 @@ export function LogOrderModal({ opened, onClose, onSuccess }: LogOrderModalProps
     setSkuSearch("");
   };
 
+  const mutation = useLogMarketplaceOrder();
+  const resetMutation = mutation.reset;
+
+  // Reset saat modal DIBUKA, bukan setelah animasi tutup: kalau modal dibuka lagi sebelum animasi
+  // selesai, event "exit selesai" tidak pernah terpanggil dan item order sebelumnya tertinggal.
+  // Reset saat buka juga menjaga isi modal tidak berkedip kosong selagi menutup.
+  useEffect(() => {
+    if (!opened) return;
+    reset(emptyFormValues);
+    setSelectedVariant(null);
+    setSkuSearch("");
+    resetMutation();
+  }, [opened, reset, resetMutation]);
+
   const addItem = () => {
     if (!selectedVariant) return;
     append({
@@ -100,8 +114,6 @@ export function LogOrderModal({ opened, onClose, onSuccess }: LogOrderModalProps
   };
 
   const total = items.reduce((sum, i) => sum + i.revenue, 0);
-
-  const mutation = useLogMarketplaceOrder();
 
   const onSubmit = (data: LogOrderFormData) =>
     mutation.mutate(
@@ -131,23 +143,8 @@ export function LogOrderModal({ opened, onClose, onSuccess }: LogOrderModalProps
       },
     );
 
-  // Reset form SETELAH animasi tutup selesai supaya isi modal tidak
-  // berkedip kosong saat masih terlihat (pola ImportStockCsvModal.tsx).
-  const handleExited = () => {
-    reset(emptyFormValues);
-    resetPicker();
-    mutation.reset();
-  };
-
   return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      onExitTransitionEnd={handleExited}
-      title="Log marketplace order"
-      centered
-      size="lg"
-    >
+    <Modal opened={opened} onClose={onClose} title="Log marketplace order" centered size="lg">
       <form onSubmit={handleSubmit(onSubmit)}>
         <Stack gap="md">
           <Group grow align="flex-start">
