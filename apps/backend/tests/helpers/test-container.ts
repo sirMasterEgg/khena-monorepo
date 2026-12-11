@@ -586,10 +586,10 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         remove: new RemoveWishlistItemUseCase({ uow }),
       },
       marketing: {
-        createLead: new CreateLeadUseCase({ leads: access.leads, ids }),
+        createLead: new CreateLeadUseCase({ uow, ids }),
         listLeads: new ListLeadsUseCase({ leads: access.leads }),
         deleteLead: new DeleteLeadUseCase({ leads: access.leads }),
-        subscribe: new SubscribeNewsletterUseCase({ newsletter: access.newsletter, ids }),
+        subscribe: new SubscribeNewsletterUseCase({ uow, ids }),
         listSubscribers: new ListNewsletterSubscribersUseCase({ newsletter: access.newsletter }),
         deleteSubscriber: new DeleteNewsletterSubscriberUseCase({ newsletter: access.newsletter }),
       },

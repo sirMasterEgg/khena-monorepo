@@ -4,6 +4,7 @@ import type { IdGenerator } from "../ports/id-generator.port";
 import type { UnitOfWork } from "../ports/unit-of-work.port";
 import type { ActionContext } from "../shared/action-context";
 import type { UseCase } from "../shared/use-case";
+import { appendStockMovements } from "./stock-movements";
 
 export interface AdjustStockInput {
   variantId: string;
@@ -33,7 +34,8 @@ export class AdjustStockUseCase
       if (!variant) throw new NotFoundError("variant not found");
       const current = (await repos.stock.balances([variant.id])).get(variant.id) ?? 0;
       assertSufficientStock(variant.sku, current, input.quantity);
-      await repos.stock.append(
+      await appendStockMovements(
+        repos,
         [
           {
             id: this.deps.ids.next(),
@@ -44,7 +46,8 @@ export class AdjustStockUseCase
             note,
           },
         ],
-        ctx.actor,
+        ctx,
+        this.deps.ids,
       );
       return { variantId: variant.id, stock: current + input.quantity };
     });

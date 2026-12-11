@@ -1,9 +1,12 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { InMemoryLogger } from "../../../tests/fakes/in-memory-logger";
 import { createIntegrationContext, unique } from "../../../tests/helpers/int-context";
+import { createProductFixture } from "../../../tests/helpers/int-fixtures";
+import { appendStockMovements } from "../../application/catalog/stock-movements";
 import type { PublishedNotification } from "../../application/ports/notification-hub.port";
 import { orderPaidNotification } from "../../domain/notification/notification";
 import { InMemoryNotificationHub } from "../notification/in-memory-notification-hub";
+import { UuidV7IdGenerator } from "../system/uuid-v7-id-generator";
 import { DrizzleUnitOfWork } from "./drizzle-unit-of-work";
 import { administrators, roles } from "./schema";
 
@@ -112,5 +115,43 @@ describe("notifikasi (DB)", () => {
     expect(await repo.countUnread(first)).toBe(0);
     expect(await repo.markAllRead(first, new Date(), ctx.actor)).toBe(0);
     expect(await repo.countUnread(second)).toBe(otherUnread);
+  });
+});
+
+describe("notifikasi stok (DB)", () => {
+  const movement = (variantId: string, quantity: number) => ({
+    id: ids(),
+    variantId,
+    quantity,
+    reason: "adjustment" as const,
+    referenceId: null,
+    note: null,
+  });
+
+  it("mutasi yang di-rollback tidak meninggalkan notifikasi; yang commit membuat stock_out, juga untuk varian terhapus", async () => {
+    const { uow, published } = setupUnitOfWork();
+    const { product, variants } = await createProductFixture(ctx);
+    const variant = variants[0];
+    if (!variant) throw new Error("fixture");
+    const generator = new UuidV7IdGenerator();
+    const append = (quantity: number, fail = false) =>
+      uow.run(async (repos) => {
+        await appendStockMovements(repos, [movement(variant.id, quantity)], ctx, generator);
+        if (fail) throw new Error("batal");
+      });
+
+    await append(1);
+    await append(-1, true).catch(() => undefined);
+    expect(published).toEqual([]);
+    await ctx.repos.variants.softDelete(variant.id, ctx.actor);
+    expect((await ctx.repos.stock.alertInfo([variant.id])).get(variant.id)).toEqual({
+      sku: variant.sku,
+      productName: product.name,
+      minStockAlert: 0,
+    });
+    await append(-1);
+    expect(published.map((n) => [n.type, n.body])).toEqual([
+      ["stock_out", `${product.name} (${variant.sku}) is out of stock`],
+    ]);
   });
 });

@@ -13,6 +13,7 @@ import type { ActionContext } from "../shared/action-context";
 import type { UseCase } from "../shared/use-case";
 import { type VariantView, withStock } from "./product-detail";
 import { resolvePricing } from "./product-extras";
+import { appendStockMovements } from "./stock-movements";
 
 export interface CreateVariantInput {
   productId: string;
@@ -84,7 +85,8 @@ export class CreateVariantUseCase implements UseCase<CreateVariantInput, Variant
         ctx.actor,
       );
       if (initialStock > 0) {
-        await repos.stock.append(
+        await appendStockMovements(
+          repos,
           [
             {
               id: this.deps.ids.next(),
@@ -95,7 +97,8 @@ export class CreateVariantUseCase implements UseCase<CreateVariantInput, Variant
               note: null,
             },
           ],
-          ctx.actor,
+          ctx,
+          this.deps.ids,
         );
       }
     });

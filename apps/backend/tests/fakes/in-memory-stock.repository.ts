@@ -1,5 +1,6 @@
 import type { StockMovement } from "../../src/domain/catalog/stock";
 import type { NewStockMovement, StockRepository } from "../../src/domain/catalog/stock.repository";
+import type { StockAlertInfo } from "../../src/domain/notification/stock-alert";
 import { type Actor, actorToAuditString } from "../../src/domain/shared/actor";
 import { offsetOf, type PageQuery, type Paginated } from "../../src/domain/shared/pagination";
 import type { InMemoryCatalogStore } from "./in-memory-catalog-store";
@@ -35,6 +36,20 @@ export class InMemoryStockRepository implements StockRepository {
       if (result.has(movement.variantId)) {
         result.set(movement.variantId, (result.get(movement.variantId) ?? 0) + movement.quantity);
       }
+    }
+    return result;
+  }
+
+  async alertInfo(variantIds: string[]) {
+    const result = new Map<string, StockAlertInfo>();
+    for (const variant of this.store.variants.filter((v) => variantIds.includes(v.id))) {
+      const product = this.store.products.find((p) => p.id === variant.productId);
+      if (!product) continue;
+      result.set(variant.id, {
+        sku: variant.sku,
+        productName: product.name,
+        minStockAlert: product.minStockAlert,
+      });
     }
     return result;
   }

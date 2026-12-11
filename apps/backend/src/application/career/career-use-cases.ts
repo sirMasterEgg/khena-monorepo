@@ -11,6 +11,7 @@ import type {
 } from "../../domain/career/career.repository";
 import { isOpenForApplications, type Job, type NamedRef } from "../../domain/career/job";
 import { normalizeEmail } from "../../domain/inquiry/inquiry";
+import { applicationReceivedNotification } from "../../domain/notification/notification";
 import { BusinessRuleError, ConflictError, NotFoundError } from "../../domain/shared/errors";
 import type { PageQuery, Paginated } from "../../domain/shared/pagination";
 import { uniqueSlug } from "../../domain/shared/slug";
@@ -330,9 +331,11 @@ export class ApplyToJobUseCase implements UseCase<ApplyInput, { id: string }> {
     const email = normalizeEmail(input.email);
     if (!email) throw new BusinessRuleError("email is required");
 
+    let jobTitle: string | null = null;
     if (input.jobId) {
       const job = await this.deps.jobs.findById(input.jobId);
       if (!job || !isOpenForApplications(job)) throw new NotFoundError("job not found");
+      jobTitle = job.title;
     }
 
     const cv = input.cv
@@ -352,6 +355,10 @@ export class ApplyToJobUseCase implements UseCase<ApplyInput, { id: string }> {
             description: optionalText(input.description),
             cvAttachmentId: cv?.id ?? null,
           },
+          ctx.actor,
+        );
+        await repos.notifications.create(
+          applicationReceivedNotification(this.deps.ids.next(), { name, jobTitle }),
           ctx.actor,
         );
       });

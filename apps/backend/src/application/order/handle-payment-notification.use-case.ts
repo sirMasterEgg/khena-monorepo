@@ -1,3 +1,4 @@
+import { orderPaidNotification } from "../../domain/notification/notification";
 import { mapMidtransStatus } from "../../domain/order/order";
 import { BusinessRuleError, ForbiddenError, NotFoundError } from "../../domain/shared/errors";
 import type { Clock } from "../ports/clock.port";
@@ -85,6 +86,11 @@ export class HandlePaymentNotificationUseCase
         await repos.orders.update(
           order.id,
           { paymentStatus: "paid", paidAt: now, paymentType: input.payment_type ?? null },
+          ctx.actor,
+        );
+        // Hanya di cabang yang benar-benar mengubah status: notifikasi Midtrans ganda tidak dobel.
+        await repos.notifications.create(
+          orderPaidNotification(this.deps.ids.next(), order),
           ctx.actor,
         );
         return { handled: true };

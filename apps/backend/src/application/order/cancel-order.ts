@@ -1,6 +1,7 @@
 import type { OrderChannel, PaymentStatus, StockMovementReason } from "@khena/shared";
 import type { OrderWithItems } from "../../domain/order/order";
 import type { Actor } from "../../domain/shared/actor";
+import { appendStockMovements } from "../catalog/stock-movements";
 import type { IdGenerator } from "../ports/id-generator.port";
 import type { Repositories } from "../ports/unit-of-work.port";
 
@@ -31,7 +32,8 @@ export async function cancelOrderAndRestoreStock(
     },
     options.actor,
   );
-  await repos.stock.append(
+  await appendStockMovements(
+    repos,
     order.items.map((item) => ({
       id: ids.next(),
       variantId: item.variantId,
@@ -40,6 +42,7 @@ export async function cancelOrderAndRestoreStock(
       referenceId: order.id,
       note: null,
     })),
-    options.actor,
+    options,
+    ids,
   );
 }

@@ -790,10 +790,10 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       remove: new RemoveWishlistItemUseCase({ uow }),
     },
     marketing: {
-      createLead: new CreateLeadUseCase({ leads: repos.leads, ids }),
+      createLead: new CreateLeadUseCase({ uow, ids }),
       listLeads: new ListLeadsUseCase({ leads: repos.leads }),
       deleteLead: new DeleteLeadUseCase({ leads: repos.leads }),
-      subscribe: new SubscribeNewsletterUseCase({ newsletter: repos.newsletter, ids }),
+      subscribe: new SubscribeNewsletterUseCase({ uow, ids }),
       listSubscribers: new ListNewsletterSubscribersUseCase({ newsletter: repos.newsletter }),
       deleteSubscriber: new DeleteNewsletterSubscriberUseCase({ newsletter: repos.newsletter }),
     },

@@ -39,6 +39,7 @@ import {
   resolvePricing,
   type VariantUpsertInput,
 } from "./product-extras";
+import { appendStockMovements } from "./stock-movements";
 
 export interface UpdateProductInput {
   id: string;
@@ -189,7 +190,7 @@ export class UpdateProductUseCase implements UseCase<UpdateProductInput, Product
             ]
           : [];
       });
-      await repos.stock.append(initial, ctx.actor);
+      await appendStockMovements(repos, initial, ctx, this.deps.ids);
 
       const replaceImages = [
         ...plan.update.map((item) => ({ variantId: item.id, ids: item.imageMediaIds })),

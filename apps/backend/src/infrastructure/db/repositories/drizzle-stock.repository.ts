@@ -6,7 +6,7 @@ import { offsetOf, type PageQuery, type Paginated } from "../../../domain/shared
 import { auditInsert } from "../audit";
 import type { DbExecutor } from "../executor";
 import { countAll } from "../query-helpers";
-import { productVariants, stockMovements } from "../schema";
+import { products, productVariants, stockMovements } from "../schema";
 
 /** Repository ledger: sengaja HANYA append dan baca (tidak ada update/delete). */
 export class DrizzleStockRepository implements StockRepository {
@@ -41,6 +41,22 @@ export class DrizzleStockRepository implements StockRepository {
       .groupBy(stockMovements.variantId);
     for (const row of rows) result.set(row.variantId, row.balance);
     return result;
+  }
+
+  async alertInfo(variantIds: string[]) {
+    if (variantIds.length === 0) return new Map();
+    // Sengaja tanpa filter deleted_at (lihat interface).
+    const rows = await this.db
+      .select({
+        variantId: productVariants.id,
+        sku: productVariants.sku,
+        productName: products.name,
+        minStockAlert: products.minStockAlert,
+      })
+      .from(productVariants)
+      .innerJoin(products, eq(products.id, productVariants.productId))
+      .where(inArray(productVariants.id, variantIds));
+    return new Map(rows.map(({ variantId, ...info }) => [variantId, info]));
   }
 
   async listByVariant(variantId: string, query: PageQuery): Promise<Paginated<StockMovement>> {

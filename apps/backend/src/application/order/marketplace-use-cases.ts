@@ -23,6 +23,7 @@ import {
   NotFoundError,
 } from "../../domain/shared/errors";
 import type { PageQuery, Paginated } from "../../domain/shared/pagination";
+import { appendStockMovements } from "../catalog/stock-movements";
 import type { Clock } from "../ports/clock.port";
 import type { CsvCodec } from "../ports/csv-codec.port";
 import type { IdGenerator } from "../ports/id-generator.port";
@@ -171,7 +172,8 @@ async function recordMarketplaceOrder(
     })),
     actor,
   );
-  await repos.stock.append(
+  await appendStockMovements(
+    repos,
     lines.map((line) => ({
       id: ids.next(),
       variantId: line.variantId,
@@ -180,7 +182,8 @@ async function recordMarketplaceOrder(
       referenceId: id,
       note: null,
     })),
-    actor,
+    { actor },
+    ids,
   );
   return created;
 }
@@ -275,7 +278,8 @@ export class DeleteMarketplaceOrderUseCase implements UseCase<{ id: string }, { 
       }
       // Ledger append-only: stok dikembalikan dengan baris pasangan, bukan menghapus baris lama.
       await repos.variants.lockForUpdate(order.items.map((item) => item.variantId));
-      await repos.stock.append(
+      await appendStockMovements(
+        repos,
         order.items.map((item) => ({
           id: this.deps.ids.next(),
           variantId: item.variantId,
@@ -284,7 +288,8 @@ export class DeleteMarketplaceOrderUseCase implements UseCase<{ id: string }, { 
           referenceId: order.id,
           note: null,
         })),
-        ctx.actor,
+        ctx,
+        this.deps.ids,
       );
       await repos.orders.softDelete(order.id, ctx.actor);
     });

@@ -16,6 +16,11 @@ import type {
   LeadRepository,
   NewsletterRepository,
 } from "../../domain/inquiry/inquiry.repository";
+import {
+  inquiryReceivedNotification,
+  leadReceivedNotification,
+  newsletterSubscribedNotification,
+} from "../../domain/notification/notification";
 import { BusinessRuleError, NotFoundError } from "../../domain/shared/errors";
 import type { PageQuery, Paginated } from "../../domain/shared/pagination";
 import {
@@ -81,6 +86,10 @@ export class SubmitInquiryUseCase implements UseCase<SubmitInquiryInput, { id: s
         if (attachment) await repos.attachments.create(attachment, ctx.actor);
         await repos.inquiries.create(
           { id, name, email, phone, subject, message, attachmentId: attachment?.id ?? null },
+          ctx.actor,
+        );
+        await repos.notifications.create(
+          inquiryReceivedNotification(this.deps.ids.next(), { id, name, subject }),
           ctx.actor,
         );
       });
@@ -202,27 +211,31 @@ export interface CreateLeadInput {
 
 export class CreateLeadUseCase implements UseCase<CreateLeadInput, { id: string }> {
   readonly name = "marketing.lead.create";
-  constructor(private readonly deps: { leads: LeadRepository; ids: IdGenerator }) {}
+  constructor(private readonly deps: { uow: UnitOfWork; ids: IdGenerator }) {}
 
   async execute(input: CreateLeadInput, ctx: ActionContext) {
     if (!input.privacyConsent) throw new BusinessRuleError("privacy consent is required");
     const email = normalizeEmail(input.email);
     if (!email) throw new BusinessRuleError("email is required");
     const id = this.deps.ids.next();
-    await this.deps.leads.create(
-      {
-        id,
-        firstName: required(input.firstName, "first name"),
-        lastName: required(input.lastName, "last name"),
-        email,
-        phone: input.phone?.trim() || null,
-        country: required(input.country, "country"),
-        industry: required(input.industry, "industry"),
-        marketingConsent: input.marketingConsent,
-        privacyConsent: true,
-      },
-      ctx.actor,
-    );
+    const lead = {
+      id,
+      firstName: required(input.firstName, "first name"),
+      lastName: required(input.lastName, "last name"),
+      email,
+      phone: input.phone?.trim() || null,
+      country: required(input.country, "country"),
+      industry: required(input.industry, "industry"),
+      marketingConsent: input.marketingConsent,
+      privacyConsent: true,
+    };
+    await this.deps.uow.run(async (repos) => {
+      await repos.leads.create(lead, ctx.actor);
+      await repos.notifications.create(
+        leadReceivedNotification(this.deps.ids.next(), lead),
+        ctx.actor,
+      );
+    });
     return { id };
   }
 }
@@ -256,15 +269,24 @@ export class SubscribeNewsletterUseCase
   implements UseCase<{ email: string }, { created: boolean }>
 {
   readonly name = "marketing.newsletter.subscribe";
-  constructor(private readonly deps: { newsletter: NewsletterRepository; ids: IdGenerator }) {}
+  constructor(private readonly deps: { uow: UnitOfWork; ids: IdGenerator }) {}
 
   async execute(input: { email: string }, ctx: ActionContext) {
     const email = normalizeEmail(input.email);
     if (!email) throw new BusinessRuleError("email is required");
-    const created = await this.deps.newsletter.createIfAbsent(
-      { id: this.deps.ids.next(), email, source: "footer" },
-      ctx.actor,
-    );
+    const created = await this.deps.uow.run(async (repos) => {
+      const inserted = await repos.newsletter.createIfAbsent(
+        { id: this.deps.ids.next(), email, source: "footer" },
+        ctx.actor,
+      );
+      if (inserted) {
+        await repos.notifications.create(
+          newsletterSubscribedNotification(this.deps.ids.next(), { email }),
+          ctx.actor,
+        );
+      }
+      return inserted;
+    });
     return { created };
   }
 }

@@ -12,6 +12,7 @@ import {
   normalizePostalCode,
 } from "../../domain/order/order";
 import { BusinessRuleError, PaymentProviderError } from "../../domain/shared/errors";
+import { appendStockMovements } from "../catalog/stock-movements";
 import { resolveCustomerForUser } from "../customer/resolve-customer";
 import type { Clock } from "../ports/clock.port";
 import type { IdGenerator } from "../ports/id-generator.port";
@@ -200,7 +201,8 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
         })),
         ctx.actor,
       );
-      await repos.stock.append(
+      await appendStockMovements(
+        repos,
         lines.map((line) => ({
           id: this.deps.ids.next(),
           variantId: line.variantId,
@@ -209,7 +211,8 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
           referenceId: orderId,
           note: null,
         })),
-        ctx.actor,
+        ctx,
+        this.deps.ids,
       );
       return created;
     });
