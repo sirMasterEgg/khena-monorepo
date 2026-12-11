@@ -58,7 +58,8 @@ export async function useClientScenario(page: Page, app: AppUrls, scenario: stri
   if (app.target === "old") {
     // `next dev` website lama menyimpan hasil fetch `revalidate` di disk; tanpa dibuang, skenario
     // berikutnya pada URL API yang sama mendapat data skenario sebelumnya.
-    const legacyRoot = process.env.PARITY_LEGACY_DIR ?? join(__dirname, "..", "..", "..", "..");
+    const legacyRoot =
+      process.env.PARITY_LEGACY_DIR ?? join(import.meta.dirname, "..", "..", "..", "..");
     rmSync(join(legacyRoot, "khena-website", ".next", "dev", "cache", "fetch-cache"), {
       recursive: true,
       force: true,

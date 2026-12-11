@@ -12,9 +12,14 @@
 # Pemakaian: ./update-old-baselines.sh [pola-grep]   (default: semua test webclient)
 set -uo pipefail
 cd "$(dirname "$0")"
-pattern="${1:-webclient/}"
+# Tanpa "/" di belakang: di Windows path pada judul test memakai backslash.
+pattern="${1:-webclient}"
 mapfile -t titles < <(bunx playwright test --project=old --list --grep "$pattern" 2>/dev/null \
   | sed -n 's/^.*parity\.ts:[0-9]*:[0-9]* › //p')
+if [ "${#titles[@]}" -eq 0 ]; then
+  echo "tidak ada test yang cocok dengan pola: $pattern" >&2
+  exit 1
+fi
 failed=0
 for title in "${titles[@]}"; do
   echo "== $title"
