@@ -41,7 +41,7 @@ test("role terbatas: menu terbatas, /orders 403, tombol tambah produk tidak ada"
   const menu = await menuOf(staffPage);
   expect(menu).toContain("Categories");
   expect(menu).toContain("Products");
-  for (const hidden of ["Orders", "Color", "Stocks", "Users & Roles"]) {
+  for (const hidden of ["Orders", "Color", "Stocks", "Users & Roles", "Departments & Types"]) {
     expect(menu).not.toContain(hidden);
   }
 

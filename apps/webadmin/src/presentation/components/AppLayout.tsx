@@ -75,10 +75,16 @@ export function AppLayout() {
     }
   }
 
-  const isActive = (path: string) =>
+  const pathMatches = (path: string) =>
     path === "/"
       ? location.pathname === "/"
       : location.pathname === path || location.pathname.startsWith(`${path}/`);
+  // Item dengan path lebih spesifik (mis. /jobs/references) mengalahkan induknya (/jobs).
+  const isActive = (path: string) =>
+    pathMatches(path) &&
+    !NAV_SECTIONS.some((section) =>
+      section.items.some((item) => item.path.startsWith(`${path}/`) && pathMatches(item.path)),
+    );
 
   const sections = NAV_SECTIONS.map((section) => ({
     ...section,

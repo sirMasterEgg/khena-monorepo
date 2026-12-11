@@ -15,6 +15,7 @@ import {
   IconSend,
   IconSettings,
   IconShoppingCart,
+  IconSitemap,
   IconTruck,
   IconUsers,
 } from "@tabler/icons-react";
@@ -61,6 +62,12 @@ export const NAV_SECTIONS: NavSection[] = [
       },
       { label: "Categories", icon: IconList, path: "/categories", permissions: ["category.read"] },
       { label: "Jobs", icon: IconBriefcase, path: "/jobs", permissions: ["job.read"] },
+      {
+        label: "Departments & Types",
+        icon: IconSitemap,
+        path: "/jobs/references",
+        permissions: ["department.read", "employment_type.read"],
+      },
       {
         label: "Applications",
         icon: IconFileText,
