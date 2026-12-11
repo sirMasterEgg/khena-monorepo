@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { createIntegrationContext, unique } from "../../../tests/helpers/int-context";
 import { createProductFixture } from "../../../tests/helpers/int-fixtures";
+import { rejectionOf } from "../../../tests/helpers/rejection";
 import { NodeCsvCodec } from "../../infrastructure/csv/csv-codec";
 import { SystemClock } from "../../infrastructure/system/system-clock";
 import { UuidV7IdGenerator } from "../../infrastructure/system/uuid-v7-id-generator";
@@ -120,7 +121,9 @@ describe("marketplace (PostgreSQL)", () => {
     const shopee = (stats: typeof after) => stats.channels.find((c) => c.marketplace === "shopee");
     expect(shopee(after)?.revenue).toBe((shopee(before)?.revenue ?? 0) + 300_000);
 
-    await expect(mpLog.execute(input, actx)).rejects.toThrow("marketplace order already recorded");
+    expect((await rejectionOf(mpLog.execute(input, actx))).message).toContain(
+      "marketplace order already recorded",
+    );
 
     await mpDelete.execute({ id: order.id }, actx);
     expect(await balance(variant.id)).toBe(10);

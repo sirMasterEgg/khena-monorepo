@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { adminCtx } from "../../../tests/helpers/contexts";
 import { createIntegrationContext } from "../../../tests/helpers/int-context";
 import { createProductFixture } from "../../../tests/helpers/int-fixtures";
+import { rejectionOf } from "../../../tests/helpers/rejection";
 import { createContainer } from "../../container";
 import { BusinessRuleError } from "../../domain/shared/errors";
 
@@ -64,7 +65,7 @@ describe("UpdateProductUseCase — varian campuran (DB)", () => {
       },
       adminCtx(),
     );
-    await expect(attempt).rejects.toBeInstanceOf(BusinessRuleError);
+    expect(await rejectionOf(attempt)).toBeInstanceOf(BusinessRuleError);
 
     const after = await ctx.repos.variants.listByProduct(f.product.id);
     expect(after.map((v) => [v.sku, v.price]).sort()).toEqual(

@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { createIntegrationContext, unique } from "../../../../tests/helpers/int-context";
 import { createProductFixture } from "../../../../tests/helpers/int-fixtures";
+import { rejectionOf } from "../../../../tests/helpers/rejection";
 import {
   CreatePurchaseOrderUseCase,
   DeletePurchaseOrderUseCase,
@@ -83,7 +84,7 @@ describe("purchase order (DB)", () => {
       "invalid status transition",
     );
     expect((await ctx.repos.stock.balances([variant.id])).get(variant.id)).toBe(5);
-    await expect(remove.execute({ id: po.id }, action)).rejects.toThrow(
+    expect((await rejectionOf(remove.execute({ id: po.id }, action))).message).toContain(
       "received purchase order cannot be deleted",
     );
   });

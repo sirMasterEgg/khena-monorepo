@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { and, eq, isNull } from "drizzle-orm";
 import { createIntegrationContext } from "../../../../tests/helpers/int-context";
+import { rejectionOf } from "../../../../tests/helpers/rejection";
 import { pages } from "../schema";
 
 const ctx = createIntegrationContext();
@@ -51,18 +52,20 @@ describe("DrizzlePageRepository (integrasi)", () => {
       { id: first, page: "returns", section: "items", status: "draft", data: qna("a") },
       ctx.actor,
     );
-    await expect(
-      ctx.repos.pages.create(
-        {
-          id: crypto.randomUUID(),
-          page: "returns",
-          section: "items",
-          status: "draft",
-          data: qna("b"),
-        },
-        ctx.actor,
+    expect(
+      await rejectionOf(
+        ctx.repos.pages.create(
+          {
+            id: crypto.randomUUID(),
+            page: "returns",
+            section: "items",
+            status: "draft",
+            data: qna("b"),
+          },
+          ctx.actor,
+        ),
       ),
-    ).rejects.toThrow();
+    ).toBeInstanceOf(Error);
 
     // Setelah soft delete, kombinasi yang sama boleh dibuat lagi dan baris lama tak terbaca.
     await clear("returns", "items");

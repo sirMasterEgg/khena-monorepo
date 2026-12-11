@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { InMemoryLogger } from "../../../../tests/fakes/in-memory-logger";
 import { createIntegrationContext, unique } from "../../../../tests/helpers/int-context";
 import { createProductFixture } from "../../../../tests/helpers/int-fixtures";
+import { rejectionOf } from "../../../../tests/helpers/rejection";
 import { CheckoutUseCase } from "../../../application/order/checkout.use-case";
 import { resolveCustomerSegment } from "../../../domain/customer/customer";
 import { FakePaymentGateway } from "../../payment/fake-payment-gateway";
@@ -80,18 +81,20 @@ describe("customer (DB)", () => {
     const id = await seed(tag);
     const row = await repo.findById(id);
     if (!row) throw new Error("fixture");
-    await expect(
-      repo.create(
-        {
-          id: Bun.randomUUIDv7(),
-          name: "X",
-          email: row.email,
-          phone: "0899000111",
-          joinedAt: new Date(),
-        },
-        ctx.actor,
+    expect(
+      await rejectionOf(
+        repo.create(
+          {
+            id: Bun.randomUUIDv7(),
+            name: "X",
+            email: row.email,
+            phone: "0899000111",
+            joinedAt: new Date(),
+          },
+          ctx.actor,
+        ),
       ),
-    ).rejects.toThrow();
+    ).toBeInstanceOf(Error);
   });
 
   it("dua checkout paralel user login baru membuat tepat satu customer", async () => {

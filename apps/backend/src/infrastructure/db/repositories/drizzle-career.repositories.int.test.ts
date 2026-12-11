@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { createIntegrationContext, unique } from "../../../../tests/helpers/int-context";
+import { rejectionOf } from "../../../../tests/helpers/rejection";
 import { auditInsert } from "../audit";
 import { departments, employmentTypes } from "../schema";
 
@@ -55,7 +56,7 @@ describe("daftar tetap dan lowongan (integrasi)", () => {
   it("slug unik hanya untuk baris aktif, findOpenByIdOrSlug hanya open, stats, search", async () => {
     const refs = await seedRefs();
     const open = await createJob(refs);
-    await expect(createJob(refs, { slug: open.slug })).rejects.toThrow();
+    expect(await rejectionOf(createJob(refs, { slug: open.slug }))).toBeInstanceOf(Error);
     expect(await repos.jobs.slugExists(open.slug)).toBe(true);
     expect(await repos.jobs.slugExists(open.slug, open.id)).toBe(false);
 
@@ -267,7 +268,9 @@ describe("CRUD department dan employment type (integrasi)", () => {
     const renamed = await repos.departments.update(created.id, `${name} 2`, actor);
     expect(renamed.name).toBe(`${name} 2`);
     expect(await repos.departments.findByName(name)).toBeNull();
-    await expect(repos.departments.update(crypto.randomUUID(), "X", actor)).rejects.toMatchObject({
+    expect(
+      await rejectionOf(repos.departments.update(crypto.randomUUID(), "X", actor)),
+    ).toMatchObject({
       code: "NOT_FOUND",
     });
   });
@@ -295,8 +298,10 @@ describe("CRUD department dan employment type (integrasi)", () => {
   it("employment type: nama ganda aktif ditolak oleh unique index", async () => {
     const name = `Magang ${unique()}`;
     await repos.employmentTypes.create({ id: crypto.randomUUID(), name }, actor);
-    await expect(
-      repos.employmentTypes.create({ id: crypto.randomUUID(), name: name.toUpperCase() }, actor),
-    ).rejects.toThrow();
+    expect(
+      await rejectionOf(
+        repos.employmentTypes.create({ id: crypto.randomUUID(), name: name.toUpperCase() }, actor),
+      ),
+    ).toBeInstanceOf(Error);
   });
 });

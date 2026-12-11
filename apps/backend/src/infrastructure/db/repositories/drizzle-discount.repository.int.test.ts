@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { InMemoryLogger } from "../../../../tests/fakes/in-memory-logger";
 import { createIntegrationContext, unique } from "../../../../tests/helpers/int-context";
 import { createProductFixture } from "../../../../tests/helpers/int-fixtures";
+import { rejectionOf } from "../../../../tests/helpers/rejection";
 import {
   CreateDiscountUseCase,
   GetDiscountUseCase,
@@ -89,9 +90,9 @@ describe("diskon (DB)", () => {
   it("kode unik per baris aktif; bekas soft delete boleh dipakai ulang", async () => {
     const code = `U${unique()}`.toUpperCase();
     const first = await create.execute(input(code), action);
-    await expect(create.execute(input(code.toLowerCase()), action)).rejects.toThrow(
-      "discount code already exists",
-    );
+    expect(
+      (await rejectionOf(create.execute(input(code.toLowerCase()), action))).message,
+    ).toContain("discount code already exists");
     await ctx.repos.discounts.softDelete(first.id, ctx.actor);
     expect((await create.execute(input(code), action)).code).toBe(code);
   });
