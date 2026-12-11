@@ -45,7 +45,11 @@ export function JobEditor() {
     if (isError) notify.error(errorMessage(error));
   }, [isError, error]);
 
-  const { departmentOptions, employmentTypeOptions } = useJobMasterOptions();
+  const {
+    departmentOptions,
+    employmentTypeOptions,
+    isLoading: isLoadingOptions,
+  } = useJobMasterOptions();
 
   // `values` (bukan `defaultValues`) supaya form ikut ter-update saat data detail datang.
   const values = useMemo<JobFormData | undefined>(
@@ -176,6 +180,11 @@ export function JobEditor() {
                     label="Department"
                     placeholder="Select department"
                     data={departmentOptions}
+                    nothingFoundMessage={
+                      isLoadingOptions
+                        ? undefined
+                        : "No departments yet. Add one in Departments & Types."
+                    }
                     value={field.value || null}
                     onChange={(v) => field.onChange(v ?? "")}
                     error={errors.departmentId?.message}
@@ -203,6 +212,11 @@ export function JobEditor() {
                     label="Employment type"
                     placeholder="Select employment type"
                     data={employmentTypeOptions}
+                    nothingFoundMessage={
+                      isLoadingOptions
+                        ? undefined
+                        : "No employment types yet. Add one in Departments & Types."
+                    }
                     value={field.value || null}
                     onChange={(v) => field.onChange(v ?? "")}
                     error={errors.employmentTypeId?.message}

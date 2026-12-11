@@ -146,6 +146,29 @@ test("produk: base SKU yang sudah dipakai ditolak dan pesannya muncul di field S
   await expect(page.getByText("This base SKU is already used by another product.")).toBeVisible();
 });
 
+test("produk: field wajib di tab lain yang kosong membuat tab berpindah dan notifikasi tampil", async ({
+  page,
+}) => {
+  await loginAsOwner(page);
+  await uploadChair(page);
+
+  await page.goto("/products/new");
+  await page.getByLabel("Product Name").fill(`E2E Tab ${Date.now()}`);
+  await page.getByLabel("SKU", { exact: true }).first().fill(`TAB${Date.now()}`);
+  await choose(page, "Category", "Kursi");
+  await fillVariant(page, "TAB", 0, "A");
+  // Disimpan dari tab terakhir: semua field wajib di General sudah terisi.
+  await page.getByRole("tab", { name: "Media" }).click();
+  await page.getByRole("button", { name: "Save" }).click();
+
+  await expect(page.getByText("Please fix the highlighted fields.")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Materials & Care" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.getByPlaceholder("Enter material information")).toBeFocused();
+});
+
 test("produk: simpan form kosong menampilkan error validasi per field", async ({ page }) => {
   await loginAsOwner(page);
   await page.goto("/products/new");
