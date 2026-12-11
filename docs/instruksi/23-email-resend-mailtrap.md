@@ -11,7 +11,7 @@
   `apps/backend/src/infrastructure/config/env.ts` [03](03-backend-fondasi.md), larangan data sensitif di log
   [00 §7.3](00-aturan-global.md#73-data-yang-dilarang-masuk-log), adapter layanan luar dengan `fetch`
   (pola Biteship/Midtrans di `infrastructure/shipping`, `infrastructure/payment`).
-- Keputusan owner: K26 (direvisi), **K44, K45** ([00 §13.3](00-aturan-global.md#133-keputusan-tambahan-2026-12-11-berlaku-untuk-instruksi-1823)).
+- Keputusan owner: K26 (direvisi), **K44, K45** ([00 §13.3](00-aturan-global.md#133-keputusan-tambahan-2026-12-11-berlaku-untuk-instruksi-1824)).
 
 ## 0. Ringkasan
 

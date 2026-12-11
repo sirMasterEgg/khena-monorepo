@@ -1,15 +1,15 @@
 # 09 — Roadmap Fase Lanjutan (Rencana, BELUM untuk Dikerjakan)
 
 > Dokumen ini **bukan** instruksi kerja. Sejak 2026-12-10 hampir semua modul di sini sudah dijadikan
-> instruksi bernomor **10–23** (keputusan owner K18–K45). Yang tersisa ada di [§1.2](#12-masih-rencana).
-> **Jangan mengerjakan apa pun dari dokumen ini** sampai owner menulis instruksi bernomor (24, …)
+> instruksi bernomor **10–24** (keputusan owner K18–K48). Yang tersisa ada di [§1.2](#12-masih-rencana).
+> **Jangan mengerjakan apa pun dari dokumen ini** sampai owner menulis instruksi bernomor (25, …)
 > memakai [template di bagian 3](#3-template-instruksi-baru).
 >
 > Kolom "Usulan no." di bawah adalah nomor usulan, **bukan** nomor instruksi.
 
 ## Hubungan dengan Instruksi Sebelumnya
 
-- Semua modul dibangun **di atas** hasil 02–23 dan wajib mematuhi [00](00-aturan-global.md).
+- Semua modul dibangun **di atas** hasil 02–24 dan wajib mematuhi [00](00-aturan-global.md).
 - Sumber proses bisnis: **kode** `../khena-backend/src/`, `../khena-backpanel/src/`, `../khena-website/`
   (docs lama tidak tersedia, K23).
 
@@ -39,14 +39,15 @@
 | - | Katalog PDF dinamis, data kontak storefront | [18](18-storefront-jujur-katalog-data-situs.md) |
 | - | Beranda admin, Go Back, Send email, duplikat produk, alt text hero | [22](22-webadmin-tombol-mati-duplikat-alt-hero.md) |
 | 25 | Pengiriman email production (Resend utama, Mailtrap alternatif, console di development) | [23](23-email-resend-mailtrap.md) |
+| - | Email konfirmasi order, env WhatsApp production, ganti password user | [24](24-email-order-env-whatsapp-ganti-password.md) |
 
 ### 1.2 Masih rencana
 
 | Usulan no. | Modul | App | Bergantung | Catatan |
 |---|---|---|---|---|
-| 18 | **Operasional**: CI (GitHub Actions: `bun run verify` + e2e + parity), Dockerfile per app, deploy, rotasi & pengiriman file log, backup DB, rate limit terdistribusi, proxy yang tidak mem-buffer SSE (`X-Accel-Buffering: no`), failover/antrean email | root, backend | 23 | `khena-backend/README.md` |
-| 26 | **Waitlist** produk habis (K33): simpan permintaan, kirim email saat stok kembali (port `Mailer`, instruksi 23) | backend, webclient, webadmin | 23 | Tombol sekarang "Sold Out" nonaktif |
-| 19 (sisa) | Isi nyata tab Settings General/Payments/Integrations/Shipping & Returns (K22, K36) | backend, webadmin | 23 | `khena-backpanel/src/router.tsx` (PlaceholderPage) |
+| 18 | **Operasional**: CI (GitHub Actions: `bun run verify` + e2e + parity), Dockerfile per app, deploy, rotasi & pengiriman file log, backup DB, rate limit terdistribusi, proxy yang tidak mem-buffer SSE (`X-Accel-Buffering: no`), failover/antrean email | root, backend | 24 | `khena-backend/README.md` |
+| 26 | **Waitlist** produk habis (K33): simpan permintaan, kirim email saat stok kembali (port `Mailer`, instruksi 23) | backend, webclient, webadmin | 24 | Tombol sekarang "Sold Out" nonaktif |
+| 19 (sisa) | Isi nyata tab Settings General/Payments/Integrations/Shipping & Returns (K22, K36) | backend, webadmin | 24 | `khena-backpanel/src/router.tsx` (PlaceholderPage) |
 | 27 | Notifikasi multi-instance (Postgres `LISTEN/NOTIFY` menggantikan hub di memori), email/push notifikasi | backend | 18 (operasional) | Port `NotificationPublisher`/`NotificationSubscriber` dari 20 |
 
 ---

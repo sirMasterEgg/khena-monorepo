@@ -556,7 +556,7 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 |---|---|
 | K30 | `console.error` boleh dipakai di kode webclient yang hanya berjalan di server Next (00 §9), misalnya saat gagal memuat data untuk server component. Alasannya: kalau backend tidak bisa dihubungi, log tidak bisa dikirim ke sana, jadi keluaran server Next satu-satunya jejak. Larangan di §7.3 (data sensitif) tetap berlaku |
 
-### 13.3 Keputusan tambahan (2026-12-11, berlaku untuk instruksi 18–23)
+### 13.3 Keputusan tambahan (2026-12-11, berlaku untuk instruksi 18–24)
 
 | # | Keputusan |
 |---|---|
@@ -575,3 +575,6 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 | K43 | Alt text hero (Main/Bottom Hero) disimpan sebagai `image: { url, alt }` seperti Signature; baris lama dikonversi migrasi data (alt = headline) |
 | K44 | Email memakai **Resend** sebagai layanan utama. Adapter **Mailtrap** (mode `sending` dan `sandbox`) disiapkan sebagai alternatif. Satu driver aktif dipilih lewat `MAILER_DRIVER`, tanpa failover otomatis. Adapter memakai `fetch`, tanpa SDK |
 | K45 | Development memakai driver `console`: email dicetak ke stdout (bukan logger/file log). `outbox` tetap untuk test/e2e. Config menolak `console` di luar development dan `outbox` di production |
+| K46 | Checkout **online** sukses (guest maupun user login) → email konfirmasi order ke pembeli: invoice, ringkasan item + total, tautan bayar, tautan lacak `/account/orders/<invoice>?token=<token>`. Dikirim setelah transaksi commit, fire-and-forget (gagal → log `mail.send_failed` tanpa email/token/tautan). Token tidak boleh masuk log. POS/order sales/marketplace tidak mengirim email |
+| K47 | Build production webclient **gagal** kalau `NEXT_PUBLIC_WHATSAPP_ORDER_NUMBER` kosong, placeholder, atau tidak cocok `^62[0-9]{8,13}$`. Development/test boleh placeholder |
+| K48 | User webclient yang login bisa ganti password di tab Profile `/account` (Current/New/Confirm, aturan sama dengan sign-up, `revokeOtherSessions: true`). Section baru dicatat sebagai divergensi parity (K31) |
