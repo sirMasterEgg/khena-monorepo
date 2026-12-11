@@ -1,7 +1,7 @@
 import type { StockBulkAdjustmentResultDto } from "@khena/shared";
 import { Alert, Button, FileInput, Group, Modal, Stack, Table, Text } from "@mantine/core";
 import { IconFileTypeCsv } from "@tabler/icons-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useImportStockCsv } from "@/presentation/hooks/stocks";
 import { errorMessage } from "@/presentation/lib/error-message";
 
@@ -22,6 +22,17 @@ export function ImportStockCsvModal({ opened, onClose }: ImportStockCsvModalProp
   const [result, setResult] = useState<StockBulkAdjustmentResultDto | null>(null);
 
   const mutation = useImportStockCsv();
+
+  // Reset saat modal DIBUKA, bukan setelah animasi tutup: kalau dibuka lagi sebelum animasi
+  // selesai, event "exit selesai" tidak terpanggil dan file serta hasil lama tertinggal.
+  const resetMutation = mutation.reset;
+  useEffect(() => {
+    if (!opened) return;
+    setFile(null);
+    setValidationError(null);
+    setResult(null);
+    resetMutation();
+  }, [opened, resetMutation]);
 
   const handleFileChange = (next: File | null) => {
     setFile(next);
@@ -48,25 +59,10 @@ export function ImportStockCsvModal({ opened, onClose }: ImportStockCsvModalProp
     mutation.mutate(file, { onSuccess: (data) => setResult(data) });
   };
 
-  // Reset SETELAH animasi tutup selesai (pola ColorEditorModal) supaya isi
-  // modal tidak berkedip ke state kosong saat masih terlihat.
-  const handleExited = () => {
-    setFile(null);
-    setValidationError(null);
-    setResult(null);
-    mutation.reset();
-  };
-
   const failedRows = result?.results.filter((r) => r.status === "failed") ?? [];
 
   return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      onExitTransitionEnd={handleExited}
-      title="Import stock adjustments"
-      centered
-    >
+    <Modal opened={opened} onClose={onClose} title="Import stock adjustments" centered>
       <Stack gap="md">
         <FileInput
           label="File CSV"
