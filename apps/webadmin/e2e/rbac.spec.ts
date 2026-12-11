@@ -52,6 +52,12 @@ test("role terbatas: menu terbatas, /orders 403, tombol tambah produk tidak ada"
   await staffPage.goto("/orders");
   await expect(staffPage.getByTestId("forbidden-page")).toBeVisible();
 
+  // Tanpa administrator.read dan role.read: menu akun tidak punya "Users and Roles".
+  await staffPage.getByTestId("admin-name").click();
+  await expect(staffPage.getByRole("menuitem", { name: "Profile" })).toBeVisible();
+  await expect(staffPage.getByRole("menuitem", { name: "Users and Roles" })).toHaveCount(0);
+  await staffPage.keyboard.press("Escape");
+
   // Tanpa administrator.read dan role.read: Settings tetap ada, tab Users/Roles tidak.
   expect(menu).toContain("Settings");
   await staffPage.goto("/settings/general");

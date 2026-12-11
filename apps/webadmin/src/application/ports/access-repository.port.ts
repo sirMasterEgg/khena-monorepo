@@ -1,4 +1,4 @@
-import type { AdministratorDto, ListEnvelope, RoleDto } from "@khena/shared";
+import type { AdministratorDto, ListEnvelope, MeDto, RoleDto } from "@khena/shared";
 
 export interface RoleInput {
   name: string;
@@ -31,4 +31,6 @@ export interface AccessRepository {
   createAdministrator(input: AdministratorInput & { password: string }): Promise<AdministratorDto>;
   updateAdministrator(id: string, input: Partial<AdministratorInput>): Promise<AdministratorDto>;
   deleteAdministrator(id: string): Promise<void>;
+  /** Ubah nama admin yang sedang login; hasilnya sama dengan getMe. */
+  updateMyProfile(name: string): Promise<MeDto>;
 }

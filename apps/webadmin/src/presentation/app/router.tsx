@@ -2,7 +2,7 @@ import { createBrowserRouter, Navigate, useLocation } from "react-router";
 import { can } from "../../domain/access/permission";
 import { AppLayout } from "../components/AppLayout";
 import { RequirePermission } from "../components/RequirePermission";
-import { ChangePasswordPage } from "../pages/account/ChangePasswordPage";
+import { ProfilePage } from "../pages/account/ProfilePage";
 import { ApplicationsList } from "../pages/applications/ApplicationsList";
 import { CategoriesList } from "../pages/categories/CategoriesList";
 import { CategoryEditor } from "../pages/categories/CategoryEditor";
@@ -439,7 +439,12 @@ export const router = createBrowserRouter([
             path: "/settings/administrators",
             element: <Navigate to="/settings/users" replace />,
           },
-          { id: "/account/password", path: "/account/password", element: <ChangePasswordPage /> },
+          { id: "/profile", path: "/profile", element: <ProfilePage /> },
+          {
+            id: "/account/password",
+            path: "/account/password",
+            element: <Navigate to="/profile" replace />,
+          },
           { id: "/forbidden", path: "/forbidden", element: <ForbiddenPage /> },
           { id: "*", path: "*", element: <NotFoundPage /> },
         ],
