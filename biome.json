@@ -46,6 +46,18 @@
   "css": {
     "parser": { "tailwindDirectives": true }
   },
+  "overrides": [
+    {
+      "includes": ["apps/backend/src/infrastructure/mail/console-mailer.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": { "level": "error", "options": { "allow": ["error", "info"] } }
+          }
+        }
+      }
+    }
+  ],
   "assist": {
     "enabled": true,
     "actions": {

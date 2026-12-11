@@ -239,6 +239,7 @@ import { FakeSessionReader } from "../fakes/fake-session-reader";
 import { InMemoryDashboardQuery } from "../fakes/in-memory-dashboard.query";
 import { InMemoryFileStorage } from "../fakes/in-memory-file-storage";
 import { InMemoryLogger } from "../fakes/in-memory-logger";
+import { InMemoryMailer } from "../fakes/in-memory-mailer";
 import { InMemoryOrderCatalogQuery } from "../fakes/in-memory-order-catalog.query";
 import { InMemoryPublicCatalogQuery } from "../fakes/in-memory-public-catalog.query";
 import { InMemoryStockQuery } from "../fakes/in-memory-stock.query";
@@ -281,7 +282,12 @@ export const TEST_CONFIG: AppConfig = {
     midtransIsProduction: false,
     finishRedirectUrl: "http://localhost:3100/checkout/selesai",
   },
-  mail: { driver: "outbox", from: "Khena <no-reply@khena.test>", outboxDir: "./.mail-outbox" },
+  mail: {
+    driver: "outbox",
+    from: "Khena <no-reply@khena.test>",
+    outboxDir: "./.mail-outbox",
+    timeoutMs: 10_000,
+  },
   auth: {
     baseUrl: "http://localhost:5100",
     userSecret: "test-user-secret-dummy-0123456789abcdef",
@@ -660,6 +666,8 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
           uow,
           logger,
           paymentProvider: "fake",
+          mailer: new InMemoryMailer(),
+          storefrontUrl: "http://localhost:3100",
         }),
         handlePaymentNotification: new HandlePaymentNotificationUseCase({
           payments,

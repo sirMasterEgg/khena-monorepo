@@ -30,6 +30,7 @@ import { CryptoSecureTokens } from "../../src/infrastructure/security/crypto-sec
 import { FakeShippingRateProvider } from "../../src/infrastructure/shipping/fake-shipping-rate-provider";
 import { FakeClock } from "../fakes/fake-clock";
 import { InMemoryFileStorage } from "../fakes/in-memory-file-storage";
+import { InMemoryMailer } from "../fakes/in-memory-mailer";
 import { InMemoryOrderCatalogQuery } from "../fakes/in-memory-order-catalog.query";
 import { productInput, setupCatalog } from "./catalog-setup";
 import { adminCtx } from "./contexts";
@@ -60,6 +61,7 @@ export async function setupOrders() {
   let counter = 0;
   const ids = { next: () => `oid-${++counter}` };
   const gateway = new RecordingGateway();
+  const mailer = new InMemoryMailer();
   const tokens = new CryptoSecureTokens();
   const shipping = new FakeShippingRateProvider();
   const storage = new InMemoryFileStorage();
@@ -104,6 +106,8 @@ export async function setupOrders() {
     uow: access.uow,
     logger: catalog.logger,
     paymentProvider: "fake",
+    mailer,
+    storefrontUrl: "http://localhost:3100",
   };
   const buyer = {
     name: "Budi",
@@ -139,6 +143,7 @@ export async function setupOrders() {
     ...catalog,
     clock,
     gateway,
+    mailer,
     tokens,
     kursi,
     sofa,

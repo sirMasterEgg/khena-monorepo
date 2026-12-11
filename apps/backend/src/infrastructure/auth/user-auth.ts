@@ -2,11 +2,13 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import type { UserAccountPolicy } from "../../application/account/user-account.policy";
+import type { AppLogger } from "../../application/ports/logger.port";
 import type { Mailer } from "../../application/ports/mailer.port";
 import { DomainError } from "../../domain/shared/errors";
 import type { AppConfig } from "../config/env";
 import type { Db } from "../db/client";
 import { auth_accounts, auth_sessions, auth_users, auth_verifications } from "../db/schema";
+import { buildResetPasswordEmail, sendResetEmail } from "./reset-password-email";
 
 /** `ctx.path` relatif terhadap basePath. Endpoint lain dijawab 404 (alasan whitelist: lihat admin-auth.ts). */
 export const USER_ALLOWED_PATHS = new Set([
@@ -45,8 +47,9 @@ export function createUserAuth(deps: {
   config: AppConfig;
   policy: UserAccountPolicy;
   mailer: Mailer;
+  logger: AppLogger;
 }) {
-  const { db, config, policy, mailer } = deps;
+  const { db, config, policy, mailer, logger } = deps;
   return betterAuth({
     appName: "Khena",
     secret: config.auth.userSecret,
@@ -82,11 +85,9 @@ export function createUserAuth(deps: {
       requireEmailVerification: false,
       // Tautan reset dikirim lewat port Mailer. Token ada di `url`: jangan pernah dicatat ke logger.
       sendResetPassword: async ({ user, url }) => {
-        await mailer.send({
-          to: user.email,
-          subject: "Reset your Khena password",
-          text: `Open this link to set a new password (valid for one hour): ${url}`,
-        });
+        // Sengaja TIDAK di-await: better-auth menunggu callback ini sebelum menjawab, sehingga
+        // lamanya pengiriman akan membocorkan alamat mana yang terdaftar.
+        void sendResetEmail({ mailer, logger }, buildResetPasswordEmail(user.email, url));
       },
     },
 
@@ -105,7 +106,9 @@ export function createUserAuth(deps: {
           return { context: { ...ctx, body: { ...ctx.body, ...normalized } } };
         }
 
-        if (ctx.path === "/reset-password") {
+        // better-auth sendiri hanya memeriksa panjang: aturan huruf + angka ditegakkan di sini,
+        // supaya tidak bisa dilewati dengan memanggil API langsung (K48).
+        if (ctx.path === "/reset-password" || ctx.path === "/change-password") {
           const body = ctx.body as { newPassword?: unknown } | undefined;
           try {
             policy.validateNewPassword(body?.newPassword);

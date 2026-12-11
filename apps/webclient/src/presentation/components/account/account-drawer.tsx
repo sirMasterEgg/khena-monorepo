@@ -13,23 +13,12 @@ import { FormField } from "@/presentation/components/ui/form-field";
 import { RemoteImage } from "@/presentation/components/ui/remote-image";
 import { useSavedProducts } from "@/presentation/hooks/use-saved-products";
 import { formatIDR } from "@/presentation/lib/format";
+import { passwordSchema } from "@/presentation/lib/password-rules";
 import { useAuth } from "@/presentation/providers/auth-provider";
 import { useToast } from "@/presentation/providers/toast-provider";
 import { useUi } from "@/presentation/providers/ui-provider";
 
 type GuestMode = "signin" | "register";
-
-// Pesan validasi di bawah ini wajib identik dengan backend (bagian 5
-// issue.md / contract.md) supaya user tidak pernah lolos di client lalu
-// ditolak server dengan kalimat yang berbeda.
-const PASSWORD_MESSAGE = "password must be at least 8 characters and contain a letter and a number";
-
-const passwordSchema = z
-  .string()
-  .min(8, PASSWORD_MESSAGE)
-  .max(128, PASSWORD_MESSAGE)
-  .regex(/[a-zA-Z]/, PASSWORD_MESSAGE)
-  .regex(/[0-9]/, PASSWORD_MESSAGE);
 
 const signInSchema = z.object({
   email: z.string().trim().min(1, "Email is required").email("Enter a valid email address"),

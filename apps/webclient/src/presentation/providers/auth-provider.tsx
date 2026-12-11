@@ -4,7 +4,13 @@ import type { ReactNode } from "react";
 import { createContext, useCallback, useContext, useMemo } from "react";
 import type { UserProfile } from "@/application/ports/user-auth-gateway.port";
 import { containerClient } from "@/container.client";
-import { useSignIn, useSignOut, useSignUp, useUpdateProfile } from "@/presentation/hooks/auth";
+import {
+  useChangePassword,
+  useSignIn,
+  useSignOut,
+  useSignUp,
+  useUpdateProfile,
+} from "@/presentation/hooks/auth";
 import { errorMessage } from "@/presentation/lib/error-message";
 
 export type AuthUser = UserProfile;
@@ -24,6 +30,8 @@ interface AuthContextValue {
   }) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   updateProfile: (input: { name?: string; phone?: string }) => Promise<AuthResult>;
+  /** Sesi di perangkat lain dicabut; perangkat ini tetap login dengan sesi baru. */
+  changePassword: (input: { currentPassword: string; newPassword: string }) => Promise<AuthResult>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -38,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUpMutation = useSignUp();
   const signOutMutation = useSignOut();
   const updateProfileMutation = useUpdateProfile();
+  const changePasswordMutation = useChangePassword();
 
   const signIn = useCallback(
     async (email: string, password: string): Promise<AuthResult> => {
@@ -85,9 +94,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [updateProfileMutation],
   );
 
+  const changePassword = useCallback(
+    async (input: { currentPassword: string; newPassword: string }): Promise<AuthResult> => {
+      try {
+        await changePasswordMutation.mutateAsync({ ...input, revokeOtherSessions: true });
+        return { ok: true };
+      } catch (error) {
+        return { ok: false, message: errorMessage(error) };
+      }
+    },
+    [changePasswordMutation],
+  );
+
   const value = useMemo<AuthContextValue>(
-    () => ({ user, isPending, signIn, signUp, signOut, updateProfile }),
-    [user, isPending, signIn, signUp, signOut, updateProfile],
+    () => ({ user, isPending, signIn, signUp, signOut, updateProfile, changePassword }),
+    [user, isPending, signIn, signUp, signOut, updateProfile, changePassword],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

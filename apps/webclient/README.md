@@ -20,6 +20,7 @@ bun run --cwd apps/webclient dev # http://localhost:3000 (backend harus jalan di
 | `NEXT_PUBLIC_API_BASE_URL` | Base URL backend, tanpa `/api` |
 | `NEXT_PUBLIC_APP_URL` | URL publik situs ini (dipakai tautan reset password) |
 | `NEXT_PUBLIC_MEDIA_BASE_URL` | Base URL publik gambar (sama dengan `MEDIA_PUBLIC_BASE_URL` backend); dipakai `images.remotePatterns` |
+| `NEXT_PUBLIC_WHATSAPP_ORDER_NUMBER` | Nomor WhatsApp toko untuk tautan wa.me di footer: 62 diikuti 8-13 digit, tanpa spasi/tanda. Dibaca dan di-inline saat `next build`: build production **gagal** kalau kosong/placeholder (K47). `next dev`, e2e, dan parity boleh memakai placeholder |
 
 ENV hanya dibaca di `src/infrastructure/config/env.ts` (pengecualian: `next.config.ts`).
 
@@ -43,7 +44,7 @@ Spesifikasi yang mengirim file (CV, lampiran kontak) butuh MinIO di :9010 dan ha
 | `/shop`, `/categories`, `/collections` | Katalog, kategori, koleksi (filter, sort, paginasi lewat query backend) |
 | `/product/[sku]` | Detail produk + wishlist (wajib login) |
 | `/checkout`, `/checkout/finish` | Checkout dua langkah (detail, review + ongkir + promo) dan halaman hasil pembayaran |
-| `/account`, `/account/orders/[invoice]` | Profil dan daftar pesanan (login); detail pesanan lewat login, token `?token=`, atau bookmark |
+| `/account`, `/account/orders/[invoice]` | Profil, ganti password, dan daftar pesanan (login); detail pesanan lewat login, token `?token=`, atau bookmark |
 | `/forgot-password`, `/reset-password` | Lupa dan reset password (email lewat Mailer backend) |
 | `/info/[slug]` | faq, care, shipping, returns, assembly, contract (CMS `GET /api/pages`), career, catalogue, terms, privacy |
 | `/contact`, `/showroom`, `/about` | Kontak (`POST /api/inquiries`), showroom dan tentang kami (statis) |

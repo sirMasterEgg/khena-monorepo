@@ -11,6 +11,8 @@ const guestCtx = (email = "budi@example.com") => ({
   requestId: "req-12345678",
 });
 const item = (sku: string, quantity: number) => ({ sku, quantity });
+/** Pengiriman email tidak di-await: beri giliran `.catch`-nya berjalan. */
+const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 describe("CheckoutUseCase", () => {
   it("sukses: order pending/unpaid, stok berkurang, total benar, actor guest, token plaintext sekali", async () => {
@@ -133,6 +135,7 @@ describe("CheckoutUseCase", () => {
     expect((soldOut as Error).message).toBe("insufficient stock for SOFA-001-WHT");
     expect(s.orders.orders).toHaveLength(0);
     expect(s.gateway.requests).toHaveLength(0);
+    expect(s.mailer.sent).toHaveLength(0);
   });
 
   it("stok berubah di antara pemeriksaan awal dan transaksi → rollback-able error di langkah 5", async () => {
@@ -153,6 +156,7 @@ describe("CheckoutUseCase", () => {
     expect(s.orders.orders).toHaveLength(0);
     expect(s.gateway.requests).toHaveLength(0);
     expect(s.access.variants.lockCalls.at(-1)).toEqual([s.kursiBlk.id]);
+    expect(s.mailer.sent).toHaveLength(0);
   });
 
   it("ongkir gagal → 502 SHIPPING_ERROR dan tidak ada order", async () => {
@@ -166,6 +170,7 @@ describe("CheckoutUseCase", () => {
     expect(error).toBeInstanceOf(ShippingProviderError);
     expect(s.orders.orders).toHaveLength(0);
     expect(await s.stockOf(s.kursiBlk.id)).toBe(20);
+    expect(s.mailer.sent).toHaveLength(0);
   });
 
   it("pembayaran gagal → order cancelled/failed, stok kembali, error PaymentProviderError", async () => {
@@ -191,6 +196,73 @@ describe("CheckoutUseCase", () => {
       ["order", -1],
       ["order_cancel", 1],
     ]);
+    expect(s.mailer.sent).toHaveLength(0);
+  });
+
+  it("guest sukses: satu email konfirmasi berisi tautan lacak dan tautan bayar", async () => {
+    const s = await setupOrders();
+    const result = await s.checkout.execute(
+      { ...s.buyer, userId: null, items: [item("KURSI-001-BLK", 1)] },
+      guestCtx(),
+    );
+
+    expect(s.mailer.sent).toHaveLength(1);
+    const [mail] = s.mailer.sent;
+    expect(mail?.to).toBe("budi@example.com");
+    expect(mail?.subject).toContain(result.invoiceNumber);
+    expect(mail?.text).toContain(
+      `http://localhost:3100/account/orders/WEB-202612-0001?token=${result.trackingToken}`,
+    );
+    expect(mail?.text).toContain(result.redirectUrl);
+  });
+
+  it("user login sukses: satu email ke email pembeli dari input", async () => {
+    const s = await setupOrders();
+    await s.checkout.execute(
+      {
+        ...s.buyer,
+        email: "Penerima@Example.com",
+        userId: "u-1",
+        items: [item("KURSI-001-BLK", 1)],
+      },
+      { actor: { kind: "user", id: "u-1" }, requestId: "r" },
+    );
+    expect(s.mailer.sent.map((mail) => mail.to)).toEqual(["penerima@example.com"]);
+  });
+
+  it("email gagal: checkout tetap sukses, order tidak dibatalkan, log tanpa data rahasia", async () => {
+    const s = await setupOrders();
+    s.mailer.failWith = Object.assign(new Error("boom"), { provider: "resend", status: 500 });
+
+    const result = await s.checkout.execute(
+      { ...s.buyer, userId: null, items: [item("KURSI-001-BLK", 1)] },
+      guestCtx(),
+    );
+    await flush();
+
+    expect(result.invoiceNumber).toBe("WEB-202612-0001");
+    const [order] = s.orders.orders;
+    expect(order?.status).toBe("pending");
+    expect(s.logger.logged.filter((entry) => entry.level === "error")).toEqual([
+      {
+        level: "error",
+        fields: {
+          type: "system",
+          event: "mail.send_failed",
+          mail: "order_confirmation",
+          entityId: order?.id,
+          requestId: "req-12345678",
+          errorName: "Error",
+          provider: "resend",
+          status: 500,
+        },
+        message: "order confirmation email failed",
+      },
+    ]);
+    const logs = JSON.stringify(s.logger.logged);
+    for (const secret of [result.trackingToken, "budi@example.com", "?token=", "boom"]) {
+      expect(logs).not.toContain(secret);
+    }
   });
 
   it("validasi: kode pos, item dobel, jumlah tidak valid", async () => {

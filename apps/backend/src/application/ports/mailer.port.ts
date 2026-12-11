@@ -7,8 +7,8 @@ export interface MailMessage {
 }
 
 /**
- * Pengirim email. Adapter saat ini hanya `outbox` (menulis file, tanpa SMTP); layanan email asli
- * ditambahkan sebagai adapter baru tanpa mengubah pemakai port ini.
+ * Pengirim email. Adapter di `infrastructure/mail` (console, outbox, resend, mailtrap) dipilih lewat
+ * `MAILER_DRIVER`; pemakai port tidak tahu penyedia yang aktif. `send` melempar kalau gagal.
  */
 export interface Mailer {
   send(message: MailMessage): Promise<void>;

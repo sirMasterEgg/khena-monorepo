@@ -75,9 +75,36 @@ Dibaca hanya di `src/infrastructure/config/env.ts`. Server menolak start kalau a
 | `MIDTRANS_FINISH_REDIRECT_URL` | `http://localhost:3000/checkout/selesai` | `callbacks.finish` Snap |
 | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | `minioadmin` | Kredensial dev lokal |
 | `MEDIA_PUBLIC_BASE_URL` | `http://localhost:9010/khena-media` | Base URL publik file, tanpa trailing slash |
+| `MAILER_DRIVER` | `console` | `console` / `outbox` / `resend` / `mailtrap`, lihat [Email](#email). Production wajib diisi |
+| `MAIL_FROM` | `Khena <no-reply@khena.local>` | Header From: `Nama <alamat>` atau alamat saja |
+| `MAIL_OUTBOX_DIR` | `./.mail-outbox` | Folder driver `outbox` |
+| `RESEND_API_KEY` | | Wajib kalau driver `resend` |
+| `MAILTRAP_API_TOKEN` | | Wajib kalau driver `mailtrap` |
+| `MAILTRAP_MODE` | `sending` | `sending` / `sandbox` (inbox Email Testing) |
+| `MAILTRAP_INBOX_ID` | | Wajib kalau `MAILTRAP_MODE=sandbox` |
+| `MAIL_TIMEOUT_MS` | `10000` | Batas waktu satu request ke penyedia email |
 
 Ketiga secret **harus berbeda** satu sama lain. Buat dengan:
 `bun -e 'console.log(require("node:crypto").randomBytes(32).toString("base64"))'`
+
+## Email
+
+Semua email keluar lewat port `Mailer`. Satu driver aktif per proses (`MAILER_DRIVER`), tanpa failover
+otomatis. Adapter memakai `fetch` langsung, tanpa SDK.
+
+| `MAILER_DRIVER` | Perilaku | Boleh di `NODE_ENV` | Kunci | Default |
+|---|---|---|---|---|
+| `console` | Cetak email (termasuk tautan reset) ke terminal; tidak masuk file log | `development` | - | `development` |
+| `outbox` | Satu file JSON per email di `MAIL_OUTBOX_DIR` (dibaca e2e) | `development`, `test` | - | `test` |
+| `resend` | Resend HTTP API (utama) | semua | `RESEND_API_KEY` | - |
+| `mailtrap` | Mailtrap API (alternatif) | semua | `MAILTRAP_API_TOKEN` | - |
+
+- Production **wajib** mengisi `resend` atau `mailtrap`. Domain di `MAIL_FROM` harus sudah diverifikasi di
+  penyedia yang dipakai.
+- Pindah ke Mailtrap: ganti `MAILER_DRIVER=mailtrap`, isi `MAILTRAP_API_TOKEN`, lalu restart. Untuk mencoba
+  tanpa mengirim ke penerima, tambahkan `MAILTRAP_MODE=sandbox` dan `MAILTRAP_INBOX_ID`.
+- Pengiriman tidak ditunggu oleh request. Kalau gagal, log berisi `event: "mail.send_failed"` (penyedia dan
+  status HTTP saja, tanpa alamat, subjek, atau tautan); tidak ada retry.
 
 ## Auth
 
@@ -92,7 +119,7 @@ Dua sistem better-auth yang terpisah penuh. **Tidak ada JWT.**
 | Umur sesi | 7 hari | 14 hari |
 | Daftar mandiri | Ya | Tidak (dibuat admin lain) |
 | Otorisasi | Login / tidak | RBAC + CSRF |
-| Endpoint better-auth yang dibuka | `sign-up/email`, `sign-in/email`, `sign-out`, `get-session`, `update-user`, `change-password` | `sign-in/email`, `sign-out`, `get-session`, `change-password` |
+| Endpoint better-auth yang dibuka | `sign-up/email`, `sign-in/email`, `sign-out`, `get-session`, `update-user`, `change-password`, `request-password-reset`, `reset-password` | `sign-in/email`, `sign-out`, `get-session`, `change-password` |
 
 - Endpoint lain dijawab **404** lewat whitelist di `hooks.before` (bukan `disabledPaths`).
 - Handler dipasang dengan `.all("/auth/*", ..., { parse: "none" })`, **bukan** `.mount()`.
@@ -100,7 +127,8 @@ Dua sistem better-auth yang terpisah penuh. **Tidak ada JWT.**
   envelope), kecuali `GET /api/admin/auth/me` dan `/csrf`.
 - Email disimpan lowercase. Password admin di-hash `Bun.password` (argon2id) lewat port `PasswordHasher`.
 - Akun user wajib punya `phone` (unik, dinormalisasi). Aturannya di `UserAccountPolicy`.
-- Reset password dan verifikasi email belum ada (instruksi 09).
+- Password baru (sign-up, reset, ganti password) wajib 8-128 karakter berisi huruf dan angka.
+- Reset password user lewat email (driver di bagian [Email](#email)). Verifikasi email belum ada (instruksi 09).
 
 ### Alur admin
 
@@ -364,6 +392,7 @@ sequenceDiagram
 | Ongkir | Tarif termurah dari `jne,jnt,sicepat`. Stok tidak diperiksa saat quote |
 | Webhook | Signature `sha512(order_id + status_code + gross_amount + server_key)` (timing-safe). Salah → 403. Lock baris order → idempoten. Jumlah harus sama dengan total |
 | Token pelacakan | Dikirim sekali (plaintext) saat checkout; DB hanya menyimpan hash sha256. Salah token = invoice tidak ada (404 sama) |
+| Email konfirmasi | Checkout online sukses (guest dan user login) mengirim ringkasan order, tautan bayar, dan tautan lacak `APP_PUBLIC_URL/account/orders/<invoice>?token=` ke pembeli (tanpa ditunggu; gagal → log `mail.send_failed`). POS, order sales, dan marketplace tidak mengirim email |
 | Status order | `pending → processing → shipped → completed`, `cancelled` dari tiga status pertama. Order belum `paid` hanya boleh dibatalkan; `shipped` wajib nomor resi |
 | Batalkan order paid | Diizinkan, log `warn` "manual refund required". Transaksi Midtrans tidak dibatalkan otomatis |
 | Provider `fake` | Tarif: `15.000 + ceil(gram/1000) × 2.000`; kode pos `99999` gagal. Pembayaran: jumlah `13131313` gagal |
