@@ -275,7 +275,7 @@ export const orderInvoiceSchema = t.Object({
   discountCode: nullable(t.String()),
   discountAmount: t.Number(),
   total: t.Number(),
-  note: nullable(t.String()),
+  deliveryNotes: nullable(t.String()),
 });
 
 export const orderShippingLabelSchema = t.Object({

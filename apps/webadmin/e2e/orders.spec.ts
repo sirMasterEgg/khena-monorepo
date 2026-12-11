@@ -66,6 +66,29 @@ test("order belum dibayar hanya bisa dibatalkan dari daftar dan stok kembali", a
   expect(await publicStock(request, "kursi-gamma", SKU)).toBe(before);
 });
 
+test("invoice tidak memuat catatan internal admin", async ({ page, request }) => {
+  const order = await createOrderViaApi(request, [{ sku: SKU, quantity: 1 }]);
+  await loginAsOwner(page);
+  const internal = `Catatan internal ${Date.now()}`;
+
+  await page.goto("/orders");
+  await page.getByPlaceholder("Search by invoice number or customer").fill(order.invoiceNumber);
+  const row = page.getByRole("row", { name: new RegExp(order.invoiceNumber) });
+  await row.click();
+  const notes = page.getByPlaceholder("Add an internal note about this order…");
+  await notes.fill(internal);
+  await notes.blur();
+  await expect(page.getByText("Notes saved")).toBeVisible();
+
+  await page.goto("/orders");
+  await page.getByPlaceholder("Search by invoice number or customer").fill(order.invoiceNumber);
+  await row.getByRole("button").last().click();
+  await page.getByRole("menuitem", { name: "Print invoice" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Bill to")).toBeVisible();
+  await expect(dialog.getByText(internal)).toHaveCount(0);
+});
+
 test("cetak invoice dan label dari menu baris", async ({ page, request }) => {
   const order = await createOrderViaApi(request, [{ sku: SKU, quantity: 1 }]);
   await loginAsOwner(page);

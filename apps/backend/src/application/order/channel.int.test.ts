@@ -21,6 +21,7 @@ const actx = { actor: ctx.actor, requestId: "int-test" };
 
 const pos = new CreatePosOrderUseCase({
   variants: ctx.repos.variants,
+  administrators: ctx.repos.administrators,
   clock,
   ids,
   uow: ctx.uow,

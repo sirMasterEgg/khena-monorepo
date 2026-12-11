@@ -728,7 +728,13 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       }),
     },
     pos: {
-      create: new CreatePosOrderUseCase({ variants: repos.variants, clock, ids, uow }),
+      create: new CreatePosOrderUseCase({
+        variants: repos.variants,
+        administrators: repos.administrators,
+        clock,
+        ids,
+        uow,
+      }),
     },
     delivery: {
       stats: new DeliveryStatsUseCase({ orders: repos.orders, clock }),

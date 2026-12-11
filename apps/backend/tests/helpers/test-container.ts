@@ -537,7 +537,13 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         deleteDiscount: new DeleteDiscountUseCase({ discounts: access.discounts }),
       },
       pos: {
-        create: new CreatePosOrderUseCase({ variants: access.variants, clock, ids, uow }),
+        create: new CreatePosOrderUseCase({
+          variants: access.variants,
+          administrators: access.repos.administrators,
+          clock,
+          ids,
+          uow,
+        }),
       },
       delivery: {
         stats: new DeliveryStatsUseCase({ orders: access.orders, clock }),

@@ -173,7 +173,8 @@ export interface OrderInvoiceDto {
   discountCode: string | null;
   discountAmount: number;
   total: number;
-  note: string | null;
+  /** Catatan pengiriman dari pembeli (K51). Catatan internal admin tidak pernah masuk dokumen ini. */
+  deliveryNotes: string | null;
 }
 
 /** Data cetak label pengiriman. */

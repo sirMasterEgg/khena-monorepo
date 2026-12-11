@@ -322,7 +322,7 @@ export class OrderInvoicesUseCase implements UseCase<{ ids: string[] }, OrderInv
       discountCode: o.discountCode,
       discountAmount: o.discountAmount,
       total: o.total,
-      note: o.note,
+      deliveryNotes: o.deliveryNotes,
     }));
   }
 }

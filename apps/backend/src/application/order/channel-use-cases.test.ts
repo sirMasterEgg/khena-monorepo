@@ -33,7 +33,13 @@ async function setup() {
   return {
     ...s,
     customer,
-    pos: new CreatePosOrderUseCase({ variants, clock: s.clock, ids, uow }),
+    pos: new CreatePosOrderUseCase({
+      variants,
+      administrators: s.access.administrators,
+      clock: s.clock,
+      ids,
+      uow,
+    }),
     deliveryStats: new DeliveryStatsUseCase({ orders: s.orders, clock: s.clock }),
     deliveries: new ListDeliveriesUseCase({ orders: s.orders, clock: s.clock }),
     overdue: new ListOverdueDeliveriesUseCase({ orders: s.orders, clock: s.clock }),
@@ -51,6 +57,33 @@ type S = Awaited<ReturnType<typeof setup>>;
 const lastMovement = (s: S) => s.access.catalogStore.movements.at(-1);
 
 describe("CreatePosOrderUseCase", () => {
+  const sale = { items: [{ sku: "KURSI-001-BLK", quantity: 1 }], paymentMethod: "cash" as const };
+
+  it("tanpa cashierName memakai nama administrator yang login", async () => {
+    const s = await setup();
+    const role = s.access.roles.seed({ name: "Kasir" });
+    const admin = s.access.administrators.seed({
+      name: "Rina Kasir",
+      email: "rina@khena.local",
+      roleId: role.id,
+    });
+    const result = await s.pos.execute(sale, adminCtx(admin.id));
+    expect(result.cashierName).toBe("Rina Kasir");
+    expect(s.orders.orders[0]?.cashierName).toBe("Rina Kasir");
+  });
+
+  it("administrator tidak ditemukan → Staff", async () => {
+    const s = await setup();
+    const result = await s.pos.execute(sale, adminCtx("sudah-dihapus"));
+    expect(result.cashierName).toBe("Staff");
+  });
+
+  it("cashierName dari input dipakai apa adanya", async () => {
+    const s = await setup();
+    const result = await s.pos.execute({ ...sale, cashierName: "  Dina " }, adminCtx());
+    expect(result.cashierName).toBe("Dina");
+  });
+
   it("transaksi POS: completed, paid, POS-, is_packed null, stok terpotong dengan alasan pos", async () => {
     const s = await setup();
     const result = await s.pos.execute(
@@ -63,7 +96,7 @@ describe("CreatePosOrderUseCase", () => {
       paymentMethod: "qris",
       subtotal: 1_500_000,
       total: 1_500_000,
-      cashierName: "admin:admin-1",
+      cashierName: "Staff",
     });
     const stored = s.orders.orders[0];
     expect(stored).toMatchObject({

@@ -13,6 +13,7 @@ test("pos: transaksi tunai berhasil dan memotong stok", async ({ page, request }
   await page.getByRole("button", { name: /^Charge/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Cash" }).click();
   await expect(page.getByRole("dialog").getByText(/^POS-\d{6}-\d{4}$/)).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Cashier: Super Admin")).toBeVisible();
   expect(await publicStock(request, "kursi-gamma", SKU)).toBe(before - 1);
 });
 

@@ -1,7 +1,8 @@
 import type { CreatePosOrderRequest, PosOrderDto } from "@khena/shared";
+import type { AdministratorRepository } from "../../domain/access/administrator.repository";
 import type { VariantRepository } from "../../domain/catalog/variant.repository";
 import { assertCheckoutItems, assertOfflineItems } from "../../domain/order/order";
-import { actorToString } from "../../domain/shared/actor";
+import type { Actor } from "../../domain/shared/actor";
 import type { Clock } from "../ports/clock.port";
 import type { IdGenerator } from "../ports/id-generator.port";
 import type { UnitOfWork } from "../ports/unit-of-work.port";
@@ -20,6 +21,7 @@ export class CreatePosOrderUseCase implements UseCase<CreatePosOrderRequest, Pos
   constructor(
     private readonly deps: {
       variants: VariantRepository;
+      administrators: AdministratorRepository;
       clock: Clock;
       ids: IdGenerator;
       uow: UnitOfWork;
@@ -31,7 +33,7 @@ export class CreatePosOrderUseCase implements UseCase<CreatePosOrderRequest, Pos
     assertCheckoutItems(input.items);
     const lines = await loadPurchasableLines(this.deps.variants, input.items);
     const now = this.deps.clock.now();
-    const cashierName = input.cashierName?.trim() || actorToString(ctx.actor);
+    const cashierName = input.cashierName?.trim() || (await this.cashierNameOf(ctx.actor));
 
     const order = await this.deps.uow.run((repos) =>
       createOfflineOrder(
@@ -80,5 +82,12 @@ export class CreatePosOrderUseCase implements UseCase<CreatePosOrderRequest, Pos
         lineTotal: item.lineTotal,
       })),
     };
+  }
+
+  /** Nama di struk. String actor (`admin:<id>`) tidak boleh sampai ke pembeli. */
+  private async cashierNameOf(actor: Actor): Promise<string> {
+    if (actor.kind !== "admin") return "Staff";
+    const administrator = await this.deps.administrators.findById(actor.id);
+    return administrator?.name ?? "Staff";
   }
 }

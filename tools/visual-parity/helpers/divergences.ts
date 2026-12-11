@@ -82,6 +82,9 @@ export const OLD_APP_PATCHES: OldAppPatch[] = [
     with: "Sold out",
   },
   { decision: "K33", scope: "body", kind: "replace", text: "Join the Waitlist", with: "Sold Out" },
+  // Invoice: catatan internal diganti catatan pengiriman pembeli (instruksi 26). Scope dibatasi ke area
+  // cetak supaya label "Note" di halaman lain tidak ikut berubah.
+  { decision: "K51", scope: ".print-area", kind: "replace", text: "Note", with: "Delivery notes:" },
 ];
 
 /** Elemen yang HANYA ada di app baru: disembunyikan di kedua target supaya sisa halaman tetap dibanding. */
