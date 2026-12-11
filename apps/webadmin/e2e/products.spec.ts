@@ -3,6 +3,8 @@ import { expect, type Page, test } from "@playwright/test";
 import { choose, loginAsOwner } from "./helpers/auth";
 
 const CHAIR = `${import.meta.dirname}/fixtures/chair.png`;
+// Label ini data seed (`apps/backend/scripts/seed.ts`), bukan teks UI, jadi tetap bahasa Indonesia.
+const CARE_LABEL = "Bersihkan dengan kain lembap dan lembut.";
 
 /** Unggah gambar uji ke Media Library (butuh object storage: MinIO via docker-compose). */
 async function uploadChair(page: Page) {
@@ -59,7 +61,7 @@ test("produk: buat 2 varian dengan gambar dari media library, edit hapus satu va
 
   await page.getByRole("tab", { name: "Materials & Care" }).click();
   await page.getByPlaceholder("Enter material information").fill("Kayu jati");
-  await page.getByLabel("Wipe clean with a soft damp cloth.").check();
+  await page.getByLabel(CARE_LABEL).check();
 
   await page.getByRole("tab", { name: "Dimension" }).click();
   await page.getByLabel("Width (cm)", { exact: true }).fill("100");
@@ -122,7 +124,7 @@ test("produk: base SKU yang sudah dipakai ditolak dan pesannya muncul di field S
 
   await page.getByRole("tab", { name: "Materials & Care" }).click();
   await page.getByPlaceholder("Enter material information").fill("Kayu");
-  await page.getByLabel("Wipe clean with a soft damp cloth.").check();
+  await page.getByLabel(CARE_LABEL).check();
   await page.getByRole("tab", { name: "Dimension" }).click();
   await page.getByLabel("Width (cm)", { exact: true }).fill("10");
   await page.getByLabel("Depth (cm)", { exact: true }).fill("10");
