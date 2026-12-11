@@ -24,6 +24,18 @@ test("detail produk menampilkan varian, harga, dan produk terkait", async ({ pag
   await expect(page.getByText("Related Pieces")).toBeVisible();
 });
 
+test("varian habis menampilkan tombol Sold Out nonaktif tanpa janji pickup", async ({ page }) => {
+  await page.goto("/product/SOFA-001");
+  // Klik sebelum hydrate selesai tidak berefek, jadi diulang sampai varian terpilih.
+  const white = page.getByRole("button", { name: "Putih" });
+  await expect(async () => {
+    await white.click();
+    await expect(white).toHaveAttribute("aria-pressed", "true", { timeout: 1000 });
+  }).toPass();
+  await expect(page.getByRole("button", { name: "Sold Out" })).toBeDisabled();
+  await expect(page.getByText("Pickup available")).toHaveCount(0);
+});
+
 test("SKU yang tidak ada menampilkan halaman 404", async ({ page }) => {
   const response = await page.goto("/product/TIDAK-ADA");
   expect(response?.status()).toBe(404);

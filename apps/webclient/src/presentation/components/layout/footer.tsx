@@ -45,9 +45,7 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-15 pb-15 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <h2 className="font-display text-3xl">An Invitation to Khena</h2>
-            <p className="mt-4 text-sm text-muted">
-              Join our list and receive 10% off your first order, plus early access to new pieces.
-            </p>
+            <p className="mt-4 text-sm text-muted">Join our list for early access to new pieces.</p>
             <NewsletterForm />
             <p className="mt-3 text-xs text-muted">
               By subscribing you agree to our Privacy Policy and consent to receive updates.

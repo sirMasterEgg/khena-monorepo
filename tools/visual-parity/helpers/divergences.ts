@@ -14,7 +14,45 @@ export type OldAppPatch =
   | { decision: string; kind: "css"; css: string };
 
 /** Diterapkan ke app LAMA saja, sebelum script halaman berjalan, dan diulang setiap DOM berubah. */
-export const OLD_APP_PATCHES: OldAppPatch[] = [];
+export const OLD_APP_PATCHES: OldAppPatch[] = [
+  {
+    decision: "K32",
+    scope: "footer",
+    kind: "replace",
+    text: "Join our list and receive 10% off your first order, plus early access to new pieces.",
+    with: "Join our list for early access to new pieces.",
+  },
+  {
+    decision: "K32",
+    scope: "body",
+    kind: "hide",
+    contains: "away from complimentary delivery",
+    closest: "div.border-b",
+  },
+  {
+    decision: "K32",
+    scope: "body",
+    kind: "hide",
+    contains: "unlocked complimentary",
+    closest: "div.border-b",
+  },
+  // PDP website lama tidak dibungkus <main>, jadi scope-nya body.
+  {
+    decision: "K32",
+    scope: "body",
+    kind: "hide",
+    contains: "Pickup available at Indonesia Store",
+    closest: "p",
+  },
+  {
+    decision: "K33",
+    scope: "body",
+    kind: "replace",
+    text: "Sold out — join the waitlist below",
+    with: "Sold out",
+  },
+  { decision: "K33", scope: "body", kind: "replace", text: "Join the Waitlist", with: "Sold Out" },
+];
 
 /** Elemen yang HANYA ada di app baru: disembunyikan di kedua target supaya sisa halaman tetap dibanding. */
 export const NEW_ONLY_SELECTORS: { decision: string; selector: string }[] = [

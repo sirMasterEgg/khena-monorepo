@@ -10,6 +10,8 @@ test("keranjang: tambah, ubah jumlah, hapus, bertahan saat reload", async ({ pag
   await page.getByRole("button", { name: /Increase quantity of Kursi Gamma/ }).click();
   await expect(page.getByRole("heading", { name: "Your Bag (3)" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Proceed to Checkout" })).toBeVisible();
+  // Janji gratis ongkir sudah dihapus dari drawer (K32).
+  await expect(page.getByRole("dialog", { name: "Your Bag" })).not.toContainText("complimentary");
 
   await page.reload();
   await expect(page.getByRole("button", { name: "Cart, 3 item" })).toBeVisible();

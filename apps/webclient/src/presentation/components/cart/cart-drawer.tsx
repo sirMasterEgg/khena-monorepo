@@ -7,7 +7,6 @@ import { Button } from "@/presentation/components/ui/button";
 import { Drawer } from "@/presentation/components/ui/drawer";
 import { RemoteImage } from "@/presentation/components/ui/remote-image";
 import { TextLink } from "@/presentation/components/ui/text-link";
-import { FREE_DELIVERY_THRESHOLD } from "@/presentation/lib/constants";
 import { formatIDR } from "@/presentation/lib/format";
 import { useCart } from "@/presentation/providers/cart-provider";
 import { useUi } from "@/presentation/providers/ui-provider";
@@ -17,9 +16,6 @@ export function CartDrawer() {
   const { isOpen, close } = useUi();
   const open = isOpen("cart");
   const { items, itemCount, subtotal, updateQty, removeItem } = useCart();
-
-  const remaining = Math.max(FREE_DELIVERY_THRESHOLD - subtotal, 0);
-  const progress = Math.min((subtotal / FREE_DELIVERY_THRESHOLD) * 100, 100);
 
   return (
     <Drawer open={open} onClose={close} ariaLabel="Your Bag">
@@ -43,24 +39,6 @@ export function CartDrawer() {
         </div>
       ) : (
         <>
-          <div className="border-b border-hairline p-6">
-            {remaining > 0 ? (
-              <p className="text-xs text-muted">
-                You&apos;re {formatIDR(remaining)} away from complimentary delivery
-              </p>
-            ) : (
-              <p className="text-xs text-ink">
-                ✓ You&apos;ve unlocked complimentary white-glove delivery
-              </p>
-            )}
-            <div className="mt-2 h-1 w-full bg-hairline">
-              <div
-                className="h-1 bg-ink transition-[width] duration-500 ease-brand"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-          </div>
-
           <ul className="flex-1 divide-y divide-hairline overflow-y-auto px-6">
             {items.map((item) => {
               const itemTotal = item.priceAfterDiscount * item.qty;
