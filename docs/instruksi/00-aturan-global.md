@@ -254,6 +254,7 @@ Client **wajib** membedakan error lewat `error.code`, bukan lewat teks `message`
 | `/api/auth/*` (better-auth user), **kecuali** route milik repo | Format native better-auth, supaya `better-auth/client` bisa dipakai apa adanya |
 | `/api/admin/auth/*` (better-auth admin), **kecuali** `GET /me` dan `GET /csrf` | Sama |
 | Respons **sukses** berupa file (unduh media, ekspor/template CSV, CV pelamar, lampiran pesan, instruksi 11–16) | Isi file dikirim apa adanya dengan `Content-Type` dan `Content-Disposition`. Respons **error** endpoint yang sama tetap envelope. Keputusan K29 |
+| `GET /api/admin/notifications/stream` (instruksi 20) | Server-Sent Events (`text/event-stream`). Error **sebelum** stream dimulai (401/403) tetap envelope. Keputusan K38 |
 
 `GET /api/health` dan webhook Midtrans **tetap** memakai envelope.
 
@@ -533,7 +534,7 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 
 | # | Keputusan |
 |---|---|
-| K18 | Tampilan webadmin dan webclient **identik 100%** dengan `khena-backpanel` dan `khena-website`, termasuk halaman yang dibuat instruksi 07/08. Bukti: screenshot banding otomatis (instruksi 10 §1) |
+| K18 | Tampilan webadmin dan webclient **identik 100%** dengan `khena-backpanel` dan `khena-website`, termasuk halaman yang dibuat instruksi 07/08. Bukti: screenshot banding otomatis (instruksi 10 §1). **Direvisi K31** untuk perubahan yang diputuskan owner |
 | K19 | Teks UI **bahasa Inggris** persis seperti project lama (mengganti aturan lama "Teks UI bahasa Indonesia"). Komentar kode, pesan commit, dan dokumen tetap bahasa Indonesia. Pesan error API tetap bahasa Inggris huruf kecil |
 | K20 | Kode **presentation** lama (JSX, CSS, kelas Tailwind, tema Mantine, ikon, aset `public/`) serta tipe/fungsi murni tanpa I/O (entitas `domain/`, fungsi sort, format) **boleh disalin** lalu diadaptasi. Pemanggilan API, state server, auth, dan seluruh backend **ditulis ulang** mengikuti aturan 00 (layer, envelope, soft delete, audit, log) |
 | K21 | Modul yang sudah ada (katalog, order, access) **boleh diperluas** mengikuti model data lama: kolom/tabel baru lewat migrasi baru. `DROP` hanya kalau instruksi menyebutnya eksplisit |
@@ -551,3 +552,18 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 | # | Keputusan |
 |---|---|
 | K30 | `console.error` boleh dipakai di kode webclient yang hanya berjalan di server Next (00 §9), misalnya saat gagal memuat data untuk server component. Alasannya: kalau backend tidak bisa dihubungi, log tidak bisa dikirim ke sana, jadi keluaran server Next satu-satunya jejak. Larangan di §7.3 (data sensitif) tetap berlaku |
+
+### 13.3 Keputusan tambahan (2026-12-11, berlaku untuk instruksi 18–21)
+
+| # | Keputusan |
+|---|---|
+| K31 | Tampilan **boleh berbeda** dari project lama hanya untuk perubahan yang diputuskan owner, dan setiap perbedaan dicatat di `tools/visual-parity/helpers/divergences.ts` dengan nomor keputusannya. Elemen yang berubah/hilang → app lama di-patch saat parity; elemen yang hanya ada di app baru → disembunyikan di kedua app; halaman baru/berubah besar → spec `*.regression.ts` dibanding screenshot app baru yang di-commit (instruksi 18 §1) |
+| K32 | Janji yang tidak dijalankan sistem dihapus dari storefront (bar "complimentary delivery", "10% off your first order", "Pickup available"). Gratis ongkir **hanya** lewat kode promo `free_shipping`. Checkout tidak punya opsi ambil di toko |
+| K33 | Fitur waitlist **ditunda** (09). Produk habis menampilkan tombol nonaktif "Sold Out" |
+| K34 | PDF katalog diupload lewat CMS (page `catalogue`, section `file`, maks 50 MB). Ukuran dan jumlah halaman dihitung backend saat upload dengan paket `pdf-lib` |
+| K35 | Data kontak/identitas toko di webclient disimpan di satu object `SITE_INFO` (`presentation/lib/site-info.ts`), bukan env/CMS. Nomor WhatsApp tetap di env |
+| K36 | Menu sidebar Settings menjadi **satu** item; halaman `/settings/:tab` dengan tab datar General, Payments, Integrations, Shipping & Returns (tetap placeholder, K22), Users, Roles |
+| K37 | Halaman Profile admin: nama bisa diubah, email dan role read-only, ganti password di halaman yang sama. Menu dropdown "Users and Roles" membuka tab Users/Roles |
+| K38 | Notifikasi admin disimpan di DB dengan status dibaca per admin, dikirim realtime lewat **SSE**. Backend satu instance: penyiar di memori lewat port (multi-instance di 09). Endpoint stream dikecualikan dari envelope (§4.3) |
+| K39 | Diskon `vip_customer` berlaku untuk customer dengan lifetime value ≥ Rp100.000.000 (webclient: harus login). Diskon `newsletter_subscribers` berlaku kalau email pembeli (login atau guest) terdaftar di newsletter |
+| K40 | SMTP production dikerjakan di instruksi **setelah 21** (09). Sampai itu, email tetap ke outbox lokal (K26) |
