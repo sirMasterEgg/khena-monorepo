@@ -67,8 +67,15 @@ export async function applyDivergences(page: Page, target: ParityTarget): Promis
   if (target === "old") await page.addInitScript(patchOldApp, OLD_APP_PATCHES);
 }
 
-/** Berjalan di browser app lama. Hanya mengubah teks atau `style.display`, tidak menghapus node (aman untuk React). */
+/**
+ * Berjalan di browser app lama. Hanya mengubah teks atau `style.display`, tidak menghapus node (aman
+ * untuk React). Elemen baru diubah SETELAH di-hydrate: mengganti teks HTML server lebih dulu membuat
+ * hydration gagal, seluruh halaman dirender ulang di client, dan klik/isian awal test hilang.
+ */
 function patchOldApp(patches: OldAppPatch[]): void {
+  // React menempelkan properti `__reactProps$…` pada elemen yang sudah di-hydrate atau dibuat client.
+  const hydrated = (el: Element | null) =>
+    el !== null && Object.keys(el).some((key) => key.startsWith("__reactProps$"));
   const run = () => {
     for (const p of patches) {
       if (p.kind === "css") continue;
@@ -76,6 +83,7 @@ function patchOldApp(patches: OldAppPatch[]): void {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           const value = node.nodeValue ?? "";
+          if (!hydrated(node.parentElement)) continue;
           if (p.kind === "replace" && value.trim() === p.text) {
             node.nodeValue = value.replace(p.text, p.with);
           } else if (p.kind === "hide" && value.includes(p.contains)) {
@@ -99,6 +107,8 @@ function patchOldApp(patches: OldAppPatch[]): void {
       childList: true,
       characterData: true,
     });
+    // Selesainya hydration tidak mengubah DOM, jadi tidak tertangkap MutationObserver.
+    setInterval(run, 50);
   };
   if (document.body) start();
   else document.addEventListener("DOMContentLoaded", start);
