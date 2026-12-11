@@ -1,3 +1,5 @@
+import { parseMailbox } from "../mail/mailbox";
+
 /**
  * Satu-satunya tempat membaca process.env di backend (00 §9). Dipanggil SEKALI
  * di main.ts, hasilnya diteruskan lewat container. Server menolak start kalau
@@ -44,12 +46,18 @@ export interface AppConfig {
     finishRedirectUrl: string;
   };
   mail: {
-    /** Satu-satunya driver saat ini: tulis email ke file (tanpa SMTP). */
-    driver: "outbox";
-    /** Header From email keluar. */
+    /** Satu driver aktif per proses (K44). `console` hanya development, `outbox` bukan production. */
+    driver: MailDriver;
+    /** Header From email keluar, mis. "Khena <no-reply@khena.co.id>". */
     from: string;
     /** Folder outbox (relatif terhadap apps/backend, di-.gitignore). */
     outboxDir: string;
+    /** Hanya terisi kalau driver `resend`. */
+    resend?: { apiKey: string };
+    /** Hanya terisi kalau driver `mailtrap`. */
+    mailtrap?: { apiToken: string; mode: "sending" | "sandbox"; inboxId?: string };
+    /** Batas waktu satu request ke penyedia email. */
+    timeoutMs: number;
   };
   auth: {
     /** Base URL server ini (dipakai kedua instance better-auth). */
@@ -65,11 +73,16 @@ export interface AppConfig {
   };
 }
 
+const MAIL_DRIVERS = ["console", "outbox", "resend", "mailtrap"] as const;
+type MailDriver = (typeof MAIL_DRIVERS)[number];
+
 const MIN_SECRET_LENGTH = 32;
 
-function required(name: string): string {
+function required(name: string, condition?: string): string {
   const value = process.env[name];
-  if (!value) throw new Error(`Missing env: ${name}`);
+  if (!value) {
+    throw new Error(`Missing env: ${name}${condition ? ` (required when ${condition})` : ""}`);
+  }
   return value;
 }
 
@@ -87,6 +100,49 @@ function oneOf<T extends string>(name: string, allowed: readonly T[], fallback: 
     throw new Error(`Invalid env ${name}: ${value} (allowed: ${allowed.join(", ")})`);
   }
   return value as T;
+}
+
+/**
+ * Production wajib memilih penyedia secara eksplisit, supaya email tidak diam-diam hanya tercetak
+ * atau tertulis ke file (K44, K45).
+ */
+function mailDriver(nodeEnv: AppConfig["nodeEnv"]): MailDriver {
+  if (!process.env.MAILER_DRIVER) {
+    if (nodeEnv === "production") required("MAILER_DRIVER", "NODE_ENV=production");
+    return nodeEnv === "development" ? "console" : "outbox";
+  }
+  const driver = oneOf("MAILER_DRIVER", MAIL_DRIVERS, "outbox");
+  const forbidden =
+    (driver === "console" && nodeEnv !== "development") ||
+    (driver === "outbox" && nodeEnv === "production");
+  if (forbidden) {
+    throw new Error(`MAILER_DRIVER=${driver} is not allowed when NODE_ENV=${nodeEnv}`);
+  }
+  return driver;
+}
+
+function mailConfig(nodeEnv: AppConfig["nodeEnv"]): AppConfig["mail"] {
+  const driver = mailDriver(nodeEnv);
+  const from = required("MAIL_FROM");
+  // Hanya validasi format: salah ketik ketahuan saat start.
+  parseMailbox(from);
+  const mail = {
+    driver,
+    from,
+    outboxDir: process.env.MAIL_OUTBOX_DIR ?? "./.mail-outbox",
+    timeoutMs: positiveInt("MAIL_TIMEOUT_MS", 10_000),
+  };
+  if (driver === "resend") {
+    return { ...mail, resend: { apiKey: required("RESEND_API_KEY", "MAILER_DRIVER=resend") } };
+  }
+  if (driver === "mailtrap") {
+    const apiToken = required("MAILTRAP_API_TOKEN", "MAILER_DRIVER=mailtrap");
+    const mode = oneOf("MAILTRAP_MODE", ["sending", "sandbox"] as const, "sending");
+    const inboxId =
+      mode === "sandbox" ? required("MAILTRAP_INBOX_ID", "MAILTRAP_MODE=sandbox") : undefined;
+    return { ...mail, mailtrap: { apiToken, mode, inboxId } };
+  }
+  return mail;
 }
 
 export function loadConfig(): AppConfig {
@@ -160,11 +216,7 @@ export function loadConfig(): AppConfig {
     midtransIsProduction: process.env.MIDTRANS_IS_PRODUCTION === "true",
     finishRedirectUrl: required("MIDTRANS_FINISH_REDIRECT_URL"),
   };
-  const mail = {
-    driver: oneOf("MAILER_DRIVER", ["outbox"] as const, "outbox"),
-    from: required("MAIL_FROM"),
-    outboxDir: process.env.MAIL_OUTBOX_DIR ?? "./.mail-outbox",
-  };
+  const mail = mailConfig(nodeEnv);
   return {
     nodeEnv,
     port: Number(process.env.PORT ?? 5000),

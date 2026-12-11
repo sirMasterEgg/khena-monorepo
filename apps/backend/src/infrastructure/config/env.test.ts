@@ -20,6 +20,7 @@ const BASE_ENV: Record<string, string> = {
   PAYMENT_PROVIDER: "fake",
   MIDTRANS_SERVER_KEY: "test-server-key",
   MIDTRANS_FINISH_REDIRECT_URL: "http://localhost:3000/checkout/selesai",
+  MAIL_FROM: "Khena <no-reply@khena.test>",
 };
 
 const MANAGED_KEYS = [
@@ -28,6 +29,13 @@ const MANAGED_KEYS = [
   "COOKIE_SECURE",
   "PORT",
   "TRUST_PROXY",
+  "MAILER_DRIVER",
+  "MAIL_OUTBOX_DIR",
+  "MAIL_TIMEOUT_MS",
+  "RESEND_API_KEY",
+  "MAILTRAP_API_TOKEN",
+  "MAILTRAP_MODE",
+  "MAILTRAP_INBOX_ID",
 ];
 let saved: Record<string, string | undefined>;
 
@@ -142,5 +150,126 @@ describe("loadConfig", () => {
   it("mengaktifkan cookieSecure hanya kalau COOKIE_SECURE=true", () => {
     process.env.COOKIE_SECURE = "true";
     expect(loadConfig().auth.cookieSecure).toBe(true);
+  });
+});
+
+describe("loadConfig: email", () => {
+  /** Env lain yang diwajibkan production, supaya yang gagal hanya aturan email. */
+  function useProduction() {
+    process.env.NODE_ENV = "production";
+    process.env.SHIPPING_PROVIDER = "biteship";
+    process.env.BITESHIP_API_KEY = "key";
+    process.env.PAYMENT_PROVIDER = "midtrans";
+  }
+
+  function useTest() {
+    process.env.NODE_ENV = "test";
+    process.env.DATABASE_URL = "postgres://khena:khena@localhost:5433/khena_test";
+  }
+
+  it("default console di development, tanpa kunci penyedia", () => {
+    expect(loadConfig().mail).toEqual({
+      driver: "console",
+      from: "Khena <no-reply@khena.test>",
+      outboxDir: "./.mail-outbox",
+      timeoutMs: 10_000,
+    });
+  });
+
+  it("default outbox di test", () => {
+    useTest();
+    expect(loadConfig().mail.driver).toBe("outbox");
+  });
+
+  it("MAILER_DRIVER kosong dianggap tidak diisi", () => {
+    process.env.MAILER_DRIVER = "";
+    expect(loadConfig().mail.driver).toBe("console");
+  });
+
+  it("production wajib mengisi MAILER_DRIVER", () => {
+    useProduction();
+    expect(() => loadConfig()).toThrow(
+      "Missing env: MAILER_DRIVER (required when NODE_ENV=production)",
+    );
+  });
+
+  it("menolak console di test dan production", () => {
+    process.env.MAILER_DRIVER = "console";
+    useTest();
+    expect(() => loadConfig()).toThrow("MAILER_DRIVER=console is not allowed when NODE_ENV=test");
+    useProduction();
+    expect(() => loadConfig()).toThrow(
+      "MAILER_DRIVER=console is not allowed when NODE_ENV=production",
+    );
+  });
+
+  it("outbox boleh di development, ditolak di production", () => {
+    process.env.MAILER_DRIVER = "outbox";
+    expect(loadConfig().mail.driver).toBe("outbox");
+    useProduction();
+    expect(() => loadConfig()).toThrow(
+      "MAILER_DRIVER=outbox is not allowed when NODE_ENV=production",
+    );
+  });
+
+  it("menolak driver yang tidak dikenal", () => {
+    process.env.MAILER_DRIVER = "smtp";
+    expect(() => loadConfig()).toThrow("Invalid env MAILER_DRIVER");
+  });
+
+  it("driver resend wajib RESEND_API_KEY dan boleh di production", () => {
+    useProduction();
+    process.env.MAILER_DRIVER = "resend";
+    expect(() => loadConfig()).toThrow(
+      "Missing env: RESEND_API_KEY (required when MAILER_DRIVER=resend)",
+    );
+    process.env.RESEND_API_KEY = "re_kunci";
+    expect(loadConfig().mail).toMatchObject({ driver: "resend", resend: { apiKey: "re_kunci" } });
+  });
+
+  it("driver mailtrap wajib MAILTRAP_API_TOKEN, mode default sending", () => {
+    useProduction();
+    process.env.MAILER_DRIVER = "mailtrap";
+    expect(() => loadConfig()).toThrow(
+      "Missing env: MAILTRAP_API_TOKEN (required when MAILER_DRIVER=mailtrap)",
+    );
+    process.env.MAILTRAP_API_TOKEN = "token";
+    expect(loadConfig().mail.mailtrap).toEqual({ apiToken: "token", mode: "sending" });
+  });
+
+  it("mailtrap mode sandbox wajib MAILTRAP_INBOX_ID", () => {
+    process.env.MAILER_DRIVER = "mailtrap";
+    process.env.MAILTRAP_API_TOKEN = "token";
+    process.env.MAILTRAP_MODE = "sandbox";
+    expect(() => loadConfig()).toThrow(
+      "Missing env: MAILTRAP_INBOX_ID (required when MAILTRAP_MODE=sandbox)",
+    );
+    process.env.MAILTRAP_INBOX_ID = "12345";
+    expect(loadConfig().mail.mailtrap).toEqual({
+      apiToken: "token",
+      mode: "sandbox",
+      inboxId: "12345",
+    });
+  });
+
+  it("menolak MAILTRAP_MODE yang tidak dikenal", () => {
+    process.env.MAILER_DRIVER = "mailtrap";
+    process.env.MAILTRAP_API_TOKEN = "token";
+    process.env.MAILTRAP_MODE = "kirim";
+    expect(() => loadConfig()).toThrow("Invalid env MAILTRAP_MODE");
+  });
+
+  it("MAIL_TIMEOUT_MS harus integer positif", () => {
+    process.env.MAIL_TIMEOUT_MS = "2500";
+    expect(loadConfig().mail.timeoutMs).toBe(2500);
+    process.env.MAIL_TIMEOUT_MS = "0";
+    expect(() => loadConfig()).toThrow("MAIL_TIMEOUT_MS must be a positive integer");
+  });
+
+  it("MAIL_FROM wajib ada dan formatnya benar", () => {
+    process.env.MAIL_FROM = "Khena";
+    expect(() => loadConfig()).toThrow("Invalid MAIL_FROM");
+    delete process.env.MAIL_FROM;
+    expect(() => loadConfig()).toThrow("Missing env: MAIL_FROM");
   });
 });

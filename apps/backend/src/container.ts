@@ -251,7 +251,7 @@ import { DrizzlePublicCatalogQuery } from "./infrastructure/db/queries/drizzle-p
 import { DrizzleStockQuery } from "./infrastructure/db/queries/drizzle-stock.query";
 import { createRepositories } from "./infrastructure/db/repositories";
 import { createPinoLogger } from "./infrastructure/logging/pino-logger";
-import { OutboxFileMailer } from "./infrastructure/mail/outbox-file-mailer";
+import { createMailer } from "./infrastructure/mail/create-mailer";
 import { FakePaymentGateway } from "./infrastructure/payment/fake-payment-gateway";
 import { MidtransPaymentGateway } from "./infrastructure/payment/midtrans-payment-gateway";
 import { CryptoSecureTokens } from "./infrastructure/security/crypto-secure-tokens";
@@ -576,12 +576,8 @@ export async function createContainer(config: AppConfig): Promise<Container> {
     limits: config.storage,
   };
 
-  const mailer = new OutboxFileMailer({
-    dir: config.mail.outboxDir,
-    from: config.mail.from,
-    nextId: () => ids.next(),
-    now: () => clock.now(),
-  });
+  const mailer = createMailer(config, { nextId: () => ids.next(), now: () => clock.now() });
+  logger.info({ type: "system", mailer: config.mail.driver }, "mailer configured");
   const userAuth = createUserAuth({
     db,
     config,
