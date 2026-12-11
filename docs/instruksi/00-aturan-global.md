@@ -381,6 +381,9 @@ isi body request, query string mentah, isi file, nomor telepon, alamat lengkap. 
 memasang `redact` untuk path-path ini sebagai lapis kedua, tetapi **lapis pertama adalah tidak
 memasukkannya sama sekali**. Email boleh muncul **hanya** sebagai bagian string actor `guest:<email>`.
 
+Pengecualian satu-satunya: `ConsoleMailer` saat `NODE_ENV=development` mencetak isi email (termasuk tautan
+reset) ke stdout lewat `console`, **bukan** lewat logger dan tidak masuk file log (K45, instruksi 23).
+
 ### 7.4 Aksi frontend yang wajib dicatat
 
 Kedua frontend punya port `ActionLogger` di `application/ports/action-logger.port.ts` dengan adapter
@@ -542,7 +545,7 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 | K23 | Dokumen `../khena-backend/docs/` dan `issue.md` **tidak tersedia**. Proses bisnis diambil dari **kode** `khena-backend` (service, repository, controller). Instruksi bernomor menang kalau berbeda dengan kode lama |
 | K24 | Route webclient mengikuti website lama (`/shop`, `/product/[sku]`, `/account`, `/checkout/finish`, …). Keranjang dan login/daftar memakai **drawer** seperti lama. Riwayat order (K10) tetap ada, di dalam `/account`, memakai gaya website lama |
 | K25 | Form yang di website lama masih mock (permintaan katalog, newsletter) **disimpan ke backend** (tabel `leads`, `newsletter_subscribers`) dan tampil di webadmin (menu Newsletter). Site settings (interval carousel) menjadi konstanta config webclient |
-| K26 | Email memakai port `Mailer`. Adapter dev/test menulis ke folder outbox lokal; SMTP production **di luar scope** (owner) |
+| K26 | Email memakai port `Mailer`. Adapter dev/test menulis ke folder outbox lokal; SMTP production **di luar scope** (owner). **Direvisi K44–K45** (instruksi 23) |
 | K27 | Semua penjualan (online, POS, order sales, marketplace) disimpan di tabel `orders` yang sama, dibedakan kolom `channel`. Tidak ada tabel `sales_orders` |
 | K28 | Dependency yang **disebut eksplisit** di instruksi 10–17 boleh dipasang tanpa bertanya lagi. Dependency lain tetap mengikuti 00 §12 butir 2 |
 | K29 | Respons **sukses** berupa file dikecualikan dari envelope (00 §4.3); respons error tetap envelope |
@@ -553,7 +556,7 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 |---|---|
 | K30 | `console.error` boleh dipakai di kode webclient yang hanya berjalan di server Next (00 §9), misalnya saat gagal memuat data untuk server component. Alasannya: kalau backend tidak bisa dihubungi, log tidak bisa dikirim ke sana, jadi keluaran server Next satu-satunya jejak. Larangan di §7.3 (data sensitif) tetap berlaku |
 
-### 13.3 Keputusan tambahan (2026-12-11, berlaku untuk instruksi 18–22)
+### 13.3 Keputusan tambahan (2026-12-11, berlaku untuk instruksi 18–23)
 
 | # | Keputusan |
 |---|---|
@@ -566,7 +569,9 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 | K37 | Halaman Profile admin: nama bisa diubah, email dan role read-only, ganti password di halaman yang sama. Menu dropdown "Users and Roles" membuka tab Users/Roles |
 | K38 | Notifikasi admin disimpan di DB dengan status dibaca per admin, dikirim realtime lewat **SSE**. Backend satu instance: penyiar di memori lewat port (multi-instance di 09). Endpoint stream dikecualikan dari envelope (§4.3) |
 | K39 | Diskon `vip_customer` berlaku untuk customer dengan lifetime value ≥ Rp100.000.000 (webclient: harus login). Diskon `newsletter_subscribers` berlaku kalau email pembeli (login atau guest) terdaftar di newsletter |
-| K40 | SMTP production dikerjakan di instruksi **setelah 22** (09). Sampai itu, email tetap ke outbox lokal (K26) |
+| K40 | Pengiriman email production dikerjakan di instruksi **23** (Resend/Mailtrap, K44), setelah 22 |
 | K41 | Beranda admin tanpa `dashboard.read` → redirect ke menu sidebar pertama yang punya permission dan boleh dibuka; tidak ada → sapaan. "Go Back" kembali ke halaman sebelumnya atau `/`. "Send email" customer memakai `mailto:` |
 | K42 | Duplikat produk: admin mengisi nama + base SKU baru; SKU varian = base baru + akhiran lama; salinan Draft, stok 0; ikut disalin data produk, varian, gambar (objek storage dipakai bersama), media, care instruction; collection tidak ikut. Permission `product.create` |
 | K43 | Alt text hero (Main/Bottom Hero) disimpan sebagai `image: { url, alt }` seperti Signature; baris lama dikonversi migrasi data (alt = headline) |
+| K44 | Email memakai **Resend** sebagai layanan utama. Adapter **Mailtrap** (mode `sending` dan `sandbox`) disiapkan sebagai alternatif. Satu driver aktif dipilih lewat `MAILER_DRIVER`, tanpa failover otomatis. Adapter memakai `fetch`, tanpa SDK |
+| K45 | Development memakai driver `console`: email dicetak ke stdout (bukan logger/file log). `outbox` tetap untuk test/e2e. Config menolak `console` di luar development dan `outbox` di production |

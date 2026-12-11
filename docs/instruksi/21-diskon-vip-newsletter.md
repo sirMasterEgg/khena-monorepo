@@ -101,5 +101,5 @@ Perbarui status 21 di README. Commit:
 
 ## 4. Di Luar Scope (JANGAN dikerjakan)
 
-- Kode promo otomatis untuk subscriber baru, email promo (09: SMTP).
+- Kode promo otomatis untuk subscriber baru, email promo (butuh layanan email, instruksi 23).
 - Segmen lain (`loyal`, `new`) sebagai sasaran diskon.

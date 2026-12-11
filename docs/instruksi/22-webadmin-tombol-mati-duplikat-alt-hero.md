@@ -13,7 +13,7 @@
   divergensi/regresi parity [18 §1](18-storefront-jujur-katalog-data-situs.md#1-tahap-1--harness-parity-divergensi-dan-baseline-regresi).
 - Referensi lama: backpanel lama juga punya menu "Duplicate" nonaktif dan Home berisi teks scaffold; keduanya
   **tidak** disalin lagi (K41–K43).
-- Keputusan owner: K31, **K41–K43** ([00 §13.3](00-aturan-global.md#133-keputusan-tambahan-2026-12-11-berlaku-untuk-instruksi-1822)).
+- Keputusan owner: K31, **K41–K43** ([00 §13.3](00-aturan-global.md#133-keputusan-tambahan-2026-12-11-berlaku-untuk-instruksi-1823)).
 
 ## 0. Ringkasan
 
@@ -198,6 +198,6 @@ detail produk. Tambahkan di `admin-product.controller.ts` mengikuti pola endpoin
 
 ## 6. Di Luar Scope (JANGAN dikerjakan)
 
-- Composer email di dalam webadmin (butuh SMTP, 09).
+- Composer email di dalam webadmin (bisa dibangun di atas port `Mailer` instruksi 23; belum direncanakan).
 - Duplikat collection, kategori, atau varian tunggal.
 - Teks petunjuk `ReplyComposer` yang berbahasa Indonesia: sama persis dengan backpanel lama (parity), dibiarkan.
