@@ -19,17 +19,21 @@ export const accessKeys = {
 };
 type Query = { page: number; limit: number; search?: string };
 
-export const useRoles = (query: Query) =>
+type ListOptions = { enabled?: boolean };
+
+export const useRoles = (query: Query, options: ListOptions = {}) =>
   useQuery({
     queryKey: [...accessKeys.roles, query],
     queryFn: () => listRoles(container.access, query),
     placeholderData: keepPreviousData,
+    enabled: options.enabled,
   });
-export const useAdministrators = (query: Query & { roleId?: string }) =>
+export const useAdministrators = (query: Query & { roleId?: string }, options: ListOptions = {}) =>
   useQuery({
     queryKey: [...accessKeys.administrators, query],
     queryFn: () => listAdministrators(container.access, query),
     placeholderData: keepPreviousData,
+    enabled: options.enabled,
   });
 
 function useAccessMutation<TVars, TData>(

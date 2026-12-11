@@ -125,23 +125,8 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     group: "SETTING",
-    items: [
-      { label: "General", icon: IconSettings, path: "/settings/general", permissions: [] },
-      { label: "Payments", icon: IconReceipt, path: "/settings/payments", permissions: [] },
-      {
-        label: "Integrations",
-        icon: IconShoppingCart,
-        path: "/settings/integrations",
-        permissions: [],
-      },
-      { label: "Shipping & Returns", icon: IconTruck, path: "/settings/shipping", permissions: [] },
-      {
-        label: "Users & Roles",
-        icon: IconUsers,
-        path: "/settings/users",
-        permissions: ["administrator.read", "role.read"],
-      },
-    ],
+    // Satu item saja (K36); tab-tabnya ada di SettingsPage.
+    items: [{ label: "Settings", icon: IconSettings, path: "/settings", permissions: [] }],
   },
 ];
 
