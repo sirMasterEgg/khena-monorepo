@@ -11,9 +11,13 @@ import {
   toListBody,
   toPageQuery,
 } from "../../schemas/common";
-import { administratorSchema, idParams, searchQuery } from "./access.schemas";
+import {
+  administratorSchema,
+  idParams,
+  administratorName as name,
+  searchQuery,
+} from "./access.schemas";
 
-const name = t.String({ minLength: 2, maxLength: 255 });
 const email = t.String({ format: "email", maxLength: 320 });
 const password = t.String({ minLength: 8, maxLength: 128 });
 const roleId = t.String({ format: "uuid" });

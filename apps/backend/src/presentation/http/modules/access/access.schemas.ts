@@ -9,6 +9,9 @@ const audit = {
   updatedBy: t.String(),
 };
 
+/** Aturan nama administrator, dipakai kelola admin dan profil sendiri. */
+export const administratorName = t.String({ minLength: 2, maxLength: 255 });
+
 export const meSchema = t.Object({
   id: t.String(),
   name: t.String(),

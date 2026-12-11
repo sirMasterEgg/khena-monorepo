@@ -14,7 +14,7 @@ test("role terbatas: menu terbatas, /orders 403, tombol tambah produk tidak ada"
   const email = `staf${tag}@khena.local`;
   await loginAsOwner(page);
 
-  await page.goto("/settings/users/roles");
+  await page.goto("/settings/roles");
   await page.getByRole("button", { name: "Add Role" }).click();
   await page.getByLabel("Name").fill(`E2E Staf Katalog ${tag}`);
   await page.getByRole("checkbox", { name: "category (all)", exact: true }).check();
@@ -41,7 +41,7 @@ test("role terbatas: menu terbatas, /orders 403, tombol tambah produk tidak ada"
   const menu = await menuOf(staffPage);
   expect(menu).toContain("Categories");
   expect(menu).toContain("Products");
-  for (const hidden of ["Orders", "Color", "Stocks", "Users & Roles", "Departments & Types"]) {
+  for (const hidden of ["Orders", "Color", "Stocks", "Departments & Types"]) {
     expect(menu).not.toContain(hidden);
   }
 
@@ -50,5 +50,21 @@ test("role terbatas: menu terbatas, /orders 403, tombol tambah produk tidak ada"
   await expect(staffPage.getByRole("button", { name: "Add New Product" })).toHaveCount(0);
 
   await staffPage.goto("/orders");
+  await expect(staffPage.getByTestId("forbidden-page")).toBeVisible();
+
+  // Tanpa administrator.read dan role.read: menu akun tidak punya "Users and Roles".
+  await staffPage.getByTestId("admin-name").click();
+  await expect(staffPage.getByRole("menuitem", { name: "Profile" })).toBeVisible();
+  await expect(staffPage.getByRole("menuitem", { name: "Users and Roles" })).toHaveCount(0);
+  await staffPage.keyboard.press("Escape");
+
+  // Tanpa administrator.read dan role.read: Settings tetap ada, tab Users/Roles tidak.
+  expect(menu).toContain("Settings");
+  await staffPage.goto("/settings/general");
+  await expect(staffPage.getByRole("tab", { name: "General" })).toBeVisible();
+  await expect(staffPage.getByRole("tab", { name: /^Users/ })).toHaveCount(0);
+  await expect(staffPage.getByRole("tab", { name: /^Roles/ })).toHaveCount(0);
+  await staffPage.goto("/settings/users");
+  await expect(staffPage).toHaveURL(/\/forbidden$/);
   await expect(staffPage.getByTestId("forbidden-page")).toBeVisible();
 });

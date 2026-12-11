@@ -5,6 +5,7 @@ import { betterAuthRoutes } from "./auth/better-auth.routes";
 import { adminAdministratorController } from "./modules/access/admin-administrator.controller";
 import { adminAuthController } from "./modules/access/admin-auth.controller";
 import { adminPermissionController } from "./modules/access/admin-permission.controller";
+import { adminProfileController } from "./modules/access/admin-profile.controller";
 import { adminRoleController } from "./modules/access/admin-role.controller";
 import {
   adminApplicantController,
@@ -156,6 +157,7 @@ export function createApp(container: Container) {
     .use(clientLogController(container))
     .use(adminAuthController(container))
     .use(adminAdministratorController(container))
+    .use(adminProfileController(container))
     .use(adminRoleController(container))
     .use(adminPermissionController(container))
     .use(adminMediaController(container))

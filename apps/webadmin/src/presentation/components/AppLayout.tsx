@@ -27,6 +27,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useMatches, useNavigate } from "react-router";
 import { container } from "../../container";
+import { can, canAny } from "../../domain/access/permission";
 import { usePendingOrderCount } from "../hooks/orders";
 import { useSession } from "../stores/session.store";
 import { canSeeNavItem, NAV_SECTIONS, type NavItem } from "./nav-items";
@@ -58,6 +59,12 @@ export function AppLayout() {
   const pendingOrders = usePendingOrderCount();
   const permissions = me?.permissions ?? [];
   const admin = me ? { name: me.name, email: me.email, role: me.role.name } : null;
+
+  // "Users and Roles" membuka tab pertama yang boleh dilihat; tanpa keduanya, item tidak ada.
+  const canOpenUsersAndRoles = canAny(permissions, ["administrator.read", "role.read"]);
+  const usersAndRolesPath = can(permissions, "administrator.read")
+    ? "/settings/users"
+    : "/settings/roles";
 
   const queryClient = useQueryClient();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -220,14 +227,20 @@ export function AppLayout() {
                   </Badge>
                 </Menu.Label>
                 <Menu.Divider />
-                <Menu.Item leftSection={<IconUser size={14} />}>Profile</Menu.Item>
-                <Menu.Item leftSection={<IconUsers size={14} />}>Users and Roles</Menu.Item>
                 <Menu.Item
                   leftSection={<IconUser size={14} />}
-                  onClick={() => navigate("/account/password")}
+                  onClick={() => navigate("/profile")}
                 >
-                  Change Password
+                  Profile
                 </Menu.Item>
+                {canOpenUsersAndRoles && (
+                  <Menu.Item
+                    leftSection={<IconUsers size={14} />}
+                    onClick={() => navigate(usersAndRolesPath)}
+                  >
+                    Users and Roles
+                  </Menu.Item>
+                )}
                 <Menu.Item
                   leftSection={<IconLogout size={14} />}
                   onClick={logout}

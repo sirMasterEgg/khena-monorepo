@@ -13,6 +13,7 @@ import { ListPermissionsUseCase } from "../../src/application/access/list-permis
 import { ListRolesUseCase } from "../../src/application/access/list-roles.use-case";
 import { SyncPermissionsUseCase } from "../../src/application/access/sync-permissions.use-case";
 import { UpdateAdministratorUseCase } from "../../src/application/access/update-administrator.use-case";
+import { UpdateMyProfileUseCase } from "../../src/application/access/update-my-profile.use-case";
 import { UpdateRoleUseCase } from "../../src/application/access/update-role.use-case";
 import {
   ApplyToJobUseCase,
@@ -788,6 +789,11 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         }),
         deleteAdministrator: new DeleteAdministratorUseCase({
           administrators: access.administrators,
+          uow,
+        }),
+        updateMyProfile: new UpdateMyProfileUseCase({
+          administrators: access.administrators,
+          permissions: access.permissions,
           uow,
         }),
       },

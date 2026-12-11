@@ -301,6 +301,118 @@ describe("RBAC dan CSRF pada route admin", () => {
   });
 });
 
+describe("PATCH /api/admin/profile", () => {
+  const patchProfile = (headers: Record<string, string>, body: unknown) => ({
+    method: "PATCH",
+    headers,
+    body: json(body),
+  });
+
+  it("admin tanpa permission apa pun boleh mengubah namanya sendiri", async () => {
+    const container = createTestContainer();
+    const app = createApp(container);
+    const session = signInAdmin(container, []);
+    const { res, body } = await call(
+      app,
+      "/admin/profile",
+      patchProfile(session.write, { name: "Nama Baru" }),
+    );
+    expect(res.status).toBe(200);
+    expect(body).toEqual({
+      data: {
+        id: session.admin.id,
+        name: "Nama Baru",
+        email: session.admin.email,
+        role: { id: session.role.id, name: session.role.name },
+        permissions: [],
+      },
+    });
+    expect(session.admin).toMatchObject({
+      name: "Nama Baru",
+      updatedBy: `admin:${session.admin.id}`,
+    });
+    const login = container.fakes.access.store.logins.find(
+      (l) => l.id === session.admin.authUserId,
+    );
+    expect(login?.name).toBe("Nama Baru");
+    const action = container.logger
+      .entries("action")
+      .find((e) => e.fields.action === "access.profile.update");
+    expect(action?.fields).toMatchObject({
+      actor: `admin:${session.admin.id}`,
+      outcome: "success",
+      entityId: session.admin.id,
+    });
+  });
+
+  it("tanpa sesi → 401", async () => {
+    const app = createApp(createTestContainer());
+    const { res } = await call(
+      app,
+      "/admin/profile",
+      patchProfile({ "content-type": "application/json" }, { name: "Nama Baru" }),
+    );
+    expect(res.status).toBe(401);
+  });
+
+  it("tanpa X-CSRF-Token → 403 invalid csrf token", async () => {
+    const container = createTestContainer();
+    const app = createApp(container);
+    const session = signInAdmin(container, []);
+    const { res, body } = await call(
+      app,
+      "/admin/profile",
+      patchProfile(
+        { cookie: session.write.cookie, "content-type": "application/json" },
+        { name: "Nama Baru" },
+      ),
+    );
+    expect(res.status).toBe(403);
+    expect(body.error.message).toBe("invalid csrf token");
+    expect(session.admin.name).toBe("Admin Uji");
+  });
+
+  it("nama kosong → 422 VALIDATION_ERROR", async () => {
+    const container = createTestContainer();
+    const app = createApp(container);
+    const session = signInAdmin(container, []);
+    const { res, body } = await call(
+      app,
+      "/admin/profile",
+      patchProfile(session.write, { name: "" }),
+    );
+    expect(res.status).toBe(422);
+    expect(body.error.code).toBe("VALIDATION_ERROR");
+    expect(session.admin.name).toBe("Admin Uji");
+  });
+
+  it("email, roleId, dan administratorId di body diabaikan", async () => {
+    const container = createTestContainer();
+    const app = createApp(container);
+    const session = signInAdmin(container, []);
+    const owner = container.fakes.access.roles.seed({ name: "Owner", isSystem: true });
+    const other = container.fakes.access.administrators.seed({
+      name: "Lain",
+      email: "lain@khena.local",
+      roleId: owner.id,
+    });
+    const email = session.admin.email;
+    const { res } = await call(
+      app,
+      "/admin/profile",
+      patchProfile(session.write, {
+        name: "Nama Baru",
+        email: "baru@khena.local",
+        roleId: owner.id,
+        administratorId: other.id,
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(session.admin).toMatchObject({ name: "Nama Baru", email, roleId: session.role.id });
+    expect(other.name).toBe("Lain");
+  });
+});
+
 describe("handler better-auth", () => {
   it("/api/auth/* diteruskan ke handler user dan /api/admin/auth/* ke handler admin", async () => {
     const container = createTestContainer();

@@ -8,10 +8,12 @@ import {
   listAdministrators,
   listRoles,
   updateAdministrator,
+  updateMyProfile,
   updateRole,
 } from "../../application/access/access.use-cases";
 import type { AdministratorInput, RoleInput } from "../../application/ports/access-repository.port";
 import { container } from "../../container";
+import { useSession } from "../stores/session.store";
 
 export const accessKeys = {
   roles: ["roles"] as const,
@@ -19,17 +21,21 @@ export const accessKeys = {
 };
 type Query = { page: number; limit: number; search?: string };
 
-export const useRoles = (query: Query) =>
+type ListOptions = { enabled?: boolean };
+
+export const useRoles = (query: Query, options: ListOptions = {}) =>
   useQuery({
     queryKey: [...accessKeys.roles, query],
     queryFn: () => listRoles(container.access, query),
     placeholderData: keepPreviousData,
+    enabled: options.enabled,
   });
-export const useAdministrators = (query: Query & { roleId?: string }) =>
+export const useAdministrators = (query: Query & { roleId?: string }, options: ListOptions = {}) =>
   useQuery({
     queryKey: [...accessKeys.administrators, query],
     queryFn: () => listAdministrators(container.access, query),
     placeholderData: keepPreviousData,
+    enabled: options.enabled,
   });
 
 function useAccessMutation<TVars, TData>(
@@ -75,6 +81,20 @@ export const useDeleteAdministrator = () =>
   useAccessMutation("access.administrator.delete", accessKeys.administrators, (id: string) =>
     deleteAdministrator(container.access, id),
   );
+
+export function useUpdateMyProfile() {
+  const qc = useQueryClient();
+  const setMe = useSession((state) => state.setMe);
+  return useMutation({
+    mutationFn: (name: string) => updateMyProfile(container.access, name),
+    meta: { action: "access.profile.update" },
+    onSuccess: (me) => {
+      // Nama di header langsung berubah; daftar Users dimuat ulang.
+      setMe(me);
+      return qc.invalidateQueries({ queryKey: accessKeys.administrators });
+    },
+  });
+}
 
 export function useChangePassword() {
   return useMutation({

@@ -14,7 +14,38 @@ export type OldAppPatch =
   | { decision: string; kind: "css"; css: string };
 
 /** Diterapkan ke app LAMA saja, sebelum script halaman berjalan, dan diulang setiap DOM berubah. */
-export const OLD_APP_PATCHES: OldAppPatch[] = [];
+export const OLD_APP_PATCHES: OldAppPatch[] = [
+  // Sidebar: grup SETTING backpanel lama (lima item) menjadi satu item "Settings" (instruksi 19).
+  { decision: "K36", scope: "nav", kind: "replace", text: "General", with: "Settings" },
+  {
+    decision: "K36",
+    scope: "nav",
+    kind: "hide",
+    contains: "Payments",
+    closest: ".mantine-NavLink-root",
+  },
+  {
+    decision: "K36",
+    scope: "nav",
+    kind: "hide",
+    contains: "Integrations",
+    closest: ".mantine-NavLink-root",
+  },
+  {
+    decision: "K36",
+    scope: "nav",
+    kind: "hide",
+    contains: "Shipping & Returns",
+    closest: ".mantine-NavLink-root",
+  },
+  {
+    decision: "K36",
+    scope: "nav",
+    kind: "hide",
+    contains: "Users & Roles",
+    closest: ".mantine-NavLink-root",
+  },
+];
 
 /** Elemen yang HANYA ada di app baru: disembunyikan di kedua target supaya sisa halaman tetap dibanding. */
 export const NEW_ONLY_SELECTORS: { decision: string; selector: string }[] = [

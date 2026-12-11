@@ -1,4 +1,4 @@
-import type { AdministratorDto, RoleDto } from "@khena/shared";
+import type { AdministratorDto, MeDto, RoleDto } from "@khena/shared";
 import type {
   AccessRepository,
   AdministratorInput,
@@ -30,5 +30,8 @@ export class HttpAccessRepository implements AccessRepository {
   }
   async deleteAdministrator(id: string) {
     await sendData<{ id: string }>("delete", `/admin/administrators/${id}`);
+  }
+  updateMyProfile(name: string) {
+    return sendData<MeDto>("patch", "/admin/profile", { name });
   }
 }

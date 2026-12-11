@@ -53,6 +53,9 @@ export const updateAdministrator = (
 export const deleteAdministrator = (repo: AccessRepository, id: string) =>
   repo.deleteAdministrator(id);
 
+export const updateMyProfile = (repo: AccessRepository, name: string) =>
+  repo.updateMyProfile(name.trim());
+
 export const changePassword = (
   gateway: AuthGateway,
   input: { currentPassword: string; newPassword: string; revokeOtherSessions: boolean },

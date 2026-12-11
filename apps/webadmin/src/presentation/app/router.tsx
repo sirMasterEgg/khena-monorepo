@@ -2,7 +2,7 @@ import { createBrowserRouter, Navigate, useLocation } from "react-router";
 import { can } from "../../domain/access/permission";
 import { AppLayout } from "../components/AppLayout";
 import { RequirePermission } from "../components/RequirePermission";
-import { ChangePasswordPage } from "../pages/account/ChangePasswordPage";
+import { ProfilePage } from "../pages/account/ProfilePage";
 import { ApplicationsList } from "../pages/applications/ApplicationsList";
 import { CategoriesList } from "../pages/categories/CategoriesList";
 import { CategoryEditor } from "../pages/categories/CategoryEditor";
@@ -32,13 +32,12 @@ import { OrderDetail } from "../pages/orders/OrderDetail";
 import { OrderSales } from "../pages/orders/OrderSales";
 import { OrdersList } from "../pages/orders/OrdersList";
 import { PagesPage } from "../pages/pages/PagesPage";
-import { PlaceholderPage } from "../pages/placeholder/PlaceholderPage";
 import { PointOfSalePage } from "../pages/pos/PointOfSalePage";
 import { ProductDetail } from "../pages/products/ProductDetail";
 import { ProductEditor } from "../pages/products/ProductEditor";
 import { ProductsList } from "../pages/products/ProductsList";
 import { PurchasingPage } from "../pages/purchasing/PurchasingPage";
-import { UsersRolesPage } from "../pages/settings/users/UsersRolesPage";
+import { SettingsPage } from "../pages/settings/SettingsPage";
 import { StocksPage } from "../pages/stocks/StocksPage";
 import { useSession } from "../stores/session.store";
 import { GuestOnly, RequireAuth } from "./guards";
@@ -54,14 +53,6 @@ function HomeRoute() {
   const permissions = useSession((state) => state.me?.permissions ?? []);
   return can(permissions, "dashboard.read") ? <Dashboard /> : <Home />;
 }
-
-/** Halaman yang modulnya belum dibangun (instruksi 11–16): placeholder persis backpanel lama. */
-const PLACEHOLDER_ROUTES: { path: string; title: string }[] = [
-  { path: "/settings/general", title: "General Settings" },
-  { path: "/settings/payments", title: "Payment Settings" },
-  { path: "/settings/integrations", title: "Integrations" },
-  { path: "/settings/shipping", title: "Shipping & Returns" },
-];
 
 /**
  * `id` setiap route = pola route, dipakai page.view (bukan path berisi id).
@@ -83,11 +74,6 @@ export const router = createBrowserRouter([
       {
         element: <AppLayout />,
         children: [
-          ...PLACEHOLDER_ROUTES.map(({ path, title }) => ({
-            id: path,
-            path,
-            element: <PlaceholderPage title={title} />,
-          })),
           {
             id: "/jobs",
             path: "/jobs",
@@ -437,34 +423,28 @@ export const router = createBrowserRouter([
             ),
           },
           {
-            id: "/settings/users",
-            path: "/settings/users",
-            element: (
-              <RequirePermission code="administrator.read">
-                <UsersRolesPage />
-              </RequirePermission>
-            ),
+            id: "/settings",
+            path: "/settings",
+            element: <Navigate to="/settings/general" replace />,
           },
+          // Tanpa RequirePermission: tab General untuk semua admin, tab lain diperiksa di halaman.
+          { id: "/settings/:tab", path: "/settings/:tab", element: <SettingsPage /> },
           {
-            id: "/settings/users/:tab",
-            path: "/settings/users/:tab",
-            element: (
-              <RequirePermission code="administrator.read">
-                <UsersRolesPage />
-              </RequirePermission>
-            ),
-          },
-          {
-            id: "/settings/roles",
-            path: "/settings/roles",
-            element: <Navigate to="/settings/users/roles" replace />,
+            id: "/settings/users/roles",
+            path: "/settings/users/roles",
+            element: <Navigate to="/settings/roles" replace />,
           },
           {
             id: "/settings/administrators",
             path: "/settings/administrators",
             element: <Navigate to="/settings/users" replace />,
           },
-          { id: "/account/password", path: "/account/password", element: <ChangePasswordPage /> },
+          { id: "/profile", path: "/profile", element: <ProfilePage /> },
+          {
+            id: "/account/password",
+            path: "/account/password",
+            element: <Navigate to="/profile" replace />,
+          },
           { id: "/forbidden", path: "/forbidden", element: <ForbiddenPage /> },
           { id: "*", path: "*", element: <NotFoundPage /> },
         ],
