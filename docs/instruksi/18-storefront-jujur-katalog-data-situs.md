@@ -13,7 +13,7 @@
   promo `free_shipping` [14 §2](14-customer-diskon.md#2-tahap-2--backend-diskon-dan-promo).
 - Referensi lama: tidak ada fitur baru dari repo lama. Markup lama (`../khena-website`, `../khena-backpanel`)
   hanya dipakai harness parity sebagai pembanding.
-- Keputusan owner: K18 (**direvisi K31**), K19, K22, K25, K28, **K31–K35** ([00 §13.3](00-aturan-global.md#133-keputusan-tambahan-2026-12-11-berlaku-untuk-instruksi-1821)).
+- Keputusan owner: K18 (**direvisi K31**), K19, K22, K25, K28, **K31–K35** ([00 §13.3](00-aturan-global.md#133-keputusan-tambahan-2026-12-11-berlaku-untuk-instruksi-1822)).
 
 ## 0. Ringkasan
 
@@ -166,7 +166,7 @@ function patchOldApp(patches: OldAppPatch[]): void {
 **Selesai jika:** `bun run check` dan `bun run verify` hijau; `bun run parity` hijau dengan hasil sama seperti
 sebelum tahap ini (tidak ada test regresi, langkah regresi lulus karena `--pass-with-no-tests`). Run parity
 menulis ulang PNG baseline app lama; sebelum commit kembalikan PNG yang bukan bagian tahap ini dengan
-`git checkout -- tools/visual-parity/__screenshots__` (berlaku untuk semua tahap di 18–21). Commit: `test(root): divergensi yang disetujui dan baseline regresi di harness parity`.
+`git checkout -- tools/visual-parity/__screenshots__` (berlaku untuk semua tahap di 18–22). Commit: `test(root): divergensi yang disetujui dan baseline regresi di harness parity`.
 
 ---
 
@@ -400,6 +400,6 @@ hijau (termasuk regresi baru). Commit: `feat(webadmin): editor katalog pdf di pa
 ## 8. Di Luar Scope (JANGAN dikerjakan)
 
 - Fitur waitlist (09).
-- SMTP / pengiriman email (09, instruksi berikutnya setelah 21).
+- SMTP / pengiriman email (09, instruksi berikutnya setelah 22).
 - Data kontak lewat CMS/Settings, data perusahaan di dokumen order backend.
 - Menghapus atau mengganti PDF lama di storage saat katalog diganti (objek lama dibiarkan, sama dengan 16).

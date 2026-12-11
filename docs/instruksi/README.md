@@ -25,7 +25,7 @@ Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebe
 | 06 | [Backend: Checkout & Order](06-backend-checkout-order.md) | Ongkir Biteship, checkout, Midtrans + webhook, order admin, riwayat order user | 05 | Selesai (e91aa00) |
 | 07 | [Webadmin](07-webadmin.md) | Dashboard admin (Vite + Mantine): login, RBAC, katalog, order, admin/role, log, e2e | 06 | Selesai (57b1275) |
 | 08 | [Webclient](08-webclient.md) | Storefront (Next.js): katalog, keranjang, akun, checkout + bayar, riwayat order, log, e2e | 06 | Selesai (f5038b4) |
-| 09 | [Roadmap Fase Lanjutan](09-roadmap-fase-lanjutan.md) | Sisa rencana setelah 10–21 (SMTP, operasional, CI, deploy, waitlist, isi Settings) | 21 | Rencana |
+| 09 | [Roadmap Fase Lanjutan](09-roadmap-fase-lanjutan.md) | Sisa rencana setelah 10–22 (SMTP, operasional, CI, deploy, waitlist, isi Settings) | 22 | Rencana |
 | 10 | [Fondasi Paritas UI](10-fondasi-paritas-ui.md) | Repo lama sebagai saudara, harness screenshot banding, tema + layout + navigasi webadmin identik, halaman placeholder | 07, 08 | Selesai (2077a0b) |
 | 11 | [Backend: Katalog Lanjutan & Media Library](11-backend-katalog-lanjutan-media.md) | Media library (folder, multipart), room type, finish, care instruction, collection, field produk/varian/warna lama, API publik katalog versi lama | 10 | Selesai |
 | 12 | [Webadmin: Katalog Identik](12-webadmin-katalog-identik.md) | Media Library, Categories, Color, Products, Collections persis backpanel | 11 | Selesai (565047b) |
@@ -38,6 +38,7 @@ Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebe
 | 19 | [Settings, Profile, Users and Roles](19-settings-profile-admin.md) | Settings satu menu dengan tab, endpoint + halaman Profile admin, dropdown Users and Roles | 18 | Belum |
 | 20 | [Notifikasi Admin Realtime](20-notifikasi-admin-realtime.md) | Tabel notifikasi + status baca per admin, pemicu (order dibayar, pesan, lamaran, stok, lead, newsletter), SSE, lonceng webadmin | 19 | Belum |
 | 21 | [Diskon VIP & Newsletter](21-diskon-vip-newsletter.md) | Sasaran diskon `vip_customer` dan `newsletter_subscribers` benar-benar berlaku | 20 | Belum |
+| 22 | [Tombol Tanpa Fungsi, Duplikat Produk, Alt Hero](22-webadmin-tombol-mati-duplikat-alt-hero.md) | Beranda admin tanpa dashboard, Go Back, Send email (`mailto:`), duplikat produk, alt text hero tersimpan | 21 | Belum |
 
 07 dan 08 boleh dikerjakan setelah 06 dalam urutan apa pun, tetapi **jangan paralel dalam satu sesi**.
 
@@ -45,8 +46,8 @@ Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebe
 model yang lebih murah: setiap tahap menyebut file lama yang disalin, file baru yang dibuat, aturan bisnis,
 dan perintah verifikasi. Keputusan owner untuk seri ini: K18–K29 di [00 §13.1](00-aturan-global.md#131-keputusan-tambahan-2026-12-10-berlaku-untuk-instruksi-1017).
 
-18–21 **wajib berurutan** dan ditulis dengan format yang sama. Keputusan owner untuk seri ini: K31–K40 di
-[00 §13.3](00-aturan-global.md#133-keputusan-tambahan-2026-12-11-berlaku-untuk-instruksi-1821). Mulai 18,
+18–22 **wajib berurutan** dan ditulis dengan format yang sama. Keputusan owner untuk seri ini: K31–K43 di
+[00 §13.3](00-aturan-global.md#133-keputusan-tambahan-2026-12-11-berlaku-untuk-instruksi-1822). Mulai 18,
 tampilan boleh berbeda dari project lama **hanya** lewat divergensi yang tercatat (K31).
 
 Ubah kolom **Status** di tabel ini menjadi `Selesai (<hash commit terakhir>)` setiap kali satu instruksi

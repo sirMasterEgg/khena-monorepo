@@ -1,15 +1,15 @@
 # 09 — Roadmap Fase Lanjutan (Rencana, BELUM untuk Dikerjakan)
 
 > Dokumen ini **bukan** instruksi kerja. Sejak 2026-12-10 hampir semua modul di sini sudah dijadikan
-> instruksi bernomor **10–21** (keputusan owner K18–K40). Yang tersisa ada di [§1.2](#12-masih-rencana).
-> **Jangan mengerjakan apa pun dari dokumen ini** sampai owner menulis instruksi bernomor (22, …)
+> instruksi bernomor **10–22** (keputusan owner K18–K43). Yang tersisa ada di [§1.2](#12-masih-rencana).
+> **Jangan mengerjakan apa pun dari dokumen ini** sampai owner menulis instruksi bernomor (23, …)
 > memakai [template di bagian 3](#3-template-instruksi-baru).
 >
 > Kolom "Usulan no." di bawah adalah nomor usulan, **bukan** nomor instruksi.
 
 ## Hubungan dengan Instruksi Sebelumnya
 
-- Semua modul dibangun **di atas** hasil 02–21 dan wajib mematuhi [00](00-aturan-global.md).
+- Semua modul dibangun **di atas** hasil 02–22 dan wajib mematuhi [00](00-aturan-global.md).
 - Sumber proses bisnis: **kode** `../khena-backend/src/`, `../khena-backpanel/src/`, `../khena-website/`
   (docs lama tidak tersedia, K23).
 
@@ -37,16 +37,17 @@
 | - | Notifikasi admin realtime (satu instance) | [20](20-notifikasi-admin-realtime.md) |
 | - | Settings satu menu, Profile admin | [19](19-settings-profile-admin.md) |
 | - | Katalog PDF dinamis, data kontak storefront | [18](18-storefront-jujur-katalog-data-situs.md) |
+| - | Beranda admin, Go Back, Send email, duplikat produk, alt text hero | [22](22-webadmin-tombol-mati-duplikat-alt-hero.md) |
 
 ### 1.2 Masih rencana
 
 | Usulan no. | Modul | App | Bergantung | Catatan |
 |---|---|---|---|---|
-| 22 | **SMTP production** untuk port `Mailer` (lupa password, dan pondasi email lain). **Dikerjakan pertama setelah 21** (K40) | backend | 21 | Adapter SMTP di samping `OutboxFileMailer`, dipilih lewat env `MAILER_DRIVER` |
-| 18 | **Operasional**: CI (GitHub Actions: `bun run verify` + e2e + parity), Dockerfile per app, deploy, rotasi & pengiriman file log, backup DB, rate limit terdistribusi, proxy yang tidak mem-buffer SSE (`X-Accel-Buffering: no`) | root, backend | 22 | `khena-backend/README.md` |
-| 23 | **Waitlist** produk habis (K33): simpan permintaan, kirim email saat stok kembali (butuh SMTP) | backend, webclient, webadmin | 22 | Tombol sekarang "Sold Out" nonaktif |
-| 19 (sisa) | Isi nyata tab Settings General/Payments/Integrations/Shipping & Returns (K22, K36) | backend, webadmin | 21 | `khena-backpanel/src/router.tsx` (PlaceholderPage) |
-| 24 | Notifikasi multi-instance (Postgres `LISTEN/NOTIFY` menggantikan hub di memori), email/push notifikasi | backend | 18 (operasional) | Port `NotificationPublisher`/`NotificationSubscriber` dari 20 |
+| 25 | **SMTP production** untuk port `Mailer` (lupa password, dan pondasi email lain). **Dikerjakan pertama setelah 22** (K40) | backend | 22 | Adapter SMTP di samping `OutboxFileMailer`, dipilih lewat env `MAILER_DRIVER` |
+| 18 | **Operasional**: CI (GitHub Actions: `bun run verify` + e2e + parity), Dockerfile per app, deploy, rotasi & pengiriman file log, backup DB, rate limit terdistribusi, proxy yang tidak mem-buffer SSE (`X-Accel-Buffering: no`) | root, backend | 25 | `khena-backend/README.md` |
+| 26 | **Waitlist** produk habis (K33): simpan permintaan, kirim email saat stok kembali (butuh SMTP) | backend, webclient, webadmin | 25 | Tombol sekarang "Sold Out" nonaktif |
+| 19 (sisa) | Isi nyata tab Settings General/Payments/Integrations/Shipping & Returns (K22, K36) | backend, webadmin | 22 | `khena-backpanel/src/router.tsx` (PlaceholderPage) |
+| 27 | Notifikasi multi-instance (Postgres `LISTEN/NOTIFY` menggantikan hub di memori), email/push notifikasi | backend | 18 (operasional) | Port `NotificationPublisher`/`NotificationSubscriber` dari 20 |
 
 ---
 

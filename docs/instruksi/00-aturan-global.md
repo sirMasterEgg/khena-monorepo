@@ -553,7 +553,7 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 |---|---|
 | K30 | `console.error` boleh dipakai di kode webclient yang hanya berjalan di server Next (00 §9), misalnya saat gagal memuat data untuk server component. Alasannya: kalau backend tidak bisa dihubungi, log tidak bisa dikirim ke sana, jadi keluaran server Next satu-satunya jejak. Larangan di §7.3 (data sensitif) tetap berlaku |
 
-### 13.3 Keputusan tambahan (2026-12-11, berlaku untuk instruksi 18–21)
+### 13.3 Keputusan tambahan (2026-12-11, berlaku untuk instruksi 18–22)
 
 | # | Keputusan |
 |---|---|
@@ -566,4 +566,7 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 | K37 | Halaman Profile admin: nama bisa diubah, email dan role read-only, ganti password di halaman yang sama. Menu dropdown "Users and Roles" membuka tab Users/Roles |
 | K38 | Notifikasi admin disimpan di DB dengan status dibaca per admin, dikirim realtime lewat **SSE**. Backend satu instance: penyiar di memori lewat port (multi-instance di 09). Endpoint stream dikecualikan dari envelope (§4.3) |
 | K39 | Diskon `vip_customer` berlaku untuk customer dengan lifetime value ≥ Rp100.000.000 (webclient: harus login). Diskon `newsletter_subscribers` berlaku kalau email pembeli (login atau guest) terdaftar di newsletter |
-| K40 | SMTP production dikerjakan di instruksi **setelah 21** (09). Sampai itu, email tetap ke outbox lokal (K26) |
+| K40 | SMTP production dikerjakan di instruksi **setelah 22** (09). Sampai itu, email tetap ke outbox lokal (K26) |
+| K41 | Beranda admin tanpa `dashboard.read` → redirect ke menu sidebar pertama yang punya permission dan boleh dibuka; tidak ada → sapaan. "Go Back" kembali ke halaman sebelumnya atau `/`. "Send email" customer memakai `mailto:` |
+| K42 | Duplikat produk: admin mengisi nama + base SKU baru; SKU varian = base baru + akhiran lama; salinan Draft, stok 0; ikut disalin data produk, varian, gambar (objek storage dipakai bersama), media, care instruction; collection tidak ikut. Permission `product.create` |
+| K43 | Alt text hero (Main/Bottom Hero) disimpan sebagai `image: { url, alt }` seperti Signature; baris lama dikonversi migrasi data (alt = headline) |
