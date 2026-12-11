@@ -106,7 +106,9 @@ export function createUserAuth(deps: {
           return { context: { ...ctx, body: { ...ctx.body, ...normalized } } };
         }
 
-        if (ctx.path === "/reset-password") {
+        // better-auth sendiri hanya memeriksa panjang: aturan huruf + angka ditegakkan di sini,
+        // supaya tidak bisa dilewati dengan memanggil API langsung (K48).
+        if (ctx.path === "/reset-password" || ctx.path === "/change-password") {
           const body = ctx.body as { newPassword?: unknown } | undefined;
           try {
             policy.validateNewPassword(body?.newPassword);

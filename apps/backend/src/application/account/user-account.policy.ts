@@ -52,7 +52,7 @@ export class UserAccountPolicy {
     return { name: name.trim(), email: normalizeEmail(email), phone: normalizedPhone };
   }
 
-  /** Kekuatan password baru saat reset (aturan sama dengan sign-up). */
+  /** Kekuatan password baru saat reset dan ganti password (aturan sama dengan sign-up). */
   validateNewPassword(password: unknown): void {
     if (typeof password !== "string" || !isAcceptablePassword(password)) {
       throw new BusinessRuleError(

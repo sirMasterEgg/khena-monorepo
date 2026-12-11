@@ -127,6 +127,7 @@ Dua sistem better-auth yang terpisah penuh. **Tidak ada JWT.**
   envelope), kecuali `GET /api/admin/auth/me` dan `/csrf`.
 - Email disimpan lowercase. Password admin di-hash `Bun.password` (argon2id) lewat port `PasswordHasher`.
 - Akun user wajib punya `phone` (unik, dinormalisasi). Aturannya di `UserAccountPolicy`.
+- Password baru (sign-up, reset, ganti password) wajib 8-128 karakter berisi huruf dan angka.
 - Reset password user lewat email (driver di bagian [Email](#email)). Verifikasi email belum ada (instruksi 09).
 
 ### Alur admin
