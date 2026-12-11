@@ -241,6 +241,18 @@
       }
     }
   },
+  "GET /api/pages?page=catalogue&section=file": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  },
   "GET /api/careers?limit=48&page=1": {
     "status": 200,
     "body": {

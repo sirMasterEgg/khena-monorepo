@@ -1,6 +1,7 @@
 import type { CareerDetail, CareerSummary } from "../../domain/entities/career";
 import type {
   AssemblyManual,
+  CatalogueFile,
   ContractProject,
   QaItem,
   QaPageKey,
@@ -12,6 +13,8 @@ export interface InfoContentRepository {
   getQaItems(page: QaPageKey): Promise<QaItem[]>;
   getManuals(): Promise<AssemblyManual[]>;
   getContractProjects(): Promise<ContractProject[]>;
+  /** null = belum ada katalog yang diterbitkan. */
+  getCatalogue(): Promise<CatalogueFile | null>;
 }
 
 export interface CareerListQuery {

@@ -13,8 +13,6 @@ import { errorMessage } from "@/presentation/lib/error-message";
 import { CATALOGUE_INDUSTRIES } from "@/presentation/lib/static-info-pages";
 
 const DOWNLOAD_DELAY_MS = 700;
-// Belum ada aset PDF sungguhan — placeholder path (bagian 0.3.5 issue.md).
-const CATALOGUE_FILE_URL = "/downloads/khena-catalogue.pdf";
 
 const leadSchema = z.object({
   firstName: z.string().trim().min(1, "First name is required"),
@@ -32,7 +30,7 @@ const leadSchema = z.object({
 type LeadFormValues = z.infer<typeof leadSchema>;
 
 /** Form gate download katalog — bagian 4.9 issue.md. */
-export function CatalogueLeadForm() {
+export function CatalogueLeadForm({ fileUrl }: { fileUrl: string }) {
   const {
     register,
     handleSubmit,
@@ -60,7 +58,7 @@ export function CatalogueLeadForm() {
     }
     setStatus("success");
     setTimeout(() => {
-      window.location.assign(CATALOGUE_FILE_URL);
+      window.location.assign(fileUrl);
     }, DOWNLOAD_DELAY_MS);
   }
 

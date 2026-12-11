@@ -9,13 +9,19 @@ import type {
 import type { CareerDetail } from "../../domain/entities/career";
 import type {
   AssemblyManual,
+  CatalogueFile,
   ContractProject,
   QaItem,
   QaPageKey,
 } from "../../domain/entities/info-content";
 import type { HttpClient } from "../http/http-client";
 import type { ServerHttp } from "../http/server-fetch";
-import { toAssemblyManuals, toContractProjects, toQaItems } from "../mappers/info-content";
+import {
+  toAssemblyManuals,
+  toCatalogueFile,
+  toContractProjects,
+  toQaItems,
+} from "../mappers/info-content";
 
 const REVALIDATE_SECONDS = 300;
 
@@ -47,6 +53,10 @@ export class HttpInfoContentRepository implements InfoContentRepository {
 
   async getContractProjects(): Promise<ContractProject[]> {
     return toContractProjects(await this.rows("contract", "projects"));
+  }
+
+  async getCatalogue(): Promise<CatalogueFile | null> {
+    return toCatalogueFile(await this.rows("catalogue", "file"));
   }
 }
 

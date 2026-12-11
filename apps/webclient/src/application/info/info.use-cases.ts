@@ -1,6 +1,7 @@
 import type { CareerDetail, CareerSummary } from "../../domain/entities/career";
 import type {
   AssemblyManual,
+  CatalogueFile,
   ContractProject,
   QaItem,
   QaPageKey,
@@ -29,6 +30,10 @@ export function getAssemblyManuals(repo: InfoContentRepository): Promise<Assembl
 
 export function getContractProjects(repo: InfoContentRepository): Promise<ContractProject[]> {
   return repo.getContractProjects();
+}
+
+export function getCatalogue(repo: InfoContentRepository): Promise<CatalogueFile | null> {
+  return repo.getCatalogue();
 }
 
 /** Limit besar supaya semua lowongan muat di satu halaman tanpa paginasi. */

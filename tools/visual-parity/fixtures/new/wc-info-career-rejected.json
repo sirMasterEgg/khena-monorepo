@@ -335,6 +335,32 @@
       }
     }
   },
+  "GET /api/pages?page=catalogue&section=file": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "catalogue-file",
+          "page": "catalogue",
+          "section": "file",
+          "data": {
+            "edition": "2026 Edition",
+            "fileUrl": "http://localhost:9000/assets/khena-catalogue.pdf",
+            "fileName": "khena-catalogue.pdf",
+            "sizeBytes": 13002342,
+            "pageCount": 84,
+            "updatedAt": "2026-10-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
   "GET /api/careers?limit=48&page=1": {
     "status": 200,
     "body": {

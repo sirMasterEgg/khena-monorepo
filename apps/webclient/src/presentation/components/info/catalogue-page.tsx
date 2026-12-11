@@ -1,9 +1,10 @@
+import type { CatalogueFile } from "@/domain/entities/info-content";
 import { CatalogueLeadForm } from "@/presentation/components/info/catalogue-lead-form";
 import { InfoHero } from "@/presentation/components/info/info-hero";
-import { CATALOGUE_META } from "@/presentation/lib/static-info-pages";
+import { formatFileSize } from "@/presentation/lib/format";
 
 /** Halaman /info/catalogue — download di-gate form lead (bagian 4.9 issue.md). */
-export function CataloguePage() {
+export function CataloguePage({ catalogue }: { catalogue: CatalogueFile | null }) {
   return (
     <>
       <InfoHero eyebrow="Professionals" title="Catalogue" />
@@ -16,31 +17,43 @@ export function CataloguePage() {
               <div className="flex h-full flex-col items-center justify-center px-6 text-center text-invert">
                 <p className="text-xs uppercase tracking-wordmark">Khena</p>
                 <p className="mt-4 font-display text-2xl">The Catalogue</p>
-                <p className="mt-2 text-xs uppercase tracking-eyebrow">{CATALOGUE_META.edition}</p>
+                {catalogue ? (
+                  <p className="mt-2 text-xs uppercase tracking-eyebrow">{catalogue.edition}</p>
+                ) : null}
               </div>
             </div>
 
-            <dl className="mt-8 grid w-full max-w-70 grid-cols-2 gap-x-6 gap-y-2 text-sm">
-              <dt className="text-muted">Edition</dt>
-              <dd>{CATALOGUE_META.edition}</dd>
-              <dt className="text-muted">Pages</dt>
-              <dd>{CATALOGUE_META.pages}</dd>
-              <dt className="text-muted">Format</dt>
-              <dd>{CATALOGUE_META.format}</dd>
-              <dt className="text-muted">File Size</dt>
-              <dd>{CATALOGUE_META.fileSize}</dd>
-            </dl>
+            {catalogue ? (
+              <dl className="mt-8 grid w-full max-w-70 grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                <dt className="text-muted">Edition</dt>
+                <dd>{catalogue.edition}</dd>
+                <dt className="text-muted">Pages</dt>
+                <dd>{catalogue.pageCount} Pages</dd>
+                <dt className="text-muted">Format</dt>
+                <dd>PDF</dd>
+                <dt className="text-muted">File Size</dt>
+                <dd>{formatFileSize(catalogue.sizeBytes)}</dd>
+              </dl>
+            ) : null}
           </div>
 
           <div>
             <h2 className="font-display text-h3">Download the Catalogue</h2>
-            <p className="mt-4 text-sm text-muted">
-              Fill in your details below and we&apos;ll send the full Khena catalogue straight to
-              your download.
-            </p>
-            <div className="mt-8">
-              <CatalogueLeadForm />
-            </div>
+            {catalogue ? (
+              <>
+                <p className="mt-4 text-sm text-muted">
+                  Fill in your details below and we&apos;ll send the full Khena catalogue straight
+                  to your download.
+                </p>
+                <div className="mt-8">
+                  <CatalogueLeadForm fileUrl={catalogue.fileUrl} />
+                </div>
+              </>
+            ) : (
+              <p className="mt-4 text-sm text-muted">
+                The catalogue is not available yet. Please check back soon.
+              </p>
+            )}
           </div>
         </div>
       </div>

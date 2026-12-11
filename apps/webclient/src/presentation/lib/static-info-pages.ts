@@ -80,13 +80,6 @@ export const STATIC_INFO_SLUGS = Object.keys(STATIC_INFO_PAGES) as StaticInfoPag
 
 // --- Catalogue -------------------------------------------------------------
 
-export const CATALOGUE_META = {
-  edition: "2026 Edition",
-  pages: "84 Pages",
-  format: "PDF",
-  fileSize: "12.4 MB",
-};
-
 export const CATALOGUE_INDUSTRIES = [
   "Interior Design",
   "Architecture",

@@ -57,3 +57,9 @@ export function formatOrderDate(iso: string): string {
     timeZone: "Asia/Jakarta",
   }).format(new Date(iso));
 }
+
+/** 13002342 -> "12.4 MB"; di bawah 1 MiB dalam KB. Rumus sama dengan webadmin. */
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1_048_576) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1_048_576).toFixed(1)} MB`;
+}
