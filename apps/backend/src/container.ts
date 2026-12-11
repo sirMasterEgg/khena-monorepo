@@ -847,6 +847,8 @@ export async function createContainer(config: AppConfig): Promise<Container> {
         uow,
         logger,
         paymentProvider: config.payment.provider,
+        mailer,
+        storefrontUrl: config.appPublicUrl.replace(/\/+$/, ""),
       }),
       handlePaymentNotification: new HandlePaymentNotificationUseCase({
         payments,

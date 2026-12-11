@@ -16,15 +16,22 @@ import { resolveCustomerForUser } from "../customer/resolve-customer";
 import type { Clock } from "../ports/clock.port";
 import type { IdGenerator } from "../ports/id-generator.port";
 import type { AppLogger } from "../ports/logger.port";
+import type { Mailer } from "../ports/mailer.port";
 import type { PaymentGateway } from "../ports/payment-gateway.port";
 import type { SecureTokens } from "../ports/secure-token.port";
 import type { ShippingRateProvider } from "../ports/shipping-rate-provider.port";
 import type { UnitOfWork } from "../ports/unit-of-work.port";
 import { evaluatePromoForCart } from "../promo/evaluate-promo-for-cart";
 import type { ActionContext } from "../shared/action-context";
+import { mailFailureFields } from "../shared/mail-failure";
 import type { UseCase } from "../shared/use-case";
 import { cancelOrderAndRestoreStock } from "./cancel-order";
 import { loadPurchasableLines, type PurchasableLine } from "./load-purchasable-lines";
+import {
+  buildOrderConfirmationEmail,
+  type OrderConfirmationEmailInput,
+  orderTrackUrl,
+} from "./order-confirmation-email";
 
 export const PAYMENT_EXPIRY_HOURS = 24;
 const INVOICE_PREFIX = "WEB";
@@ -50,6 +57,9 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
       uow: UnitOfWork;
       logger: AppLogger;
       paymentProvider: string;
+      mailer: Mailer;
+      /** Origin webclient tanpa trailing slash, untuk tautan lacak di email konfirmasi. */
+      storefrontUrl: string;
     },
   ) {}
 
@@ -257,6 +267,29 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
           ctx.actor,
         ),
       );
+      // Sengaja tidak di-await. Berada di dalam `try` aman: method ini tidak pernah melempar, jadi
+      // kegagalan email tidak bisa memicu pembatalan order di `catch`.
+      void this.sendConfirmationEmail(
+        {
+          to: email,
+          buyerName: order.buyerName,
+          invoiceNumber: order.invoiceNumber,
+          items: lines.map((l) => ({
+            productName: l.productName,
+            colorName: l.colorName,
+            quantity: l.quantity,
+            lineTotal: l.unitPrice * l.quantity,
+          })),
+          subtotal,
+          shippingAmount: rate.price,
+          discountAmount: order.discountAmount,
+          total: order.total,
+          paymentUrl: payment.redirectUrl,
+          paymentExpiresAt: expiresAt,
+          trackUrl: orderTrackUrl(this.deps.storefrontUrl, order.invoiceNumber, trackingToken),
+        },
+        { orderId: order.id, requestId: ctx.requestId },
+      );
       return {
         orderId: order.id,
         invoiceNumber: order.invoiceNumber,
@@ -280,6 +313,33 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
         }),
       );
       throw error instanceof PaymentProviderError ? error : new PaymentProviderError();
+    }
+  }
+
+  /**
+   * Fire-and-forget (K46): order sudah tersimpan dan pembayaran sudah dibuat, jadi kegagalan email
+   * tidak boleh menggagalkan checkout. Badan fungsi async berjalan sinkron sampai `await` pertama,
+   * sehingga `mailer.send` sudah dipanggil sebelum `execute` mengembalikan hasil.
+   * JANGAN mencatat alamat email, token, atau tautan (00 §7.3).
+   */
+  private async sendConfirmationEmail(
+    input: OrderConfirmationEmailInput,
+    meta: { orderId: string; requestId: string },
+  ): Promise<void> {
+    try {
+      await this.deps.mailer.send(buildOrderConfirmationEmail(input));
+    } catch (error) {
+      this.deps.logger.error(
+        {
+          type: "system",
+          event: "mail.send_failed",
+          mail: "order_confirmation",
+          entityId: meta.orderId,
+          requestId: meta.requestId,
+          ...mailFailureFields(error),
+        },
+        "order confirmation email failed",
+      );
     }
   }
 

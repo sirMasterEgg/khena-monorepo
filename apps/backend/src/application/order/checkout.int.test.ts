@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { InMemoryLogger } from "../../../tests/fakes/in-memory-logger";
+import { InMemoryMailer } from "../../../tests/fakes/in-memory-mailer";
 import { createIntegrationContext } from "../../../tests/helpers/int-context";
 import { createProductFixture } from "../../../tests/helpers/int-fixtures";
 import { BusinessRuleError } from "../../domain/shared/errors";
@@ -36,6 +37,8 @@ const checkout = new CheckoutUseCase({
   uow: ctx.uow,
   logger,
   paymentProvider: "fake",
+  mailer: new InMemoryMailer(),
+  storefrontUrl: "http://localhost:3100",
 });
 const notify = new HandlePaymentNotificationUseCase({ payments, clock, ids, uow: ctx.uow, logger });
 

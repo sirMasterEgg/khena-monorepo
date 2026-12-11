@@ -391,6 +391,7 @@ sequenceDiagram
 | Ongkir | Tarif termurah dari `jne,jnt,sicepat`. Stok tidak diperiksa saat quote |
 | Webhook | Signature `sha512(order_id + status_code + gross_amount + server_key)` (timing-safe). Salah → 403. Lock baris order → idempoten. Jumlah harus sama dengan total |
 | Token pelacakan | Dikirim sekali (plaintext) saat checkout; DB hanya menyimpan hash sha256. Salah token = invoice tidak ada (404 sama) |
+| Email konfirmasi | Checkout online sukses (guest dan user login) mengirim ringkasan order, tautan bayar, dan tautan lacak `APP_PUBLIC_URL/account/orders/<invoice>?token=` ke pembeli (tanpa ditunggu; gagal → log `mail.send_failed`). POS, order sales, dan marketplace tidak mengirim email |
 | Status order | `pending → processing → shipped → completed`, `cancelled` dari tiga status pertama. Order belum `paid` hanya boleh dibatalkan; `shipped` wajib nomor resi |
 | Batalkan order paid | Diizinkan, log `warn` "manual refund required". Transaksi Midtrans tidak dibatalkan otomatis |
 | Provider `fake` | Tarif: `15.000 + ceil(gram/1000) × 2.000`; kode pos `99999` gagal. Pembayaran: jumlah `13131313` gagal |
