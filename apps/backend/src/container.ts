@@ -168,6 +168,13 @@ import {
   MultipartPartUseCase,
   UploadDirectUseCase,
 } from "./application/media/upload-use-cases";
+import {
+  ListNotificationsUseCase,
+  MarkAllNotificationsReadUseCase,
+  MarkNotificationReadUseCase,
+  NotificationSummaryUseCase,
+  StreamNotificationsUseCase,
+} from "./application/notification/notification-use-cases";
 import { CalculateShippingUseCase } from "./application/order/calculate-shipping.use-case";
 import { CheckoutUseCase } from "./application/order/checkout.use-case";
 import {
@@ -253,6 +260,7 @@ import { DrizzleStockQuery } from "./infrastructure/db/queries/drizzle-stock.que
 import { createRepositories } from "./infrastructure/db/repositories";
 import { createPinoLogger } from "./infrastructure/logging/pino-logger";
 import { createMailer } from "./infrastructure/mail/create-mailer";
+import { InMemoryNotificationHub } from "./infrastructure/notification/in-memory-notification-hub";
 import { FakePaymentGateway } from "./infrastructure/payment/fake-payment-gateway";
 import { MidtransPaymentGateway } from "./infrastructure/payment/midtrans-payment-gateway";
 import { PdfLibInspector } from "./infrastructure/pdf/pdf-lib-inspector";
@@ -386,6 +394,13 @@ export interface Container {
       deleteApplicant: DeleteApplicantUseCase;
       downloadApplicantCv: DownloadApplicantCvUseCase;
     };
+    notification: {
+      list: ListNotificationsUseCase;
+      summary: NotificationSummaryUseCase;
+      markRead: MarkNotificationReadUseCase;
+      markAllRead: MarkAllNotificationsReadUseCase;
+      stream: StreamNotificationsUseCase;
+    };
     inquiry: {
       submit: SubmitInquiryUseCase;
       list: ListInquiriesUseCase;
@@ -511,12 +526,19 @@ export interface Container {
   shutdown(): Promise<void>;
 }
 
-export async function createContainer(config: AppConfig): Promise<Container> {
+export async function createContainer(
+  config: AppConfig,
+  /** `stopping`: server akan berhenti, koneksi berumur panjang (SSE) harus diakhiri. */
+  options: { stopping?: AbortSignal } = {},
+): Promise<Container> {
   const logger = await createPinoLogger(config);
   const { db, pool } = createDb(config.databaseUrl);
 
-  const repos = createRepositories(db);
-  const uow = new DrizzleUnitOfWork(db);
+  const notificationHub = new InMemoryNotificationHub(logger);
+  const repos = createRepositories(db, {
+    onNotificationCreated: (n) => notificationHub.publish(n),
+  });
+  const uow = new DrizzleUnitOfWork(db, notificationHub);
   const hasher = new BunPasswordHasher();
   const csrf = new HmacCsrfTokens(config.auth.csrfSecret);
   const ids = new UuidV7IdGenerator();
@@ -778,6 +800,19 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       deleteApplicant: new DeleteApplicantUseCase({ ...privateDeps, uow: uow }),
       downloadApplicantCv: new DownloadApplicantCvUseCase({ storage, uow: uow }),
     },
+    notification: {
+      list: new ListNotificationsUseCase({ notifications: repos.notifications, clock }),
+      summary: new NotificationSummaryUseCase({ notifications: repos.notifications, clock }),
+      markRead: new MarkNotificationReadUseCase({ notifications: repos.notifications, clock }),
+      markAllRead: new MarkAllNotificationsReadUseCase({
+        notifications: repos.notifications,
+        clock,
+      }),
+      stream: new StreamNotificationsUseCase({
+        subscriber: notificationHub,
+        stopping: options.stopping,
+      }),
+    },
     inquiry: {
       submit: new SubmitInquiryUseCase({ ...privateDeps, uow: uow, clock }),
       list: new ListInquiriesUseCase({ uow: uow }),
@@ -794,10 +829,10 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       remove: new RemoveWishlistItemUseCase({ uow }),
     },
     marketing: {
-      createLead: new CreateLeadUseCase({ leads: repos.leads, ids }),
+      createLead: new CreateLeadUseCase({ uow, ids }),
       listLeads: new ListLeadsUseCase({ leads: repos.leads }),
       deleteLead: new DeleteLeadUseCase({ leads: repos.leads }),
-      subscribe: new SubscribeNewsletterUseCase({ newsletter: repos.newsletter, ids }),
+      subscribe: new SubscribeNewsletterUseCase({ uow, ids }),
       listSubscribers: new ListNewsletterSubscribersUseCase({ newsletter: repos.newsletter }),
       deleteSubscriber: new DeleteNewsletterSubscriberUseCase({ newsletter: repos.newsletter }),
     },

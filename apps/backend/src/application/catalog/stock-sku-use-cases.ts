@@ -15,6 +15,7 @@ import type { IdGenerator } from "../ports/id-generator.port";
 import type { Repositories, UnitOfWork } from "../ports/unit-of-work.port";
 import type { ActionContext } from "../shared/action-context";
 import type { UseCase } from "../shared/use-case";
+import { appendStockMovements } from "./stock-movements";
 
 export const BULK_CSV_COLUMNS = ["sku", "adjustment_type", "quantity", "reason"] as const;
 export const MAX_REASON_LENGTH = 500;
@@ -51,7 +52,8 @@ async function applyAdjustmentBySku(
   assertSufficientStock(variant.sku, before, delta);
 
   const id = ids.next();
-  await repos.stock.append(
+  await appendStockMovements(
+    repos,
     [
       {
         id,
@@ -62,7 +64,8 @@ async function applyAdjustmentBySku(
         note: reason,
       },
     ],
-    ctx.actor,
+    ctx,
+    ids,
   );
   return {
     id,

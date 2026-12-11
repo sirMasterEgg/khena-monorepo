@@ -1,6 +1,7 @@
 // Composition root: satu-satunya tempat adapter infrastructure dibuat dan dirangkai.
 import { BetterAuthAdminGateway } from "./infrastructure/auth/better-auth-admin-gateway";
 import { HttpActionLogger } from "./infrastructure/logging/http-action-logger";
+import { EventSourceNotificationStream } from "./infrastructure/notification/event-source-notification-stream";
 import { HttpAccessRepository } from "./infrastructure/repositories/http-access.repository";
 import { HttpCareInstructionRepository } from "./infrastructure/repositories/http-care-instruction.repository";
 import {
@@ -19,6 +20,7 @@ import { HttpDashboardRepository } from "./infrastructure/repositories/http-dash
 import { HttpDiscountRepository } from "./infrastructure/repositories/http-discount.repository";
 import { HttpFinishRepository } from "./infrastructure/repositories/http-finish.repository";
 import { HttpMediaRepository } from "./infrastructure/repositories/http-media.repository";
+import { HttpNotificationRepository } from "./infrastructure/repositories/http-notification.repository";
 import { HttpOrderRepository } from "./infrastructure/repositories/http-order.repository";
 import {
   HttpDeliveryRepository,
@@ -55,6 +57,8 @@ export const container = {
   deliveries: new HttpDeliveryRepository(),
   marketplace: new HttpMarketplaceRepository(),
   access: new HttpAccessRepository(),
+  notifications: new HttpNotificationRepository(),
+  notificationStream: new EventSourceNotificationStream(),
   stocks: new HttpStockRepository(),
   suppliers: new HttpSupplierRepository(),
   purchaseOrders: new HttpPurchaseOrderRepository(),

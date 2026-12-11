@@ -8,6 +8,7 @@ export * from "./dashboard";
 export * from "./discount";
 export * from "./inquiry";
 export * from "./media";
+export * from "./notification";
 export * from "./order";
 export * from "./order-channel";
 export * from "./page";

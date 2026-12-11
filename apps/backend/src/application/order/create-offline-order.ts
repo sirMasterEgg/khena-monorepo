@@ -13,6 +13,7 @@ import {
 } from "../../domain/order/order";
 import type { Actor } from "../../domain/shared/actor";
 import { BusinessRuleError, NotFoundError } from "../../domain/shared/errors";
+import { appendStockMovements } from "../catalog/stock-movements";
 import type { IdGenerator } from "../ports/id-generator.port";
 import type { Repositories } from "../ports/unit-of-work.port";
 import { evaluatePromoForCart } from "../promo/evaluate-promo-for-cart";
@@ -150,7 +151,8 @@ export async function createOfflineOrder(
     })),
     actor,
   );
-  await repos.stock.append(
+  await appendStockMovements(
+    repos,
     p.lines.map((line) => ({
       id: ids.next(),
       variantId: line.variantId,
@@ -159,7 +161,8 @@ export async function createOfflineOrder(
       referenceId: orderId,
       note: null,
     })),
-    actor,
+    { actor },
+    ids,
   );
   // Order yang langsung selesai (POS) memperbarui statistik customer saat itu juga.
   if (p.status === "completed" && customer) {
