@@ -20,6 +20,8 @@ export const OLD_APP_PATCHES: OldAppPatch[] = [];
 export const NEW_ONLY_SELECTORS: { decision: string; selector: string }[] = [
   // Menu "Departments & Types" (keputusan owner instruksi 16) tidak ada di backpanel lama.
   { decision: "16", selector: 'a[href="/jobs/references"]' },
+  // Section "Change Password" di tab Profile /account (instruksi 24): website lama tidak punya.
+  { decision: "K48", selector: '[data-testid="account-change-password"]' },
 ];
 
 export const NEW_ONLY_CSS = `${NEW_ONLY_SELECTORS.map((s) => s.selector).join(",")}{display:none!important}`;

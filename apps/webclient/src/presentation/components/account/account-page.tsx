@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { ChangePasswordForm } from "@/presentation/components/account/change-password-form";
 import { OrdersTab } from "@/presentation/components/account/orders-tab";
 import { Button } from "@/presentation/components/ui/button";
 import { Container } from "@/presentation/components/ui/container";
@@ -155,6 +156,8 @@ export function AccountPage() {
                 Save Changes
               </Button>
             </form>
+
+            <ChangePasswordForm />
 
             <Button variant="default" className="mt-10" onClick={handleSignOut}>
               Sign Out

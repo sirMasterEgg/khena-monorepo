@@ -44,7 +44,7 @@ Spesifikasi yang mengirim file (CV, lampiran kontak) butuh MinIO di :9010 dan ha
 | `/shop`, `/categories`, `/collections` | Katalog, kategori, koleksi (filter, sort, paginasi lewat query backend) |
 | `/product/[sku]` | Detail produk + wishlist (wajib login) |
 | `/checkout`, `/checkout/finish` | Checkout dua langkah (detail, review + ongkir + promo) dan halaman hasil pembayaran |
-| `/account`, `/account/orders/[invoice]` | Profil dan daftar pesanan (login); detail pesanan lewat login, token `?token=`, atau bookmark |
+| `/account`, `/account/orders/[invoice]` | Profil, ganti password, dan daftar pesanan (login); detail pesanan lewat login, token `?token=`, atau bookmark |
 | `/forgot-password`, `/reset-password` | Lupa dan reset password (email lewat Mailer backend) |
 | `/info/[slug]` | faq, care, shipping, returns, assembly, contract (CMS `GET /api/pages`), career, catalogue, terms, privacy |
 | `/contact`, `/showroom`, `/about` | Kontak (`POST /api/inquiries`), showroom dan tentang kami (statis) |

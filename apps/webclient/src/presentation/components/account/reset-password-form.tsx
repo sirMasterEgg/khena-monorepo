@@ -10,21 +10,13 @@ import { FormField } from "@/presentation/components/ui/form-field";
 import { TextLink } from "@/presentation/components/ui/text-link";
 import { useResetPassword } from "@/presentation/hooks/auth";
 import { errorMessage } from "@/presentation/lib/error-message";
+import { passwordSchema } from "@/presentation/lib/password-rules";
 import { useToast } from "@/presentation/providers/toast-provider";
 import { useUi } from "@/presentation/providers/ui-provider";
 
-// Pesan sama dengan skema register — aturan password backend identik di
-// /sign-up/email dan /reset-password (lihat validateNewPassword di backend).
-const PASSWORD_MESSAGE = "password must be at least 8 characters and contain a letter and a number";
-
 const schema = z
   .object({
-    password: z
-      .string()
-      .min(8, PASSWORD_MESSAGE)
-      .max(128, PASSWORD_MESSAGE)
-      .regex(/[a-zA-Z]/, PASSWORD_MESSAGE)
-      .regex(/[0-9]/, PASSWORD_MESSAGE),
+    password: passwordSchema,
     confirmPassword: z.string().min(1, "Confirm your new password"),
   })
   .refine((values) => values.password === values.confirmPassword, {
