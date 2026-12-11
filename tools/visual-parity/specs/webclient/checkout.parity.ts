@@ -43,6 +43,8 @@ test("checkout details validation errors", async ({ page, app, parityTarget }) =
   await useClientScenario(page, app, "wc-checkout");
   await seedCart(page, parityTarget);
   await page.goto(app.webclient("/checkout"));
+  // Sama seperti toReview: klik sebelum hydrate hanya mengirim form secara native tanpa validasi.
+  await expect(page.getByText("Qty 2")).toBeVisible();
   await page.getByRole("button", { name: /Review Order/ }).click();
   await expect(page.getByText("Full name is required")).toBeVisible();
   await stabilize(page);
