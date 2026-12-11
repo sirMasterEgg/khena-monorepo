@@ -13,7 +13,7 @@
   divergensi/regresi parity [18 §1](18-storefront-jujur-katalog-data-situs.md#1-tahap-1--harness-parity-divergensi-dan-baseline-regresi).
 - Referensi lama: backpanel lama juga punya menu "Duplicate" nonaktif dan Home berisi teks scaffold; keduanya
   **tidak** disalin lagi (K41–K43).
-- Keputusan owner: K31, **K41–K43** ([00 §13.3](00-aturan-global.md#133-keputusan-tambahan-2026-12-11-berlaku-untuk-instruksi-1824)).
+- Keputusan owner: K31, **K41–K43** ([00 §13.3](00-aturan-global.md#133-keputusan-tambahan-2026-12-11-berlaku-untuk-instruksi-1827)).
 
 ## 0. Ringkasan
 

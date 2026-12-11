@@ -17,7 +17,7 @@
   yang dicatat [00 §7.4](00-aturan-global.md#74-aksi-frontend-yang-wajib-dicatat).
 - Referensi lama: website lama tidak mengirim email order dan tidak punya form ganti password; tidak ada yang
   disalin. Bagian baru di halaman akun adalah divergensi tampilan (K31).
-- Keputusan owner: K10, K31, K35, K44, K45, **K46–K48** ([00 §13.3](00-aturan-global.md#133-keputusan-tambahan-2026-12-11-berlaku-untuk-instruksi-1824)).
+- Keputusan owner: K10, K31, K35, K44, K45, **K46–K48** ([00 §13.3](00-aturan-global.md#133-keputusan-tambahan-2026-12-11-berlaku-untuk-instruksi-1827)).
 
 ## 0. Ringkasan
 

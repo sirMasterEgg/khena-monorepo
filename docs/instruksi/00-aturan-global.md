@@ -556,7 +556,7 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 |---|---|
 | K30 | `console.error` boleh dipakai di kode webclient yang hanya berjalan di server Next (00 §9), misalnya saat gagal memuat data untuk server component. Alasannya: kalau backend tidak bisa dihubungi, log tidak bisa dikirim ke sana, jadi keluaran server Next satu-satunya jejak. Larangan di §7.3 (data sensitif) tetap berlaku |
 
-### 13.3 Keputusan tambahan (2026-12-11, berlaku untuk instruksi 18–24)
+### 13.3 Keputusan tambahan (2026-12-11, berlaku untuk instruksi 18–27)
 
 | # | Keputusan |
 |---|---|
@@ -578,3 +578,9 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 | K46 | Checkout **online** sukses (guest maupun user login) → email konfirmasi order ke pembeli: invoice, ringkasan item + total, tautan bayar, tautan lacak `/account/orders/<invoice>?token=<token>`. Dikirim setelah transaksi commit, fire-and-forget (gagal → log `mail.send_failed` tanpa email/token/tautan). Token tidak boleh masuk log. POS/order sales/marketplace tidak mengirim email |
 | K47 | Build production webclient **gagal** kalau `NEXT_PUBLIC_WHATSAPP_ORDER_NUMBER` kosong, placeholder, atau tidak cocok `^62[0-9]{8,13}$`. Development/test boleh placeholder |
 | K48 | User webclient yang login bisa ganti password di tab Profile `/account` (Current/New/Confirm, aturan sama dengan sign-up, `revokeOtherSessions: true`). Section baru dicatat sebagai divergensi parity (K31) |
+| K49 | Care instruction dikelola admin (menu Care Instructions, CRUD + urutan, permission `care_instruction.create/update/delete`). Seed wajib mengisi daftar default berbahasa Inggris bila kosong. Hapus care instruction yang dipakai produk → 409 |
+| K50 | Perbaikan temuan uji browser di instruksi 25–27 yang membuat tampilan berbeda dari app lama disetujui sebagai divergensi K31; tetap dicatat di `divergences.ts` atau dipindah ke spec regresi |
+| K51 | Invoice pelanggan mencetak catatan pengiriman pembeli (`delivery_notes`); catatan internal admin (`orders.note`) tidak pernah tercetak di dokumen pelanggan |
+| K52 | Statistik customer tetap dari order completed (14); label UI menjadi `Completed Orders` dan Lifetime Value diberi keterangan `From completed orders` |
+| K53 | Storefront diperbarui on-demand: backend memanggil `POST /api/revalidate` webclient (secret bersama) setelah perubahan admin; cache 300 detik tetap sebagai cadangan; kegagalan tidak menggagalkan aksi admin |
+| K54 | Semua teks UI webadmin dan webclient berbahasa Inggris (K19), termasuk teks berbahasa Indonesia yang dulu disalin dari app lama |
