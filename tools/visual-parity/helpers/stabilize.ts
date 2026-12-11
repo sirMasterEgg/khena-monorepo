@@ -16,10 +16,11 @@ export async function useScenario(page: Page, app: AppUrls, scenario: string): P
 }
 
 /** Matikan animasi, tunggu font dan jaringan tenang. Panggil setelah goto. */
+// Item sidebar "Departments & Types" hanya ada di app baru (keputusan owner): disembunyikan di kedua sisi.
 export async function stabilize(page: Page): Promise<void> {
   await page.addStyleTag({
     content:
-      "nextjs-portal{display:none!important}.tsqd-parent-container,.tsqd-open-btn-container{display:none!important}*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}",
+      'nextjs-portal{display:none!important}.tsqd-parent-container,.tsqd-open-btn-container{display:none!important}a[href="/jobs/references"]{display:none!important}*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}',
   });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForLoadState("networkidle");
