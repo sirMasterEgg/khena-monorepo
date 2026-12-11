@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   getAssemblyManuals,
+  getCatalogue,
   getContractProjects,
   getOpenCareers,
   getQaItems,
@@ -113,8 +114,10 @@ export default async function InfoPage({ params }: InfoPageProps) {
       }
       return <CareerPage careers={careers ?? []} failed={careers === null} />;
     }
-    case "catalogue":
-      return <CataloguePage />;
+    case "catalogue": {
+      const catalogue = await getCatalogue(containerServer.infoContent);
+      return <CataloguePage catalogue={catalogue} />;
+    }
     default:
       notFound();
   }

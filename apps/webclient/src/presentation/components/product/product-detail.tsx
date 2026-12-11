@@ -79,10 +79,6 @@ export function ProductDetailView({ product, relatedProducts }: ProductDetailVie
     toast(`${product.name} added to bag`);
   }
 
-  function handleJoinWaitlist() {
-    toast(`We'll let you know when ${product.name} is back in stock`);
-  }
-
   function handleMakeItYours() {
     handleAddToCart();
     openOverlay("cart");
@@ -186,7 +182,7 @@ export function ProductDetailView({ product, relatedProducts }: ProductDetailVie
                 aria-hidden="true"
               />
               {soldOut
-                ? "Sold out — join the waitlist below"
+                ? "Sold out"
                 : lowStock
                   ? `Only ${variant.stock} left — made to order`
                   : "In stock — made to order"}
@@ -235,8 +231,8 @@ export function ProductDetailView({ product, relatedProducts }: ProductDetailVie
           {variant ? (
             <div className="mt-8 space-y-3">
               {soldOut ? (
-                <Button variant="dark" size="lg" className="w-full" onClick={handleJoinWaitlist}>
-                  Join the Waitlist
+                <Button variant="dark" size="lg" className="w-full" disabled>
+                  Sold Out
                 </Button>
               ) : (
                 <>
@@ -273,12 +269,6 @@ export function ProductDetailView({ product, relatedProducts }: ProductDetailVie
           ) : (
             <p className="mt-8 text-sm text-muted">This piece is currently unavailable.</p>
           )}
-
-          <p className="mt-6 text-xs text-muted">
-            Pickup available at Indonesia Store
-            <br />
-            Usually ready in 24 hours
-          </p>
 
           <div className="mt-10 border-t border-hairline">
             {product.materials || product.careInstructions.length > 0 ? (

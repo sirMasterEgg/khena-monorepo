@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+import { ensureCatalogue } from "./helpers/admin";
 
 // Lowongan contoh "Sample Furniture Designer" berasal dari seed backend (`--sample`).
 // Lampiran file (CV, lampiran kontak) disimpan di object storage S3/MinIO. Spec yang mengirim file
@@ -110,37 +111,41 @@ test("kontak: form kosong menampilkan pesan validasi dan tidak terkirim", async 
   await expect(page.getByText("Your message has been sent.")).toHaveCount(0);
 });
 
-test("katalog: permintaan katalog terkirim", async ({ page }) => {
-  // Setelah sukses halaman pindah ke berkas katalog; berkasnya belum ada, jadi navigasinya dijawab 204 supaya halaman tetap.
-  await page.route("**/downloads/khena-catalogue.pdf", (route) => route.fulfill({ status: 204 }));
-  await page.goto("/info/catalogue");
-  await page.getByLabel("First Name").fill("Dewi");
-  await page.getByLabel("Last Name").fill("Lestari");
-  await page.getByLabel("Email", { exact: true }).fill("dewi.katalog@example.com");
-  await page.getByLabel("Country").fill("Indonesia");
-  await page.getByLabel("Industry").selectOption("Architecture");
-  await page.getByRole("checkbox", { name: /Privacy Policy/ }).check();
-  await page.getByRole("button", { name: "Download Catalogue" }).click();
-  await expect(page.getByText("Thank You")).toBeVisible();
-});
+// Katalog diupload lewat CMS, jadi butuh MinIO (sama seperti spec Media Library webadmin).
+// Tampilan saat katalog belum ada diuji regresi parity (DB e2e dipakai bersama).
+test.describe("katalog", () => {
+  test.beforeEach(async ({ request }) => {
+    await ensureCatalogue(request);
+  });
 
-test("katalog: berkas PDF placeholder tersedia di /downloads", async ({ request }) => {
-  const response = await request.get("/downloads/khena-catalogue.pdf");
-  expect(response.status()).toBe(200);
-  expect(response.headers()["content-type"]).toContain("application/pdf");
-  expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
-});
+  async function fillLead(page: Page, email: string) {
+    await page.goto("/info/catalogue");
+    await page.getByLabel("First Name").fill("Dewi");
+    await page.getByLabel("Last Name").fill("Lestari");
+    await page.getByLabel("Email", { exact: true }).fill(email);
+    await page.getByLabel("Country").fill("Indonesia");
+    await page.getByLabel("Industry").selectOption("Architecture");
+  }
 
-test("katalog: tanpa persetujuan privasi tidak terkirim", async ({ page }) => {
-  await page.goto("/info/catalogue");
-  await page.getByLabel("First Name").fill("Dewi");
-  await page.getByLabel("Last Name").fill("Lestari");
-  await page.getByLabel("Email", { exact: true }).fill("dewi.privasi@example.com");
-  await page.getByLabel("Country").fill("Indonesia");
-  await page.getByLabel("Industry").selectOption("Architecture");
-  await page.getByRole("button", { name: "Download Catalogue" }).click();
-  await expect(page.getByText("Please accept the privacy policy to continue")).toBeVisible();
-  await expect(page.getByText("Thank You")).toHaveCount(0);
+  test("meta dari CMS tampil dan permintaan katalog mengunduh PDF-nya", async ({ page }) => {
+    // Navigasi ke PDF dijawab 204 supaya halaman tetap.
+    await page.route("**/pages/catalogue/file/**", (route) => route.fulfill({ status: 204 }));
+    await fillLead(page, "dewi.katalog@example.com");
+    await expect(page.getByText("3 Pages")).toBeVisible();
+    await expect(page.getByRole("definition").filter({ hasText: "KB" })).toBeVisible();
+    await page.getByRole("checkbox", { name: /Privacy Policy/ }).check();
+    const download = page.waitForRequest("**/pages/catalogue/file/**");
+    await page.getByRole("button", { name: "Download Catalogue" }).click();
+    await expect(page.getByText("Thank You")).toBeVisible();
+    expect((await download).url()).toMatch(/\.pdf$/);
+  });
+
+  test("tanpa persetujuan privasi tidak terkirim", async ({ page }) => {
+    await fillLead(page, "dewi.privasi@example.com");
+    await page.getByRole("button", { name: "Download Catalogue" }).click();
+    await expect(page.getByText("Please accept the privacy policy to continue")).toBeVisible();
+    await expect(page.getByText("Thank You")).toHaveCount(0);
+  });
 });
 
 test("newsletter: langganan dari footer berhasil, email tidak valid ditolak", async ({ page }) => {

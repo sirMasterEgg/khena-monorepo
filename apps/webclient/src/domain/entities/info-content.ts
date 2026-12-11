@@ -23,6 +23,15 @@ export type AssemblyManual = {
   updatedAt: string;
 };
 
+/** Katalog PDF dari CMS (K34). Ukuran dan jumlah halaman dihitung backend. */
+export type CatalogueFile = {
+  edition: string;
+  fileUrl: string;
+  fileName: string;
+  sizeBytes: number;
+  pageCount: number;
+};
+
 export type ContractProject = {
   id: string;
   field: string;

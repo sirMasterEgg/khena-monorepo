@@ -57,6 +57,8 @@ const BAD_REQUEST_MESSAGES: Record<string, string> = {
   "invalid marketplace": "Invalid marketplace.",
   "customer not found": "Customer not found.",
   "items must not be empty": "Items must not be empty.",
+  "invalid pdf file": "The PDF file is damaged or cannot be read.",
+  "catalogue file is required": "Choose a catalogue PDF first.",
 };
 
 const PREFIX_MESSAGES: [string, (rest: string) => string][] = [

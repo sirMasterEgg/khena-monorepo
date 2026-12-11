@@ -45,6 +45,43 @@ export const OLD_APP_PATCHES: OldAppPatch[] = [
     contains: "Users & Roles",
     closest: ".mantine-NavLink-root",
   },
+  {
+    decision: "K32",
+    scope: "footer",
+    kind: "replace",
+    text: "Join our list and receive 10% off your first order, plus early access to new pieces.",
+    with: "Join our list for early access to new pieces.",
+  },
+  {
+    decision: "K32",
+    scope: "body",
+    kind: "hide",
+    contains: "away from complimentary delivery",
+    closest: "div.border-b",
+  },
+  {
+    decision: "K32",
+    scope: "body",
+    kind: "hide",
+    contains: "unlocked complimentary",
+    closest: "div.border-b",
+  },
+  // PDP website lama tidak dibungkus <main>, jadi scope-nya body.
+  {
+    decision: "K32",
+    scope: "body",
+    kind: "hide",
+    contains: "Pickup available at Indonesia Store",
+    closest: "p",
+  },
+  {
+    decision: "K33",
+    scope: "body",
+    kind: "replace",
+    text: "Sold out — join the waitlist below",
+    with: "Sold out",
+  },
+  { decision: "K33", scope: "body", kind: "replace", text: "Join the Waitlist", with: "Sold Out" },
 ];
 
 /** Elemen yang HANYA ada di app baru: disembunyikan di kedua target supaya sisa halaman tetap dibanding. */
@@ -53,6 +90,8 @@ export const NEW_ONLY_SELECTORS: { decision: string; selector: string }[] = [
   { decision: "16", selector: 'a[href="/jobs/references"]' },
   // Section "Change Password" di tab Profile /account (instruksi 24): website lama tidak punya.
   { decision: "K48", selector: '[data-testid="account-change-password"]' },
+  // Tab Catalogue di halaman Pages (Mantine merender id "<uid>-tab-catalogue").
+  { decision: "K34", selector: '[id$="-tab-catalogue"]' },
 ];
 
 export const NEW_ONLY_CSS = `${NEW_ONLY_SELECTORS.map((s) => s.selector).join(",")}{display:none!important}`;
@@ -62,8 +101,15 @@ export async function applyDivergences(page: Page, target: ParityTarget): Promis
   if (target === "old") await page.addInitScript(patchOldApp, OLD_APP_PATCHES);
 }
 
-/** Berjalan di browser app lama. Hanya mengubah teks atau `style.display`, tidak menghapus node (aman untuk React). */
+/**
+ * Berjalan di browser app lama. Hanya mengubah teks atau `style.display`, tidak menghapus node (aman
+ * untuk React). Elemen baru diubah SETELAH di-hydrate: mengganti teks HTML server lebih dulu membuat
+ * hydration gagal, seluruh halaman dirender ulang di client, dan klik/isian awal test hilang.
+ */
 function patchOldApp(patches: OldAppPatch[]): void {
+  // React menempelkan properti `__reactProps$…` pada elemen yang sudah di-hydrate atau dibuat client.
+  const hydrated = (el: Element | null) =>
+    el !== null && Object.keys(el).some((key) => key.startsWith("__reactProps$"));
   const run = () => {
     for (const p of patches) {
       if (p.kind === "css") continue;
@@ -71,6 +117,7 @@ function patchOldApp(patches: OldAppPatch[]): void {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           const value = node.nodeValue ?? "";
+          if (!hydrated(node.parentElement)) continue;
           if (p.kind === "replace" && value.trim() === p.text) {
             node.nodeValue = value.replace(p.text, p.with);
           } else if (p.kind === "hide" && value.includes(p.contains)) {
@@ -94,6 +141,8 @@ function patchOldApp(patches: OldAppPatch[]): void {
       childList: true,
       characterData: true,
     });
+    // Selesainya hydration tidak mengubah DOM, jadi tidak tertangkap MutationObserver.
+    setInterval(run, 50);
   };
   if (document.body) start();
   else document.addEventListener("DOMContentLoaded", start);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import type { PermissionCode } from "@khena/shared";
+import { PDFDocument } from "pdf-lib";
 import { createTestContainer, signInAdmin } from "../../../tests/helpers/test-container";
 import { createApp } from "./app";
 
@@ -114,5 +115,43 @@ describe("GET /api/pages (publik)", () => {
     const rows = res.body.data as { section: string }[];
     expect(rows.map((r) => r.section)).toEqual(["bottomHero"]);
     expect((await publicGet("/pages?page=home&section=mainHero")).body.data).toEqual([]);
+  });
+});
+
+describe("katalog PDF", () => {
+  it("upload lewat multipart: meta dihitung backend, GET /api/pages memberi URL publik", async () => {
+    const { send, publicGet } = setup(["page.create"]);
+    const document = await PDFDocument.create();
+    document.addPage();
+    document.addPage();
+    const bytes = await document.save();
+    const form = new FormData();
+    form.set("page", "catalogue");
+    form.set("section", "file");
+    form.set("status", "published");
+    form.set(
+      "data",
+      JSON.stringify({
+        edition: "2026 Edition",
+        fileUrl: "@file:catalogue",
+        fileName: "",
+        sizeBytes: 0,
+        pageCount: 0,
+        updatedAt: "",
+      }),
+    );
+    form.set("catalogue", new File([bytes], "Khena 2026.pdf", { type: "application/pdf" }));
+    expect((await send("POST", "/admin/pages", form)).res.status).toBe(201);
+
+    const result = await publicGet("/pages?page=catalogue&section=file");
+    expect(result.res.status).toBe(200);
+    const [row] = result.body.data as { data: Record<string, unknown> }[];
+    expect(row?.data).toMatchObject({
+      edition: "2026 Edition",
+      fileName: "Khena 2026.pdf",
+      sizeBytes: bytes.byteLength,
+      pageCount: 2,
+    });
+    expect(row?.data.fileUrl).toStartWith("http://storage.test/pages/catalogue/file/");
   });
 });

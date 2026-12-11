@@ -3,6 +3,7 @@ import {
   assertKnownPageSection,
   assertValidPageContent,
   collectFileMarkers,
+  isCatalogueFile,
   maxBytesFor,
   normalizeStorageUrls,
   type Page,
@@ -18,17 +19,22 @@ import {
   PayloadTooLargeError,
   UnsupportedMediaTypeError,
 } from "../../domain/shared/errors";
+import type { Clock } from "../ports/clock.port";
 import type { FileStorage } from "../ports/file-storage.port";
 import type { FileTypeDetector } from "../ports/file-type-detector.port";
 import type { IdGenerator } from "../ports/id-generator.port";
 import type { AppLogger } from "../ports/logger.port";
+import type { PdfInspector } from "../ports/pdf-inspector.port";
 import type { ActionContext } from "../shared/action-context";
 import type { UseCase } from "../shared/use-case";
+import { applyCatalogueFileMeta, type UploadedCatalogue } from "./catalogue-file";
 
 /** File yang diunggah bersama `data`; `field` = nama field multipart yang dirujuk `@file:<field>`. */
 export interface PageUpload {
   field: string;
   bytes: Uint8Array;
+  /** Nama file asli dari client; hanya untuk ditampilkan (katalog). */
+  fileName?: string;
 }
 
 export interface CreatePageInput {
@@ -58,6 +64,8 @@ interface WriteDeps extends PageDeps {
   detector: FileTypeDetector;
   ids: IdGenerator;
   logger: AppLogger;
+  pdf: PdfInspector;
+  clock: Clock;
 }
 
 /** Awalan URL publik storage ("https://cdn/..."), untuk mengubah URL gambar lama kembali ke `storage:`. */
@@ -94,7 +102,9 @@ function parseJson(raw: string): unknown {
 
 /**
  * Menyiapkan `data` untuk disimpan: parse, cek bentuk, cek file (tipe dari isi, ukuran), upload,
- * lalu ganti `@file:` menjadi `storage:<key>`. Semua validasi selesai SEBELUM upload pertama.
+ * lalu ganti `@file:` menjadi `storage:<key>`. Semua validasi selesai SEBELUM upload pertama, kecuali
+ * meta katalog PDF (dihitung dari file yang baru diupload; gagal berarti upload dibuang lagi).
+ * `stored` = `data` baris yang sudah tersimpan (null saat create).
  */
 async function prepareData(
   deps: WriteDeps,
@@ -102,6 +112,7 @@ async function prepareData(
   section: string,
   raw: string,
   files: PageUpload[],
+  stored: unknown,
 ): Promise<{ data: unknown; uploadedKeys: string[] }> {
   const parsed = normalizeStorageUrls(parseJson(raw), publicPrefix(deps.storage));
   const markers = collectFileMarkers(parsed);
@@ -116,26 +127,32 @@ async function prepareData(
   }
   assertValidPageContent(page, section, parsed);
 
-  const detected: { field: string; bytes: Uint8Array; ext: string; mime: string }[] = [];
+  const detected: (PageUpload & { ext: string; mime: string })[] = [];
   for (const file of files) {
     if (file.bytes.byteLength === 0) throw new BusinessRuleError(`file ${file.field} is empty`);
     const type = await deps.detector.detect(file.bytes);
     const limit = type ? maxBytesFor(page, section, type.mime) : null;
     if (!type || limit === null) throw new UnsupportedMediaTypeError("unsupported file type");
     if (file.bytes.byteLength > limit) throw new PayloadTooLargeError("file too large");
-    detected.push({ field: file.field, bytes: file.bytes, ext: type.ext, mime: type.mime });
+    detected.push({ ...file, ext: type.ext, mime: type.mime });
   }
 
   const keys = new Map<string, string>();
   const uploadedKeys: string[] = [];
+  const uploads: UploadedCatalogue[] = [];
   try {
     for (const file of detected) {
       const key = pageObjectKey(page, section, deps.ids.next(), file.ext);
       await deps.storage.put(key, file.bytes, file.mime);
       uploadedKeys.push(key);
       keys.set(file.field, key);
+      uploads.push({ key, bytes: file.bytes, fileName: file.fileName ?? "catalogue.pdf" });
     }
-    return { data: replaceFileMarkers(parsed, keys), uploadedKeys };
+    let data = replaceFileMarkers(parsed, keys);
+    if (isCatalogueFile(page, section)) {
+      data = await applyCatalogueFileMeta(deps, { data, uploads, stored });
+    }
+    return { data, uploadedKeys };
   } catch (error) {
     await discardUploads(deps, uploadedKeys);
     throw error;
@@ -171,6 +188,7 @@ export class CreatePageUseCase implements UseCase<CreatePageInput, PageDto> {
       section,
       input.data,
       input.files,
+      null,
     );
     try {
       const created = await this.deps.pages.create(
@@ -217,6 +235,7 @@ export class UpdatePageUseCase implements UseCase<UpdatePageInput, PageDto> {
         existing.section,
         input.data,
         input.files,
+        existing.data,
       );
       data = prepared.data;
       uploadedKeys = prepared.uploadedKeys;

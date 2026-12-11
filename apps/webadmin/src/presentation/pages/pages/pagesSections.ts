@@ -5,7 +5,8 @@ export type PageSection =
   | "shipping"
   | "care"
   | "assembly"
-  | "contract";
+  | "contract"
+  | "catalogue";
 
 export const PAGE_SECTIONS: {
   value: PageSection;
@@ -46,5 +47,10 @@ export const PAGE_SECTIONS: {
     value: "contract",
     label: "Contract Projects",
     subtitle: "Manage the project list shown on the trade / contract page",
+  },
+  {
+    value: "catalogue",
+    label: "Catalogue",
+    subtitle: "Upload the catalogue PDF offered on the storefront catalogue page",
   },
 ];

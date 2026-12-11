@@ -52,7 +52,11 @@ async function collectUploads(body: Record<string, unknown>): Promise<PageUpload
     if (TEXT_FIELDS.has(field)) continue;
     // `file.type` dari client tidak dipercaya: tipe dideteksi dari isi di use case.
     if (value instanceof File) {
-      uploads.push({ field, bytes: new Uint8Array(await value.arrayBuffer()) });
+      uploads.push({
+        field,
+        bytes: new Uint8Array(await value.arrayBuffer()),
+        fileName: value.name,
+      });
     }
   }
   return uploads;

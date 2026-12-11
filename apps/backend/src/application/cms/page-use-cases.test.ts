@@ -1,9 +1,11 @@
 import { describe, expect, it } from "bun:test";
+import { FakeClock } from "../../../tests/fakes/fake-clock";
 import { FakeFileTypeDetector } from "../../../tests/fakes/fake-file-type-detector";
 import { InMemoryFileStorage } from "../../../tests/fakes/in-memory-file-storage";
 import { InMemoryLogger } from "../../../tests/fakes/in-memory-logger";
 import { InMemoryPageRepository } from "../../../tests/fakes/in-memory-page.repository";
 import { adminCtx } from "../../../tests/helpers/contexts";
+import { PdfLibInspector } from "../../infrastructure/pdf/pdf-lib-inspector";
 import {
   CreatePageUseCase,
   GetPageUseCase,
@@ -17,7 +19,15 @@ function setup() {
   const storage = new InMemoryFileStorage();
   const logger = new InMemoryLogger();
   const ids = { next: () => crypto.randomUUID() };
-  const deps = { pages, storage, detector: new FakeFileTypeDetector(), ids, logger };
+  const deps = {
+    pages,
+    storage,
+    detector: new FakeFileTypeDetector(),
+    ids,
+    logger,
+    pdf: new PdfLibInspector(),
+    clock: new FakeClock(),
+  };
   return {
     pages,
     storage,

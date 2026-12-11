@@ -21,6 +21,7 @@ import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
 import type { PageFilePart } from "../../../application/ports/page-repository.port";
 import { AssemblyManualsEditor } from "./AssemblyManualsEditor";
+import { CatalogueEditor, catalogueErrorMessage } from "./CatalogueEditor";
 import { ContractProjectsEditor } from "./ContractProjectsEditor";
 import { CraftmanshipSectionEditor } from "./CraftmanshipSectionEditor";
 import type { CraftmanshipSectionFormData } from "./craftmanshipSectionSchema";
@@ -42,6 +43,8 @@ import type {
 import { DEFAULT_LANDING_SECTIONS } from "./landingTypes";
 import { COLLECTION_SECTION, LANDING_SECTION_KEYS, PAGE_NAME } from "./pagesApiMap";
 import {
+  catalogueFromRow,
+  catalogueToPayload,
   craftmanshipFromRow,
   craftmanshipToPayload,
   designedForLifeFromRow,
@@ -120,6 +123,8 @@ export function PagesPage() {
   const manuals = itemsFromRow<AssemblyManual>(assemblyRow, COLLECTION_SECTION.assembly);
   const contractRow = findRow(PAGE_NAME.contract, COLLECTION_SECTION.contract);
   const projects = itemsFromRow<ContractProject>(contractRow, COLLECTION_SECTION.contract);
+  const catalogueRow = findRow(PAGE_NAME.catalogue, COLLECTION_SECTION.catalogue);
+  const catalogue = catalogueFromRow(catalogueRow);
 
   const counts: Record<PageSection, number> = useMemo(
     () => ({
@@ -130,6 +135,7 @@ export function PagesPage() {
       care: careItems.length,
       assembly: manuals.length,
       contract: projects.length,
+      catalogue: catalogue ? 1 : 0,
     }),
     [
       sections.length,
@@ -139,6 +145,7 @@ export function PagesPage() {
       careItems.length,
       manuals.length,
       projects.length,
+      catalogue,
     ],
   );
 
@@ -277,6 +284,28 @@ export function PagesPage() {
       {
         onSuccess: () => notify.success("Section updated"),
         onError: (err) => notify.error(errorMessage(err)),
+      },
+    );
+  };
+
+  const handleSaveCatalogue = (edition: string, file: File | null) => {
+    const { data, files } = catalogueToPayload({
+      edition,
+      fileUrl: catalogue?.fileUrl ?? "",
+      file,
+    });
+    saveMutation.mutate(
+      {
+        existingId: catalogueRow?.id,
+        page: PAGE_NAME.catalogue,
+        section: COLLECTION_SECTION.catalogue,
+        status: "published",
+        data,
+        files,
+      },
+      {
+        onSuccess: () => notify.success("Section updated"),
+        onError: (err) => notify.error(catalogueErrorMessage(err)),
       },
     );
   };
@@ -425,6 +454,18 @@ export function PagesPage() {
               })
             }
             disabled={collectionDisabled}
+          />
+        );
+      case "catalogue":
+        return (
+          <CatalogueEditor
+            // Remount setelah tersimpan supaya input file kosong lagi.
+            key={catalogueRow?.updatedAt ?? "new"}
+            catalogue={catalogue}
+            status={catalogueRow?.status ?? null}
+            onSave={handleSaveCatalogue}
+            isSaving={saveMutation.isPending}
+            canSave={canEdit}
           />
         );
       default:

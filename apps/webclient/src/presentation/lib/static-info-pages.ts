@@ -2,6 +2,8 @@
 // 4.9 issue.md. `shipping`, `returns`, `contract` pindah ke CMS (issue #27,
 // lihat presentation/lib/info-fallback.ts untuk eyebrow/title/intro-nya).
 
+import { SITE_INFO } from "@/presentation/lib/site-info";
+
 export type InfoPageRenderMode = "prose" | "accordion" | "cards";
 
 export type InfoSection = {
@@ -68,7 +70,7 @@ export const STATIC_INFO_PAGES: Record<StaticInfoPageSlug, StaticInfoPage> = {
       },
       {
         title: "Your Rights",
-        body: "You may request a copy of your data or ask us to delete it at any time by contacting hello@khena.co.id.",
+        body: `You may request a copy of your data or ask us to delete it at any time by contacting ${SITE_INFO.email}.`,
       },
     ],
   },
@@ -77,13 +79,6 @@ export const STATIC_INFO_PAGES: Record<StaticInfoPageSlug, StaticInfoPage> = {
 export const STATIC_INFO_SLUGS = Object.keys(STATIC_INFO_PAGES) as StaticInfoPageSlug[];
 
 // --- Catalogue -------------------------------------------------------------
-
-export const CATALOGUE_META = {
-  edition: "2026 Edition",
-  pages: "84 Pages",
-  format: "PDF",
-  fileSize: "12.4 MB",
-};
 
 export const CATALOGUE_INDUSTRIES = [
   "Interior Design",

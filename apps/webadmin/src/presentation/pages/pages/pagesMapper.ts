@@ -1,4 +1,4 @@
-import type { PageDto } from "@khena/shared";
+import type { CatalogueFileData, PageDto } from "@khena/shared";
 import { createFileCollector } from "../../../application/cms/page.use-cases";
 import type { PageFilePart } from "../../../application/ports/page-repository.port";
 import type {
@@ -144,6 +144,12 @@ export function itemsFromRow<T>(row: PageDto | undefined, key: string): T[] {
   return Array.isArray(value) ? (value as T[]) : [];
 }
 
+/** Katalog tersimpan, atau null kalau belum pernah diupload. */
+export function catalogueFromRow(row: PageDto | undefined): CatalogueFileData | null {
+  const data = row?.data as CatalogueFileData | undefined;
+  return data?.fileUrl ? data : null;
+}
+
 // ---------- B. Serialize: form UI -> { data, files } ----------
 
 /** Nilai gambar di form: URL lama, atau File baru yang belum diupload. */
@@ -210,6 +216,25 @@ export function craftmanshipToPayload(form: {
       body: slide.body,
       image: collector.ref(slide.image) || "",
     })),
+  };
+  return { data, files: collector.files };
+}
+
+/** `fileName`, `sizeBytes`, `pageCount`, dan `updatedAt` diisi backend (K34). */
+export function catalogueToPayload(form: {
+  edition: string;
+  /** URL file tersimpan; "" kalau belum ada. */
+  fileUrl: string;
+  file: File | null;
+}): { data: CatalogueFileData; files: PageFilePart[] } {
+  const collector = createFileCollector();
+  const data = {
+    edition: form.edition,
+    fileUrl: collector.ref({ url: form.fileUrl, file: form.file }),
+    fileName: "",
+    sizeBytes: 0,
+    pageCount: 0,
+    updatedAt: "",
   };
   return { data, files: collector.files };
 }

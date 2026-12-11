@@ -139,7 +139,9 @@ test("catalogue validation errors", async ({ page, app }) => {
 test("catalogue request sent", async ({ page, app }) => {
   await useClientScenario(page, app, "wc-info");
   // Setelah sukses, halaman pindah ke berkas katalog setelah jeda; berkasnya tidak disediakan harness.
+  // Website lama mengunduh dari /downloads, webclient baru dari `fileUrl` fixture.
   await page.route("**/downloads/khena-catalogue.pdf", (route) => route.fulfill({ status: 204 }));
+  await page.route("**/assets/khena-catalogue.pdf", (route) => route.fulfill({ status: 204 }));
   await page.goto(app.webclient("/info/catalogue"));
   await page.getByLabel("First Name").fill("Dewi");
   await page.getByLabel("Last Name").fill("Lestari");

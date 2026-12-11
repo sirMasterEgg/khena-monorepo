@@ -4,6 +4,7 @@ import { Icon } from "@/presentation/components/icon";
 import { ICONS } from "@/presentation/components/icons";
 import { Container } from "@/presentation/components/ui/container";
 import { PlaceholderImage } from "@/presentation/components/ui/placeholder-image";
+import { SITE_INFO } from "@/presentation/lib/site-info";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -11,13 +12,13 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_ROWS = [
-  { icon: ICONS.envelope, label: "Email", value: "hello@khena.co.id" },
-  { icon: ICONS.phone, label: "Phone", value: "+62 812 3486 7890" },
-  { icon: ICONS.clock, label: "Hours", value: "Monday–Friday / 09.00–18.00" },
+  { icon: ICONS.envelope, label: "Email", value: SITE_INFO.email },
+  { icon: ICONS.phone, label: "Phone", value: SITE_INFO.phone },
+  { icon: ICONS.clock, label: "Hours", value: `${SITE_INFO.hours.days} / ${SITE_INFO.hours.time}` },
   {
     icon: ICONS.mapPin,
     label: "Location",
-    value: "Jl. Senopati No. 25 / Jakarta Selatan, Indonesia",
+    value: `${SITE_INFO.address.street} / ${SITE_INFO.address.district}, ${SITE_INFO.address.country}`,
   },
 ];
 

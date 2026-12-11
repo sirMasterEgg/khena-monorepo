@@ -32,6 +32,11 @@ describe("batas file", () => {
     expect(maxBytesFor("home", "mainHero", "image/gif")).toBeNull();
   });
 
+  it("PDF katalog sampai 50 MB, PDF assembly tetap 20 MB", () => {
+    expect(maxBytesFor("catalogue", "file", "application/pdf")).toBe(50 * 1024 * 1024);
+    expect(maxBytesFor("assembly", "manuals", "application/pdf")).toBe(20 * 1024 * 1024);
+  });
+
   it("object key mengikuti pages/<page>/<section>/<id>.<ext>", () => {
     expect(pageObjectKey("home", "mainHero", "abc", "webp")).toBe("pages/home/mainHero/abc.webp");
   });

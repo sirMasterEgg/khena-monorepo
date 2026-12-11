@@ -34,7 +34,8 @@ ENV hanya dibaca di `src/infrastructure/config/env.ts` (pengecualian: `next.conf
 
 **Hentikan `bun run dev` sebelum `test:e2e`**: `next dev` tidak bisa berjalan ganda di folder yang sama.
 Spesifikasi yang mengirim file (CV, lampiran kontak) butuh MinIO di :9010 dan hanya jalan dengan
-`E2E_OBJECT_STORAGE=1`.
+`E2E_OBJECT_STORAGE=1`. Spesifikasi katalog (`info.spec.ts`) selalu butuh MinIO: ia mengupload PDF
+katalog lewat CMS.
 
 ## Route
 

@@ -133,7 +133,22 @@ const row = (page: string, section: string, data: unknown) => ({
   data,
 });
 
-function pagesFixture(items: Record<string, unknown[]>, manuals: unknown[], projects: unknown[]) {
+/** Nilai sama dengan teks tetap website lama, supaya halaman katalog tetap bisa dibanding. */
+const CATALOGUE = {
+  edition: "2026 Edition",
+  fileUrl: "http://localhost:9000/assets/khena-catalogue.pdf",
+  fileName: "khena-catalogue.pdf",
+  sizeBytes: 13_002_342,
+  pageCount: 84,
+  updatedAt: "2026-10-01T00:00:00.000Z",
+};
+
+function pagesFixture(
+  items: Record<string, unknown[]>,
+  manuals: unknown[],
+  projects: unknown[],
+  catalogue?: typeof CATALOGUE,
+) {
   const qa = (page: string) => ok(list([row(page, "items", { items: items[page] ?? [] })]));
   return {
     "GET /api/pages?page=faq&section=items": qa("faq"),
@@ -145,6 +160,9 @@ function pagesFixture(items: Record<string, unknown[]>, manuals: unknown[], proj
     ),
     "GET /api/pages?page=contract&section=projects": ok(
       list([row("contract", "projects", { projects })]),
+    ),
+    "GET /api/pages?page=catalogue&section=file": ok(
+      list(catalogue ? [row("catalogue", "file", catalogue)] : []),
     ),
   } satisfies Fixture;
 }
@@ -170,6 +188,7 @@ export function infoContentFixtures(): Fixture {
       { faq: QA_FAQ, care: QA_CARE, shipping: QA_SHIPPING, returns: QA_RETURNS },
       MANUALS,
       PROJECTS,
+      CATALOGUE,
     ),
     "GET /api/careers?limit=48&page=1": ok(list(CAREERS, { limit: 48 })),
     ...detail,

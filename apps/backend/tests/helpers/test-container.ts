@@ -229,6 +229,7 @@ import {
 import type { AppConfig, Container } from "../../src/container";
 import { NodeCsvCodec } from "../../src/infrastructure/csv/csv-codec";
 import { FakePaymentGateway } from "../../src/infrastructure/payment/fake-payment-gateway";
+import { PdfLibInspector } from "../../src/infrastructure/pdf/pdf-lib-inspector";
 import { CryptoSecureTokens } from "../../src/infrastructure/security/crypto-secure-tokens";
 import { FakeShippingRateProvider } from "../../src/infrastructure/shipping/fake-shipping-rate-provider";
 import { FakeClock } from "../fakes/fake-clock";
@@ -319,6 +320,15 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   const storage = new InMemoryFileStorage();
   const detector = new FakeFileTypeDetector();
   const clock = new FakeClock(new Date("2026-12-09T10:00:00.000Z"));
+  const pageWriteDeps = {
+    pages: access.pages,
+    storage,
+    detector,
+    ids,
+    logger,
+    pdf: new PdfLibInspector(),
+    clock,
+  };
   const privateDeps = { storage, detector, ids, logger };
   const jobDeps = {
     jobs: access.jobs,
@@ -604,8 +614,8 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         getPending: new GetPendingTasksUseCase(dashboardDeps),
       },
       cms: {
-        createPage: new CreatePageUseCase({ pages: access.pages, storage, detector, ids, logger }),
-        updatePage: new UpdatePageUseCase({ pages: access.pages, storage, detector, ids, logger }),
+        createPage: new CreatePageUseCase(pageWriteDeps),
+        updatePage: new UpdatePageUseCase(pageWriteDeps),
         listPages: new ListPagesUseCase({ pages: access.pages, storage }),
         getPage: new GetPageUseCase({ pages: access.pages, storage }),
         listPublicPages: new ListPublicPagesUseCase({ pages: access.pages, storage }),

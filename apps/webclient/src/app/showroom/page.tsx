@@ -5,18 +5,17 @@ import { RevealStagger } from "@/presentation/components/motion/reveal-stagger";
 import { Button } from "@/presentation/components/ui/button";
 import { Container } from "@/presentation/components/ui/container";
 import { PlaceholderImage } from "@/presentation/components/ui/placeholder-image";
+import { SITE_INFO } from "@/presentation/lib/site-info";
 
 export const metadata: Metadata = {
   title: "Showroom",
-  description: "Visit the Khena showroom in Jakarta.",
+  description: `Visit the Khena showroom in ${SITE_INFO.showroomCity}.`,
 };
 
-const GOOGLE_MAPS_URL = "https://maps.google.com/?q=Jl.+Senopati+No.+25+Jakarta+Selatan";
-
 const INFO_ROWS = [
-  { icon: ICONS.envelope, label: "Email", value: "hello@khena.co.id" },
-  { icon: ICONS.phone, label: "Phone", value: "+62 812 3486 7890" },
-  { icon: ICONS.clock, label: "Hours", value: "Monday–Friday · 09.00–18.00" },
+  { icon: ICONS.envelope, label: "Email", value: SITE_INFO.email },
+  { icon: ICONS.phone, label: "Phone", value: SITE_INFO.phone },
+  { icon: ICONS.clock, label: "Hours", value: `${SITE_INFO.hours.days} · ${SITE_INFO.hours.time}` },
 ];
 
 const SERVICES = [
@@ -49,7 +48,9 @@ export default function ShowroomPage() {
       <div className="relative flex h-128.5 items-center overflow-hidden text-invert">
         <PlaceholderImage className="absolute inset-0 brightness-60" />
         <div className="relative z-10 max-w-145 px-6 sm:px-15">
-          <p className="text-eyebrow uppercase tracking-eyebrow">Our Showroom — Jakarta</p>
+          <p className="text-eyebrow uppercase tracking-eyebrow">
+            Our Showroom — {SITE_INFO.showroomCity}
+          </p>
           <h1 className="mt-4 font-display text-h1">Experience Khena in Person</h1>
         </div>
       </div>
@@ -58,7 +59,7 @@ export default function ShowroomPage() {
         <p className="text-eyebrow uppercase tracking-eyebrow text-muted">More Than a Showroom</p>
         <h2 className="mt-4 font-display text-h2">A Quiet Place to Linger</h2>
         <p className="mt-4 text-body-lg text-muted">
-          Jl. Senopati No. 25, Jakarta Selatan, Indonesia
+          {`${SITE_INFO.address.street}, ${SITE_INFO.address.district}, ${SITE_INFO.address.country}`}
         </p>
 
         <div className="mx-auto mt-15 grid max-w-225 grid-cols-1 gap-15 sm:grid-cols-3">
@@ -76,7 +77,7 @@ export default function ShowroomPage() {
         <div className="relative aspect-[1420/618]">
           <PlaceholderImage label="Khena showroom interior" />
           <a
-            href={GOOGLE_MAPS_URL}
+            href={SITE_INFO.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="absolute bottom-8 left-1/2 -translate-x-1/2"

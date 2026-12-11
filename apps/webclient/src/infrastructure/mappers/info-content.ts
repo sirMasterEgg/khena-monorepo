@@ -1,5 +1,10 @@
 import type { PublicPageDto } from "@khena/shared";
-import type { AssemblyManual, ContractProject, QaItem } from "../../domain/entities/info-content";
+import type {
+  AssemblyManual,
+  CatalogueFile,
+  ContractProject,
+  QaItem,
+} from "../../domain/entities/info-content";
 
 type Raw = Record<string, unknown>;
 
@@ -9,6 +14,10 @@ function isRecord(value: unknown): value is Raw {
 
 function str(value: unknown): string {
   return typeof value === "string" ? value : "";
+}
+
+function num(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
 /** Isi array `key` pada section `section`; bentuk yang tidak dikenal dianggap kosong. */
@@ -45,6 +54,19 @@ export function toAssemblyManuals(rows: PublicPageDto[]): AssemblyManual[] {
       productName: str(manual.productName),
       updatedAt: str(manual.updatedAt),
     }));
+}
+
+/** `catalogue`, section `file`. Tanpa `fileUrl` katalognya dianggap belum ada. */
+export function toCatalogueFile(rows: PublicPageDto[]): CatalogueFile | null {
+  const data: unknown = rows.find((row) => row.section === "file")?.data;
+  if (!isRecord(data) || str(data.fileUrl) === "") return null;
+  return {
+    edition: str(data.edition),
+    fileUrl: str(data.fileUrl),
+    fileName: str(data.fileName),
+    sizeBytes: num(data.sizeBytes),
+    pageCount: num(data.pageCount),
+  };
 }
 
 /**

@@ -4,6 +4,7 @@ import { Icon } from "@/presentation/components/icon";
 import { ICONS } from "@/presentation/components/icons";
 import { NewsletterForm } from "@/presentation/components/layout/newsletter-form";
 import { Container } from "@/presentation/components/ui/container";
+import { SITE_INFO } from "@/presentation/lib/site-info";
 
 const CUSTOMER_SERVICE_LINKS = [
   { label: "Contact", href: "/contact" },
@@ -45,9 +46,7 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-15 pb-15 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <h2 className="font-display text-3xl">An Invitation to Khena</h2>
-            <p className="mt-4 text-sm text-muted">
-              Join our list and receive 10% off your first order, plus early access to new pieces.
-            </p>
+            <p className="mt-4 text-sm text-muted">Join our list for early access to new pieces.</p>
             <NewsletterForm />
             <p className="mt-3 text-xs text-muted">
               By subscribing you agree to our Privacy Policy and consent to receive updates.
@@ -70,7 +69,7 @@ export function Footer() {
           </div>
           <div className="flex items-center gap-4">
             <a
-              href="https://instagram.com/khena.living"
+              href={SITE_INFO.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Khena on Instagram"
