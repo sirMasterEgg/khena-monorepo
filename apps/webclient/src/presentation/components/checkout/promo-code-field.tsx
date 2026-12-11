@@ -12,6 +12,8 @@ import type { CartItem } from "@/presentation/providers/cart-provider";
 
 export type PromoCodeFieldProps = {
   items: CartItem[];
+  /** Email form checkout bila sudah valid, "" kalau belum. */
+  email: string;
   /** Promo yang sedang aktif untuk isi cart saat ini, `null` kalau belum ada. */
   applied: PromoValidationResultDto | null;
   onApply: (result: PromoValidationResultDto) => void;
@@ -19,7 +21,7 @@ export type PromoCodeFieldProps = {
 };
 
 /** Input kode promo di checkout — contract.md Bagian 38, issue #43. */
-export function PromoCodeField({ items, applied, onApply, onRemove }: PromoCodeFieldProps) {
+export function PromoCodeField({ items, email, applied, onApply, onRemove }: PromoCodeFieldProps) {
   const [code, setCode] = useState("");
   const [isValidating, setIsValidating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +37,7 @@ export function PromoCodeField({ items, applied, onApply, onRemove }: PromoCodeF
         containerClient.orders,
         trimmed,
         items.map((item) => ({ sku: item.variantSku, quantity: item.qty })),
+        email,
       );
       onApply(result);
       setCode("");

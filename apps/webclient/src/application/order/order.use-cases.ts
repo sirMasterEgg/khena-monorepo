@@ -10,12 +10,17 @@ import type { OrderBookmarkStorage } from "../ports/order-bookmark-storage.port"
 import type { OrderRepository } from "../ports/order-repository.port";
 import { isAppError } from "../shared/app-error";
 
-/** Validasi kode promo untuk isi keranjang; kode dinormalisasi (trim) sebelum dikirim. */
+/**
+ * Validasi kode promo untuk isi keranjang; kode dinormalisasi (trim) sebelum dikirim. `email` hanya
+ * dikirim kalau terisi: dipakai backend untuk sasaran newsletter subscribers.
+ */
 export const validatePromo = (
   repo: OrderRepository,
   code: string,
   items: { sku: string; quantity: number }[],
-): Promise<PromoValidationResultDto> => repo.validatePromo({ code: code.trim(), items });
+  email?: string,
+): Promise<PromoValidationResultDto> =>
+  repo.validatePromo({ code: code.trim(), items, email: email || undefined });
 
 export const quoteShipping = (
   repo: OrderRepository,

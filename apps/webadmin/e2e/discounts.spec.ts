@@ -43,3 +43,24 @@ test("discounts: buat diskon persen, kode duplikat ditolak, nonaktifkan", async 
   await expect(page.getByText("Discount updated")).toBeVisible();
   await expect(row.getByText(/inactive/i)).toBeVisible();
 });
+
+test("discounts: sasaran VIP dan newsletter menampilkan syaratnya", async ({ page }) => {
+  await loginAsOwner(page);
+  await page.goto("/discounts");
+  await page.getByRole("button", { name: "Add Discount" }).first().click();
+  const dialog = page.getByRole("dialog");
+  const vip = dialog.getByText(
+    "Customers with a lifetime value of at least Rp 100.000.000. Online buyers must be signed in.",
+  );
+  const newsletter = dialog.getByText("Buyers whose email is subscribed to the newsletter.");
+  await expect(vip).toHaveCount(0);
+
+  await dialog.getByRole("combobox", { name: "Applies to" }).click();
+  await page.getByRole("option", { name: "VIP customers" }).click();
+  await expect(vip).toBeVisible();
+
+  await dialog.getByRole("combobox", { name: "Applies to" }).click();
+  await page.getByRole("option", { name: "Newsletter subscribers" }).click();
+  await expect(newsletter).toBeVisible();
+  await expect(vip).toHaveCount(0);
+});

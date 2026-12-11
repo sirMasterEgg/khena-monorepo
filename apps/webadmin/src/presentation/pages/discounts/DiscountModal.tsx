@@ -25,6 +25,7 @@ import { useProducts } from "@/presentation/hooks/products";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { applyServerErrors } from "@/presentation/lib/form-errors";
 import { notify } from "@/presentation/lib/notify";
+import { formatCurrency } from "../customers/format";
 import { type DiscountFormData, discountSchema } from "./discountSchema";
 
 interface DiscountModalProps {
@@ -51,6 +52,15 @@ const APPLIES_TO_OPTIONS: { value: DiscountTarget; label: string }[] = Object.en
   value: value as DiscountTarget,
   label,
 }));
+
+/** Cermin ambang VIP backend (`VIP_LIFETIME_VALUE`), hanya untuk teks bantuan. */
+const VIP_MIN_LIFETIME_VALUE = 100_000_000;
+
+/** Syarat sasaran yang tidak terbaca dari namanya. */
+const APPLIES_TO_DESCRIPTIONS: Partial<Record<DiscountTarget, string>> = {
+  vip_customer: `Customers with a lifetime value of at least ${formatCurrency(VIP_MIN_LIFETIME_VALUE)}. Online buyers must be signed in.`,
+  newsletter_subscribers: "Buyers whose email is subscribed to the newsletter.",
+};
 
 const emptyFormValues: DiscountFormData = {
   code: "",
@@ -277,6 +287,7 @@ export function DiscountModal({ opened, discountId, onClose }: DiscountModalProp
               render={({ field }) => (
                 <Select
                   label="Applies to"
+                  description={APPLIES_TO_DESCRIPTIONS[field.value]}
                   data={APPLIES_TO_OPTIONS}
                   value={field.value}
                   onChange={(val) => {
