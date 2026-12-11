@@ -48,6 +48,7 @@ import {
   useProducts,
 } from "@/presentation/hooks/products";
 import { useFilterParams } from "@/presentation/hooks/useFilterParams";
+import { useOnKeyChange } from "@/presentation/hooks/useOnKeyChange";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
@@ -97,10 +98,9 @@ export function ProductsList() {
   // id "selected" yang sudah tidak tampil di halaman ini), TAPI bukan saat
   // ganti halaman — selection sengaja dipertahankan lintas halaman supaya
   // bulk action bisa menyasar item dari beberapa halaman sekaligus.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: deps sengaja dipakai sebagai trigger, bukan dibaca di body.
-  useEffect(() => {
-    setSelectedIds([]);
-  }, [filters.status, filters.q, filters.category]);
+  useOnKeyChange(JSON.stringify([filters.status, filters.q, filters.category]), () =>
+    setSelectedIds([]),
+  );
 
   // Opsi kategori dari API — bukan lagi derive dari data produk.
   // limit besar: dropdown butuh semua kategori, bukan 10 pertama.

@@ -295,9 +295,8 @@ export function PendingTasksPage() {
       {pendingQuery.isLoading ? (
         <Stack gap="md">
           <SimpleGrid cols={{ base: 1, xs: 2, sm: 3, md: 5 }}>
-            {Array.from({ length: 5 }).map((_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: skeleton rows, no stable id
-              <Skeleton key={i} h={92} radius="sm" />
+            {Array.from({ length: 5 }, (_, i) => `skeleton-${i}`).map((key) => (
+              <Skeleton key={key} h={92} radius="sm" />
             ))}
           </SimpleGrid>
           <Skeleton h={200} radius="sm" />

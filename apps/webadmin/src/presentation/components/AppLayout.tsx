@@ -24,7 +24,7 @@ import {
   IconUsers,
 } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useMatches, useNavigate } from "react-router";
 import { container } from "../../container";
 import { usePendingOrderCount } from "../hooks/orders";
@@ -37,8 +37,11 @@ function PageViewLogger() {
   const matches = useMatches();
   const location = useLocation();
   const route = matches.at(-1)?.id ?? location.pathname;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: dicatat setiap path berubah
+  const loggedPath = useRef<string | null>(null);
   useEffect(() => {
+    // Sekali per path: dua path berbeda bisa punya pola route yang sama.
+    if (loggedPath.current === location.pathname) return;
+    loggedPath.current = location.pathname;
     container.logger.log("page.view", { route });
   }, [location.pathname, route]);
   return null;

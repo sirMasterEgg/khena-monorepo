@@ -89,8 +89,8 @@ export function PagesPage() {
   // ------ Turunkan sections landing dari row API (fallback ke default kosong) ------
   const sections = useMemo(() => {
     return LANDING_SECTION_KEYS.map((key) => {
-      // biome-ignore lint/style/noNonNullAssertion: LANDING_SECTION_KEYS selalu punya pasangan di DEFAULT_LANDING_SECTIONS.
-      const base = DEFAULT_LANDING_SECTIONS.find((s) => s.key === key)!;
+      const base = DEFAULT_LANDING_SECTIONS.find((s) => s.key === key);
+      if (!base) throw new Error(`default section tidak ada: ${key}`);
       const row = rows.find((r) => r.page === PAGE_NAME.landing && r.section === key);
       if (!row) return base;
       switch (base.kind) {

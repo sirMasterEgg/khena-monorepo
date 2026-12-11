@@ -99,9 +99,8 @@ export function PendingTasksCard({ counts, isLoading }: PendingTasksCardProps) {
       <Card.Section inheritPadding pb="md">
         {isLoading ? (
           <Stack gap="xs">
-            {Array.from({ length: 5 }).map((_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: skeleton rows, no stable id
-              <Skeleton key={i} h={48} radius="sm" />
+            {Array.from({ length: 5 }, (_, i) => `skeleton-${i}`).map((key) => (
+              <Skeleton key={key} h={48} radius="sm" />
             ))}
           </Stack>
         ) : (

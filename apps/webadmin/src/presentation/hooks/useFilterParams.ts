@@ -19,14 +19,16 @@ type ParamDefaults = Record<string, ParamValue>;
 export function useFilterParams<T extends ParamDefaults>(defaults: T) {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // `defaults` ditulis inline di komponen jadi identitasnya berubah tiap render;
-  // yang relevan hanya searchParams.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <lihat komentar di atas>
+  // `defaults` ditulis inline di komponen jadi identitasnya berubah tiap render. Distabilkan
+  // berdasarkan isinya (hanya string dan number), supaya `values` tidak ikut berubah tiap render.
+  const defaultsKey = JSON.stringify(defaults);
+  const stableDefaults = useMemo(() => JSON.parse(defaultsKey) as T, [defaultsKey]);
+
   const values = useMemo(() => {
     const result = {} as T;
-    for (const key of Object.keys(defaults) as (keyof T & string)[]) {
+    for (const key of Object.keys(stableDefaults) as (keyof T & string)[]) {
       const raw = searchParams.get(key);
-      const fallback = defaults[key];
+      const fallback = stableDefaults[key];
       if (raw === null || raw === "") {
         result[key] = fallback;
         continue;
@@ -40,11 +42,8 @@ export function useFilterParams<T extends ParamDefaults>(defaults: T) {
       }
     }
     return result;
-  }, [searchParams]);
+  }, [searchParams, stableDefaults]);
 
-  // `defaults` ditulis inline di komponen jadi identitasnya berubah tiap render;
-  // yang relevan hanya setSearchParams.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <lihat komentar di atas>
   const setValues = useCallback(
     (patch: Partial<T>, options?: { replace?: boolean }) => {
       setSearchParams(
@@ -53,11 +52,11 @@ export function useFilterParams<T extends ParamDefaults>(defaults: T) {
 
           // Aturan 2.4: ganti filter apa pun => balik ke halaman 1.
           const touchesNonPage = Object.keys(patch).some((k) => k !== "page");
-          if (touchesNonPage && "page" in defaults) next.delete("page");
+          if (touchesNonPage && "page" in stableDefaults) next.delete("page");
 
           for (const [key, value] of Object.entries(patch)) {
             // Aturan 2.3: nilai default tidak ditulis ke URL.
-            if (value === undefined || value === "" || value === defaults[key]) {
+            if (value === undefined || value === "" || value === stableDefaults[key]) {
               next.delete(key);
             } else {
               next.set(key, String(value));
@@ -68,7 +67,7 @@ export function useFilterParams<T extends ParamDefaults>(defaults: T) {
         { replace: options?.replace ?? false },
       );
     },
-    [setSearchParams],
+    [setSearchParams, stableDefaults],
   );
 
   return [values, setValues] as const;

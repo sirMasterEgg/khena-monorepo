@@ -26,9 +26,8 @@ export function RecentOrdersCard({ orders, isLoading }: RecentOrdersCardProps) {
       <Card.Section inheritPadding pb="md">
         {isLoading ? (
           <Stack gap="xs">
-            {Array.from({ length: 5 }).map((_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: skeleton rows, no stable id
-              <Skeleton key={i} h={56} radius="sm" />
+            {Array.from({ length: 5 }, (_, i) => `skeleton-${i}`).map((key) => (
+              <Skeleton key={key} h={56} radius="sm" />
             ))}
           </Stack>
         ) : orders.length === 0 ? (

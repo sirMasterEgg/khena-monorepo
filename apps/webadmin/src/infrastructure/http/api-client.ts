@@ -92,14 +92,15 @@ apiClient.interceptors.response.use(
   },
 );
 
-// Interceptor sukses mengembalikan `response.data` (envelope), jadi tipe kembalian diketik manual.
+// Interceptor sukses mengembalikan `response.data` (envelope), jadi tipe kembalian diisi lewat
+// parameter tipe kedua axios (`R`).
 export async function getData<T>(url: string, params?: object): Promise<T> {
-  const envelope = (await apiClient.get(url, { params })) as unknown as DataEnvelope<T>;
+  const envelope = await apiClient.get<unknown, DataEnvelope<T>>(url, { params });
   return envelope.data;
 }
 
 export async function getList<T>(url: string, params?: object): Promise<ListEnvelope<T>> {
-  return (await apiClient.get(url, { params })) as unknown as ListEnvelope<T>;
+  return apiClient.get<unknown, ListEnvelope<T>>(url, { params });
 }
 
 /** Respons envelope utuh (data + meta) untuk endpoint yang `data`-nya bukan array. */
@@ -107,14 +108,12 @@ export async function getEnvelope<T>(
   url: string,
   params?: object,
 ): Promise<DataEnvelope<T> & { meta: PaginationMeta }> {
-  return (await apiClient.get(url, { params })) as unknown as DataEnvelope<T> & {
-    meta: PaginationMeta;
-  };
+  return apiClient.get<unknown, DataEnvelope<T> & { meta: PaginationMeta }>(url, { params });
 }
 
 /** Unduh file (respons sukses berupa file, K29). Error tetap envelope dan di-parse di interceptor. */
 export async function getBlob(url: string, params?: object): Promise<Blob> {
-  return (await apiClient.get(url, { params, responseType: "blob" })) as unknown as Blob;
+  return apiClient.get<unknown, Blob>(url, { params, responseType: "blob" });
 }
 
 export async function sendData<T>(
@@ -123,11 +122,11 @@ export async function sendData<T>(
   body?: unknown,
   config?: AxiosRequestConfig,
 ): Promise<T> {
-  const envelope = (await apiClient.request({
+  const envelope = await apiClient.request<unknown, DataEnvelope<T>>({
     method,
     url,
     data: body,
     ...config,
-  })) as unknown as DataEnvelope<T>;
+  });
   return envelope.data;
 }

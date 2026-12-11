@@ -54,13 +54,12 @@ export function DeliveriesPage() {
     ? getWeekStart(parsedWeek.toDate())
     : getWeekStart(new Date());
 
-  // parsedWeek diturunkan dari filters.week di setiap render, jadi cukup depend ke situ.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <lihat komentar di atas>
+  const weekValid = parsedWeek.isValid();
   useEffect(() => {
-    if (!parsedWeek.isValid()) {
+    if (!weekValid) {
       setFilters({ week: defaultWeek }, { replace: true });
     }
-  }, [filters.week, defaultWeek, setFilters]);
+  }, [weekValid, defaultWeek, setFilters]);
 
   const start = toApiDate(weekStart);
 

@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ActionIcon, Button, Card, Group, Stack, Text, TextInput } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { IconChevronDown, IconChevronUp, IconSearch, IconTrash } from "@tabler/icons-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useLoadProduct, useProducts } from "@/presentation/hooks/products";
 import { errorMessage } from "@/presentation/lib/error-message";
@@ -49,11 +49,15 @@ export function DesignedForLifeEditor({
   // Hydrate label produk yang sudah terpilih dari session sebelumnya (endpoint
   // list tidak dipanggil ulang, jadi ambil detail satu-satu seperti getProduct
   // dipakai di CollectionEditor.tsx).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: sengaja hanya jalan sekali saat mount untuk hydrate label productIds awal, bukan tiap kali labels berubah.
+  // Hanya sekali saat dipasang, untuk productIds awal. Produk yang ditambahkan sesudahnya sudah
+  // membawa labelnya sendiri.
+  const hydrated = useRef(false);
+  const { mutateAsync: fetchProduct } = loadProduct;
   useEffect(() => {
-    const missing = section.productIds.filter((id) => !(id in labels));
-    if (missing.length === 0) return;
-    Promise.all(missing.map((id) => loadProduct.mutateAsync(id)))
+    if (hydrated.current) return;
+    hydrated.current = true;
+    if (section.productIds.length === 0) return;
+    Promise.all(section.productIds.map((id) => fetchProduct(id)))
       .then((products) => {
         setLabels((prev) => {
           const next = { ...prev };
@@ -64,7 +68,7 @@ export function DesignedForLifeEditor({
         });
       })
       .catch((err) => notify.error(errorMessage(err)));
-  }, []);
+  }, [section.productIds, fetchProduct]);
 
   const isFull = productIds.length >= DESIGNED_FOR_LIFE_PRODUCT_COUNT;
 

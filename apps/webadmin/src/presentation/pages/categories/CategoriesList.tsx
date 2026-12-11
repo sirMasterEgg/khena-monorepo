@@ -41,6 +41,7 @@ import {
 } from "@/presentation/hooks/categories";
 import { useRoomTypeOptions } from "@/presentation/hooks/room-types";
 import { useFilterParams } from "@/presentation/hooks/useFilterParams";
+import { useOnKeyChange } from "@/presentation/hooks/useOnKeyChange";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
 import { STATUS } from "@/presentation/lib/constants";
 import { errorMessage } from "@/presentation/lib/error-message";
@@ -119,10 +120,9 @@ export function CategoriesList() {
   // Selection bukan bagian dari URL — direset saat filter berubah supaya
   // tidak nyangkut ke baris yang sudah tidak tampil, TAPI TIDAK direset saat
   // ganti halaman — selection sengaja dipertahankan lintas halaman.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: deps sengaja dipakai sebagai trigger, bukan dibaca di body.
-  useEffect(() => {
-    setSelectedIds([]);
-  }, [filters.status, filters.q, filters.roomType]);
+  useOnKeyChange(JSON.stringify([filters.status, filters.q, filters.roomType]), () =>
+    setSelectedIds([]),
+  );
 
   const { data, isLoading, isError, error } = useCategories({
     search: filters.q || undefined,

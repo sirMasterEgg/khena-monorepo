@@ -35,7 +35,7 @@ import {
   IconSettings,
   IconTruck,
 } from "@tabler/icons-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { PageHeader } from "@/presentation/components/PageHeader";
 import { StatusBadge } from "@/presentation/components/StatusBadge";
@@ -45,6 +45,7 @@ import {
   useUpdateOrderDetails,
   useUpdateOrderStatus,
 } from "@/presentation/hooks/orders";
+import { useOnKeyChange } from "@/presentation/hooks/useOnKeyChange";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
@@ -108,8 +109,9 @@ export function OrderDetail() {
   // Langkah wizard aktif — dihitung ulang dari status setiap kali statusnya
   // berubah (bukan tiap render, supaya tidak mengganggu navigasi manual user).
   const [active, setActive] = useState(0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: sengaja hanya bergantung pada status, bukan seluruh objek order — supaya langkah wizard tidak ter-reset tiap kali order di-refetch (mis. setelah packing) tanpa status-nya berubah.
-  useEffect(() => {
+  // Kuncinya hanya status, supaya langkah wizard tidak ter-reset tiap kali order di-refetch
+  // (mis. setelah packing) tanpa status-nya berubah.
+  useOnKeyChange(order?.status ?? null, () => {
     if (!order) return;
     const isEditable = order.status === "pending" || order.status === "processing";
     const packedAll = order.items.every((i) => i.isPacked ?? false);
@@ -118,7 +120,7 @@ export function OrderDetail() {
     } else {
       setActive(order.status === "completed" ? 3 : 2);
     }
-  }, [order?.status]);
+  });
 
   // Form jadwal delivery — di-seed ulang dari data server (bukan state independen).
   const [deliveryDate, setDeliveryDate] = useState<string | null>(null);
@@ -126,8 +128,12 @@ export function OrderDetail() {
   const [deliveryNotes, setDeliveryNotes] = useState("");
   // Delivery bersifat opsional — aktif otomatis bila order sudah punya data delivery.
   const [deliveryEnabled, setDeliveryEnabled] = useState(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: sengaja hanya bergantung pada field delivery, bukan seluruh objek order — supaya ketikan user tidak tertimpa tiap kali order di-refetch karena alasan lain (mis. packing).
-  useEffect(() => {
+  // Kuncinya hanya field delivery, supaya ketikan user tidak tertimpa tiap kali order di-refetch
+  // karena alasan lain (mis. packing).
+  const deliveryKey = order
+    ? JSON.stringify([order.id, order.deliveryDate, order.deliveryTimeSlot, order.shipping.notes])
+    : null;
+  useOnKeyChange(deliveryKey, () => {
     if (!order) return;
     setDeliveryDate(order.deliveryDate);
     setTimeSlot(order.deliveryTimeSlot);
@@ -135,15 +141,13 @@ export function OrderDetail() {
     setDeliveryEnabled(
       Boolean(order.deliveryDate || order.deliveryTimeSlot || order.shipping.notes),
     );
-  }, [order?.id, order?.deliveryDate, order?.deliveryTimeSlot, order?.shipping.notes]);
+  });
 
   // Catatan internal — di-seed ulang dari data server.
   const [notes, setNotes] = useState("");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: sengaja hanya bergantung pada internalNote, bukan seluruh objek order — supaya ketikan user tidak tertimpa tiap kali order di-refetch karena alasan lain.
-  useEffect(() => {
-    if (!order) return;
-    setNotes(order.note ?? "");
-  }, [order?.id, order?.note]);
+  useOnKeyChange(order ? JSON.stringify([order.id, order.note]) : null, () => {
+    setNotes(order?.note ?? "");
+  });
 
   const [shipModalOpen, setShipModalOpen] = useState(false);
   const [pendingPackItemId, setPendingPackItemId] = useState<string | null>(null);

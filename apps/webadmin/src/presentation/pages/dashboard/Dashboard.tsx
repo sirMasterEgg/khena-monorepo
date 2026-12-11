@@ -59,13 +59,11 @@ export function Dashboard() {
     ? (filters.groupBy as DashboardGroupBy)
     : "day";
 
-  // rangeValid diturunkan dari filters.from/to di setiap render, jadi cukup depend ke situ.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <lihat komentar di atas>
   useEffect(() => {
     if (!rangeValid) {
       setFilters({ from: defaultFrom, to: defaultTo }, { replace: true });
     }
-  }, [filters.from, filters.to, defaultFrom, defaultTo, setFilters]);
+  }, [rangeValid, defaultFrom, defaultTo, setFilters]);
 
   // DatePickerInput butuh state lokal — commit ke URL baru terjadi setelah
   // KEDUA ujung rentang terpilih, supaya klik pertama tidak langsung

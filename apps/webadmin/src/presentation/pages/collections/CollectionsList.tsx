@@ -41,6 +41,7 @@ import {
   useDeleteCollection,
 } from "@/presentation/hooks/collections";
 import { useFilterParams } from "@/presentation/hooks/useFilterParams";
+import { useOnKeyChange } from "@/presentation/hooks/useOnKeyChange";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
 import { STATUS } from "@/presentation/lib/constants";
 import { errorMessage } from "@/presentation/lib/error-message";
@@ -88,10 +89,7 @@ export function CollectionsList() {
 
   // Bulk selection tidak relevan lagi begitu filter berubah — tapi TIDAK
   // direset saat ganti halaman, supaya selection lintas halaman tetap awet.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: deps sengaja dipakai sebagai trigger, bukan dibaca di body.
-  useEffect(() => {
-    setSelectedIds([]);
-  }, [filters.status, filters.q]);
+  useOnKeyChange(JSON.stringify([filters.status, filters.q]), () => setSelectedIds([]));
 
   const params = {
     search: filters.q || undefined,
