@@ -12,4 +12,5 @@ export default createUserAuth({
   policy: new UserAccountPolicy({ accounts: { isPhoneTaken: async () => false } }),
   // Mailer juga stub: tidak ada email yang dikirim saat generate schema.
   mailer: { send: async () => {} },
+  logger: { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} },
 });

@@ -583,6 +583,7 @@ export async function createContainer(config: AppConfig): Promise<Container> {
     config,
     policy: new UserAccountPolicy({ accounts: repos.userAccounts }),
     mailer,
+    logger,
   });
   const adminAuth = createAdminAuth({ db, config, hasher });
   const adminSessions: SessionReader<AdminAuthSession> = new AdminSessionReader(adminAuth);
