@@ -11,7 +11,7 @@ import { container } from "../../../container";
 export type UpsertSectionArgs = UpsertSectionInput;
 
 /**
- * Query + mutation upsert untuk menu Pages. Mengambil SEMUA baris sekaligus (maksimal 11, murah)
+ * Query + mutation upsert untuk menu Pages. Mengambil SEMUA baris sekaligus (maksimal 12, murah)
  * supaya badge jumlah di tab langsung terisi tanpa request terpisah per tab.
  */
 export function usePagesApi(options?: { enabled?: boolean }) {

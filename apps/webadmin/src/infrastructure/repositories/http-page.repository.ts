@@ -13,14 +13,20 @@ function buildFormData(input: SavePageInput): FormData {
   return form;
 }
 
+/** Upload PDF katalog bisa 50 MB: batas 20 detik bawaan client terlalu pendek. */
+function uploadConfig(input: SavePageInput) {
+  return input.files?.length ? { timeout: 300_000 } : undefined;
+}
+
 export class HttpPageRepository implements PageRepository {
   list(page?: string, section?: string) {
     return getData<PageDto[]>("/admin/pages", { page, section });
   }
   create(input: SavePageInput & { page: string; section: string }) {
-    return sendData<PageDto>("post", "/admin/pages", buildFormData(input));
+    return sendData<PageDto>("post", "/admin/pages", buildFormData(input), uploadConfig(input));
   }
   update(id: string, input: SavePageInput) {
-    return sendData<PageDto>("patch", `/admin/pages/${id}`, buildFormData(input));
+    const url = `/admin/pages/${id}`;
+    return sendData<PageDto>("patch", url, buildFormData(input), uploadConfig(input));
   }
 }

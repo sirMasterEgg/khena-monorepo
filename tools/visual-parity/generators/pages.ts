@@ -1,4 +1,4 @@
-import { api, asset, both, data, type FixtureSet, ISO, ok } from "./lib";
+import { api, asset, both, data, type FixtureSet, ISO, ok, writeScenario } from "./lib";
 
 const AUDIT = { createdBy: "admin:adm-1", updatedBy: "admin:adm-1" };
 const IMG = asset("sofa-1.png");
@@ -117,9 +117,21 @@ function otherRows(set: FixtureSet) {
   ];
 }
 
-function scenario(set: FixtureSet, kind: "full" | "empty") {
+/** Katalog PDF (K34). */
+const catalogueRow = () =>
+  row("new", "pg-10", "catalogue", "file", "published", {
+    edition: "2026 Edition",
+    fileUrl: asset("khena-catalogue.pdf"),
+    fileName: "khena-catalogue.pdf",
+    sizeBytes: 13_002_342,
+    pageCount: 84,
+    updatedAt: ISO.c,
+  });
+
+function scenario(set: FixtureSet, kind: "full" | "empty", extra: unknown[] = []) {
   const p = api(set);
-  const rows = kind === "full" ? [...landingRows(set), ...qnaRows(set), ...otherRows(set)] : [];
+  const rows =
+    kind === "full" ? [...landingRows(set), ...qnaRows(set), ...otherRows(set), ...extra] : [];
   return {
     [`GET ${p}/pages`]: ok(data(rows)),
     [`GET ${p}/products`]: ok({ data: [], meta: { page: 1, limit: 10, total: 0, totalPages: 0 } }),
@@ -129,4 +141,7 @@ function scenario(set: FixtureSet, kind: "full" | "empty") {
 export function generatePages(): void {
   both("pages-full", (set) => scenario(set, "full"));
   both("pages-empty", (set) => scenario(set, "empty"));
+  // Tab Catalogue tidak ada di backpanel lama: skenarionya hanya untuk set "new" (spec regresi).
+  writeScenario("new", "pages-catalogue-empty", scenario("new", "full"));
+  writeScenario("new", "pages-catalogue-full", scenario("new", "full", [catalogueRow()]));
 }

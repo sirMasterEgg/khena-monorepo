@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { loginAsOwner } from "./helpers/auth";
 
 const API = `http://localhost:${process.env.E2E_API_PORT ?? "5100"}/api`;
+const CATALOGUE_PDF = `${import.meta.dirname}/fixtures/catalogue-3-pages.pdf`;
 
 // Upload gambar hero (multipart `@file:`) butuh object storage (MinIO), yang tidak tersedia
 // di lingkungan ini; jalur `data` multipart + terbit diuji lewat section FAQ yang tanpa gambar.
@@ -26,4 +27,29 @@ test("pages: tambah item FAQ, tersimpan terbit, dan tampil di API publik", async
   expect(published.data[0].data.items.map((i: { question: string }) => i.question)).toContain(
     question,
   );
+});
+
+// Butuh object storage (MinIO), sama seperti spec Media Library.
+test("pages: upload katalog PDF menampilkan jumlah halaman; file bukan PDF ditolak", async ({
+  page,
+}) => {
+  await loginAsOwner(page);
+  await page.goto("/pages/catalogue");
+  await page.getByLabel("Edition").fill("2026 Edition");
+  const fileInput = page.locator('input[type="file"]');
+  await fileInput.setInputFiles(CATALOGUE_PDF);
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Section updated")).toBeVisible();
+  await expect(page.getByText(/\b3 pages\b/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open" })).toHaveAttribute("href", /\.pdf$/);
+
+  // Tipe dideteksi dari isi file, bukan dari nama atau klaim browser.
+  await fileInput.setInputFiles({
+    name: "bukan.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("ini teks biasa"),
+  });
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("File must be a PDF.")).toBeVisible();
+  await expect(page.getByText(/\b3 pages\b/)).toBeVisible();
 });

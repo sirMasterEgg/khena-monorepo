@@ -58,6 +58,8 @@ export const OLD_APP_PATCHES: OldAppPatch[] = [
 export const NEW_ONLY_SELECTORS: { decision: string; selector: string }[] = [
   // Menu "Departments & Types" (keputusan owner instruksi 16) tidak ada di backpanel lama.
   { decision: "16", selector: 'a[href="/jobs/references"]' },
+  // Tab Catalogue di halaman Pages (Mantine merender id "<uid>-tab-catalogue").
+  { decision: "K34", selector: '[id$="-tab-catalogue"]' },
 ];
 
 export const NEW_ONLY_CSS = `${NEW_ONLY_SELECTORS.map((s) => s.selector).join(",")}{display:none!important}`;

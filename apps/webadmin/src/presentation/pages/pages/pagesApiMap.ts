@@ -9,6 +9,7 @@ export const PAGE_NAME = {
   care: "care",
   assembly: "assembly",
   contract: "contract",
+  catalogue: "catalogue",
 } as const;
 
 /**
@@ -22,6 +23,8 @@ export const COLLECTION_SECTION = {
   care: "items",
   assembly: "manuals",
   contract: "projects",
+  // Bukan koleksi: satu file katalog per baris.
+  catalogue: "file",
 } as const;
 
 /** Section landing = persis nilai LandingSectionKey yang sudah ada. */

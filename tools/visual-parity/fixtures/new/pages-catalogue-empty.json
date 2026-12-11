@@ -1,0 +1,213 @@
+{
+  "GET /api/admin/pages": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "pg-1",
+          "page": "home",
+          "section": "mainHero",
+          "status": "published",
+          "data": {
+            "eyebrow": "New season",
+            "headline": "Furniture made to live with",
+            "image": "http://localhost:9000/assets/sofa-1.png",
+            "ctaLabel": "Shop now",
+            "ctaHref": "/collections"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-21T04:30:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "pg-2",
+          "page": "home",
+          "section": "bottomHero",
+          "status": "draft",
+          "data": {
+            "eyebrow": "Visit us",
+            "headline": "Find your next favourite piece",
+            "image": "http://localhost:9000/assets/sofa-1.png",
+            "ctaLabel": "Shop now",
+            "ctaHref": "/collections"
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-21T04:30:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "pg-3",
+          "page": "home",
+          "section": "craftmanship",
+          "status": "published",
+          "data": {
+            "eyebrow": "Our craft",
+            "ctaLabel": "Learn more",
+            "ctaHref": "/about",
+            "intervalMs": 5000,
+            "slides": [
+              {
+                "title": "Solid wood",
+                "body": "Sourced from certified forests.",
+                "image": "http://localhost:9000/assets/sofa-1.png"
+              },
+              {
+                "title": "Hand finished",
+                "body": "Every piece is sanded by hand.",
+                "image": "http://localhost:9000/assets/sofa-1.png"
+              }
+            ]
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-21T04:30:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "pg-4",
+          "page": "home",
+          "section": "signatureCollection",
+          "status": "published",
+          "data": {
+            "title": "The Signature Collection",
+            "image": {
+              "url": "http://localhost:9000/assets/sofa-1.png",
+              "alt": "Signature sofa"
+            }
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-21T04:30:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "pg-5",
+          "page": "home",
+          "section": "designedForLife",
+          "status": "published",
+          "data": {
+            "productIds": []
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-21T04:30:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "pg-6",
+          "page": "faq",
+          "section": "items",
+          "status": "published",
+          "data": {
+            "items": [
+              {
+                "id": "faq-1",
+                "question": "How long does delivery take?",
+                "answer": "Usually 3 to 5 working days.",
+                "category": "Delivery",
+                "updatedAt": "2026-11-20"
+              },
+              {
+                "id": "faq-2",
+                "question": "Can I change my order?",
+                "answer": "Yes, before it is packed.",
+                "category": "",
+                "updatedAt": "2026-11-21"
+              }
+            ]
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-21T04:30:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "pg-7",
+          "page": "returns",
+          "section": "items",
+          "status": "published",
+          "data": {
+            "items": [
+              {
+                "id": "ret-1",
+                "question": "How long does delivery take?",
+                "answer": "Usually 3 to 5 working days.",
+                "category": "Delivery",
+                "updatedAt": "2026-11-20"
+              },
+              {
+                "id": "ret-2",
+                "question": "Can I change my order?",
+                "answer": "Yes, before it is packed.",
+                "category": "",
+                "updatedAt": "2026-11-21"
+              }
+            ]
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-21T04:30:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "pg-8",
+          "page": "assembly",
+          "section": "manuals",
+          "status": "published",
+          "data": {
+            "manuals": [
+              {
+                "id": "man-1",
+                "fileUrl": "http://localhost:9000/assets/manual.pdf",
+                "fileName": "sofa-assembly.pdf",
+                "fileSize": "700 KB",
+                "productSku": "SOFA-001-GRY",
+                "productName": "Sofa Minimalis",
+                "updatedAt": "2026-11-22"
+              }
+            ]
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-21T04:30:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        },
+        {
+          "id": "pg-9",
+          "page": "contract",
+          "section": "projects",
+          "status": "published",
+          "data": {
+            "projects": [
+              {
+                "id": "prj-1",
+                "field": "Hotel Lobby",
+                "description": "Custom seating for a 120 room hotel.",
+                "status": "published",
+                "updatedAt": "2026-11-23"
+              }
+            ]
+          },
+          "createdAt": "2026-11-20T03:00:00.000Z",
+          "updatedAt": "2026-11-21T04:30:00.000Z",
+          "createdBy": "admin:adm-1",
+          "updatedBy": "admin:adm-1"
+        }
+      ]
+    }
+  },
+  "GET /api/admin/products": {
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 0,
+        "totalPages": 0
+      }
+    }
+  }
+}
