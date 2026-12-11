@@ -5,6 +5,7 @@ import {
   assertValidBaseSku,
   assertValidDimension,
   assertValidMinStockAlert,
+  assertValidProductName,
   assertValidWeight,
   normalizeSku,
 } from "./product";
@@ -82,5 +83,14 @@ describe("assertValidMinStockAlert", () => {
     expect(() => assertValidMinStockAlert(0)).not.toThrow();
     expect(() => assertValidMinStockAlert(-1)).toThrow("invalid min stock alert");
     expect(() => assertValidMinStockAlert(2.5)).toThrow("invalid min stock alert");
+  });
+});
+
+describe("assertValidProductName", () => {
+  it("menolak nama kosong dan lebih dari 200 karakter", () => {
+    expect(() => assertValidProductName("x".repeat(200))).not.toThrow();
+    for (const bad of ["", "x".repeat(201)]) {
+      expect(() => assertValidProductName(bad)).toThrow("invalid product name");
+    }
   });
 });

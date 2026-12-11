@@ -53,6 +53,45 @@ describe("produk (perluasan) admin", () => {
     ...overrides,
   });
 
+  it("duplikat produk: 201 draft, konflik 409, base sku tidak valid 400, sumber tidak ada 404", async () => {
+    const { send, category } = setup(["product.create", "product.read"]);
+    const source = (await send("POST", "/admin/products", productBody(category.id))).body.data;
+    const path = `/admin/products/${source.id}/duplicate`;
+
+    const copy = await send("POST", path, { name: "Sofa Beta", baseSku: "sofa-002" });
+    expect(copy.res.status).toBe(201);
+    expect(copy.body.data).toMatchObject({
+      name: "Sofa Beta",
+      slug: "sofa-beta",
+      baseSku: "SOFA-002",
+      status: "draft",
+    });
+    expect(copy.body.data.id).not.toBe(source.id);
+
+    const taken = await send("POST", path, { name: "Sofa Gamma", baseSku: "SOFA-002" });
+    expect(taken.res.status).toBe(409);
+    expect(taken.body.error.message).toBe("base sku already exists");
+    const invalid = await send("POST", path, { name: "Sofa Gamma", baseSku: "SOFA 3" });
+    expect(invalid.res.status).toBe(400);
+    expect((await send("POST", path, { name: "", baseSku: "SOFA-003" })).res.status).toBe(422);
+    const missing = await send(
+      "POST",
+      "/admin/products/00000000-0000-0000-0000-000000000000/duplicate",
+      { name: "Sofa", baseSku: "SOFA-009" },
+    );
+    expect(missing.res.status).toBe(404);
+  });
+
+  it("duplikat produk tanpa product.create ditolak 403", async () => {
+    const { send } = setup(["product.read", "product.update"]);
+    const res = await send(
+      "POST",
+      "/admin/products/00000000-0000-0000-0000-000000000000/duplicate",
+      { name: "Sofa", baseSku: "SOFA-002" },
+    );
+    expect(res.res.status).toBe(403);
+  });
+
   it("create dengan dimensi, harga modal, diskon; stats; PATCH varian (ubah, tambah, hapus)", async () => {
     const { send, category } = setup(["product.create", "product.read", "product.update"]);
     const created = await send("POST", "/admin/products", productBody(category.id));

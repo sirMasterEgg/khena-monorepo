@@ -48,6 +48,7 @@ import { DeleteColorUseCase } from "./application/catalog/delete-color.use-case"
 import { DeleteProductUseCase } from "./application/catalog/delete-product.use-case";
 import { DeleteProductImageUseCase } from "./application/catalog/delete-product-image.use-case";
 import { DeleteVariantUseCase } from "./application/catalog/delete-variant.use-case";
+import { DuplicateProductUseCase } from "./application/catalog/duplicate-product.use-case";
 import {
   CreateFinishUseCase,
   DeleteFinishUseCase,
@@ -315,6 +316,7 @@ export interface Container {
       importProductsCsv: ImportProductsCsvUseCase;
       getProduct: GetProductUseCase;
       createProduct: CreateProductUseCase;
+      duplicateProduct: DuplicateProductUseCase;
       updateProduct: UpdateProductUseCase;
       deleteProduct: DeleteProductUseCase;
       createVariant: CreateVariantUseCase;
@@ -650,6 +652,7 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       listProducts: new ListProductsUseCase({ products: repos.products, storage }),
       getProduct: new GetProductUseCase(catalogDeps),
       createProduct: new CreateProductUseCase(catalogDeps),
+      duplicateProduct: new DuplicateProductUseCase(catalogDeps),
       importProductsCsv: new ImportProductsCsvUseCase({
         ...catalogDeps,
         createProduct: new CreateProductUseCase(catalogDeps),

@@ -34,6 +34,7 @@ export interface ProductWithCategory extends Product {
 
 export const SKU_PATTERN = /^[A-Z0-9]+(-[A-Z0-9]+)*$/;
 export const MAX_BASE_SKU_LENGTH = 40;
+export const MAX_PRODUCT_NAME_LENGTH = 200;
 export const MAX_WEIGHT_GRAMS = 1_000_000;
 
 /** SKU selalu huruf besar: input di-uppercase dulu sebelum dicek. */
@@ -44,6 +45,13 @@ export function normalizeSku(sku: string): string {
 export function assertValidBaseSku(baseSku: string): void {
   if (!SKU_PATTERN.test(baseSku) || baseSku.length > MAX_BASE_SKU_LENGTH) {
     throw new BusinessRuleError("invalid base sku");
+  }
+}
+
+/** Nama (sudah di-trim) wajib terisi. */
+export function assertValidProductName(name: string): void {
+  if (name.length === 0 || name.length > MAX_PRODUCT_NAME_LENGTH) {
+    throw new BusinessRuleError("invalid product name");
   }
 }
 

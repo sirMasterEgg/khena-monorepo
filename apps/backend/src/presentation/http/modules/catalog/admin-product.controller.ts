@@ -179,6 +179,29 @@ export const adminProductController = (c: Container) => {
         response: { 201: dataEnvelope(adminProductDetailDtoSchema), ...errorResponses },
       },
     )
+    .post(
+      "/:id/duplicate",
+      async ({ params, body, request, status }) => {
+        const detail = await runAction(
+          c.logger,
+          uc.duplicateProduct,
+          { sourceId: params.id, ...body },
+          contextOf(request),
+          { entityId: (x) => x.product.id },
+        );
+        return status(201, { data: toAdminProductDetailDto(detail, c.storage) });
+      },
+      {
+        requirePermission: "product.create",
+        parse: "json",
+        params: idParams,
+        body: t.Object({
+          name: t.String({ minLength: 1, maxLength: 200 }),
+          baseSku: t.String({ minLength: 1, maxLength: 40 }),
+        }),
+        response: { 201: dataEnvelope(adminProductDetailDtoSchema), ...errorResponses },
+      },
+    )
     .patch(
       "/:id",
       async ({ params, body, request }) => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { BusinessRuleError } from "./errors";
-import { assertValidSlug, slugify, uniqueSlug } from "./slug";
+import { assertValidSlug, slugCandidates, slugify, uniqueSlug } from "./slug";
 
 describe("uniqueSlug", () => {
   it("memakai slug polos bila belum dipakai, lalu sufiks -2, -3 saat bentrok", async () => {
@@ -59,5 +59,22 @@ describe("assertValidSlug", () => {
       expect(() => assertValidSlug(bad)).toThrow(BusinessRuleError);
     }
     expect(() => assertValidSlug("Bad Slug")).toThrow("invalid slug");
+  });
+});
+
+describe("slugCandidates", () => {
+  it("memberi slug polos lalu akhiran -2 sampai -50", () => {
+    const candidates = slugCandidates("sofa-alpha");
+    expect(candidates).toHaveLength(50);
+    expect(candidates.slice(0, 3)).toEqual(["sofa-alpha", "sofa-alpha-2", "sofa-alpha-3"]);
+    expect(candidates.at(-1)).toBe("sofa-alpha-50");
+  });
+
+  it("memotong slug panjang supaya akhiran tetap sah", () => {
+    const long = `${"a".repeat(117)}-bc`;
+    for (const candidate of slugCandidates(long)) {
+      expect(() => assertValidSlug(candidate)).not.toThrow();
+    }
+    expect(slugCandidates(long)[1]).toBe(`${"a".repeat(117)}-2`);
   });
 });

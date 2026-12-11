@@ -48,6 +48,7 @@ import { DeleteColorUseCase } from "../../src/application/catalog/delete-color.u
 import { DeleteProductUseCase } from "../../src/application/catalog/delete-product.use-case";
 import { DeleteProductImageUseCase } from "../../src/application/catalog/delete-product-image.use-case";
 import { DeleteVariantUseCase } from "../../src/application/catalog/delete-variant.use-case";
+import { DuplicateProductUseCase } from "../../src/application/catalog/duplicate-product.use-case";
 import {
   CreateFinishUseCase,
   DeleteFinishUseCase,
@@ -457,6 +458,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         listProducts: new ListProductsUseCase({ products: access.products, storage }),
         getProduct: new GetProductUseCase(catalogDeps),
         createProduct: new CreateProductUseCase(catalogDeps),
+        duplicateProduct: new DuplicateProductUseCase(catalogDeps),
         importProductsCsv: new ImportProductsCsvUseCase({
           ...catalogDeps,
           createProduct: new CreateProductUseCase(catalogDeps),
