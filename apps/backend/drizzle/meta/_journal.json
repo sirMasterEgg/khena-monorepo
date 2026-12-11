@@ -141,6 +141,13 @@
       "when": 1796890498079,
       "tag": "0019_wishlists",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796993138615,
+      "tag": "0020_notifications",
+      "breakpoints": true
     }
   ]
 }

@@ -253,6 +253,7 @@ import { DrizzleStockQuery } from "./infrastructure/db/queries/drizzle-stock.que
 import { createRepositories } from "./infrastructure/db/repositories";
 import { createPinoLogger } from "./infrastructure/logging/pino-logger";
 import { OutboxFileMailer } from "./infrastructure/mail/outbox-file-mailer";
+import { InMemoryNotificationHub } from "./infrastructure/notification/in-memory-notification-hub";
 import { FakePaymentGateway } from "./infrastructure/payment/fake-payment-gateway";
 import { MidtransPaymentGateway } from "./infrastructure/payment/midtrans-payment-gateway";
 import { CryptoSecureTokens } from "./infrastructure/security/crypto-secure-tokens";
@@ -514,8 +515,11 @@ export async function createContainer(config: AppConfig): Promise<Container> {
   const logger = await createPinoLogger(config);
   const { db, pool } = createDb(config.databaseUrl);
 
-  const repos = createRepositories(db);
-  const uow = new DrizzleUnitOfWork(db);
+  const notificationHub = new InMemoryNotificationHub(logger);
+  const repos = createRepositories(db, {
+    onNotificationCreated: (n) => notificationHub.publish(n),
+  });
+  const uow = new DrizzleUnitOfWork(db, notificationHub);
   const hasher = new BunPasswordHasher();
   const csrf = new HmacCsrfTokens(config.auth.csrfSecret);
   const ids = new UuidV7IdGenerator();

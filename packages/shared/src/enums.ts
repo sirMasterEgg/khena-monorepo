@@ -127,3 +127,15 @@ export type JobStatus = (typeof JOB_STATUSES)[number];
 /** Granularitas bucket grafik penjualan. */
 export const DASHBOARD_GROUPS = ["day", "week", "month"] as const;
 export type DashboardGroupBy = (typeof DASHBOARD_GROUPS)[number];
+
+/** Jenis notifikasi admin (K38). */
+export const NOTIFICATION_TYPES = [
+  "order_paid",
+  "inquiry_received",
+  "application_received",
+  "stock_low",
+  "stock_out",
+  "lead_received",
+  "newsletter_subscribed",
+] as const;
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

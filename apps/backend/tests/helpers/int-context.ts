@@ -3,6 +3,8 @@ import { loadConfig } from "../../src/infrastructure/config/env";
 import { createDb } from "../../src/infrastructure/db/client";
 import { DrizzleUnitOfWork } from "../../src/infrastructure/db/drizzle-unit-of-work";
 import { createRepositories } from "../../src/infrastructure/db/repositories";
+import { InMemoryNotificationHub } from "../../src/infrastructure/notification/in-memory-notification-hub";
+import { InMemoryLogger } from "../fakes/in-memory-logger";
 
 /**
  * Konteks integration test: koneksi ke DB `khena_test` (bukan DB dev). Menolak jalan kalau
@@ -21,7 +23,7 @@ export function createIntegrationContext() {
     db,
     pool,
     repos: createRepositories(db),
-    uow: new DrizzleUnitOfWork(db),
+    uow: new DrizzleUnitOfWork(db, new InMemoryNotificationHub(new InMemoryLogger())),
     actor: SYSTEM_ACTOR,
   };
 }

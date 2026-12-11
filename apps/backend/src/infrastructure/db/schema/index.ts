@@ -8,6 +8,7 @@ export * from "./cms";
 export * from "./customer";
 export * from "./discount";
 export * from "./media";
+export * from "./notification";
 export * from "./order";
 export * from "./purchasing";
 export * from "./wishlist";
