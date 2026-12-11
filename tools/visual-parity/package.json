@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "parity": "playwright test",
+    "regression:update": "playwright test --project=regression --update-snapshots",
     "fixtures": "bun generators/index.ts"
   },
   "devDependencies": {

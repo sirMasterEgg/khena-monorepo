@@ -2,11 +2,13 @@ import { rmSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import type { AppUrls } from "./apps";
+import { applyDivergences, NEW_ONLY_CSS } from "./divergences";
 
 const FIXED_TIME = new Date("2026-12-01T03:00:00Z");
 
 /** Pilih skenario fixture + bekukan waktu. Panggil SEBELUM page.goto. */
 export async function useScenario(page: Page, app: AppUrls, scenario: string): Promise<void> {
+  await applyDivergences(page, app.target);
   await page.clock.setFixedTime(FIXED_TIME);
   await page.context().addCookies([
     { name: "parity_scenario", value: scenario, url: app.apiOrigin },
@@ -16,11 +18,9 @@ export async function useScenario(page: Page, app: AppUrls, scenario: string): P
 }
 
 /** Matikan animasi, tunggu font dan jaringan tenang. Panggil setelah goto. */
-// Item sidebar "Departments & Types" hanya ada di app baru (keputusan owner): disembunyikan di kedua sisi.
 export async function stabilize(page: Page): Promise<void> {
   await page.addStyleTag({
-    content:
-      'nextjs-portal{display:none!important}.tsqd-parent-container,.tsqd-open-btn-container{display:none!important}a[href="/jobs/references"]{display:none!important}*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}',
+    content: `nextjs-portal{display:none!important}.tsqd-parent-container,.tsqd-open-btn-container{display:none!important}${NEW_ONLY_CSS}*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}`,
   });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForLoadState("networkidle");
@@ -55,6 +55,7 @@ async function revealAll(page: Page): Promise<void> {
  * `parity_scenario` (PARITY_MODE=1). Panggil SEBELUM page.goto.
  */
 export async function useClientScenario(page: Page, app: AppUrls, scenario: string): Promise<void> {
+  await applyDivergences(page, app.target);
   if (app.target === "old") {
     // `next dev` website lama menyimpan hasil fetch `revalidate` di disk; tanpa dibuang, skenario
     // berikutnya pada URL API yang sama mendapat data skenario sebelumnya.
@@ -71,5 +72,10 @@ export async function useClientScenario(page: Page, app: AppUrls, scenario: stri
     { name: "parity_scenario", value: scenario, url: app.apiOrigin },
     { name: "parity_scenario", value: scenario, url: app.clientOrigin },
   ]);
-  await page.setExtraHTTPHeaders({ "x-parity-scenario": scenario });
+  await page.setExtraHTTPHeaders({
+    "x-parity-scenario": scenario,
+    // Membuang folder cache di atas tidak mengosongkan cache di MEMORI `next dev` website lama. Header ini
+    // membuat dev server melewatinya (perilaku "hard refresh"), supaya hasil tidak bergantung urutan test.
+    ...(app.target === "old" ? { "cache-control": "no-cache" } : {}),
+  });
 }

@@ -21,7 +21,8 @@
     "verify": "bun run check:ci && bun run arch && turbo run typecheck test",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
-    "parity": "bun tools/visual-parity/run-parity.ts"
+    "parity": "bun tools/visual-parity/run-parity.ts",
+    "parity:update-regression": "bun run --cwd tools/visual-parity regression:update"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

@@ -7,7 +7,6 @@ const legacy = (name: string) => `${process.env.PARITY_LEGACY_DIR ?? `${here}/..
 
 export default defineConfig({
   testDir: "./specs",
-  testMatch: "**/*.parity.ts",
   workers: 1,
   fullyParallel: false,
   reporter: [["list"]],
@@ -26,8 +25,23 @@ export default defineConfig({
       : {},
   },
   projects: [
-    { name: "old", use: { parityTarget: "old" as ParityTarget } },
-    { name: "new", use: { parityTarget: "new" as ParityTarget }, dependencies: ["old"] },
+    { name: "old", testMatch: "**/*.parity.ts", use: { parityTarget: "old" as ParityTarget } },
+    {
+      name: "new",
+      testMatch: "**/*.parity.ts",
+      use: { parityTarget: "new" as ParityTarget },
+      dependencies: ["old"],
+    },
+    // Baseline regresi (halaman baru/berubah besar, K31): dibanding ke screenshot app BARU.
+    // PNG di __screenshots__/regression/ di-commit dan TIDAK dibuat ulang oleh `bun run parity`.
+    // Membuat/mengubahnya hanya lewat `bun run parity:update-regression -- --grep "<nama test>"`,
+    // lalu buka setiap PNG baru sebelum commit.
+    {
+      name: "regression",
+      testMatch: "**/*.regression.ts",
+      use: { parityTarget: "new" as ParityTarget },
+      snapshotPathTemplate: "{testDir}/../__screenshots__/regression/{testFileName}/{arg}{ext}",
+    },
   ],
   webServer: [
     {
