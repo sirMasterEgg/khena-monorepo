@@ -168,6 +168,13 @@ import {
   MultipartPartUseCase,
   UploadDirectUseCase,
 } from "./application/media/upload-use-cases";
+import {
+  ListNotificationsUseCase,
+  MarkAllNotificationsReadUseCase,
+  MarkNotificationReadUseCase,
+  NotificationSummaryUseCase,
+  StreamNotificationsUseCase,
+} from "./application/notification/notification-use-cases";
 import { CalculateShippingUseCase } from "./application/order/calculate-shipping.use-case";
 import { CheckoutUseCase } from "./application/order/checkout.use-case";
 import {
@@ -386,6 +393,13 @@ export interface Container {
       deleteApplicant: DeleteApplicantUseCase;
       downloadApplicantCv: DownloadApplicantCvUseCase;
     };
+    notification: {
+      list: ListNotificationsUseCase;
+      summary: NotificationSummaryUseCase;
+      markRead: MarkNotificationReadUseCase;
+      markAllRead: MarkAllNotificationsReadUseCase;
+      stream: StreamNotificationsUseCase;
+    };
     inquiry: {
       submit: SubmitInquiryUseCase;
       list: ListInquiriesUseCase;
@@ -511,7 +525,11 @@ export interface Container {
   shutdown(): Promise<void>;
 }
 
-export async function createContainer(config: AppConfig): Promise<Container> {
+export async function createContainer(
+  config: AppConfig,
+  /** `stopping`: server akan berhenti, koneksi berumur panjang (SSE) harus diakhiri. */
+  options: { stopping?: AbortSignal } = {},
+): Promise<Container> {
   const logger = await createPinoLogger(config);
   const { db, pool } = createDb(config.databaseUrl);
 
@@ -773,6 +791,19 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       listApplicants: new ListApplicantsUseCase({ uow: uow }),
       deleteApplicant: new DeleteApplicantUseCase({ ...privateDeps, uow: uow }),
       downloadApplicantCv: new DownloadApplicantCvUseCase({ storage, uow: uow }),
+    },
+    notification: {
+      list: new ListNotificationsUseCase({ notifications: repos.notifications, clock }),
+      summary: new NotificationSummaryUseCase({ notifications: repos.notifications, clock }),
+      markRead: new MarkNotificationReadUseCase({ notifications: repos.notifications, clock }),
+      markAllRead: new MarkAllNotificationsReadUseCase({
+        notifications: repos.notifications,
+        clock,
+      }),
+      stream: new StreamNotificationsUseCase({
+        subscriber: notificationHub,
+        stopping: options.stopping,
+      }),
     },
     inquiry: {
       submit: new SubmitInquiryUseCase({ ...privateDeps, uow: uow, clock }),

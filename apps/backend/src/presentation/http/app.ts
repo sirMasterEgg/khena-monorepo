@@ -43,6 +43,7 @@ import { adminDiscountController } from "./modules/discount/admin-discount.contr
 import { promoController } from "./modules/discount/promo.controller";
 import { clientLogController } from "./modules/logging/client-log.controller";
 import { adminMediaController } from "./modules/media/admin-media.controller";
+import { adminNotificationController } from "./modules/notification/admin-notification.controller";
 import { adminOrderController } from "./modules/order/admin-order.controller";
 import {
   adminDeliveryController,
@@ -122,9 +123,11 @@ function engagementModules(container: Container) {
     .use(publicNewsletterController(container));
 }
 
-/** Dashboard admin (16). */
+/** Dashboard (16) dan notifikasi admin (20). */
 function dashboardModules(container: Container) {
-  return new Elysia({ name: "dashboard-modules" }).use(adminDashboardController(container));
+  return new Elysia({ name: "dashboard-modules" })
+    .use(adminDashboardController(container))
+    .use(adminNotificationController(container));
 }
 
 /** CMS halaman storefront (16). */
