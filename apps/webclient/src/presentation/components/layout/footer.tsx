@@ -4,6 +4,7 @@ import { Icon } from "@/presentation/components/icon";
 import { ICONS } from "@/presentation/components/icons";
 import { NewsletterForm } from "@/presentation/components/layout/newsletter-form";
 import { Container } from "@/presentation/components/ui/container";
+import { SITE_INFO } from "@/presentation/lib/site-info";
 
 const CUSTOMER_SERVICE_LINKS = [
   { label: "Contact", href: "/contact" },
@@ -68,7 +69,7 @@ export function Footer() {
           </div>
           <div className="flex items-center gap-4">
             <a
-              href="https://instagram.com/khena.living"
+              href={SITE_INFO.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Khena on Instagram"
