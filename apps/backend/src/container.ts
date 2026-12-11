@@ -12,6 +12,7 @@ import { ListPermissionsUseCase } from "./application/access/list-permissions.us
 import { ListRolesUseCase } from "./application/access/list-roles.use-case";
 import { SyncPermissionsUseCase } from "./application/access/sync-permissions.use-case";
 import { UpdateAdministratorUseCase } from "./application/access/update-administrator.use-case";
+import { UpdateMyProfileUseCase } from "./application/access/update-my-profile.use-case";
 import { UpdateRoleUseCase } from "./application/access/update-role.use-case";
 import { UserAccountPolicy } from "./application/account/user-account.policy";
 import {
@@ -500,6 +501,7 @@ export interface Container {
       createAdministrator: CreateAdministratorUseCase;
       updateAdministrator: UpdateAdministratorUseCase;
       deleteAdministrator: DeleteAdministratorUseCase;
+      updateMyProfile: UpdateMyProfileUseCase;
     };
   };
   /** Dipanggil main.ts sebelum listen: menyinkronkan permission registry ke DB. */
@@ -977,6 +979,11 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       }),
       deleteAdministrator: new DeleteAdministratorUseCase({
         administrators: repos.administrators,
+        uow,
+      }),
+      updateMyProfile: new UpdateMyProfileUseCase({
+        administrators: repos.administrators,
+        permissions: repos.permissions,
         uow,
       }),
     },

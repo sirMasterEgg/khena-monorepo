@@ -39,7 +39,7 @@ export function toPermissionDto(permission: Permission): PermissionDto {
   return { code: permission.code, module: permission.module, action: permission.action };
 }
 
-export function toMeDto(current: CurrentAdmin): MeDto {
+export function toMeDto(current: Pick<CurrentAdmin, "administrator" | "permissions">): MeDto {
   const { administrator } = current;
   return {
     id: administrator.id,
