@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate, useLocation } from "react-router";
 import { can } from "../../domain/access/permission";
 import { AppLayout } from "../components/AppLayout";
+import { firstAccessibleNavPath } from "../components/nav-items";
 import { RequirePermission } from "../components/RequirePermission";
 import { ProfilePage } from "../pages/account/ProfilePage";
 import { ApplicationsList } from "../pages/applications/ApplicationsList";
@@ -48,10 +49,12 @@ function LoginRedirect() {
   return <Navigate to={`/sign-in${search}`} replace />;
 }
 
-/** Beranda: dashboard penuh untuk yang berhak, selain itu sapaan sederhana. */
+/** Beranda: dashboard untuk yang berhak, selain itu menu pertama yang boleh dibuka, atau sapaan. */
 function HomeRoute() {
   const permissions = useSession((state) => state.me?.permissions ?? []);
-  return can(permissions, "dashboard.read") ? <Dashboard /> : <Home />;
+  if (can(permissions, "dashboard.read")) return <Dashboard />;
+  const target = firstAccessibleNavPath(permissions);
+  return target ? <Navigate to={target} replace /> : <Home />;
 }
 
 /**
