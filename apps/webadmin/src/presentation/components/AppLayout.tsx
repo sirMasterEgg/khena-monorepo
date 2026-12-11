@@ -25,7 +25,7 @@ import {
 } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Outlet, useLocation, useMatches, useNavigate } from "react-router";
+import { Link, Outlet, useLocation, useMatches, useNavigate } from "react-router";
 import { container } from "../../container";
 import { usePendingOrderCount } from "../hooks/orders";
 import { useSession } from "../stores/session.store";
@@ -134,6 +134,8 @@ export function AppLayout() {
                 {section.items.map((item: NavItem) => (
                   <NavLink
                     key={item.path}
+                    component={Link}
+                    to={item.path}
                     label={item.label}
                     leftSection={<item.icon size={18} />}
                     rightSection={
@@ -144,7 +146,6 @@ export function AppLayout() {
                       ) : null
                     }
                     active={isActive(item.path)}
-                    onClick={() => navigate(item.path)}
                     style={{ borderRadius: "8px", marginBottom: "4px" }}
                   />
                 ))}
