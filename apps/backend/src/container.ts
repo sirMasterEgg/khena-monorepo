@@ -845,7 +845,11 @@ export async function createContainer(config: AppConfig): Promise<Container> {
       adjustBySku: new AdjustStockBySkuUseCase({ ids, uow }),
       bulkAdjust: new BulkAdjustStockUseCase({ ids, uow, csv }),
       bulkExample: new BulkAdjustExampleUseCase({ csv }),
-      activity: new ListStockActivityUseCase({ stockQuery }),
+      activity: new ListStockActivityUseCase({
+        stockQuery,
+        administrators: repos.administrators,
+        userAccounts: repos.userAccounts,
+      }),
       stats: new StockStatsUseCase({ stockQuery }),
       reorderList: new ListStockReorderUseCase({ stockQuery, storage }),
       skuStatus: new GetStockSkuStatusUseCase({ stockQuery }),

@@ -662,7 +662,11 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         adjustBySku: new AdjustStockBySkuUseCase({ ids, uow }),
         bulkAdjust: new BulkAdjustStockUseCase({ ids, uow, csv: csvCodec }),
         bulkExample: new BulkAdjustExampleUseCase({ csv: csvCodec }),
-        activity: new ListStockActivityUseCase({ stockQuery }),
+        activity: new ListStockActivityUseCase({
+          stockQuery,
+          administrators: access.repos.administrators,
+          userAccounts: access.repos.userAccounts,
+        }),
         stats: new StockStatsUseCase({ stockQuery }),
         reorderList: new ListStockReorderUseCase({ stockQuery, storage }),
         skuStatus: new GetStockSkuStatusUseCase({ stockQuery }),

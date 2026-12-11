@@ -56,6 +56,23 @@ describe("/api/admin/stocks", () => {
     );
   });
 
+  it("GET /adjustments/activity mengirim string actor dan nama pelakunya", async () => {
+    const { app, admin } = setup();
+    await app.handle(
+      new Request(`${BASE}/adjustments`, {
+        method: "POST",
+        headers: admin.write,
+        body: JSON.stringify({ sku: "KRS-A", adjustmentType: "increase", quantity: 1 }),
+      }),
+    );
+    const response = await app.handle(
+      new Request(`${BASE}/adjustments/activity?source=ADJUSTMENT`, { headers: admin.read }),
+    );
+    expect(((await response.json()) as { data: unknown[] }).data).toMatchObject([
+      { by: `admin:${admin.admin.id}`, byName: "Admin Uji" },
+    ]);
+  });
+
   it("POST /bulk-adjustments menerima multipart CSV dan mengembalikan hasil per baris", async () => {
     const { app, admin } = setup();
     const { "content-type": _json, ...headers } = admin.write;

@@ -6,6 +6,7 @@ function setup(takenPhones: string[] = []) {
   const calls: { phone: string; exceptUserId?: string }[] = [];
   const policy = new UserAccountPolicy({
     accounts: {
+      findByIds: async () => [],
       isPhoneTaken: async (phone, exceptUserId) => {
         calls.push({ phone, exceptUserId });
         return takenPhones.includes(phone);

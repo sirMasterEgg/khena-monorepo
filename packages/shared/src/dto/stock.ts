@@ -71,7 +71,10 @@ export interface StockActivityItemDto {
   reasonCode: StockMovementReason;
   /** Catatan bebas (`note` ledger), null kalau tidak ada. */
   reason: string | null;
+  /** String actor kolom audit (`admin:<id>`, `system`, ...). */
   by: string;
+  /** Nama pelaku untuk ditampilkan. */
+  byName: string;
   timestamp: string;
 }
 

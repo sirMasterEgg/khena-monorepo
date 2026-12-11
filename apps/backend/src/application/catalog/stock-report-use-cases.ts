@@ -7,6 +7,7 @@ import type {
 } from "@khena/shared";
 import { NotFoundError } from "../../domain/shared/errors";
 import type { PageQuery, Paginated } from "../../domain/shared/pagination";
+import { type ActorNameDeps, resolveActorNames } from "../access/resolve-actor-names";
 import type { FileStorage } from "../ports/file-storage.port";
 import type { StockActivityRow, StockQuery } from "../ports/stock.query";
 import type { UseCase } from "../shared/use-case";
@@ -19,13 +20,28 @@ export class StockStatsUseCase implements UseCase<undefined, StockStatsDto> {
   }
 }
 
+/** Baris aktivitas plus nama pelaku untuk ditampilkan. */
+export type StockActivityView = StockActivityRow & { createdByName: string };
+
 export class ListStockActivityUseCase
-  implements UseCase<PageQuery & { source?: StockActivitySource }, Paginated<StockActivityRow>>
+  implements UseCase<PageQuery & { source?: StockActivitySource }, Paginated<StockActivityView>>
 {
   readonly name = "catalog.stock.activity";
-  constructor(private readonly deps: { stockQuery: StockQuery }) {}
-  execute(input: PageQuery & { source?: StockActivitySource }) {
-    return this.deps.stockQuery.listActivity(input);
+  constructor(private readonly deps: { stockQuery: StockQuery } & ActorNameDeps) {}
+
+  async execute(input: PageQuery & { source?: StockActivitySource }) {
+    const result = await this.deps.stockQuery.listActivity(input);
+    const names = await resolveActorNames(
+      this.deps,
+      result.items.map((row) => row.createdBy),
+    );
+    return {
+      ...result,
+      items: result.items.map((row) => ({
+        ...row,
+        createdByName: names.get(row.createdBy) ?? row.createdBy,
+      })),
+    };
   }
 }
 

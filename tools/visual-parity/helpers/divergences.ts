@@ -87,6 +87,11 @@ export const OLD_APP_PATCHES: OldAppPatch[] = [
   { decision: "K51", scope: ".print-area", kind: "replace", text: "Note", with: "Delivery notes:" },
 ];
 
+// K50 (instruksi 26): backpanel lama mencetak tanggal order sebagai ISO mentah di dashboard dan string
+// actor di Stocks; app baru memformatnya. Teksnya satu node dengan data lain, jadi tidak dipatch di sini:
+// fixtures/old (dashboard-full, stocks-full) berisi teks yang sudah terformat supaya halaman tetap
+// dibanding utuh. Pemformatannya sendiri diuji e2e webadmin.
+
 /** Elemen yang HANYA ada di app baru: disembunyikan di kedua target supaya sisa halaman tetap dibanding. */
 export const NEW_ONLY_SELECTORS: { decision: string; selector: string }[] = [
   // Menu "Departments & Types" (keputusan owner instruksi 16) tidak ada di backpanel lama.

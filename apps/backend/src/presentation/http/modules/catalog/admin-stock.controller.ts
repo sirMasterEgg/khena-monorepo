@@ -6,7 +6,7 @@ import {
   type StockActivityItemDto,
 } from "@khena/shared";
 import { Elysia, t } from "elysia";
-import type { StockActivityRow } from "../../../../application/ports/stock.query";
+import type { StockActivityView } from "../../../../application/catalog/stock-report-use-cases";
 import type { Container } from "../../../../container";
 import { adminSessionPlugin } from "../../plugins/admin-session.plugin";
 import { contextOf } from "../../request-state";
@@ -65,6 +65,7 @@ const activityItemSchema = t.Object({
   reasonCode: literalUnion(STOCK_MOVEMENT_REASONS),
   reason: nullableString,
   by: t.String(),
+  byName: t.String(),
   timestamp: t.String(),
 });
 
@@ -86,7 +87,7 @@ const skuStatusSchema = t.Object({
 });
 
 /** SYSTEM = semua alasan selain penyesuaian manual (aturan 13 Keputusan). */
-function toActivityDto(row: StockActivityRow): StockActivityItemDto {
+function toActivityDto(row: StockActivityView): StockActivityItemDto {
   return {
     id: row.id,
     source: row.reason === "adjustment" ? "ADJUSTMENT" : "SYSTEM",
@@ -96,6 +97,7 @@ function toActivityDto(row: StockActivityRow): StockActivityItemDto {
     reasonCode: row.reason,
     reason: row.note,
     by: row.createdBy,
+    byName: row.createdByName,
     timestamp: row.createdAt.toISOString(),
   };
 }

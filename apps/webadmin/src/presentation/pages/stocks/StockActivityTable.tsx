@@ -70,8 +70,12 @@ export function StockActivityTable({ items }: StockActivityTableProps) {
                   </Text>
                 </Group>
               </Table.Td>
-              <Table.Td>{item.by ?? "—"}</Table.Td>
-              <Table.Td>{formatWhen(item.timestamp)}</Table.Td>
+              <Table.Td>
+                <Text size="sm" truncate title={item.byName}>
+                  {item.byName}
+                </Text>
+              </Table.Td>
+              <Table.Td style={{ whiteSpace: "nowrap" }}>{formatWhen(item.timestamp)}</Table.Td>
             </Table.Tr>
           ))}
         </Table.Tbody>
