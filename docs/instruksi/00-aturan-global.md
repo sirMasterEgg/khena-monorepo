@@ -440,8 +440,9 @@ maksimal 20 key, string maksimal 500 karakter (batas ada di `@khena/shared/loggi
 - TypeScript strict + `noUncheckedIndexedAccess`. **Dilarang** `any`, `as unknown as`, `@ts-ignore`,
   `@ts-expect-error`, non-null assertion `!` (kecuali di test).
 - Biome adalah satu-satunya linter/formatter. Jangan menonaktifkan rule. Kalau terpaksa, tanya owner.
-- `console.*` dilarang di kode aplikasi (Biome `noConsole`), kecuali `console.error` di script CLI.
-  Backend memakai logger, frontend memakai `ActionLogger`.
+- `console.*` dilarang di kode aplikasi (Biome `noConsole`), kecuali `console.error` di script CLI dan
+  di kode webclient yang **hanya berjalan di server Next** (K30). Backend memakai logger, frontend
+  memakai `ActionLogger`; kode yang berjalan di browser tidak boleh memakai `console.*`.
 - Komentar kode **bahasa Indonesia**, menjelaskan **kenapa**, bukan apa.
 - Pesan error API: bahasa Inggris, huruf kecil (`"product not found"`).
 - Teks UI: **bahasa Inggris, identik dengan project lama** (K19, berlaku mulai instruksi 10). Halaman yang
@@ -544,3 +545,9 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 | K27 | Semua penjualan (online, POS, order sales, marketplace) disimpan di tabel `orders` yang sama, dibedakan kolom `channel`. Tidak ada tabel `sales_orders` |
 | K28 | Dependency yang **disebut eksplisit** di instruksi 10–17 boleh dipasang tanpa bertanya lagi. Dependency lain tetap mengikuti 00 §12 butir 2 |
 | K29 | Respons **sukses** berupa file dikecualikan dari envelope (00 §4.3); respons error tetap envelope |
+
+### 13.2 Keputusan tambahan (2026-12-11)
+
+| # | Keputusan |
+|---|---|
+| K30 | `console.error` boleh dipakai di kode webclient yang hanya berjalan di server Next (00 §9), misalnya saat gagal memuat data untuk server component. Alasannya: kalau backend tidak bisa dihubungi, log tidak bisa dikirim ke sana, jadi keluaran server Next satu-satunya jejak. Larangan di §7.3 (data sensitif) tetap berlaku |
