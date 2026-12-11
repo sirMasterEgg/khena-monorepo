@@ -1,30 +1,7 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import { uniqueIdentity } from "./helpers/api";
+import { mailsTo, waitForMail } from "./helpers/mail";
 import { signUp } from "./helpers/ui";
-
-// Backend e2e memakai MAILER_DRIVER=outbox: setiap email jadi satu file JSON di folder ini.
-const OUTBOX = resolve(__dirname, "../../backend/.mail-outbox");
-
-/** Email terbaru untuk alamat tertentu (nama file diawali timestamp ISO, jadi urut leksikal). */
-function latestMailTo(email: string): { subject: string; text: string } | null {
-  let files: string[];
-  try {
-    files = readdirSync(OUTBOX).sort().reverse();
-  } catch {
-    return null;
-  }
-  for (const file of files) {
-    const mail = JSON.parse(readFileSync(join(OUTBOX, file), "utf8")) as {
-      to: string;
-      subject: string;
-      text: string;
-    };
-    if (mail.to === email) return mail;
-  }
-  return null;
-}
 
 test("lupa password: minta tautan, buka dari email, set password baru, masuk lagi", async ({
   page,
@@ -42,10 +19,9 @@ test("lupa password: minta tautan, buka dari email, set password baru, masuk lag
     page.getByText("If that email is registered, we've sent a reset link."),
   ).toBeVisible();
 
-  await expect
-    .poll(() => latestMailTo(user.email)?.subject, { timeout: 15_000 })
-    .toBe("Reset your Khena password");
-  const link = /https?:\/\/\S+/.exec(latestMailTo(user.email)?.text ?? "")?.[0];
+  const mail = await waitForMail(user.email);
+  expect(mail.subject).toBe("Reset your Khena password");
+  const link = /https?:\/\/\S+/.exec(mail.text)?.[0];
   expect(link).toBeTruthy();
 
   // Tautan menuju backend, yang mengalihkan ke /reset-password?token=... di webclient.
@@ -77,7 +53,7 @@ test("email tidak terdaftar: pesan sama dan tidak ada email terkirim", async ({ 
   await expect(
     page.getByText("If that email is registered, we've sent a reset link."),
   ).toBeVisible();
-  expect(latestMailTo(stranger)).toBeNull();
+  expect(mailsTo(stranger)).toEqual([]);
 });
 
 test("tautan reset tidak valid menampilkan ajakan minta tautan baru", async ({ page }) => {
