@@ -23,6 +23,41 @@ const KNOWN_MESSAGES: Record<string, string> = {
   "items must not be empty": REVIEW_BAG_MESSAGE,
 };
 
+/** Properti body checkout di backend → field form dan teksnya. */
+const FIELD_ERRORS = {
+  name: { field: "fullName", message: "Enter a valid full name" },
+  phone: { field: "phone", message: "Enter a valid phone number" },
+  email: { field: "email", message: "Enter a valid email address" },
+  address: { field: "address", message: "Enter a valid street address" },
+  city: { field: "city", message: "Enter a valid city" },
+  province: { field: "province", message: "Enter a valid province" },
+  postalCode: { field: "postalCode", message: "Postal code must be 5 digits" },
+  deliveryNotes: { field: "notes", message: "Delivery notes are too long" },
+} as const;
+
+export type CheckoutFieldError = (typeof FIELD_ERRORS)[keyof typeof FIELD_ERRORS];
+
+function isFieldKey(key: string): key is keyof typeof FIELD_ERRORS {
+  return Object.hasOwn(FIELD_ERRORS, key);
+}
+
+/**
+ * `details` VALIDATION_ERROR (`[{ path: "/phone", message }]`) → error per field form. Satu field bisa
+ * muncul lebih dari sekali; path di luar form (mis. `/items/0/quantity`) diabaikan. `message` bawaan
+ * validator tidak ditampilkan karena berisi pola regex.
+ */
+export function toCheckoutFieldErrors(error: unknown): CheckoutFieldError[] {
+  if (!isAppError(error) || error.code !== "VALIDATION_ERROR" || !Array.isArray(error.details))
+    return [];
+  const keys = new Set<keyof typeof FIELD_ERRORS>();
+  for (const issue of error.details) {
+    if (typeof issue !== "object" || issue === null || !("path" in issue)) continue;
+    const key = String(issue.path).replace(/^\//, "");
+    if (isFieldKey(key)) keys.add(key);
+  }
+  return [...keys].map((key) => FIELD_ERRORS[key]);
+}
+
 /** Cari nama tampilan item dari SKU varian: dipakai untuk pesan stok kurang. */
 function describeItem(sku: string, items: CartItem[]): string {
   const item = items.find((cartItem) => cartItem.variantSku === sku);

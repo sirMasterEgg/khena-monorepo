@@ -1,4 +1,5 @@
 import {
+  CHECKOUT_PHONE_PATTERN,
   DELIVERY_TIME_SLOTS,
   ORDER_CHANNELS,
   ORDER_SORTS,
@@ -24,7 +25,7 @@ const checkoutItem = t.Object({
 export const checkoutBody = t.Object({
   name: t.String({ minLength: 2, maxLength: 255 }),
   email: t.String({ format: "email", maxLength: 320 }),
-  phone: t.String({ maxLength: 20, pattern: "^\\+?[0-9\\s-]{8,20}$" }),
+  phone: t.String({ maxLength: 20, pattern: CHECKOUT_PHONE_PATTERN }),
   address: t.String({ minLength: 5, maxLength: 500 }),
   city: t.String({ minLength: 2, maxLength: 100 }),
   province: t.String({ minLength: 2, maxLength: 100 }),
