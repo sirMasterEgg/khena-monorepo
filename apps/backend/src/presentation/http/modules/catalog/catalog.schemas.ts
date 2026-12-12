@@ -56,6 +56,13 @@ export const careInstructionDtoSchema = t.Object({
   sortOrder: t.Number(),
 });
 
+export const adminCareInstructionDtoSchema = t.Object({
+  id: t.String(),
+  instruction: t.String(),
+  sortOrder: t.Number(),
+  ...audit,
+});
+
 export const colorDtoSchema = t.Object({
   id: t.String(),
   name: t.String(),

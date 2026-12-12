@@ -52,4 +52,39 @@ describe("room type, finish, warna (DB)", () => {
     await ctx.repos.colors.softDelete(color.id, ctx.actor);
     expect(await ctx.repos.finishes.countActiveColors(finish.id)).toBe(0);
   });
+
+  it("care instruction: cari tanpa beda huruf, unik, dan hitung pemakaian produk aktif", async () => {
+    const text = `Lap kain ${unique()}`;
+    const care = await ctx.repos.careInstructions.create(
+      { id: Bun.randomUUIDv7(), instruction: text, sortOrder: 1 },
+      ctx.actor,
+    );
+    expect((await ctx.repos.careInstructions.findByText(text.toUpperCase()))?.id).toBe(care.id);
+    // Index unik parsial atas lower(instruction); pola `.catch` seperti integration test lain.
+    const rejected = await ctx.repos.careInstructions
+      .create({ id: Bun.randomUUIDv7(), instruction: text.toUpperCase(), sortOrder: 2 }, ctx.actor)
+      .catch((e: unknown) => e);
+    expect(rejected).toBeInstanceOf(Error);
+    const updated = await ctx.repos.careInstructions.update(care.id, { sortOrder: 4 }, ctx.actor);
+    expect(updated).toMatchObject({ instruction: text, sortOrder: 4 });
+
+    const { product } = await createProductFixture(ctx);
+    await ctx.repos.products.replaceCareInstructions(
+      product.id,
+      [care.id],
+      () => Bun.randomUUIDv7(),
+      ctx.actor,
+    );
+    expect(await ctx.repos.careInstructions.countProductsUsing(care.id)).toBe(1);
+    await ctx.repos.products.softDelete(product.id, ctx.actor);
+    expect(await ctx.repos.careInstructions.countProductsUsing(care.id)).toBe(0);
+
+    await ctx.repos.careInstructions.softDelete(care.id, ctx.actor);
+    expect(await ctx.repos.careInstructions.findById(care.id)).toBeNull();
+    const again = await ctx.repos.careInstructions.create(
+      { id: Bun.randomUUIDv7(), instruction: text, sortOrder: 1 },
+      ctx.actor,
+    );
+    await ctx.repos.careInstructions.softDelete(again.id, ctx.actor);
+  });
 });

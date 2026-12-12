@@ -248,6 +248,9 @@ export interface FinishDto extends AuditDto {
 }
 
 /** Lama: careInstructions. */
+/** Baris daftar di menu Care Instructions (admin). */
+export interface AdminCareInstructionDto extends CareInstructionDto, AuditDto {}
+
 export interface CareInstructionDto {
   id: string;
   instruction: string;

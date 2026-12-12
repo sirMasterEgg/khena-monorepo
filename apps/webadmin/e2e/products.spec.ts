@@ -3,8 +3,8 @@ import { expect, type Page, test } from "@playwright/test";
 import { choose, loginAsOwner } from "./helpers/auth";
 
 const CHAIR = `${import.meta.dirname}/fixtures/chair.png`;
-// Label ini data seed (`apps/backend/scripts/seed.ts`), bukan teks UI, jadi tetap bahasa Indonesia.
-const CARE_LABEL = "Bersihkan dengan kain lembap dan lembut.";
+// Data seed wajib (`apps/backend/scripts/seed.ts`).
+const CARE_LABEL = "Wipe clean with a soft, damp cloth.";
 
 /** Unggah gambar uji ke Media Library (butuh object storage: MinIO via docker-compose). */
 async function uploadChair(page: Page) {

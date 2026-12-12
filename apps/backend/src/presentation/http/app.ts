@@ -21,12 +21,10 @@ import {
   publicLeadController,
   publicNewsletterController,
 } from "./modules/career/inquiry.controllers";
+import { adminCareInstructionController } from "./modules/catalog/admin-care-instruction.controller";
 import { adminCategoryController } from "./modules/catalog/admin-category.controller";
 import { adminColorController } from "./modules/catalog/admin-color.controller";
-import {
-  adminCareInstructionController,
-  adminFinishController,
-} from "./modules/catalog/admin-finish.controller";
+import { adminFinishController } from "./modules/catalog/admin-finish.controller";
 import { adminProductController } from "./modules/catalog/admin-product.controller";
 import { adminProductImageController } from "./modules/catalog/admin-product-image.controller";
 import { adminRoomTypeController } from "./modules/catalog/admin-room-type.controller";

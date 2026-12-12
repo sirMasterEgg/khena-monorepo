@@ -20,7 +20,7 @@ export const PERMISSION_REGISTRY = {
   finish: ["create", "read", "update", "delete"],
   collection: ["create", "read", "update", "delete"],
   media: ["create", "read", "update", "delete"],
-  care_instruction: ["read"],
+  care_instruction: ["create", "read", "update", "delete"],
   supplier: ["create", "read", "update", "delete"],
   purchase_order: ["create", "read", "update", "delete"],
   customer: ["create", "read", "update"],

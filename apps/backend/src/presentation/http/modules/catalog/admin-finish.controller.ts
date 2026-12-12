@@ -11,7 +11,7 @@ import {
   toListBody,
   toPageQuery,
 } from "../../schemas/common";
-import { careInstructionDtoSchema, finishDtoSchema, idParams } from "./catalog.schemas";
+import { finishDtoSchema, idParams } from "./catalog.schemas";
 import { toFinishDto } from "./taxonomy.mapper";
 
 export const adminFinishController = (c: Container) => {
@@ -66,31 +66,6 @@ export const adminFinishController = (c: Container) => {
         requirePermission: "finish.delete",
         params: idParams,
         response: { 200: dataEnvelope(t.Object({ id: t.String() })), ...errorResponses },
-      },
-    );
-};
-
-export const adminCareInstructionController = (c: Container) => {
-  const uc = c.useCases.catalog;
-  return new Elysia({
-    name: "admin-care-instruction-controller",
-    prefix: "/admin/care-instructions",
-  })
-    .use(adminSessionPlugin(c))
-    .get(
-      "/",
-      async ({ request }) => {
-        const items = await runAction(
-          c.logger,
-          uc.listCareInstructions,
-          undefined,
-          contextOf(request),
-        );
-        return { data: items };
-      },
-      {
-        requirePermission: "care_instruction.read",
-        response: { 200: dataEnvelope(t.Array(careInstructionDtoSchema)), ...errorResponses },
       },
     );
 };

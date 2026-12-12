@@ -37,6 +37,13 @@ import {
   UpdateNamedRefUseCase,
 } from "./application/career/career-use-cases";
 import { AdjustStockUseCase } from "./application/catalog/adjust-stock.use-case";
+import {
+  CreateCareInstructionUseCase,
+  DeleteCareInstructionUseCase,
+  ListCareInstructionsUseCase,
+  SeedDefaultCareInstructionsUseCase,
+  UpdateCareInstructionUseCase,
+} from "./application/catalog/care-instruction-use-cases";
 import { CategoryStatsUseCase } from "./application/catalog/category-stats.use-case";
 import { CountPublicCategoryProductsUseCase } from "./application/catalog/count-public-category-products.use-case";
 import { CreateCategoryUseCase } from "./application/catalog/create-category.use-case";
@@ -61,7 +68,6 @@ import {
   GetPublicProductByIdUseCase,
   GetPublicProductUseCase,
 } from "./application/catalog/get-public-product.use-case";
-import { ListCareInstructionsUseCase } from "./application/catalog/list-care-instructions.use-case";
 import { ListCategoriesUseCase } from "./application/catalog/list-categories.use-case";
 import { ListColorsUseCase } from "./application/catalog/list-colors.use-case";
 import { ListProductsUseCase } from "./application/catalog/list-products.use-case";
@@ -313,6 +319,10 @@ export interface Container {
       createFinish: CreateFinishUseCase;
       deleteFinish: DeleteFinishUseCase;
       listCareInstructions: ListCareInstructionsUseCase;
+      createCareInstruction: CreateCareInstructionUseCase;
+      updateCareInstruction: UpdateCareInstructionUseCase;
+      deleteCareInstruction: DeleteCareInstructionUseCase;
+      seedDefaultCareInstructions: SeedDefaultCareInstructionsUseCase;
       listColors: ListColorsUseCase;
       getColor: GetColorUseCase;
       createColor: CreateColorUseCase;
@@ -654,6 +664,20 @@ export async function createContainer(
       deleteFinish: new DeleteFinishUseCase({ finishes: repos.finishes }),
       listCareInstructions: new ListCareInstructionsUseCase({
         careInstructions: repos.careInstructions,
+      }),
+      createCareInstruction: new CreateCareInstructionUseCase({
+        careInstructions: repos.careInstructions,
+        ids,
+      }),
+      updateCareInstruction: new UpdateCareInstructionUseCase({
+        careInstructions: repos.careInstructions,
+      }),
+      deleteCareInstruction: new DeleteCareInstructionUseCase({
+        careInstructions: repos.careInstructions,
+      }),
+      seedDefaultCareInstructions: new SeedDefaultCareInstructionsUseCase({
+        careInstructions: repos.careInstructions,
+        ids,
       }),
       listColors: new ListColorsUseCase({ colors: repos.colors, media: repos.media }),
       getColor: new GetColorUseCase({ colors: repos.colors, media: repos.media }),

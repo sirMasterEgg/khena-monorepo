@@ -1,4 +1,5 @@
-import type { FinishDto, RoomTypeDto } from "@khena/shared";
+import type { AdminCareInstructionDto, FinishDto, RoomTypeDto } from "@khena/shared";
+import type { CareInstructionRecord } from "../../../../domain/catalog/care-instruction";
 import type { Finish } from "../../../../domain/catalog/finish";
 import type { RoomTypeWithCount } from "../../../../domain/catalog/room-type";
 
@@ -24,5 +25,17 @@ export function toFinishDto(finish: Finish): FinishDto {
     createdBy: finish.createdBy,
     updatedAt: finish.updatedAt.toISOString(),
     updatedBy: finish.updatedBy,
+  };
+}
+
+export function toAdminCareInstructionDto(care: CareInstructionRecord): AdminCareInstructionDto {
+  return {
+    id: care.id,
+    instruction: care.instruction,
+    sortOrder: care.sortOrder,
+    createdAt: care.createdAt.toISOString(),
+    createdBy: care.createdBy,
+    updatedAt: care.updatedAt.toISOString(),
+    updatedBy: care.updatedBy,
   };
 }

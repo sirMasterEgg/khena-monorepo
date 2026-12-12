@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX "care_instructions_instruction_unique" ON "care_instructions" USING btree (lower("instruction")) WHERE "care_instructions"."deleted_at" is null;--> statement-breakpoint
+CREATE INDEX "care_instructions_deleted_at_idx" ON "care_instructions" USING btree ("deleted_at");

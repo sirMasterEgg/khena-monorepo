@@ -37,6 +37,13 @@ import {
   UpdateNamedRefUseCase,
 } from "../../src/application/career/career-use-cases";
 import { AdjustStockUseCase } from "../../src/application/catalog/adjust-stock.use-case";
+import {
+  CreateCareInstructionUseCase,
+  DeleteCareInstructionUseCase,
+  ListCareInstructionsUseCase,
+  SeedDefaultCareInstructionsUseCase,
+  UpdateCareInstructionUseCase,
+} from "../../src/application/catalog/care-instruction-use-cases";
 import { CategoryStatsUseCase } from "../../src/application/catalog/category-stats.use-case";
 import { CountPublicCategoryProductsUseCase } from "../../src/application/catalog/count-public-category-products.use-case";
 import { CreateCategoryUseCase } from "../../src/application/catalog/create-category.use-case";
@@ -61,7 +68,6 @@ import {
   GetPublicProductByIdUseCase,
   GetPublicProductUseCase,
 } from "../../src/application/catalog/get-public-product.use-case";
-import { ListCareInstructionsUseCase } from "../../src/application/catalog/list-care-instructions.use-case";
 import { ListCategoriesUseCase } from "../../src/application/catalog/list-categories.use-case";
 import { ListColorsUseCase } from "../../src/application/catalog/list-colors.use-case";
 import { ListProductsUseCase } from "../../src/application/catalog/list-products.use-case";
@@ -447,6 +453,20 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         deleteFinish: new DeleteFinishUseCase({ finishes: access.finishes }),
         listCareInstructions: new ListCareInstructionsUseCase({
           careInstructions: access.careInstructions,
+        }),
+        createCareInstruction: new CreateCareInstructionUseCase({
+          careInstructions: access.careInstructions,
+          ids,
+        }),
+        updateCareInstruction: new UpdateCareInstructionUseCase({
+          careInstructions: access.careInstructions,
+        }),
+        deleteCareInstruction: new DeleteCareInstructionUseCase({
+          careInstructions: access.careInstructions,
+        }),
+        seedDefaultCareInstructions: new SeedDefaultCareInstructionsUseCase({
+          careInstructions: access.careInstructions,
+          ids,
         }),
         listColors: new ListColorsUseCase({ colors: access.colors, media: access.media }),
         getColor: new GetColorUseCase({ colors: access.colors, media: access.media }),
