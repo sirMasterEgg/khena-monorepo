@@ -88,7 +88,75 @@ export const OLD_APP_PATCHES: OldAppPatch[] = [
     with: "Sold out",
   },
   { decision: "K33", scope: "body", kind: "replace", text: "Join the Waitlist", with: "Sold Out" },
+  // Angka stok per varian diberi label yang jujur (instruksi 26). Scope dibatasi supaya badge status dan
+  // pilihan filter dengan teks serupa tidak ikut berubah.
+  {
+    decision: "K50",
+    scope: ".mantine-Card-root > .mantine-Group-root > p",
+    kind: "replace",
+    text: "Out of Stock",
+    with: "Variants out of stock",
+  },
+  {
+    decision: "K50",
+    scope: ".mantine-Card-root > .mantine-Group-root > p",
+    kind: "replace",
+    text: "Running Low",
+    with: "Variants running low",
+  },
+  {
+    decision: "K50",
+    scope: "main",
+    kind: "replace",
+    text: "Out of stock products",
+    with: "Variants out of stock",
+  },
+  {
+    decision: "K50",
+    scope: "main",
+    kind: "replace",
+    text: "Low stock products",
+    with: "Variants running low",
+  },
+  {
+    decision: "K50",
+    scope: '[id^="cat-"], main .mantine-SimpleGrid-root',
+    kind: "replace",
+    text: "Running low",
+    with: "Variants running low",
+  },
+  // Statistik customer dihitung dari order completed (instruksi 26). Daftar: kolom ke-3 dari 7.
+  {
+    decision: "K52",
+    scope: ".mantine-Table-thead tr:has(> th:nth-child(7)) > th:nth-child(3)",
+    kind: "replace",
+    text: "Orders",
+    with: "Completed Orders",
+  },
+  // Detail: hanya tile berikon keranjang (tile "Total Orders" di halaman Orders berikon lain).
+  {
+    decision: "K52",
+    scope: ".mantine-Card-root:has(.tabler-icon-shopping-cart) > .mantine-Group-root > p",
+    kind: "replace",
+    text: "Total Orders",
+    with: "Completed Orders",
+  },
+  // Keterangan di bawah Lifetime Value disembunyikan (NEW_ONLY), tetapi jarak di bawah angkanya tetap
+  // ada di app baru karena tile punya subtitle. `!important`: margin Mantine berupa style inline.
+  {
+    decision: "K52",
+    kind: "css",
+    css: ".mantine-Card-root:has(.tabler-icon-coin) > .mantine-Group-root + p { margin-bottom: var(--mantine-spacing-xs) !important }",
+  },
+  // Invoice: catatan internal diganti catatan pengiriman pembeli (instruksi 26). Scope dibatasi ke area
+  // cetak supaya label "Note" di halaman lain tidak ikut berubah.
+  { decision: "K51", scope: ".print-area", kind: "replace", text: "Note", with: "Delivery notes:" },
 ];
+
+// K50 (instruksi 26): backpanel lama mencetak tanggal order sebagai ISO mentah di dashboard dan string
+// actor di Stocks; app baru memformatnya. Teksnya satu node dengan data lain, jadi tidak dipatch di sini:
+// fixtures/old (dashboard-full, stocks-full) berisi teks yang sudah terformat supaya halaman tetap
+// dibanding utuh. Pemformatannya sendiri diuji e2e webadmin.
 
 /** Elemen yang HANYA ada di app baru: disembunyikan di kedua target supaya sisa halaman tetap dibanding. */
 export const NEW_ONLY_SELECTORS: { decision: string; selector: string }[] = [
@@ -98,6 +166,8 @@ export const NEW_ONLY_SELECTORS: { decision: string; selector: string }[] = [
   { decision: "K48", selector: '[data-testid="account-change-password"]' },
   // Tab Catalogue di halaman Pages (Mantine merender id "<uid>-tab-catalogue").
   { decision: "K34", selector: '[id$="-tab-catalogue"]' },
+  // Keterangan "From completed orders" di daftar dan detail customer (instruksi 26).
+  { decision: "K52", selector: '[data-testid="ltv-note"]' },
 ];
 
 export const NEW_ONLY_CSS = `${NEW_ONLY_SELECTORS.map((s) => s.selector).join(",")}{display:none!important}`;

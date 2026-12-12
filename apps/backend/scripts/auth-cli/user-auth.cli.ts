@@ -9,7 +9,9 @@ export default createUserAuth({
   db: createDb(config.databaseUrl).db,
   config,
   // Policy tidak dipakai saat generate schema; isinya cukup stub.
-  policy: new UserAccountPolicy({ accounts: { isPhoneTaken: async () => false } }),
+  policy: new UserAccountPolicy({
+    accounts: { findByIds: async () => [], isPhoneTaken: async () => false },
+  }),
   // Mailer juga stub: tidak ada email yang dikirim saat generate schema.
   mailer: { send: async () => {} },
   logger: { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} },

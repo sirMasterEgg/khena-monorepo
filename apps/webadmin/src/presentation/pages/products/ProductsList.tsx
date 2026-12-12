@@ -18,6 +18,7 @@ import {
   Tabs,
   Text,
   TextInput,
+  Tooltip,
 } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { modals } from "@mantine/modals";
@@ -374,11 +375,16 @@ export function ProductsList() {
           />
         </Grid.Col>
         <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
-          <StatTile
-            icon={<IconAlertTriangle size={20} />}
-            label="Out of stocks"
-            value={stats?.totalOutOfStock ?? "—"}
-          />
+          {/* Hitungannya per produk, beda dengan "Variants out of stock" di halaman Stocks. */}
+          <Tooltip label="Products with no stock in any variant">
+            <div>
+              <StatTile
+                icon={<IconAlertTriangle size={20} />}
+                label="Out of stocks"
+                value={stats?.totalOutOfStock ?? "—"}
+              />
+            </div>
+          </Tooltip>
         </Grid.Col>
         <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
           <StatTile

@@ -7,7 +7,7 @@ interface StatTileProps {
   label: string;
   value: string | number;
   /** Teks kecil abu-abu di bawah value (opsional). */
-  subtitle?: string;
+  subtitle?: ReactNode;
   delta?: number;
   /** Teks pembanding di samping delta. Default "vs last period". */
   deltaLabel?: string;

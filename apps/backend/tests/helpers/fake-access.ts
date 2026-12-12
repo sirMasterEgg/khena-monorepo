@@ -91,7 +91,7 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     roles,
     permissions,
     adminLogins,
-    userAccounts: { isPhoneTaken: async () => false },
+    userAccounts: { findByIds: async () => [], isPhoneTaken: async () => false },
     categories,
     colors,
     roomTypes,

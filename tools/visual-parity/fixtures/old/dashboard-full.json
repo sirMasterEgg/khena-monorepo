@@ -53,7 +53,7 @@
           {
             "id": "ord-1",
             "invoiceNumber": "INV-2026-0101",
-            "orderDate": "2026-11-29T03:00:00.000Z",
+            "orderDate": "29 Nov 2026",
             "customerName": "Maya Anggraini",
             "total": 4500000,
             "status": "completed",
@@ -62,7 +62,7 @@
           {
             "id": "ord-2",
             "invoiceNumber": "INV-2026-0100",
-            "orderDate": "2026-11-28T05:30:00.000Z",
+            "orderDate": "28 Nov 2026",
             "customerName": null,
             "total": 850000,
             "status": "processing",
@@ -71,7 +71,7 @@
           {
             "id": "ord-3",
             "invoiceNumber": "INV-2026-0099",
-            "orderDate": "2026-11-27T08:15:00.000Z",
+            "orderDate": "27 Nov 2026",
             "customerName": "Bagus Hartono",
             "total": 2300000,
             "status": "pending",
@@ -127,7 +127,7 @@
             {
               "id": "ord-2",
               "invoiceNumber": "INV-2026-0100",
-              "orderDate": "2026-11-28T05:30:00.000Z",
+              "orderDate": "28 Nov 2026",
               "customerName": null,
               "total": 850000,
               "status": "processing"
@@ -135,7 +135,7 @@
             {
               "id": "ord-3",
               "invoiceNumber": "INV-2026-0099",
-              "orderDate": "2026-11-27T08:15:00.000Z",
+              "orderDate": "27 Nov 2026",
               "customerName": "Bagus Hartono",
               "total": 2300000,
               "status": "pending"

@@ -2,6 +2,7 @@ import type { DashboardRecentOrderDto } from "@khena/shared";
 import { Card, Group, Skeleton, Stack, Text, UnstyledButton } from "@mantine/core";
 import { Link, useNavigate } from "react-router";
 import { StatusBadge } from "@/presentation/components/StatusBadge";
+import { formatDate } from "../orders/format";
 import { formatIDR } from "./format";
 
 interface RecentOrdersCardProps {
@@ -55,7 +56,7 @@ export function RecentOrdersCard({ orders, isLoading }: RecentOrdersCardProps) {
                       {order.customerName ?? "Guest"}
                     </Text>
                     <Text size="xs" c="dimmed">
-                      {order.orderDate}
+                      {formatDate(order.orderDate)}
                     </Text>
                   </Stack>
                   <Text size="sm" fw={600} style={{ whiteSpace: "nowrap" }}>

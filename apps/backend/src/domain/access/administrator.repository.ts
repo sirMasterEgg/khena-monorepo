@@ -24,6 +24,8 @@ export interface AdministratorPatch {
 /** Semua query baca hanya mengembalikan baris yang belum di-soft delete. */
 export interface AdministratorRepository {
   findById(id: string): Promise<AdministratorWithRole | null>;
+  /** Id yang tidak ada (atau sudah dihapus) dilewati. */
+  findByIds(ids: string[]): Promise<Administrator[]>;
   findByEmail(email: string): Promise<AdministratorWithRole | null>;
   /** Administrator aktif yang tertaut ke akun login better-auth admin ini. */
   findActiveByAuthUserId(authUserId: string): Promise<AdministratorWithRole | null>;

@@ -160,7 +160,7 @@
           "discountCode": null,
           "discountAmount": 0,
           "total": 6650000,
-          "note": "Handle with care"
+          "deliveryNotes": "Handle with care"
         }
       ]
     }

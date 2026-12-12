@@ -751,7 +751,13 @@ export async function createContainer(
       }),
     },
     pos: {
-      create: new CreatePosOrderUseCase({ variants: repos.variants, clock, ids, uow }),
+      create: new CreatePosOrderUseCase({
+        variants: repos.variants,
+        administrators: repos.administrators,
+        clock,
+        ids,
+        uow,
+      }),
     },
     delivery: {
       stats: new DeliveryStatsUseCase({ orders: repos.orders, clock }),
@@ -875,7 +881,11 @@ export async function createContainer(
       adjustBySku: new AdjustStockBySkuUseCase({ ids, uow }),
       bulkAdjust: new BulkAdjustStockUseCase({ ids, uow, csv }),
       bulkExample: new BulkAdjustExampleUseCase({ csv }),
-      activity: new ListStockActivityUseCase({ stockQuery }),
+      activity: new ListStockActivityUseCase({
+        stockQuery,
+        administrators: repos.administrators,
+        userAccounts: repos.userAccounts,
+      }),
       stats: new StockStatsUseCase({ stockQuery }),
       reorderList: new ListStockReorderUseCase({ stockQuery, storage }),
       skuStatus: new GetStockSkuStatusUseCase({ stockQuery }),

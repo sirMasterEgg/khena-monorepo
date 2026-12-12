@@ -128,15 +128,15 @@ function InvoiceDocument({ invoice }: { invoice: OrderInvoiceDto }) {
         </Group>
       </Stack>
 
-      {invoice.note && (
+      {invoice.deliveryNotes && (
         <>
           <Divider />
           <Stack gap={2}>
             <Text size="sm" fw={500}>
-              Note
+              Delivery notes:
             </Text>
             <Text size="sm" c="dimmed">
-              {invoice.note}
+              {invoice.deliveryNotes}
             </Text>
           </Stack>
         </>

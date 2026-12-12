@@ -55,3 +55,37 @@ test("jumlah melebihi stok: pesan stok dan keranjang tidak dikosongkan", async (
     ),
   ).toBe(1);
 });
+
+test("telepon tidak valid ditolak di langkah Details", async ({ page }) => {
+  await addToCart(page, "KURSI-001", 1);
+  await page.goto("/checkout");
+  await fillCheckoutDetails(page, { name: "Budi", ...uniqueIdentity("telp"), phone: "12ab" });
+  await page.getByRole("button", { name: /Review Order/ }).click();
+  await expect(page.getByText("Enter a valid phone number")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Review/ })).toBeHidden();
+});
+
+test("422 dari server tampil di field dan kembali ke langkah Details", async ({ page }) => {
+  // Skema client sudah menyaring hampir semua input, jadi respons 422 backend ditiru di sini.
+  await page.route("**/api/checkout", (route) =>
+    route.fulfill({
+      status: 422,
+      json: {
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "validation failed",
+          details: [{ path: "/phone", message: "Expected string to match pattern" }],
+        },
+      },
+    }),
+  );
+  await addToCart(page, "KURSI-001", 1);
+  await page.goto("/checkout");
+  await fillCheckoutDetails(page, { name: "Budi", ...uniqueIdentity("srv") });
+  await reviewOrder(page);
+  const pay = page.getByRole("button", { name: "Continue to Payment" });
+  await expect(pay).toBeEnabled({ timeout: 15_000 });
+  await pay.click();
+  await expect(page.getByText("Enter a valid phone number")).toBeVisible();
+  await expect(page.getByLabel("Phone (WhatsApp)")).toBeVisible();
+});

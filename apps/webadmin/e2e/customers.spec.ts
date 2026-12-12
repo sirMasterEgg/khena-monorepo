@@ -37,6 +37,8 @@ test("customers: tambah, ubah, email duplikat ditolak, export CSV", async ({ pag
   await expect(page.getByText("Customer updated")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Eka Pratama Putra" })).toBeVisible();
   await expect(page.getByText("No orders yet")).toBeVisible();
+  await expect(page.getByText("Completed Orders", { exact: true })).toBeVisible();
+  await expect(page.getByText("From completed orders")).toBeVisible();
 
   // Export CSV.
   await page.goto("/customers");

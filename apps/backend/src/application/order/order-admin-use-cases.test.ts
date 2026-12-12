@@ -355,6 +355,17 @@ describe("ekspor dan cetak", () => {
     });
   });
 
+  it("invoice: memuat catatan pengiriman, bukan catatan internal", async () => {
+    const s = await setup();
+    const order = await s.createManual.execute(
+      manual(s, { note: "pelanggan sering menawar", deliveryNotes: "titip di satpam" }),
+      adminCtx(),
+    );
+    const [invoice] = await s.invoices.execute({ ids: [order.id] });
+    expect(invoice?.deliveryNotes).toBe("titip di satpam");
+    expect(JSON.stringify(invoice)).not.toContain("pelanggan sering menawar");
+  });
+
   it("label: total item dan total berat gram", async () => {
     const s = await setup();
     const order = await s.createManual.execute(manual(s), adminCtx());

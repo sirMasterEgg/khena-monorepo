@@ -33,6 +33,7 @@ import { useDashboardPending } from "@/presentation/hooks/dashboard";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
 import { usePermissions } from "@/presentation/hooks/usePermissions";
 import { errorMessage } from "@/presentation/lib/error-message";
+import { formatDate } from "../orders/format";
 import { formatIDR } from "./format";
 
 /** Tipe status yang diterima StatusBadge — dipakai untuk mempersempit string. */
@@ -70,7 +71,7 @@ function toCategories(data: DashboardPendingDto): PendingTaskCategory[] {
     items: data.orderAwaitingAction.items.map((o) => ({
       id: o.id,
       primary: `${o.invoiceNumber} · ${o.customerName ?? "Guest"}`,
-      secondary: `${o.status} · ${o.orderDate}`,
+      secondary: `${o.status} · ${formatDate(o.orderDate)}`,
       status: o.status,
       value: formatIDR(o.total),
       to: `/orders/${o.id}`,
@@ -151,7 +152,7 @@ const categoryConfig: Record<PendingTaskCategoryKey, CategoryConfig> = {
     emptyMessage: "You have no orders waiting.",
   },
   outOfStock: {
-    label: "Out of stock products",
+    label: "Variants out of stock",
     icon: <IconAlertTriangle size={18} />,
     color: "red",
     ctaLabel: "View out-of-stock products",
@@ -159,7 +160,7 @@ const categoryConfig: Record<PendingTaskCategoryKey, CategoryConfig> = {
     emptyMessage: "Nothing is out of stock right now.",
   },
   lowStock: {
-    label: "Running low",
+    label: "Variants running low",
     icon: <IconAlertTriangle size={18} />,
     color: "orange",
     ctaLabel: "View low inventory",

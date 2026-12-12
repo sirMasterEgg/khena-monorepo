@@ -67,6 +67,12 @@ export class InMemoryAdministratorRepository implements AdministratorRepository 
     return row ? this.withRole(row) : null;
   }
 
+  async findByIds(ids: string[]) {
+    return this.active()
+      .filter((a) => ids.includes(a.id))
+      .map((a) => this.toAdministrator(a));
+  }
+
   async findByEmail(email: string) {
     const row = this.active().find((a) => a.email === email);
     return row ? this.withRole(row) : null;

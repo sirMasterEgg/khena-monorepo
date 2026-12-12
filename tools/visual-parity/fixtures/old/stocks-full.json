@@ -31,7 +31,7 @@
           "productName": "Nordic Chair",
           "quantity": -2,
           "reason": null,
-          "by": "system",
+          "by": "System",
           "timestamp": "2026-11-22T05:15:00.000Z"
         },
         {
@@ -51,7 +51,7 @@
           "productName": "Oslo Sofa",
           "quantity": 20,
           "reason": null,
-          "by": "system",
+          "by": "System",
           "timestamp": "2026-11-20T03:00:00.000Z"
         },
         {
@@ -71,7 +71,7 @@
           "productName": "Walnut Table",
           "quantity": -3,
           "reason": null,
-          "by": "system",
+          "by": "System",
           "timestamp": "2026-11-20T03:00:00.000Z"
         },
         {

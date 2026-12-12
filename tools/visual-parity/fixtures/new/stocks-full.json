@@ -24,7 +24,8 @@
           "quantity": 12,
           "reasonCode": "adjustment",
           "reason": "Received shipment",
-          "by": "Admin Khena",
+          "by": "admin:adm-1",
+          "byName": "Admin Khena",
           "timestamp": "2026-11-23T06:45:00.000Z"
         },
         {
@@ -36,6 +37,7 @@
           "reasonCode": "order",
           "reason": null,
           "by": "system",
+          "byName": "System",
           "timestamp": "2026-11-22T05:15:00.000Z"
         },
         {
@@ -46,7 +48,8 @@
           "quantity": -1,
           "reasonCode": "adjustment",
           "reason": "Damaged item",
-          "by": "Admin Khena",
+          "by": "admin:adm-1",
+          "byName": "Admin Khena",
           "timestamp": "2026-11-21T04:30:00.000Z"
         },
         {
@@ -58,6 +61,7 @@
           "reasonCode": "purchase_order",
           "reason": null,
           "by": "system",
+          "byName": "System",
           "timestamp": "2026-11-20T03:00:00.000Z"
         },
         {
@@ -68,7 +72,8 @@
           "quantity": 5,
           "reasonCode": "adjustment",
           "reason": "Stock correction",
-          "by": "Admin Khena",
+          "by": "admin:adm-1",
+          "byName": "Admin Khena",
           "timestamp": "2026-11-20T03:00:00.000Z"
         },
         {
@@ -80,6 +85,7 @@
           "reasonCode": "pos",
           "reason": null,
           "by": "system",
+          "byName": "System",
           "timestamp": "2026-11-20T03:00:00.000Z"
         },
         {
@@ -90,7 +96,8 @@
           "quantity": 4,
           "reasonCode": "adjustment",
           "reason": "Recount",
-          "by": "Admin Khena",
+          "by": "admin:adm-1",
+          "byName": "Admin Khena",
           "timestamp": "2026-11-20T03:00:00.000Z"
         }
       ],

@@ -34,6 +34,7 @@ import { PageHeader } from "@/presentation/components/PageHeader";
 import { IfCan } from "@/presentation/components/RequirePermission";
 import { StatTile } from "@/presentation/components/StatTile";
 import {
+  AWAITING_FULFILLMENT_STATUS,
   useExportOrders,
   useOrderStats,
   useOrders,
@@ -82,7 +83,7 @@ const TAB_ORDER: OrdersTab[] = [
 
 /** Nilai tab UI → nilai `status` API. */
 const TAB_TO_STATUS: Record<Exclude<OrdersTab, "all">, OrderStatusFilter> = {
-  awaiting: "awaiting_fulfillment",
+  awaiting: AWAITING_FULFILLMENT_STATUS,
   pending: "pending",
   processing: "processing",
   shipped: "shipped",

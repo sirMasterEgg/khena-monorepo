@@ -33,10 +33,16 @@ function toDiscount(row: DiscountRow): Discount {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * `discounts.id` dibungkus `sql`: pada select satu tabel Drizzle menulis kolom di tingkat teratas
+ * tanpa nama tabel, sehingga `"id"` di subquery jatuh ke `orders.id` dan hitungannya selalu 0.
+ */
+const outerDiscountId = sql`${discounts.id}`;
+
 /** Jumlah order non-cancelled yang memakai diskon pada baris yang sedang dibaca. */
 const usedExpr = sql<number>`(
   select cast(count(*) as integer) from ${orders}
-  where ${orders.discountId} = ${discounts.id}
+  where ${orders.discountId} = ${outerDiscountId}
     and ${orders.deletedAt} is null
     and ${orders.status} <> 'cancelled'
 )`;

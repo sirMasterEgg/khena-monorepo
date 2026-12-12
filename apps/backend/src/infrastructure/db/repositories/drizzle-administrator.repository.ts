@@ -1,4 +1,4 @@
-import { and, asc, eq, ilike, or } from "drizzle-orm";
+import { and, asc, eq, ilike, inArray, or } from "drizzle-orm";
 import type { Administrator, AdministratorWithRole } from "../../../domain/access/administrator";
 import type {
   AdministratorListQuery,
@@ -46,6 +46,15 @@ export class DrizzleAdministratorRepository implements AdministratorRepository {
 
   findById(id: string) {
     return this.findOne(and(eq(administrators.id, id), notDeleted(administrators)));
+  }
+
+  async findByIds(ids: string[]) {
+    if (ids.length === 0) return [];
+    const rows = await this.db
+      .select()
+      .from(administrators)
+      .where(and(inArray(administrators.id, ids), notDeleted(administrators)));
+    return rows.map(toAdministrator);
   }
 
   findByEmail(email: string) {

@@ -38,14 +38,14 @@ export function PendingTasksCard({ counts, isLoading }: PendingTasksCardProps) {
       to: "/orders?status=pending",
     },
     {
-      title: "Out of stock products",
+      title: "Variants out of stock",
       count: counts?.outOfStockProducts ?? 0,
       icon: <IconAlertTriangle size={18} />,
       color: "red",
       to: "/stocks",
     },
     {
-      title: "Low stock products",
+      title: "Variants running low",
       count: counts?.lowStockProducts ?? 0,
       icon: <IconAlertTriangle size={18} />,
       color: "orange",

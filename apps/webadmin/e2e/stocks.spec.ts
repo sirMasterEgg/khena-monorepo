@@ -12,7 +12,12 @@ test("stocks: tambah stok satu SKU lalu tercatat di aktivitas", async ({ page })
   await page.getByRole("combobox", { name: "Reason" }).fill("E2E restock");
   await page.getByRole("button", { name: "Apply update" }).click();
   await expect(page.getByText("Stock updated")).toBeVisible();
+  await expect(page.getByText("Variants out of stock")).toBeVisible();
+  await expect(page.getByText("Variants running low")).toBeVisible();
   await expect(page.getByText("E2E restock").first()).toBeVisible();
+  // Kolom "By" menampilkan nama pelaku, bukan string actor kolom audit.
+  await expect(page.getByRole("cell", { name: "Super Admin" }).first()).toBeVisible();
+  await expect(page.getByText(/^(admin|user):/)).toHaveCount(0);
 });
 
 test("stocks: kurangi stok melebihi persediaan ditolak", async ({ page }) => {

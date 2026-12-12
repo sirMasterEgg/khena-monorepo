@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { PromoValidationResultDto } from "@khena/shared";
+import { CHECKOUT_PHONE_PATTERN, type PromoValidationResultDto } from "@khena/shared";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
@@ -17,7 +17,11 @@ import { Button } from "@/presentation/components/ui/button";
 import { Container } from "@/presentation/components/ui/container";
 import { FormField } from "@/presentation/components/ui/form-field";
 import { TextLink } from "@/presentation/components/ui/text-link";
-import { isPromoError, toCheckoutErrorMessage } from "@/presentation/lib/checkout-errors";
+import {
+  isPromoError,
+  toCheckoutErrorMessage,
+  toCheckoutFieldErrors,
+} from "@/presentation/lib/checkout-errors";
 import { useAuth } from "@/presentation/providers/auth-provider";
 import { useCart } from "@/presentation/providers/cart-provider";
 import { useUi } from "@/presentation/providers/ui-provider";
@@ -33,11 +37,18 @@ const DETAILS_FIELDS = [
   "city",
   "province",
   "postalCode",
+  // Ikut divalidasi ulang supaya error dari server hilang setelah diperbaiki.
+  "notes",
 ] as const;
 
 const checkoutSchema = z.object({
   fullName: z.string().trim().min(1, "Full name is required").max(255, "Full name is too long"),
-  phone: z.string().trim().min(1, "Phone number is required").max(20, "Phone number is too long"),
+  phone: z
+    .string()
+    .trim()
+    .min(1, "Phone number is required")
+    .max(20, "Phone number is too long")
+    .regex(new RegExp(CHECKOUT_PHONE_PATTERN), "Enter a valid phone number"),
   email: z
     .string()
     .trim()
@@ -51,7 +62,7 @@ const checkoutSchema = z.object({
     .string()
     .trim()
     .regex(/^[0-9]{5}$/, "Postal code must be 5 digits"),
-  notes: z.string().optional(),
+  notes: z.string().max(500, "Delivery notes are too long").optional(),
 });
 
 type CheckoutFormValues = z.infer<typeof checkoutSchema>;
@@ -88,6 +99,7 @@ export function CheckoutFlow() {
     control,
     getValues,
     setValue,
+    setError,
     formState: { errors },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
@@ -227,7 +239,11 @@ export function CheckoutFlow() {
       setPaymentUrl(result.redirectUrl);
       clearCart();
     } catch (error) {
-      setSubmitError(toCheckoutErrorMessage(error, items));
+      // 422 yang menunjuk field form ditampilkan di field-nya, di langkah Details.
+      const fieldErrors = toCheckoutFieldErrors(error);
+      for (const { field, message } of fieldErrors) setError(field, { type: "server", message });
+      if (fieldErrors.length > 0) setStep("details");
+      else setSubmitError(toCheckoutErrorMessage(error, items));
       // Promo yang ditolak backend (mis. baru saja kedaluwarsa/limit habis)
       // tidak boleh terus dipakai di percobaan submit berikutnya.
       if (isPromoError(error)) setAppliedPromo(null);
@@ -389,6 +405,7 @@ export function CheckoutFlow() {
                 hint="Optional"
                 rows={2}
                 {...register("notes")}
+                error={errors.notes?.message}
               />
             </section>
 
