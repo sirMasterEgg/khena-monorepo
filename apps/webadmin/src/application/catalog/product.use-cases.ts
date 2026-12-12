@@ -1,6 +1,10 @@
 import type { ProductStatus } from "@khena/shared";
 import type { CareInstructionRepository } from "../ports/care-instruction-repository.port";
-import type { ProductListQuery, ProductRepository } from "../ports/product-repository.port";
+import type {
+  DuplicateProductBody,
+  ProductListQuery,
+  ProductRepository,
+} from "../ports/product-repository.port";
 import {
   buildCreatePayload,
   buildUpdatePayload,
@@ -29,6 +33,12 @@ export const createProduct = (repo: ProductRepository, values: ProductFormValues
 
 export const updateProduct = (repo: ProductRepository, id: string, values: ProductFormValues) =>
   repo.update(id, buildUpdatePayload(values));
+
+export const duplicateProduct = (
+  repo: ProductRepository,
+  id: string,
+  input: DuplicateProductBody,
+) => repo.duplicate(id, input);
 
 export const deleteProduct = (repo: ProductRepository, id: string) => repo.remove(id);
 

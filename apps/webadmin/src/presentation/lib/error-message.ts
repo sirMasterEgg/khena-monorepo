@@ -14,6 +14,8 @@ const BAD_REQUEST_MESSAGES: Record<string, string> = {
   "invalid hex code": "Color code must use the #RRGGBB format.",
   "invalid slug": "Slug may only contain lowercase letters, numbers, and hyphens.",
   "invalid base sku": "Base SKU may only contain uppercase letters, numbers, and hyphens.",
+  "invalid variant sku": "A variant SKU would be invalid or longer than 64 characters.",
+  "invalid product name": "Enter a product name (maximum 200 characters).",
   "invalid price": "Price must be a whole number greater than 0.",
   "invalid weight": "Weight must be a whole number of grams (1-1,000,000).",
   "invalid quantity": "Invalid quantity.",

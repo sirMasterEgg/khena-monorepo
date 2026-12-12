@@ -58,6 +58,11 @@ export interface ProductBody {
   variants: VariantBody[];
 }
 
+export interface DuplicateProductBody {
+  name: string;
+  baseSku: string;
+}
+
 export interface CsvFile {
   blob: Blob;
   filename: string;
@@ -70,6 +75,8 @@ export interface ProductRepository {
   create(body: ProductBody): Promise<AdminProductDetailDto>;
   /** PATCH parsial: ubah status saja atau seluruh body (dengan semantik varian). */
   update(id: string, body: Partial<ProductBody>): Promise<AdminProductDetailDto>;
+  /** Salinan draft dengan stok 0; SKU varian = base SKU baru + akhiran lama. */
+  duplicate(id: string, body: DuplicateProductBody): Promise<AdminProductDetailDto>;
   remove(id: string): Promise<void>;
   exportCsv(): Promise<CsvFile>;
   importCsv(file: File): Promise<ProductImportResultDto>;

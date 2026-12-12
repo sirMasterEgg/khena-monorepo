@@ -52,6 +52,7 @@ import { useOnKeyChange } from "@/presentation/hooks/useOnKeyChange";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
+import { DuplicateProductModal } from "./DuplicateProductModal";
 import { ImportProductsModal } from "./ImportProductsModal";
 
 const SORT_PARAMS = PRODUCT_SORT_OPTIONS;
@@ -81,6 +82,7 @@ export function ProductsList() {
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [importOpened, setImportOpened] = useState(false);
+  const [duplicateSource, setDuplicateSource] = useState<{ id: string; name: string } | null>(null);
 
   // Resep search dari Batch 0.4.
   const [searchInput, setSearchInput] = useState(filters.q);
@@ -306,6 +308,7 @@ export function ProductsList() {
       />
 
       <ImportProductsModal opened={importOpened} onClose={() => setImportOpened(false)} />
+      <DuplicateProductModal source={duplicateSource} onClose={() => setDuplicateSource(null)} />
 
       {/* Bulk Actions Toolbar */}
       {selectedIds.length > 0 && (
@@ -519,8 +522,11 @@ export function ProductsList() {
                           <Menu.Item onClick={() => navigate(`/products/${product.id}/edit`)}>
                             Edit
                           </Menu.Item>
-                          {/* Tidak ada endpoint duplicate produk. */}
-                          <Menu.Item disabled>Duplicate</Menu.Item>
+                          <IfCan code="product.create">
+                            <Menu.Item onClick={() => setDuplicateSource(product)}>
+                              Duplicate
+                            </Menu.Item>
+                          </IfCan>
                           <Menu.Item color="red" onClick={() => confirmDeleteProduct(product)}>
                             Delete
                           </Menu.Item>

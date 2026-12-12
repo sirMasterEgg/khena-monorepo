@@ -4,6 +4,7 @@ import {
   createProduct,
   deleteProduct,
   deleteProducts,
+  duplicateProduct,
   exportProducts,
   getProduct,
   getProductStats,
@@ -14,7 +15,10 @@ import {
   setProductsStatus,
   updateProduct,
 } from "../../application/catalog/product.use-cases";
-import type { ProductListQuery } from "../../application/ports/product-repository.port";
+import type {
+  DuplicateProductBody,
+  ProductListQuery,
+} from "../../application/ports/product-repository.port";
 import { container } from "../../container";
 
 export const productKeys = {
@@ -72,6 +76,16 @@ export function useUpdateProduct() {
     mutationFn: ({ id, values }: { id: string; values: ProductFormValues }) =>
       updateProduct(container.products, id, values),
     meta: { action: "catalog.product.update" },
+    onSuccess: () => qc.invalidateQueries({ queryKey: productKeys.all }),
+  });
+}
+
+export function useDuplicateProduct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: DuplicateProductBody }) =>
+      duplicateProduct(container.products, id, input),
+    meta: { action: "catalog.product.duplicate" },
     onSuccess: () => qc.invalidateQueries({ queryKey: productKeys.all }),
   });
 }

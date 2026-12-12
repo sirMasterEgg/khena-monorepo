@@ -153,3 +153,45 @@ test("produk: simpan form kosong menampilkan error validasi per field", async ({
   await expect(page.getByText("Product name is required")).toBeVisible();
   await expect(page.getByText("Category is required")).toBeVisible();
 });
+
+test("produk: duplikat dari daftar menjadi draft baru, base SKU terpakai ditolak", async ({
+  page,
+}) => {
+  await loginAsOwner(page);
+  const base = `DUP${Date.now()}`;
+  // Nama salinan tidak boleh memuat "Sofa Alpha": spec lain memilih produk seed lewat namanya.
+  const copyName = `E2E Salinan ${Date.now()}`;
+
+  const openDuplicate = async () => {
+    await page.goto("/products");
+    await page.getByPlaceholder("Search products...").fill("SOFA-001");
+    await page
+      .getByRole("row", { name: /SOFA-001/ })
+      .getByRole("button")
+      .click();
+    await page.getByRole("menuitem", { name: "Duplicate" }).click();
+  };
+
+  const dialog = page.getByRole("dialog");
+  await openDuplicate();
+  await expect(dialog.getByLabel("Name")).toHaveValue("Sofa Alpha (Copy)");
+  await dialog.getByLabel("Name").fill(copyName);
+  await dialog.getByLabel("Base SKU").fill(base.toLowerCase());
+  await expect(dialog.getByLabel("Base SKU")).toHaveValue(base);
+  await expect(dialog.getByText(`${base}-BLK`)).toBeVisible();
+  await expect(dialog.getByText(`${base}-WHT`)).toBeVisible();
+  await dialog.getByRole("button", { name: "Duplicate" }).click();
+
+  await expect(page.getByText("Product duplicated")).toBeVisible();
+  await expect(page).toHaveURL(/\/products\/[0-9a-f-]+\/edit$/);
+  await expect(page.getByLabel("Product Name")).toHaveValue(copyName);
+  await expect(page.getByRole("combobox", { name: "Status" })).toHaveValue("Draft");
+  await page.goto(page.url().replace(/\/edit$/, ""));
+  await expect(page.getByRole("cell", { name: `${base}-BLK` })).toBeVisible();
+  await expect(page.getByRole("cell", { name: `${base}-WHT` })).toBeVisible();
+
+  await openDuplicate();
+  await dialog.getByLabel("Base SKU").fill(base);
+  await dialog.getByRole("button", { name: "Duplicate" }).click();
+  await expect(dialog.getByText("This base SKU is already used by another product.")).toBeVisible();
+});
