@@ -370,14 +370,11 @@ export function CraftmanshipSectionEditor({
             <Button type="button" variant="default" disabled={isSaving} onClick={onCancel}>
               Cancel
             </Button>
-            <Button
-              type="button"
-              loading={isSaving}
-              disabled={!canSave}
-              onClick={handleSubmit(onSubmit)}
-            >
-              Save changes
-            </Button>
+            {canSave && (
+              <Button type="button" loading={isSaving} onClick={handleSubmit(onSubmit)}>
+                Save changes
+              </Button>
+            )}
           </Group>
         </Stack>
       </Grid.Col>

@@ -34,7 +34,8 @@ export const adminRoomTypeController = (c: Container) => {
         return toListBody(result, toRoomTypeDto);
       },
       {
-        requirePermission: "room_type.read",
+        // Form dan filter kategori butuh daftar room type.
+        requireAnyPermission: ["room_type.read", "category.read"],
         query: t.Object({ ...paginationQuery, ...searchQuery }),
         response: { 200: listEnvelope(roomTypeDtoSchema), ...errorResponses },
       },

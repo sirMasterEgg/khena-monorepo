@@ -43,6 +43,7 @@ import { StatusBadge } from "@/presentation/components/StatusBadge";
 import { useDeleteDiscount, useDiscountStats, useDiscounts } from "@/presentation/hooks/discounts";
 import { useFilterParams } from "@/presentation/hooks/useFilterParams";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
+import { usePermissions } from "@/presentation/hooks/usePermissions";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
 import { DiscountModal } from "./DiscountModal";
@@ -99,6 +100,8 @@ export function DiscountsPage() {
   const statsQuery = useDiscountStats();
   const stats = statsQuery.data;
 
+  const { can } = usePermissions();
+  const canUpdate = can("discount.update");
   const deleteMutation = useDeleteDiscount();
   const deleteDiscount = (id: string) =>
     deleteMutation.mutate(id, {
@@ -305,8 +308,8 @@ export function DiscountsPage() {
                   discounts.map((d) => (
                     <Table.Tr
                       key={d.id}
-                      style={{ cursor: "pointer" }}
-                      onClick={() => handleEdit(d.id)}
+                      style={canUpdate ? { cursor: "pointer" } : undefined}
+                      onClick={canUpdate ? () => handleEdit(d.id) : undefined}
                     >
                       <Table.Td>
                         <Text ff="monospace" fw={500}>
@@ -334,25 +337,29 @@ export function DiscountsPage() {
                             </ActionIcon>
                           </Menu.Target>
                           <Menu.Dropdown onClick={(e) => e.stopPropagation()}>
-                            <Menu.Item
-                              leftSection={<IconEdit size={16} />}
-                              onClick={() => handleEdit(d.id)}
-                            >
-                              Edit
-                            </Menu.Item>
+                            <IfCan code="discount.update">
+                              <Menu.Item
+                                leftSection={<IconEdit size={16} />}
+                                onClick={() => handleEdit(d.id)}
+                              >
+                                Edit
+                              </Menu.Item>
+                            </IfCan>
                             <Menu.Item
                               leftSection={<IconCopy size={16} />}
                               onClick={() => handleCopy(d.code)}
                             >
                               Copy code
                             </Menu.Item>
-                            <Menu.Item
-                              color="red"
-                              leftSection={<IconTrash size={16} />}
-                              onClick={() => confirmDelete(d.id, d.code)}
-                            >
-                              Delete
-                            </Menu.Item>
+                            <IfCan code="discount.delete">
+                              <Menu.Item
+                                color="red"
+                                leftSection={<IconTrash size={16} />}
+                                onClick={() => confirmDelete(d.id, d.code)}
+                              >
+                                Delete
+                              </Menu.Item>
+                            </IfCan>
                           </Menu.Dropdown>
                         </Menu>
                       </Table.Td>
@@ -370,13 +377,15 @@ export function DiscountsPage() {
                               : "No discounts yet"}
                           </Text>
                           {!filters.q && tab === "all" && (
-                            <Button
-                              variant="light"
-                              leftSection={<IconPlus size={16} />}
-                              onClick={handleAdd}
-                            >
-                              Add Discount
-                            </Button>
+                            <IfCan code="discount.create">
+                              <Button
+                                variant="light"
+                                leftSection={<IconPlus size={16} />}
+                                onClick={handleAdd}
+                              >
+                                Add Discount
+                              </Button>
+                            </IfCan>
                           )}
                         </Stack>
                       </Center>

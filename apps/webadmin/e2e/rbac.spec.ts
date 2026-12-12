@@ -66,6 +66,8 @@ test("role terbatas: menu terbatas, /orders 403, tombol tambah produk tidak ada"
 
   await staffPage.goto("/orders");
   await expect(staffPage.getByTestId("forbidden-page")).toBeVisible();
+  await expect(staffPage.getByRole("heading", { name: "Access denied" })).toBeVisible();
+  await expect(staffPage.getByText("You don't have permission to view this page.")).toBeVisible();
 
   // Tanpa administrator.read dan role.read: menu akun tidak punya "Users and Roles".
   await staffPage.getByTestId("admin-name").click();
@@ -82,6 +84,57 @@ test("role terbatas: menu terbatas, /orders 403, tombol tambah produk tidak ada"
   await staffPage.goto("/settings/users");
   await expect(staffPage).toHaveURL(/\/forbidden$/);
   await expect(staffPage.getByTestId("forbidden-page")).toBeVisible();
+});
+
+test("hanya category.read: tanpa tombol tulis, filter room type berisi, URL lain Access denied", async ({
+  page,
+  browser,
+}) => {
+  const tag = Date.now();
+  const staffPage = await loginAsNewStaff(page, browser, {
+    roleName: `E2E Lihat Kategori ${tag}`,
+    name: `Lihat Kategori ${tag}`,
+    email: `kategori${tag}@khena.local`,
+    permissions: ["category.read"],
+  });
+
+  await staffPage.goto("/categories");
+  await staffPage.getByPlaceholder("Search categories...").fill("Sofa");
+  await expect(staffPage.getByRole("cell", { name: "Sofa", exact: true })).toBeVisible();
+  await expect(staffPage.getByRole("button", { name: "Add Category" })).toHaveCount(0);
+  await expect(staffPage.getByLabel(/^Category menu /)).toHaveCount(0);
+  await expect(staffPage.getByRole("checkbox")).toHaveCount(0);
+
+  // GET /admin/room-types boleh dengan category.read, jadi filter tidak kosong.
+  await staffPage.getByPlaceholder("Room Type").click();
+  await expect(staffPage.getByRole("option").first()).toBeVisible();
+
+  await staffPage.goto("/categories/new");
+  await expect(staffPage.getByRole("heading", { name: "Access denied" })).toBeVisible();
+  await staffPage.goto("/products");
+  await expect(staffPage.getByRole("heading", { name: "Access denied" })).toBeVisible();
+  await expect(staffPage.getByRole("button", { name: "Go Back" })).toBeVisible();
+});
+
+test("Quick Action dashboard hanya berisi aksi yang diizinkan", async ({ page, browser }) => {
+  const tag = Date.now();
+  const staffPage = await loginAsNewStaff(page, browser, {
+    roleName: `E2E Dashboard ${tag}`,
+    name: `Dashboard ${tag}`,
+    email: `dashboard${tag}@khena.local`,
+    permissions: ["dashboard.read", "order.read"],
+  });
+
+  await staffPage.goto("/");
+  await expect(staffPage.getByRole("link", { name: "View Orders" })).toBeVisible();
+  for (const hidden of [
+    "Add New Product",
+    "Add New Collection",
+    "Manage Users & Roles",
+    "Upload Media",
+  ]) {
+    await expect(staffPage.getByRole("link", { name: hidden })).toHaveCount(0);
+  }
 });
 
 test("tanpa dashboard.read: beranda diarahkan ke menu pertama, Go Back berfungsi", async ({

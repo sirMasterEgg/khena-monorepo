@@ -70,21 +70,23 @@ export function OrderRowActions({ order, onView, onChangeStatus, onCancel }: Ord
             View details
           </Menu.Item>
 
-          {/* Aksi ubah status yang diizinkan dari status saat ini (selain cancel). */}
-          {transitions
-            .filter((status) => status !== "cancelled")
-            .map((status) => {
-              const { label, icon: Icon } = STATUS_ACTIONS[status];
-              return (
-                <Menu.Item
-                  key={status}
-                  leftSection={<Icon size={16} />}
-                  onClick={() => onChangeStatus(status)}
-                >
-                  {label}
-                </Menu.Item>
-              );
-            })}
+          <IfCan code="order.update">
+            {/* Aksi ubah status yang diizinkan dari status saat ini (selain cancel). */}
+            {transitions
+              .filter((status) => status !== "cancelled")
+              .map((status) => {
+                const { label, icon: Icon } = STATUS_ACTIONS[status];
+                return (
+                  <Menu.Item
+                    key={status}
+                    leftSection={<Icon size={16} />}
+                    onClick={() => onChangeStatus(status)}
+                  >
+                    {label}
+                  </Menu.Item>
+                );
+              })}
+          </IfCan>
 
           <Menu.Divider />
           <Menu.Item leftSection={<IconPrinter size={16} />} onClick={() => setPrintKind("label")}>

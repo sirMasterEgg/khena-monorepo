@@ -188,13 +188,15 @@ export function PurchaseOrdersTab({ formOpened, onFormOpenedChange }: PurchaseOr
                         <Stack align="center" gap="sm">
                           <IconTruckDelivery size={36} color="var(--mantine-color-gray-5)" />
                           <Text c="dimmed">No purchase orders yet</Text>
-                          <Button
-                            variant="light"
-                            leftSection={<IconPlus size={16} />}
-                            onClick={() => onFormOpenedChange(true)}
-                          >
-                            New purchase order
-                          </Button>
+                          <IfCan code="purchase_order.create">
+                            <Button
+                              variant="light"
+                              leftSection={<IconPlus size={16} />}
+                              onClick={() => onFormOpenedChange(true)}
+                            >
+                              New purchase order
+                            </Button>
+                          </IfCan>
                         </Stack>
                       </Center>
                     </Table.Td>

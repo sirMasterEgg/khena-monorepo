@@ -16,6 +16,7 @@ import { useNavigate, useParams } from "react-router";
 import { summarizeVariants } from "@/domain/catalog/variant-summary";
 import { gramsToKg } from "@/domain/catalog/weight";
 import { PageHeader } from "@/presentation/components/PageHeader";
+import { IfCan } from "@/presentation/components/RequirePermission";
 import { StatusBadge } from "@/presentation/components/StatusBadge";
 import { useColors } from "@/presentation/hooks/colors";
 import { useProduct } from "@/presentation/hooks/products";
@@ -91,12 +92,14 @@ export function ProductDetail() {
             >
               Back
             </Button>
-            <Button
-              leftSection={<IconPencil size={16} />}
-              onClick={() => navigate(`/products/${product.id}/edit`)}
-            >
-              Edit
-            </Button>
+            <IfCan code="product.update">
+              <Button
+                leftSection={<IconPencil size={16} />}
+                onClick={() => navigate(`/products/${product.id}/edit`)}
+              >
+                Edit
+              </Button>
+            </IfCan>
           </Group>
         }
       />

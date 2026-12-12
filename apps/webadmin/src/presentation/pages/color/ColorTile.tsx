@@ -52,7 +52,7 @@ export function ColorTile({ color, onEdit, onDelete, locked }: ColorTileProps) {
           </Stack>
         </Group>
 
-        {!locked && (
+        {!locked && (onEdit || onDelete) && (
           <Menu>
             <Menu.Target>
               <ActionIcon size="sm" variant="subtle">
@@ -60,12 +60,16 @@ export function ColorTile({ color, onEdit, onDelete, locked }: ColorTileProps) {
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
-              <Menu.Item leftSection={<IconPencil size={14} />} onClick={onEdit}>
-                Edit color
-              </Menu.Item>
-              <Menu.Item leftSection={<IconTrash size={14} />} color="red" onClick={onDelete}>
-                Delete color
-              </Menu.Item>
+              {onEdit && (
+                <Menu.Item leftSection={<IconPencil size={14} />} onClick={onEdit}>
+                  Edit color
+                </Menu.Item>
+              )}
+              {onDelete && (
+                <Menu.Item leftSection={<IconTrash size={14} />} color="red" onClick={onDelete}>
+                  Delete color
+                </Menu.Item>
+              )}
             </Menu.Dropdown>
           </Menu>
         )}

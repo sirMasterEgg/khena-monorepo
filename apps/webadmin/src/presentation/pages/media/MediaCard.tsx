@@ -10,7 +10,8 @@ interface MediaCardProps {
   onOpenDetail: () => void;
   onCopyUrl: () => void;
   onDownload: () => void;
-  onDelete: () => void;
+  /** Kosong = admin tidak punya izin hapus. */
+  onDelete?: () => void;
 }
 
 export function MediaCard({ file, onOpenDetail, onCopyUrl, onDownload, onDelete }: MediaCardProps) {
@@ -67,9 +68,11 @@ export function MediaCard({ file, onOpenDetail, onCopyUrl, onDownload, onDelete 
             <Menu.Item onClick={onOpenDetail}>View details</Menu.Item>
             <Menu.Item onClick={onCopyUrl}>Copy URL</Menu.Item>
             <Menu.Item onClick={onDownload}>Download</Menu.Item>
-            <Menu.Item color="red" onClick={onDelete}>
-              Delete
-            </Menu.Item>
+            {onDelete && (
+              <Menu.Item color="red" onClick={onDelete}>
+                Delete
+              </Menu.Item>
+            )}
           </Menu.Dropdown>
         </Menu>
       </Group>

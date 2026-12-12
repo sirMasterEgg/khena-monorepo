@@ -367,7 +367,7 @@ export function PagesPage() {
   };
 
   const renderSection = () => {
-    const collectionDisabled = saveMutation.isPending || !canEdit;
+    const collectionDisabled = saveMutation.isPending;
     switch (section) {
       case "landing":
         return (
@@ -390,6 +390,7 @@ export function PagesPage() {
             }
             withCategory
             description="Manage the questions and answers shown on the FAQ page."
+            canEdit={canEdit}
             disabled={collectionDisabled}
           />
         );
@@ -403,6 +404,7 @@ export function PagesPage() {
               })
             }
             description="Manage the questions and answers shown on the returns page."
+            canEdit={canEdit}
             disabled={collectionDisabled}
           />
         );
@@ -416,6 +418,7 @@ export function PagesPage() {
               })
             }
             description="Manage the questions and answers shown on the shipping page."
+            canEdit={canEdit}
             disabled={collectionDisabled}
           />
         );
@@ -429,6 +432,7 @@ export function PagesPage() {
               })
             }
             description="Manage the care and maintenance guidance shown on the storefront."
+            canEdit={canEdit}
             disabled={collectionDisabled}
           />
         );
@@ -441,6 +445,7 @@ export function PagesPage() {
                 manuals: nextManuals,
               })
             }
+            canEdit={canEdit}
             disabled={collectionDisabled}
           />
         );
@@ -453,6 +458,7 @@ export function PagesPage() {
                 projects: nextProjects,
               })
             }
+            canEdit={canEdit}
             disabled={collectionDisabled}
           />
         );

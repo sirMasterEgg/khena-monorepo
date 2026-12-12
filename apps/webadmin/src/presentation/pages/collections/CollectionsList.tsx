@@ -43,6 +43,7 @@ import {
 import { useFilterParams } from "@/presentation/hooks/useFilterParams";
 import { useOnKeyChange } from "@/presentation/hooks/useOnKeyChange";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
+import { usePermissions } from "@/presentation/hooks/usePermissions";
 import { STATUS } from "@/presentation/lib/constants";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
@@ -132,6 +133,11 @@ export function CollectionsList() {
     );
   };
 
+  const { can } = usePermissions();
+  const canUpdate = can("collection.update");
+  const canDelete = can("collection.delete");
+  // Checkbox hanya berguna kalau ada aksi massal yang boleh dijalankan.
+  const canSelect = canUpdate || canDelete;
   const deleteMutation = useDeleteCollection();
   const statusMutation = useBulkCollectionStatus();
   const bulkDeleteMutation = useBulkDeleteCollections();
@@ -225,32 +231,36 @@ export function CollectionsList() {
               {selectedIds.length} selected
             </Text>
             <Group gap="sm">
-              <Button
-                size="xs"
-                variant="default"
-                loading={bulkRunning}
-                disabled={bulkRunning}
-                onClick={() => handleBulkAction("publish")}
-              >
-                Publish
-              </Button>
-              <Button
-                size="xs"
-                variant="default"
-                disabled={bulkRunning}
-                onClick={() => handleBulkAction("draft")}
-              >
-                Move to Draft
-              </Button>
-              <Button
-                size="xs"
-                color="red"
-                variant="light"
-                disabled={bulkRunning}
-                onClick={() => handleBulkAction("delete")}
-              >
-                Delete
-              </Button>
+              <IfCan code="collection.update">
+                <Button
+                  size="xs"
+                  variant="default"
+                  loading={bulkRunning}
+                  disabled={bulkRunning}
+                  onClick={() => handleBulkAction("publish")}
+                >
+                  Publish
+                </Button>
+                <Button
+                  size="xs"
+                  variant="default"
+                  disabled={bulkRunning}
+                  onClick={() => handleBulkAction("draft")}
+                >
+                  Move to Draft
+                </Button>
+              </IfCan>
+              <IfCan code="collection.delete">
+                <Button
+                  size="xs"
+                  color="red"
+                  variant="light"
+                  disabled={bulkRunning}
+                  onClick={() => handleBulkAction("delete")}
+                >
+                  Delete
+                </Button>
+              </IfCan>
               <Button size="xs" variant="subtle" disabled={bulkRunning} onClick={clearSelection}>
                 Clear
               </Button>
@@ -336,15 +346,17 @@ export function CollectionsList() {
           <Table striped>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th style={{ width: 40 }}>
-                  <Checkbox
-                    checked={allOnPageSelected}
-                    indeterminate={
-                      !allOnPageSelected && collections.some((c) => selectedIds.includes(c.id))
-                    }
-                    onChange={toggleSelectAll}
-                  />
-                </Table.Th>
+                {canSelect && (
+                  <Table.Th style={{ width: 40 }}>
+                    <Checkbox
+                      checked={allOnPageSelected}
+                      indeterminate={
+                        !allOnPageSelected && collections.some((c) => selectedIds.includes(c.id))
+                      }
+                      onChange={toggleSelectAll}
+                    />
+                  </Table.Th>
+                )}
                 <Table.Th style={{ width: 50 }}>No</Table.Th>
                 <Table.Th>Collection</Table.Th>
                 <Table.Th>Products</Table.Th>
@@ -358,14 +370,18 @@ export function CollectionsList() {
                   <Table.Tr
                     key={collection.id}
                     style={{ cursor: "pointer" }}
-                    onClick={() => navigate(`/collections/${collection.id}/edit`)}
+                    onClick={() =>
+                      navigate(`/collections/${collection.id}${canUpdate ? "/edit" : ""}`)
+                    }
                   >
-                    <Table.Td onClick={(e) => e.stopPropagation()}>
-                      <Checkbox
-                        checked={selectedIds.includes(collection.id)}
-                        onChange={() => toggleSelectCollection(collection.id)}
-                      />
-                    </Table.Td>
+                    {canSelect && (
+                      <Table.Td onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          checked={selectedIds.includes(collection.id)}
+                          onChange={() => toggleSelectCollection(collection.id)}
+                        />
+                      </Table.Td>
+                    )}
                     <Table.Td>{(filters.page - 1) * 10 + index + 1}</Table.Td>
                     <Table.Td>
                       <span style={{ fontWeight: 500 }}>{collection.name}</span>
@@ -375,30 +391,41 @@ export function CollectionsList() {
                       <StatusBadge status={collection.status} />
                     </Table.Td>
                     <Table.Td onClick={(e) => e.stopPropagation()}>
-                      <Menu>
-                        <Menu.Target>
-                          <ActionIcon size="sm" variant="subtle">
-                            <IconDots size={14} />
-                          </ActionIcon>
-                        </Menu.Target>
-                        <Menu.Dropdown>
-                          <Menu.Item onClick={() => navigate(`/collections/${collection.id}/edit`)}>
-                            Edit
-                          </Menu.Item>
-                          <Menu.Item
-                            color="red"
-                            onClick={() => confirmDeleteCollection(collection)}
-                          >
-                            Delete
-                          </Menu.Item>
-                        </Menu.Dropdown>
-                      </Menu>
+                      {(canUpdate || canDelete) && (
+                        <Menu>
+                          <Menu.Target>
+                            <ActionIcon size="sm" variant="subtle">
+                              <IconDots size={14} />
+                            </ActionIcon>
+                          </Menu.Target>
+                          <Menu.Dropdown>
+                            <IfCan code="collection.update">
+                              <Menu.Item
+                                onClick={() => navigate(`/collections/${collection.id}/edit`)}
+                              >
+                                Edit
+                              </Menu.Item>
+                            </IfCan>
+                            <IfCan code="collection.delete">
+                              <Menu.Item
+                                color="red"
+                                onClick={() => confirmDeleteCollection(collection)}
+                              >
+                                Delete
+                              </Menu.Item>
+                            </IfCan>
+                          </Menu.Dropdown>
+                        </Menu>
+                      )}
                     </Table.Td>
                   </Table.Tr>
                 ))
               ) : (
                 <Table.Tr>
-                  <Table.Td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>
+                  <Table.Td
+                    colSpan={canSelect ? 6 : 5}
+                    style={{ textAlign: "center", padding: "2rem" }}
+                  >
                     No collections found
                   </Table.Td>
                 </Table.Tr>

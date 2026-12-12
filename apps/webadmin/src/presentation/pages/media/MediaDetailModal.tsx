@@ -13,10 +13,12 @@ interface MediaDetailModalProps {
   file: MediaFileDto | null;
   folderPath: string;
   onClose: () => void;
-  onSaveAltText: (id: string, value: string) => void;
+  /** Kosong = alt text hanya bisa dibaca. */
+  onSaveAltText?: (id: string, value: string) => void;
   onCopyUrl: (url: string) => void;
   onDownload: (file: MediaFileDto) => void;
-  onDelete: (id: string) => void;
+  /** Kosong = admin tidak punya izin hapus. */
+  onDelete?: (id: string) => void;
 }
 
 function DetailRow({ label, value }: { label: string; value: string }) {
@@ -62,7 +64,7 @@ export function MediaDetailModal({
     // Simpan hanya kalau memang berubah, supaya menutup modal tanpa mengedit
     // tidak menembakkan PATCH sama sekali.
     if (file && altText !== savedAltText) {
-      onSaveAltText(file.id, altText);
+      onSaveAltText?.(file.id, altText);
     }
     onClose();
   };
@@ -103,7 +105,10 @@ export function MediaDetailModal({
                 <TextInput
                   label="Alt text"
                   placeholder="Describe this file"
-                  description="Changes are saved when the modal is closed."
+                  description={
+                    onSaveAltText ? "Changes are saved when the modal is closed." : undefined
+                  }
+                  readOnly={!onSaveAltText}
                   maxLength={ALT_TEXT_MAX_LENGTH}
                   value={altText}
                   onChange={(e) => setAltText(e.currentTarget.value)}
@@ -128,13 +133,15 @@ export function MediaDetailModal({
             >
               Download
             </Button>
-            <Button
-              color="red"
-              leftSection={<IconTrash size={16} />}
-              onClick={() => onDelete(file.id)}
-            >
-              Delete
-            </Button>
+            {onDelete && (
+              <Button
+                color="red"
+                leftSection={<IconTrash size={16} />}
+                onClick={() => onDelete(file.id)}
+              >
+                Delete
+              </Button>
+            )}
           </Group>
         </Stack>
       )}

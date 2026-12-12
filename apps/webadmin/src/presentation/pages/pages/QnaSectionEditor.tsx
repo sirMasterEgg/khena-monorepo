@@ -12,7 +12,9 @@ interface QnaSectionEditorProps {
   onChange: (items: QnaItem[]) => void;
   withCategory?: boolean; // true hanya untuk FAQ
   description: string; // teks keterangan di atas daftar
-  /** Mutation sedang berjalan / user tidak punya izin — cegah PATCH balapan. */
+  /** Tanpa izin ubah, tombol aksi tidak dirender. */
+  canEdit?: boolean;
+  /** Mutation sedang berjalan — cegah PATCH balapan. */
   disabled?: boolean;
 }
 
@@ -21,6 +23,7 @@ export function QnaSectionEditor({
   onChange,
   withCategory,
   description,
+  canEdit = true,
   disabled = false,
 }: QnaSectionEditorProps) {
   const [modalOpened, setModalOpened] = useState(false);
@@ -93,14 +96,16 @@ export function QnaSectionEditor({
         <Text size="sm" c="dimmed">
           {description}
         </Text>
-        <Button
-          size="xs"
-          leftSection={<IconPlus size={14} />}
-          disabled={disabled}
-          onClick={handleAdd}
-        >
-          Add item
-        </Button>
+        {canEdit && (
+          <Button
+            size="xs"
+            leftSection={<IconPlus size={14} />}
+            disabled={disabled}
+            onClick={handleAdd}
+          >
+            Add item
+          </Button>
+        )}
       </Group>
       <Text size="xs" c="dimmed">
         Items appear on the storefront in the order listed below.
@@ -117,28 +122,30 @@ export function QnaSectionEditor({
           {items.map((item, index) => (
             <Accordion.Item key={item.id} value={item.id}>
               <Group gap={0} wrap="nowrap">
-                <Stack gap={2} px="xs">
-                  <ActionIcon
-                    size="sm"
-                    variant="subtle"
-                    color="gray"
-                    disabled={disabled || index === 0}
-                    aria-label="Move up"
-                    onClick={() => move(index, "up")}
-                  >
-                    <IconArrowUp size={14} />
-                  </ActionIcon>
-                  <ActionIcon
-                    size="sm"
-                    variant="subtle"
-                    color="gray"
-                    disabled={disabled || index === items.length - 1}
-                    aria-label="Move down"
-                    onClick={() => move(index, "down")}
-                  >
-                    <IconArrowDown size={14} />
-                  </ActionIcon>
-                </Stack>
+                {canEdit && (
+                  <Stack gap={2} px="xs">
+                    <ActionIcon
+                      size="sm"
+                      variant="subtle"
+                      color="gray"
+                      disabled={disabled || index === 0}
+                      aria-label="Move up"
+                      onClick={() => move(index, "up")}
+                    >
+                      <IconArrowUp size={14} />
+                    </ActionIcon>
+                    <ActionIcon
+                      size="sm"
+                      variant="subtle"
+                      color="gray"
+                      disabled={disabled || index === items.length - 1}
+                      aria-label="Move down"
+                      onClick={() => move(index, "down")}
+                    >
+                      <IconArrowDown size={14} />
+                    </ActionIcon>
+                  </Stack>
+                )}
                 <Accordion.Control>
                   <Group justify="space-between" wrap="nowrap">
                     <Text>{item.question}</Text>
@@ -151,27 +158,29 @@ export function QnaSectionEditor({
               <Accordion.Panel>
                 <Stack gap="sm">
                   <Text size="sm">{item.answer}</Text>
-                  <Group gap="xs">
-                    <Button
-                      size="xs"
-                      variant="default"
-                      leftSection={<IconEdit size={14} />}
-                      disabled={disabled}
-                      onClick={() => handleEdit(item)}
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      size="xs"
-                      color="red"
-                      variant="subtle"
-                      leftSection={<IconTrash size={14} />}
-                      disabled={disabled}
-                      onClick={() => confirmDelete(item)}
-                    >
-                      Delete
-                    </Button>
-                  </Group>
+                  {canEdit && (
+                    <Group gap="xs">
+                      <Button
+                        size="xs"
+                        variant="default"
+                        leftSection={<IconEdit size={14} />}
+                        disabled={disabled}
+                        onClick={() => handleEdit(item)}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        size="xs"
+                        color="red"
+                        variant="subtle"
+                        leftSection={<IconTrash size={14} />}
+                        disabled={disabled}
+                        onClick={() => confirmDelete(item)}
+                      >
+                        Delete
+                      </Button>
+                    </Group>
+                  )}
                 </Stack>
               </Accordion.Panel>
             </Accordion.Item>

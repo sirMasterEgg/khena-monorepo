@@ -30,6 +30,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { mapCategorySort } from "@/application/catalog/category.use-cases";
 import { PageHeader } from "@/presentation/components/PageHeader";
+import { IfCan } from "@/presentation/components/RequirePermission";
 import { StatTile } from "@/presentation/components/StatTile";
 import { StatusBadge } from "@/presentation/components/StatusBadge";
 import {
@@ -43,6 +44,7 @@ import { useRoomTypeOptions } from "@/presentation/hooks/room-types";
 import { useFilterParams } from "@/presentation/hooks/useFilterParams";
 import { useOnKeyChange } from "@/presentation/hooks/useOnKeyChange";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
+import { usePermissions } from "@/presentation/hooks/usePermissions";
 import { STATUS } from "@/presentation/lib/constants";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
@@ -82,6 +84,12 @@ function notifyBulkResult(
 export function CategoriesList() {
   usePageTitle("Categories");
   const navigate = useNavigate();
+  const { can } = usePermissions();
+  const canUpdate = can("category.update");
+  const canDelete = can("category.delete");
+  // Checkbox hanya berguna kalau ada aksi massal yang boleh dijalankan.
+  const canSelect = canUpdate || canDelete;
+  const columnCount = canSelect ? 6 : 5;
 
   const [filters, setFilters] = useFilterParams({
     q: "",
@@ -231,9 +239,14 @@ export function CategoriesList() {
         title="Categories"
         subtitle="Manage product categories and how they appear in the SHOP menu"
         actions={
-          <Button leftSection={<IconPlus size={16} />} onClick={() => navigate("/categories/new")}>
-            Add Category
-          </Button>
+          <IfCan code="category.create">
+            <Button
+              leftSection={<IconPlus size={16} />}
+              onClick={() => navigate("/categories/new")}
+            >
+              Add Category
+            </Button>
+          </IfCan>
         }
       />
 
@@ -245,33 +258,37 @@ export function CategoriesList() {
               {selectedIds.length} selected
             </Text>
             <Group gap="sm">
-              <Button
-                size="xs"
-                variant="default"
-                disabled={isBulkPending}
-                loading={bulkStatusMutation.isPending}
-                onClick={() => handleBulkStatus("published")}
-              >
-                Publish
-              </Button>
-              <Button
-                size="xs"
-                variant="default"
-                disabled={isBulkPending}
-                onClick={() => handleBulkStatus("draft")}
-              >
-                Move to Draft
-              </Button>
-              <Button
-                size="xs"
-                color="red"
-                variant="light"
-                disabled={isBulkPending}
-                loading={bulkDeleteMutation.isPending}
-                onClick={confirmBulkDelete}
-              >
-                Delete
-              </Button>
+              <IfCan code="category.update">
+                <Button
+                  size="xs"
+                  variant="default"
+                  disabled={isBulkPending}
+                  loading={bulkStatusMutation.isPending}
+                  onClick={() => handleBulkStatus("published")}
+                >
+                  Publish
+                </Button>
+                <Button
+                  size="xs"
+                  variant="default"
+                  disabled={isBulkPending}
+                  onClick={() => handleBulkStatus("draft")}
+                >
+                  Move to Draft
+                </Button>
+              </IfCan>
+              <IfCan code="category.delete">
+                <Button
+                  size="xs"
+                  color="red"
+                  variant="light"
+                  disabled={isBulkPending}
+                  loading={bulkDeleteMutation.isPending}
+                  onClick={confirmBulkDelete}
+                >
+                  Delete
+                </Button>
+              </IfCan>
               <Button size="xs" variant="subtle" onClick={clearSelection}>
                 Clear
               </Button>
@@ -356,15 +373,17 @@ export function CategoriesList() {
         <Table striped>
           <Table.Thead>
             <Table.Tr>
-              <Table.Th style={{ width: 40 }}>
-                <Checkbox
-                  checked={allOnPageSelected}
-                  indeterminate={
-                    !allOnPageSelected && categories.some((c) => selectedIds.includes(c.id))
-                  }
-                  onChange={toggleSelectAll}
-                />
-              </Table.Th>
+              {canSelect && (
+                <Table.Th style={{ width: 40 }}>
+                  <Checkbox
+                    checked={allOnPageSelected}
+                    indeterminate={
+                      !allOnPageSelected && categories.some((c) => selectedIds.includes(c.id))
+                    }
+                    onChange={toggleSelectAll}
+                  />
+                </Table.Th>
+              )}
               <Table.Th style={{ width: 50 }}>No</Table.Th>
               <Table.Th>Category</Table.Th>
               <Table.Th>Room Type</Table.Th>
@@ -375,7 +394,7 @@ export function CategoriesList() {
           <Table.Tbody>
             {isLoading ? (
               <Table.Tr>
-                <Table.Td colSpan={6} style={{ padding: "2rem" }}>
+                <Table.Td colSpan={columnCount} style={{ padding: "2rem" }}>
                   <Group justify="center">
                     <Loader size="sm" />
                   </Group>
@@ -383,7 +402,7 @@ export function CategoriesList() {
               </Table.Tr>
             ) : isError ? (
               <Table.Tr>
-                <Table.Td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>
+                <Table.Td colSpan={columnCount} style={{ textAlign: "center", padding: "2rem" }}>
                   <Text c="red" size="sm">
                     {errorMessage(error)}
                   </Text>
@@ -393,15 +412,19 @@ export function CategoriesList() {
               categories.map((category, index) => (
                 <Table.Tr
                   key={category.id}
-                  style={{ cursor: "pointer" }}
-                  onClick={() => navigate(`/categories/${category.id}/edit`)}
+                  style={canUpdate ? { cursor: "pointer" } : undefined}
+                  onClick={
+                    canUpdate ? () => navigate(`/categories/${category.id}/edit`) : undefined
+                  }
                 >
-                  <Table.Td onClick={(e) => e.stopPropagation()}>
-                    <Checkbox
-                      checked={selectedIds.includes(category.id)}
-                      onChange={() => toggleSelectCategory(category.id)}
-                    />
-                  </Table.Td>
+                  {canSelect && (
+                    <Table.Td onClick={(e) => e.stopPropagation()}>
+                      <Checkbox
+                        checked={selectedIds.includes(category.id)}
+                        onChange={() => toggleSelectCategory(category.id)}
+                      />
+                    </Table.Td>
+                  )}
                   <Table.Td>{(filters.page - 1) * ITEMS_PER_PAGE + index + 1}</Table.Td>
                   <Table.Td>
                     <span style={{ fontWeight: 500 }}>{category.name}</span>
@@ -415,34 +438,40 @@ export function CategoriesList() {
                     <StatusBadge status={category.status} />
                   </Table.Td>
                   <Table.Td onClick={(e) => e.stopPropagation()}>
-                    <Menu>
-                      <Menu.Target>
-                        <ActionIcon
-                          size="sm"
-                          variant="subtle"
-                          aria-label={`Category menu ${category.name}`}
-                        >
-                          <IconDots size={14} />
-                        </ActionIcon>
-                      </Menu.Target>
-                      <Menu.Dropdown>
-                        <Menu.Item onClick={() => navigate(`/categories/${category.id}/edit`)}>
-                          Edit
-                        </Menu.Item>
-                        <Menu.Item
-                          color="red"
-                          onClick={() => confirmDelete(category.id, category.name)}
-                        >
-                          Delete
-                        </Menu.Item>
-                      </Menu.Dropdown>
-                    </Menu>
+                    {(canUpdate || canDelete) && (
+                      <Menu>
+                        <Menu.Target>
+                          <ActionIcon
+                            size="sm"
+                            variant="subtle"
+                            aria-label={`Category menu ${category.name}`}
+                          >
+                            <IconDots size={14} />
+                          </ActionIcon>
+                        </Menu.Target>
+                        <Menu.Dropdown>
+                          <IfCan code="category.update">
+                            <Menu.Item onClick={() => navigate(`/categories/${category.id}/edit`)}>
+                              Edit
+                            </Menu.Item>
+                          </IfCan>
+                          <IfCan code="category.delete">
+                            <Menu.Item
+                              color="red"
+                              onClick={() => confirmDelete(category.id, category.name)}
+                            >
+                              Delete
+                            </Menu.Item>
+                          </IfCan>
+                        </Menu.Dropdown>
+                      </Menu>
+                    )}
                   </Table.Td>
                 </Table.Tr>
               ))
             ) : (
               <Table.Tr>
-                <Table.Td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>
+                <Table.Td colSpan={columnCount} style={{ textAlign: "center", padding: "2rem" }}>
                   No categories found
                 </Table.Td>
               </Table.Tr>

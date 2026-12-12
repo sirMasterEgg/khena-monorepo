@@ -17,6 +17,7 @@ import { IconBuildingStore, IconPlus, IconSearch, IconTrash } from "@tabler/icon
 import { useState } from "react";
 import { IfCan } from "@/presentation/components/RequirePermission";
 import { useDeleteSupplier, useSuppliers } from "@/presentation/hooks/purchasing";
+import { usePermissions } from "@/presentation/hooks/usePermissions";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
 import { SupplierModal } from "./SupplierModal";
@@ -46,6 +47,8 @@ export function SuppliersTab({ formOpened, onFormOpenedChange }: SuppliersTabPro
   const suppliers = data?.data ?? [];
   const totalPages = data?.meta.totalPages ?? 1;
 
+  const { can } = usePermissions();
+  const canUpdate = can("supplier.update");
   const deleteMutation = useDeleteSupplier();
   const deleteSupplier = (id: string) =>
     deleteMutation.mutate(id, {
@@ -118,8 +121,8 @@ export function SuppliersTab({ formOpened, onFormOpenedChange }: SuppliersTabPro
                   suppliers.map((supplier) => (
                     <Table.Tr
                       key={supplier.id}
-                      style={{ cursor: "pointer" }}
-                      onClick={() => openEdit(supplier.id)}
+                      style={canUpdate ? { cursor: "pointer" } : undefined}
+                      onClick={canUpdate ? () => openEdit(supplier.id) : undefined}
                     >
                       <Table.Td>
                         <Text fw={500}>{supplier.name}</Text>
@@ -151,13 +154,15 @@ export function SuppliersTab({ formOpened, onFormOpenedChange }: SuppliersTabPro
                         <Stack align="center" gap="sm">
                           <IconBuildingStore size={36} color="var(--mantine-color-gray-5)" />
                           <Text c="dimmed">No suppliers yet</Text>
-                          <Button
-                            variant="light"
-                            leftSection={<IconPlus size={16} />}
-                            onClick={() => onFormOpenedChange(true)}
-                          >
-                            Add supplier
-                          </Button>
+                          <IfCan code="supplier.create">
+                            <Button
+                              variant="light"
+                              leftSection={<IconPlus size={16} />}
+                              onClick={() => onFormOpenedChange(true)}
+                            >
+                              Add supplier
+                            </Button>
+                          </IfCan>
                         </Stack>
                       </Center>
                     </Table.Td>

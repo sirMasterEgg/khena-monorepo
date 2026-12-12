@@ -11,13 +11,16 @@ interface ContractProjectsEditorProps {
   projects: ContractProject[];
   /** Selalu kirim SELURUH array — endpoint tidak punya DELETE (gotcha #10). */
   onChange: (projects: ContractProject[]) => void;
-  /** Mutation sedang berjalan / user tidak punya izin — cegah PATCH balapan. */
+  /** Tanpa izin ubah, tombol aksi tidak dirender. */
+  canEdit?: boolean;
+  /** Mutation sedang berjalan — cegah PATCH balapan. */
   disabled?: boolean;
 }
 
 export function ContractProjectsEditor({
   projects,
   onChange,
+  canEdit = true,
   disabled = false,
 }: ContractProjectsEditorProps) {
   const [modalOpened, setModalOpened] = useState(false);
@@ -77,14 +80,16 @@ export function ContractProjectsEditor({
         <Text size="sm" c="dimmed">
           Manage the projects shown on the trade / contract page.
         </Text>
-        <Button
-          size="xs"
-          leftSection={<IconPlus size={14} />}
-          disabled={disabled}
-          onClick={handleAdd}
-        >
-          Add project
-        </Button>
+        {canEdit && (
+          <Button
+            size="xs"
+            leftSection={<IconPlus size={14} />}
+            disabled={disabled}
+            onClick={handleAdd}
+          >
+            Add project
+          </Button>
+        )}
       </Group>
 
       {projects.length === 0 ? (
@@ -105,27 +110,29 @@ export function ContractProjectsEditor({
                 <Text size="sm" c="dimmed">
                   {project.description}
                 </Text>
-                <Group gap="xs" mt="sm">
-                  <Button
-                    size="xs"
-                    variant="default"
-                    leftSection={<IconEdit size={14} />}
-                    disabled={disabled}
-                    onClick={() => handleEdit(project)}
-                  >
-                    Edit
-                  </Button>
-                  <Button
-                    size="xs"
-                    color="red"
-                    variant="subtle"
-                    leftSection={<IconTrash size={14} />}
-                    disabled={disabled}
-                    onClick={() => confirmDelete(project)}
-                  >
-                    Delete
-                  </Button>
-                </Group>
+                {canEdit && (
+                  <Group gap="xs" mt="sm">
+                    <Button
+                      size="xs"
+                      variant="default"
+                      leftSection={<IconEdit size={14} />}
+                      disabled={disabled}
+                      onClick={() => handleEdit(project)}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      size="xs"
+                      color="red"
+                      variant="subtle"
+                      leftSection={<IconTrash size={14} />}
+                      disabled={disabled}
+                      onClick={() => confirmDelete(project)}
+                    >
+                      Delete
+                    </Button>
+                  </Group>
+                )}
               </Stack>
             </Card>
           ))}

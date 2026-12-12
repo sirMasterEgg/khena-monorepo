@@ -47,6 +47,7 @@ import {
 } from "@/presentation/hooks/orders";
 import { useOnKeyChange } from "@/presentation/hooks/useOnKeyChange";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
+import { usePermissions } from "@/presentation/hooks/usePermissions";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
 import { CustomerAvatar } from "@/presentation/pages/customers/CustomerAvatar";
@@ -154,6 +155,8 @@ export function OrderDetail() {
   const [printKind, setPrintKind] = useState<"invoice" | "label" | null>(null);
 
   const orderId = id ?? "";
+  const { can } = usePermissions();
+  const canUpdate = can("order.update");
   const markPacked = useMarkOrderPacked();
   const packMutation = {
     mutate: (itemId: string) => {
@@ -235,10 +238,12 @@ export function OrderDetail() {
   const packedCount = order.items.filter((i) => i.isPacked ?? false).length;
   const totalItems = order.items.length;
   const allPacked = packedCount === totalItems;
-  const isEditableWizard = order.status === "pending" || order.status === "processing";
+  const isEditableWizard =
+    canUpdate && (order.status === "pending" || order.status === "processing");
   // Order di status terminal: packing, jadwal delivery, dan catatan internal
-  // semuanya read-only (server menolak PATCH/mark-as-packed dengan 400).
-  const readOnly = order.status === "completed" || order.status === "cancelled";
+  // semuanya read-only (server menolak PATCH/mark-as-packed dengan 400). Sama untuk admin
+  // tanpa order.update.
+  const readOnly = !canUpdate || order.status === "completed" || order.status === "cancelled";
 
   const nextAction = NEXT_STATUS_ACTION[order.status];
   const NextActionIcon = nextAction?.icon;
@@ -334,7 +339,7 @@ export function OrderDetail() {
                     {packedCount}/{totalItems} packed
                   </Badge>
                 </Group>
-                {order.status === "pending" && (
+                {canUpdate && order.status === "pending" && (
                   <Alert
                     mb="md"
                     color="blue"
@@ -361,7 +366,7 @@ export function OrderDetail() {
                   pendingItemId={pendingPackItemId}
                   disabled={order.status === "pending"}
                 />
-                {order.status === "processing" && !allPacked && (
+                {canUpdate && order.status === "processing" && !allPacked && (
                   <Text size="sm" c="dimmed" mt="md">
                     Tandai semua item sebagai packed untuk lanjut ke Review.
                   </Text>
@@ -614,7 +619,7 @@ export function OrderDetail() {
                   </Button>
                 )}
                 {/* Aksi akhir langkah Delivery — menyesuaikan status saat ini. */}
-                {active === 2 && nextAction && NextActionIcon && (
+                {canUpdate && active === 2 && nextAction && NextActionIcon && (
                   <Button
                     leftSection={<NextActionIcon size={16} />}
                     loading={statusMutation.isPending}

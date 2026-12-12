@@ -122,8 +122,12 @@ export function MessageDetail({
         </Anchor>
       )}
 
-      <Divider />
-      <ReplyComposer inquiry={inquiry} canUpdate={canUpdate} onSent={onSent} />
+      {canUpdate && (
+        <>
+          <Divider />
+          <ReplyComposer inquiry={inquiry} onSent={onSent} />
+        </>
+      )}
     </Stack>
   );
 }

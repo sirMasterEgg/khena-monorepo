@@ -34,6 +34,7 @@ import {
   useSavePurchaseOrder,
   useSuppliers,
 } from "@/presentation/hooks/purchasing";
+import { usePermissions } from "@/presentation/hooks/usePermissions";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
 import { formatCurrency } from "./format";
@@ -154,7 +155,10 @@ export function PurchaseOrderModal({ opened, purchaseOrderId, onClose }: Purchas
   const status = detail?.status;
   const isNew = !status;
   const isDraft = status === "draft";
-  const isReadOnly = status === "received" || status === "cancelled";
+  const { can } = usePermissions();
+  // PO yang sudah ada tanpa izin ubah hanya bisa dilihat (simpan/receive/cancel memakai PATCH).
+  const isReadOnly =
+    status === "received" || status === "cancelled" || (isEditing && !can("purchase_order.update"));
   // Pengaman tambahan terhadap PO_ALLOWED_TRANSITIONS.
   const canPromote = status === "draft" && PO_ALLOWED_TRANSITIONS.draft.includes("ordered");
   const canReceive = status === "ordered" && PO_ALLOWED_TRANSITIONS.ordered.includes("received");
