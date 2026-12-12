@@ -445,7 +445,8 @@ maksimal 20 key, string maksimal 500 karakter (batas ada di `@khena/shared/loggi
   `@ts-expect-error`, non-null assertion `!` (kecuali di test).
 - Biome adalah satu-satunya linter/formatter. Jangan menonaktifkan rule. Kalau terpaksa, tanya owner.
 - `console.*` dilarang di kode aplikasi (Biome `noConsole`), kecuali `console.error` di script CLI dan
-  di kode webclient yang **hanya berjalan di server Next** (K30). Backend memakai logger, frontend
+  di kode webclient yang **hanya berjalan di server Next** (K30), serta `console.info` di `ConsoleMailer`
+  yang hanya aktif di development (K59). Backend memakai logger, frontend
   memakai `ActionLogger`; kode yang berjalan di browser tidak boleh memakai `console.*`.
 - Komentar kode **bahasa Indonesia**, menjelaskan **kenapa**, bukan apa.
 - Pesan error API: bahasa Inggris, huruf kecil (`"product not found"`).
@@ -584,3 +585,13 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 | K52 | Statistik customer tetap dari order completed (14); label UI menjadi `Completed Orders` dan Lifetime Value diberi keterangan `From completed orders` |
 | K53 | Storefront diperbarui on-demand: backend memanggil `POST /api/revalidate` webclient (secret bersama) setelah perubahan admin; cache 300 detik tetap sebagai cadangan; kegagalan tidak menggagalkan aksi admin |
 | K54 | Semua teks UI webadmin dan webclient berbahasa Inggris (K19), termasuk teks berbahasa Indonesia yang dulu disalin dari app lama |
+
+### 13.4 Keputusan tambahan (2026-12-12, setelah instruksi 18–27 selesai)
+
+| # | Keputusan |
+|---|---|
+| K55 | Menekan Enter di langkah Details checkout hanya membuka Review. Order hanya bisa dibuat dari langkah Review |
+| K56 | Kartu dashboard dan Pending Tasks "Orders awaiting …" menghitung order `pending` saja (sama dengan tautannya). Badge sidebar dan tab di halaman Orders tidak berubah |
+| K57 | Menu sidebar mengikuti izin route-nya: Purchasing butuh `purchase_order.read`, Departments & Types butuh `department.read` |
+| K58 | Katalog PDF punya tombol Publish/Unpublish; upload pertama berstatus draft dan Save tidak mengubah status. Sampul katalog dibuat dari halaman pertama PDF di browser admin (`pdfjs-dist`, boleh dipasang) dan dipakai storefront |
+| K59 | Pengecualian lint `console.info` untuk `console-mailer.ts` disetujui karena hanya dipakai saat development (K45) |
