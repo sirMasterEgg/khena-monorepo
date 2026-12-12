@@ -31,6 +31,10 @@ test("customers: tambah, ubah, email duplikat ditolak, export CSV", async ({ pag
   // Ubah lewat halaman detail.
   await page.getByText(email).click();
   await expect(page.getByRole("heading", { name: "Eka Pratama" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Send email" })).toHaveAttribute(
+    "href",
+    `mailto:${email}`,
+  );
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await dialog.getByLabel("Full name").fill("Eka Pratama Putra");
   await dialog.getByRole("button", { name: "Save changes" }).click();

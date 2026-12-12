@@ -6,6 +6,7 @@ import type {
 } from "@khena/shared";
 import type {
   CsvFile,
+  DuplicateProductBody,
   ProductBody,
   ProductListQuery,
   ProductRepository,
@@ -30,6 +31,9 @@ export class HttpProductRepository implements ProductRepository {
   }
   update(id: string, body: Partial<ProductBody>) {
     return sendData<AdminProductDetailDto>("patch", `/admin/products/${id}`, body);
+  }
+  duplicate(id: string, body: DuplicateProductBody) {
+    return sendData<AdminProductDetailDto>("post", `/admin/products/${id}/duplicate`, body);
   }
   async remove(id: string) {
     await sendData<{ id: string }>("delete", `/admin/products/${id}`);

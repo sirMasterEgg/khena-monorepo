@@ -30,8 +30,14 @@ function setup(permissions: PermissionCode[]) {
 }
 
 const JPEG = new Uint8Array([0xff, 1, 2, 3, 4]);
-const heroData = (image: string) =>
-  JSON.stringify({ eyebrow: "e", headline: "h", image, ctaLabel: "c", ctaHref: "/x" });
+const heroData = (url: string) =>
+  JSON.stringify({
+    eyebrow: "e",
+    headline: "h",
+    image: { url, alt: "a" },
+    ctaLabel: "c",
+    ctaHref: "/x",
+  });
 
 function heroForm(status: string, withFile = true) {
   const form = new FormData();
@@ -48,8 +54,9 @@ describe("/api/admin/pages", () => {
     const { send } = setup(["page.create", "page.read"]);
     const created = await send("POST", "/admin/pages", heroForm("draft"));
     expect(created.res.status).toBe(201);
-    const data = created.body.data as { id: string; data: { image: string } };
-    expect(data.data.image).toStartWith("http://storage.test/pages/home/mainHero/");
+    const data = created.body.data as { id: string; data: { image: { url: string; alt: string } } };
+    expect(data.data.image.url).toStartWith("http://storage.test/pages/home/mainHero/");
+    expect(data.data.image.alt).toBe("a");
     const got = await send("GET", `/admin/pages/${data.id}`);
     expect(got.res.status).toBe(200);
     const list = await send("GET", "/admin/pages?page=home");

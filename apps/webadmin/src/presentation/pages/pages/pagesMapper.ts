@@ -173,8 +173,7 @@ export function heroToPayload(form: {
     ctaLabel: form.ctaLabel,
     ctaHref: form.ctaHref,
     // ref() → URL lama apa adanya, ATAU "@file:fN" + file dicatat ke collector.
-    // Backend baru menyimpan hero.image sebagai string URL (alt tidak disimpan).
-    image: collector.ref(form.image),
+    image: { url: collector.ref(form.image), alt: form.image.alt },
   };
   return { data, files: collector.files };
 }

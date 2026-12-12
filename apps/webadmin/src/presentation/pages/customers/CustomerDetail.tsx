@@ -131,10 +131,7 @@ export function CustomerDetail() {
         subtitle={`Joined ${formatDate(customer.joinedAt)}`}
         actions={
           <Group gap="sm">
-            <Button
-              variant="default"
-              onClick={() => notify.info("Email composer is not available yet")}
-            >
+            <Button variant="default" component="a" href={`mailto:${customer.email}`}>
               Send email
             </Button>
             <IfCan code="customer.update">

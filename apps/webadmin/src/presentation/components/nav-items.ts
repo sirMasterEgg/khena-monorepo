@@ -135,3 +135,13 @@ export function canSeeNavItem(item: NavItem, permissions: readonly PermissionCod
   if (item.permissions.length === 0) return true;
   return canAny(permissions, item.permissions);
 }
+
+/**
+ * Tujuan beranda untuk admin tanpa dashboard (K41): menu sidebar pertama yang punya permission dan
+ * boleh dilihat. Item tanpa permission (Settings) dilewati karena bukan modul kerja.
+ */
+export function firstAccessibleNavPath(permissions: readonly PermissionCode[]): string | undefined {
+  return NAV_SECTIONS.flatMap((section) => section.items).find(
+    (item) => item.permissions.length > 0 && canSeeNavItem(item, permissions),
+  )?.path;
+}

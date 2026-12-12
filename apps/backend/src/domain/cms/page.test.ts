@@ -105,7 +105,13 @@ describe("penanda file dan storage", () => {
 });
 
 describe("assertValidPageContent", () => {
-  const hero = { eyebrow: "e", headline: "h", image: "", ctaLabel: "c", ctaHref: "/x" };
+  const hero = {
+    eyebrow: "e",
+    headline: "h",
+    image: { url: "", alt: "a" },
+    ctaLabel: "c",
+    ctaHref: "/x",
+  };
 
   it("menerima bentuk yang benar untuk tiap jenis section", () => {
     expect(() => assertValidPageContent("home", "mainHero", hero)).not.toThrow();
@@ -140,6 +146,14 @@ describe("assertValidPageContent", () => {
         ],
       }),
     ).not.toThrow();
+  });
+
+  it("menolak hero lama yang menyimpan image sebagai string", () => {
+    for (const section of ["mainHero", "bottomHero"]) {
+      expect(() => assertValidPageContent("home", section, { ...hero, image: "" })).toThrow(
+        "invalid page data: image",
+      );
+    }
   });
 
   it("menolak field hilang, tipe salah, dan status proyek tidak dikenal dengan path-nya", () => {

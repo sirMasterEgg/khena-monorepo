@@ -1,6 +1,6 @@
 import { CATEGORIES, categoryItem } from "./categories";
 import { COLORS, FINISHES } from "./colors";
-import { api, both, data, type FixtureSet, ISO, list, ok } from "./lib";
+import { api, both, data, type FixtureSet, ISO, list, ok, writeScenario } from "./lib";
 import { MEDIA_FILES, newFile, oldFile } from "./media";
 
 const AUDIT = { createdBy: "admin:adm-1", updatedBy: "admin:adm-1" };
@@ -348,6 +348,11 @@ export function generateProducts(): void {
     ...lookups(set),
     [`GET ${api(set)}/products/:id`]: ok(data(detail(set))),
   }));
+  // Hanya set baru: modal Duplicate tidak ada di app lama (regresi, K31).
+  writeScenario("new", "products-duplicate", {
+    ...listScenario("new", PRODUCTS.slice(0, 10), PRODUCTS.length),
+    [`GET ${api("new")}/products/:id`]: ok(data(detail("new"))),
+  });
   both("product-editor", (set) => ({
     ...lookups(set),
     [`GET ${api(set)}/products/:id`]: ok(data(detail(set))),

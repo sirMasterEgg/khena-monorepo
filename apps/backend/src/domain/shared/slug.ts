@@ -38,3 +38,15 @@ export async function uniqueSlug(
   }
   throw new BusinessRuleError("failed to generate unique slug");
 }
+
+/**
+ * Kandidat slug berurutan: `slug`, `slug-2`, … `slug-<max>`. Slug panjang dipotong supaya akhiran
+ * tetap muat di batas panjang.
+ */
+export function slugCandidates(slug: string, max = 50): string[] {
+  return Array.from({ length: max }, (_, index) => {
+    if (index === 0) return slug;
+    const suffix = `-${index + 1}`;
+    return `${slug.slice(0, MAX_SLUG_LENGTH - suffix.length).replace(/-+$/g, "")}${suffix}`;
+  });
+}

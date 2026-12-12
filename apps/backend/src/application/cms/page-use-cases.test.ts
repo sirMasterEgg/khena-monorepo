@@ -40,9 +40,10 @@ function setup() {
 }
 
 /** Isi `data.image` dari satu baris (test gagal bila bukan string). */
+/** URL (atau penanda) gambar hero: `data.image.url`. */
 function imageOf(row: { data: unknown } | undefined): string {
-  const image = (row?.data as { image?: unknown } | undefined)?.image;
-  if (typeof image !== "string") throw new Error("image is not a string");
+  const image = (row?.data as { image?: { url?: unknown } } | undefined)?.image?.url;
+  if (typeof image !== "string") throw new Error("image url is not a string");
   return image;
 }
 
@@ -50,8 +51,14 @@ const jpeg = (size = 10) => new Uint8Array(size).fill(0xff);
 const pdf = (size = 10) => new Uint8Array(size).fill(0x25);
 const text = new Uint8Array([1, 2, 3]);
 
-const hero = (image: string) =>
-  JSON.stringify({ eyebrow: "e", headline: "h", image, ctaLabel: "c", ctaHref: "/x" });
+const hero = (url: string, alt = "a") =>
+  JSON.stringify({
+    eyebrow: "e",
+    headline: "h",
+    image: { url, alt },
+    ctaLabel: "c",
+    ctaHref: "/x",
+  });
 
 const faq = (answer = "a") =>
   JSON.stringify({
@@ -59,6 +66,24 @@ const faq = (answer = "a") =>
   });
 
 describe("cms.page.create", () => {
+  it("menyimpan alt hero apa adanya di samping storage key (@file:f0)", async () => {
+    const s = setup();
+    await s.create.execute(
+      {
+        page: "home",
+        section: "bottomHero",
+        status: "published",
+        data: hero("@file:f0", "Ruang keluarga"),
+        files: [{ field: "f0", bytes: jpeg() }],
+      },
+      adminCtx(),
+    );
+    expect((s.pages.rows[0]?.data as { image?: unknown } | undefined)?.image).toEqual({
+      url: expect.stringMatching(/^storage:pages\/home\/bottomHero\/.+\.jpg$/),
+      alt: "Ruang keluarga",
+    });
+  });
+
   it("mengganti penanda @file dengan storage key lalu mengubahnya jadi URL saat dibaca", async () => {
     const s = setup();
     const created = await s.create.execute(
@@ -74,9 +99,10 @@ describe("cms.page.create", () => {
     const image = imageOf(s.pages.rows[0]);
     expect(image).toMatch(/^storage:pages\/home\/mainHero\/.+\.jpg$/);
     expect(s.storage.objects.has(image.slice("storage:".length))).toBe(true);
-    expect((created.data as { image: string }).image).toBe(
-      `http://storage.test/${image.slice("storage:".length)}`,
-    );
+    expect((created.data as { image: unknown }).image).toEqual({
+      url: `http://storage.test/${image.slice("storage:".length)}`,
+      alt: "a",
+    });
     expect(created.createdBy).toBe("admin:admin-1");
   });
 
@@ -249,7 +275,7 @@ describe("cms.page.update", () => {
 
   it("data menggantikan seluruh isi; URL gambar lama kembali menjadi penanda storage", async () => {
     const { s, created } = await seeded();
-    const oldUrl = (created.data as { image: string }).image;
+    const oldUrl = (created.data as { image: { url: string } }).image.url;
     const keyBefore = oldUrl.replace("http://storage.test/", "");
     const updated = await s.update.execute(
       {
@@ -257,7 +283,7 @@ describe("cms.page.update", () => {
         data: JSON.stringify({
           eyebrow: "baru",
           headline: "h",
-          image: oldUrl,
+          image: { url: oldUrl, alt: "baru" },
           ctaLabel: "c",
           ctaHref: "/x",
         }),
@@ -265,7 +291,10 @@ describe("cms.page.update", () => {
       },
       adminCtx("admin-2"),
     );
-    expect(imageOf(s.pages.rows[0])).toBe(`storage:${keyBefore}`);
+    expect((s.pages.rows[0]?.data as { image?: unknown } | undefined)?.image).toEqual({
+      url: `storage:${keyBefore}`,
+      alt: "baru",
+    });
     expect((updated.data as { eyebrow: string }).eyebrow).toBe("baru");
     expect(updated.updatedBy).toBe("admin:admin-2");
   });

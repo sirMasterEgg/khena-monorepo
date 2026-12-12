@@ -232,7 +232,7 @@ const SAMPLE_PAGES: { page: string; section: string; data: unknown }[] = [
     data: {
       eyebrow: "Spring / Summer 2026",
       headline: "Timeless Living",
-      image: "",
+      image: { url: "", alt: "Sofa and oak table in a sunlit living room" },
       ctaLabel: "Discover Collection",
       ctaHref: "/collections",
     },
@@ -280,7 +280,7 @@ const SAMPLE_PAGES: { page: string; section: string; data: unknown }[] = [
     data: {
       eyebrow: "Premium Panels · Refined Finishes · Wood Accents",
       headline: "Every Piece",
-      image: "",
+      image: { url: "", alt: "Wood accent panels in a finished room" },
       ctaLabel: "EXPLORE THE RANGE",
       ctaHref: "/shop",
     },

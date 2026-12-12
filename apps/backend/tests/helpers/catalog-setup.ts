@@ -4,6 +4,7 @@ import { CreateVariantUseCase } from "../../src/application/catalog/create-varia
 import { DeleteProductUseCase } from "../../src/application/catalog/delete-product.use-case";
 import { DeleteProductImageUseCase } from "../../src/application/catalog/delete-product-image.use-case";
 import { DeleteVariantUseCase } from "../../src/application/catalog/delete-variant.use-case";
+import { DuplicateProductUseCase } from "../../src/application/catalog/duplicate-product.use-case";
 import { GetProductUseCase } from "../../src/application/catalog/get-product.use-case";
 import {
   GetPublicProductByIdUseCase,
@@ -72,6 +73,7 @@ export function setupCatalog() {
     logger,
     storage,
     createProduct,
+    duplicateProduct: new DuplicateProductUseCase(base),
     productStats: new ProductStatsUseCase({ products }),
     exportCsv: new ExportProductsCsvUseCase(base),
     importCsv: new ImportProductsCsvUseCase({ ...base, createProduct }),

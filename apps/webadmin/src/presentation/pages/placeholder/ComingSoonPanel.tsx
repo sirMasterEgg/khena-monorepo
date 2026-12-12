@@ -1,7 +1,7 @@
 import { Button, Card, Stack, Text } from "@mantine/core";
 
 /** Isi "Coming soon" backpanel lama, dipakai halaman placeholder dan tab Settings yang belum diisi (K22). */
-export function ComingSoonPanel() {
+export function ComingSoonPanel({ onBack }: { onBack?: () => void }) {
   return (
     <Card withBorder>
       <Card.Section inheritPadding py="lg" pb="lg">
@@ -22,7 +22,11 @@ export function ComingSoonPanel() {
               This page is being prepared and will be available soon.
             </Text>
           </div>
-          <Button variant="light">Go Back</Button>
+          {onBack && (
+            <Button variant="light" onClick={onBack}>
+              Go Back
+            </Button>
+          )}
         </Stack>
       </Card.Section>
     </Card>
