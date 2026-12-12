@@ -23,16 +23,36 @@ export async function loginAdmin(request: APIRequestContext): Promise<Record<str
   return { Origin: ADMIN_ORIGIN, "X-CSRF-Token": body.data.csrfToken };
 }
 
-/** POST JSON ke admin API sebagai owner. */
-export async function adminPost(
+/** PATCH JSON ke admin API sebagai owner. */
+export async function adminPatch(
   request: APIRequestContext,
   path: string,
   data: unknown,
 ): Promise<void> {
   const headers = await loginAdmin(request);
+  const response = await request.patch(`${API}${path}`, { headers, data });
+  if (!response.ok())
+    throw new Error(`PATCH ${path} gagal: ${response.status()} ${await response.text()}`);
+}
+
+/** POST JSON ke admin API sebagai owner; hasilnya id baris yang dibuat. */
+export async function adminPost(
+  request: APIRequestContext,
+  path: string,
+  data: unknown,
+): Promise<string> {
+  const headers = await loginAdmin(request);
   const response = await request.post(`${API}${path}`, { headers, data });
   if (!response.ok())
     throw new Error(`POST ${path} gagal: ${response.status()} ${await response.text()}`);
+  return ((await response.json()) as { data: { id: string } }).data.id;
+}
+
+export async function adminDelete(request: APIRequestContext, path: string): Promise<void> {
+  const headers = await loginAdmin(request);
+  const response = await request.delete(`${API}${path}`, { headers });
+  if (!response.ok())
+    throw new Error(`DELETE ${path} gagal: ${response.status()} ${await response.text()}`);
 }
 
 const CATALOGUE_PDF = `${__dirname}/../fixtures/catalogue-3-pages.pdf`;

@@ -79,7 +79,11 @@ export function PromoCodeField({ items, email, applied, onApply, onRemove }: Pro
           label="Promo Code"
           wrapperClassName="flex-1"
           value={code}
-          onChange={(event) => setCode(event.target.value)}
+          // Pesan error menilai kode yang lama; begitu isinya diubah, pesan itu sudah basi.
+          onChange={(event) => {
+            setCode(event.target.value);
+            setError(null);
+          }}
           onKeyDown={handleKeyDown}
           disabled={isValidating}
         />

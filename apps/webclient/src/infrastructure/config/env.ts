@@ -23,6 +23,26 @@ function whatsappOrderNumber(value: string | undefined): string {
   return value;
 }
 
+const MIN_REVALIDATE_SECRET_LENGTH = 32;
+
+/**
+ * Secret bersama dengan backend untuk `POST /api/revalidate` (K53). Server-only: di browser variabelnya
+ * memang tidak ada, jadi tidak boleh divalidasi di sana. Production wajib mengisinya (pola K47);
+ * development/test boleh kosong, endpoint-nya lalu menolak semua request.
+ */
+function revalidateSecret(value: string | undefined): string {
+  if (typeof window !== "undefined") return "";
+  if (
+    process.env.NODE_ENV === "production" &&
+    (value?.length ?? 0) < MIN_REVALIDATE_SECRET_LENGTH
+  ) {
+    throw new Error(
+      `REVALIDATE_SECRET must be at least ${MIN_REVALIDATE_SECRET_LENGTH} characters when NODE_ENV=production`,
+    );
+  }
+  return value ?? "";
+}
+
 export const env = {
   /** Base URL backend TANPA /api, mis. http://localhost:5000 */
   apiBaseUrl: required("NEXT_PUBLIC_API_BASE_URL", process.env.NEXT_PUBLIC_API_BASE_URL),
@@ -32,6 +52,8 @@ export const env = {
   mediaBaseUrl: required("NEXT_PUBLIC_MEDIA_BASE_URL", process.env.NEXT_PUBLIC_MEDIA_BASE_URL),
   /** Nomor WhatsApp toko (62xxxxxxxxxx), dipakai tautan wa.me di footer. */
   whatsappOrderNumber: whatsappOrderNumber(process.env.NEXT_PUBLIC_WHATSAPP_ORDER_NUMBER),
+  /** Hanya server, lihat `revalidateSecret`. */
+  revalidateSecret: revalidateSecret(process.env.REVALIDATE_SECRET),
   /** Hanya server: harness visual-parity meneruskan cookie `parity_scenario` sebagai header (10 §1.3). */
   parityMode: process.env.PARITY_MODE === "1",
 };

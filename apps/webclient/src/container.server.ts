@@ -17,6 +17,8 @@ import {
 
 export const containerServer = {
   config: { whatsappOrderNumber: env.whatsappOrderNumber, appUrl: env.appUrl },
+  // Sengaja di luar `config`: nilai ini tidak boleh ikut terkirim sebagai props ke client component.
+  revalidateSecret: env.revalidateSecret,
   navigation: new HttpNavigationRepository(serverHttp),
   productCatalog: new HttpProductCatalogRepository(serverHttp),
   taxonomy: new HttpCatalogTaxonomyRepository(serverHttp),
