@@ -310,6 +310,7 @@ export const TEST_CONFIG: AppConfig = {
     adminSecret: "test-admin-secret-dummy-0123456789abcdef",
     csrfSecret: "test-csrf-secret-dummy-0123456789abcdef",
     cookieSecure: false,
+    cookieSameSite: "lax",
   },
 };
 

@@ -1097,6 +1097,12 @@ export async function createContainer(
     },
     useCases,
     async startup() {
+      if (config.auth.cookieSameSite === "none") {
+        logger.warn(
+          { type: "system" },
+          "cookie samesite=none is active: testing only, switch back to lax for production",
+        );
+      }
       await runAction(logger, useCases.access.syncPermissions, undefined, {
         actor: SYSTEM_ACTOR,
         requestId: "startup",

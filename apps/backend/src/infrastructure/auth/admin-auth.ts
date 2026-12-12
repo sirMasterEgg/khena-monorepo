@@ -84,7 +84,10 @@ export function createAdminAuth(deps: { db: Db; config: AppConfig; hasher: Passw
       // tidak saling menimpa (keduanya di-set oleh domain API yang sama).
       cookiePrefix: "khena-admin",
       database: { generateId: () => Bun.randomUUIDv7() },
-      defaultCookieAttributes: { sameSite: "lax", secure: config.auth.cookieSecure },
+      defaultCookieAttributes: {
+        sameSite: config.auth.cookieSameSite,
+        secure: config.auth.cookieSecure,
+      },
     },
 
     hooks: {

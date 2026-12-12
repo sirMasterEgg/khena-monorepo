@@ -72,6 +72,8 @@ export interface AppConfig {
     csrfSecret: string;
     /** true di production (HTTPS): cookie menjadi Secure. */
     cookieSecure: boolean;
+    /** `lax` (default, production). `none` hanya untuk testing lintas situs (*.onrender.com), wajib Secure. */
+    cookieSameSite: "lax" | "none";
   };
 }
 
@@ -180,7 +182,12 @@ export function loadConfig(): AppConfig {
     adminSecret: required("ADMIN_BETTER_AUTH_SECRET"),
     csrfSecret: required("CSRF_SECRET"),
     cookieSecure: process.env.COOKIE_SECURE === "true",
+    cookieSameSite: oneOf("COOKIE_SAME_SITE", ["lax", "none"] as const, "lax"),
   };
+  // Browser membuang cookie SameSite=None tanpa Secure: lebih baik gagal saat start.
+  if (auth.cookieSameSite === "none" && !auth.cookieSecure) {
+    throw new Error("COOKIE_SAME_SITE=none requires COOKIE_SECURE=true");
+  }
   const secrets = [
     ["BETTER_AUTH_SECRET", auth.userSecret],
     ["ADMIN_BETTER_AUTH_SECRET", auth.adminSecret],

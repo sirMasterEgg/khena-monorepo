@@ -6,10 +6,11 @@
 #
 # Langkah pakai dan daftar nilai yang harus diisi: lihat docs/deploy-render.md.
 #
-# PENTING: cookie auth backend memakai SameSite=Lax. Ketiga aplikasi WAJIB memakai custom domain
-# di bawah SATU domain yang sama (mis. khena.co.id, admin.khena.co.id, api.khena.co.id). Di domain
-# bawaan *.onrender.com login tidak akan jalan, karena onrender.com termasuk Public Suffix List
-# sehingga tiap subdomain dihitung sebagai situs berbeda dan cookie lintas situs tidak dikirim.
+# PENTING: cookie auth backend memakai SameSite=Lax. Untuk production ketiga aplikasi WAJIB memakai
+# custom domain di bawah SATU domain yang sama (mis. khena.co.id, admin.khena.co.id, api.khena.co.id).
+# onrender.com termasuk Public Suffix List, sehingga tiap subdomain dihitung sebagai situs berbeda dan
+# cookie Lax tidak dikirim. Untuk TESTING di *.onrender.com isi COOKIE_SAME_SITE=none di backend
+# (lihat docs/deploy-render.md).
 #
 # Versi Bun diambil dari file .bun-version di root repo (sama dengan packageManager di package.json).
 # `sync: false` = nilai diminta saat Blueprint pertama kali dibuat (rahasia / bergantung domain).
@@ -75,6 +76,8 @@ services:
         generateValue: true
       - key: COOKIE_SECURE
         value: "true"
+      - key: COOKIE_SAME_SITE # none = testing di *.onrender.com; lax = production (custom domain)
+        sync: false
 
       # --- Object storage S3-compatible (mis. Cloudflare R2 / AWS S3) ---
       - key: S3_ENDPOINT

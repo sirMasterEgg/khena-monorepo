@@ -39,7 +39,7 @@ export const adminAuthController = (c: Container) =>
           `${CSRF_COOKIE}=${data.csrfToken}`,
           "Path=/api/admin",
           "HttpOnly",
-          "SameSite=Lax",
+          `SameSite=${c.config.auth.cookieSameSite === "none" ? "None" : "Lax"}`,
           `Max-Age=${CSRF_COOKIE_MAX_AGE}`,
           ...(c.config.auth.cookieSecure ? ["Secure"] : []),
         ];

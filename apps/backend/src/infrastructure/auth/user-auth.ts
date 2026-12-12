@@ -94,7 +94,10 @@ export function createUserAuth(deps: {
     advanced: {
       cookiePrefix: "khena",
       database: { generateId: () => Bun.randomUUIDv7() },
-      defaultCookieAttributes: { sameSite: "lax", secure: config.auth.cookieSecure },
+      defaultCookieAttributes: {
+        sameSite: config.auth.cookieSameSite,
+        secure: config.auth.cookieSecure,
+      },
     },
 
     hooks: {

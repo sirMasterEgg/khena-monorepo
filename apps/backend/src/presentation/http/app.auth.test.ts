@@ -80,6 +80,24 @@ describe("GET /api/admin/auth/csrf", () => {
     const { res } = await call(app, "/admin/auth/csrf", { headers: session.read });
     expect(res.headers.get("set-cookie")).toContain("Secure");
   });
+
+  it("memakai SameSite=None dan Secure kalau COOKIE_SAME_SITE=none", async () => {
+    const container = createTestContainer({
+      config: {
+        auth: {
+          ...createTestContainer().config.auth,
+          cookieSecure: true,
+          cookieSameSite: "none",
+        },
+      },
+    });
+    const app = createApp(container);
+    const session = signInAdmin(container, []);
+    const { res } = await call(app, "/admin/auth/csrf", { headers: session.read });
+    const cookie = res.headers.get("set-cookie") ?? "";
+    expect(cookie).toContain("SameSite=None");
+    expect(cookie).toContain("Secure");
+  });
 });
 
 describe("RBAC dan CSRF pada route admin", () => {

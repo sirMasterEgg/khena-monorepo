@@ -29,6 +29,7 @@ const MANAGED_KEYS = [
   ...Object.keys(BASE_ENV),
   "LOG_LEVEL",
   "COOKIE_SECURE",
+  "COOKIE_SAME_SITE",
   "PORT",
   "TRUST_PROXY",
   "MAILER_DRIVER",
@@ -152,6 +153,26 @@ describe("loadConfig", () => {
   it("mengaktifkan cookieSecure hanya kalau COOKIE_SECURE=true", () => {
     process.env.COOKIE_SECURE = "true";
     expect(loadConfig().auth.cookieSecure).toBe(true);
+  });
+
+  it("memakai cookie SameSite=lax kalau COOKIE_SAME_SITE kosong", () => {
+    expect(loadConfig().auth.cookieSameSite).toBe("lax");
+  });
+
+  it("menerima COOKIE_SAME_SITE=none bersama COOKIE_SECURE=true", () => {
+    process.env.COOKIE_SAME_SITE = "none";
+    process.env.COOKIE_SECURE = "true";
+    expect(loadConfig().auth.cookieSameSite).toBe("none");
+  });
+
+  it("menolak COOKIE_SAME_SITE=none tanpa COOKIE_SECURE=true", () => {
+    process.env.COOKIE_SAME_SITE = "none";
+    expect(() => loadConfig()).toThrow("COOKIE_SAME_SITE=none requires COOKIE_SECURE=true");
+  });
+
+  it("menolak nilai COOKIE_SAME_SITE yang tidak dikenal", () => {
+    process.env.COOKIE_SAME_SITE = "strict";
+    expect(() => loadConfig()).toThrow("Invalid env COOKIE_SAME_SITE");
   });
 });
 

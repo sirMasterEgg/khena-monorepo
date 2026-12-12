@@ -62,6 +62,7 @@ Dibaca hanya di `src/infrastructure/config/env.ts`. Server menolak start kalau a
 | `ADMIN_BETTER_AUTH_SECRET` | (acak) | Secret auth admin, min. 32 karakter |
 | `CSRF_SECRET` | (acak) | Secret HMAC token CSRF, min. 32 karakter |
 | `COOKIE_SECURE` | `false` | `true` di production (HTTPS) |
+| `COOKIE_SAME_SITE` | `lax` | `lax` / `none`. `none` hanya untuk testing lintas situs, wajib `COOKIE_SECURE=true` |
 | `S3_ENDPOINT` | `http://localhost:9010` | Endpoint S3-compatible (MinIO / R2 / AWS S3) |
 | `S3_REGION` | `us-east-1` | |
 | `S3_BUCKET` | `khena-media` | e2e/test: `khena-media-test` |
