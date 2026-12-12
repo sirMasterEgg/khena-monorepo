@@ -42,7 +42,7 @@ Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebe
 | 23 | [Email: Resend, Mailtrap, Console](23-email-resend-mailtrap.md) | Driver email `console` (dev), `outbox` (test), `resend` (utama), `mailtrap` (alternatif, sending/sandbox); reset password memakai driver terpilih | 22 | Selesai (883c11b) |
 | 24 | [Email Order, Env WhatsApp, Ganti Password](24-email-order-env-whatsapp-ganti-password.md) | Email konfirmasi order berisi tautan lacak (guest bisa melacak dari perangkat lain), build production menolak nomor WhatsApp placeholder, ganti password di halaman akun webclient | 23 | Selesai (cb8823f) |
 | 25 | [Perbaikan Katalog Admin](25-perbaikan-katalog-admin.md) | Menu Care Instructions + seed default (produk bisa disimpan lagi), umpan balik form gagal validasi, berat kg di PDP, warna tanpa material type, ringkasan detail produk | 24 | Belum |
-| 26 | [Perbaikan Order & Data Tampilan](26-perbaikan-order-dan-data-tampilan.md) | Validasi telepon checkout, invoice tanpa catatan internal, nama kasir POS, format tanggal, nama pelaku di Stocks, angka statistik konsisten | 25 | Belum |
+| 26 | [Perbaikan Order & Data Tampilan](26-perbaikan-order-dan-data-tampilan.md) | Validasi telepon checkout, invoice tanpa catatan internal, nama kasir POS, format tanggal, nama pelaku di Stocks, angka statistik konsisten | 25 | Selesai (5fc5add) |
 | 27 | [Akses, Cache, Form & Teks](27-akses-cache-form-dan-teks.md) | Aksi sesuai permission + halaman Access denied, revalidasi storefront on-demand, pesan error form, teks UI Inggris, jamak, Deliveries | 26 | Belum |
 
 07 dan 08 boleh dikerjakan setelah 06 dalam urutan apa pun, tetapi **jangan paralel dalam satu sesi**.
