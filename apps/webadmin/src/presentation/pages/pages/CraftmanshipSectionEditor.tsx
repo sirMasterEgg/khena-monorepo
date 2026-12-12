@@ -16,6 +16,7 @@ import { modals } from "@mantine/modals";
 import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { pluralize } from "@/presentation/lib/format";
 import { notify } from "@/presentation/lib/notify";
 import {
   type CraftmanshipSectionFormData,
@@ -170,7 +171,7 @@ export function CraftmanshipSectionEditor({
       for (const s of newSlides) next[s.id] = s.file;
       return next;
     });
-    notify.success(`${newSlides.length} slide ditambahkan`);
+    notify.success(`${pluralize(newSlides.length, "slide", "slides")} added`);
   };
 
   const onSubmit = (data: CraftmanshipSectionFormData) => {

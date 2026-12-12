@@ -151,7 +151,7 @@ export function MediaLibrary() {
       { id: folder.id, name },
       {
         onSuccess: () => {
-          notify.success("Folder di-rename");
+          notify.success("Folder renamed");
           setRenameTarget(null);
         },
         onError: (err) => notify.error(errorMessage(err)),
@@ -228,8 +228,8 @@ export function MediaLibrary() {
       title: "Delete folder",
       children: (
         <Text size="sm">
-          Hapus folder <strong>{folder.name}</strong>? Seluruh subfolder dan file di dalamnya ikut
-          terhapus. Tindakan ini tidak bisa dibatalkan.
+          Delete folder <strong>{folder.name}</strong>? All subfolders and files inside it will also
+          be deleted. This action cannot be undone.
         </Text>
       ),
       labels: { confirm: "Delete", cancel: "Cancel" },
@@ -243,7 +243,7 @@ export function MediaLibrary() {
       title: "Delete file",
       children: (
         <Text size="sm">
-          Hapus <strong>{name}</strong>? Tindakan ini tidak bisa dibatalkan.
+          Delete <strong>{name}</strong>? This action cannot be undone.
         </Text>
       ),
       labels: { confirm: "Delete", cancel: "Cancel" },
@@ -254,7 +254,7 @@ export function MediaLibrary() {
 
   const copyUrl = (url: string) => {
     navigator.clipboard.writeText(url);
-    notify.success("URL disalin");
+    notify.success("URL copied");
   };
 
   const downloadFile = (file: MediaFileDto) => {
@@ -278,7 +278,7 @@ export function MediaLibrary() {
     const accepted = selected.filter((f) => f.size <= MAX_UPLOAD_BYTES);
 
     if (tooBig.length > 0) {
-      notify.error(`File terlalu besar, maksimal 500 MB: ${tooBig.map((f) => f.name).join(", ")}`);
+      notify.error(`File too large, maximum 500 MB: ${tooBig.map((f) => f.name).join(", ")}`);
     }
     // Sebagian file kebesaran tidak membatalkan sisanya.
     if (accepted.length > 0) void uploadFiles(accepted);
@@ -432,7 +432,7 @@ export function MediaLibrary() {
         onCopyUrl={copyUrl}
         onDownload={downloadFile}
         onDelete={
-          canDelete ? (id) => confirmDeleteFile(id, detailFile?.name ?? "file ini") : undefined
+          canDelete ? (id) => confirmDeleteFile(id, detailFile?.name ?? "this file") : undefined
         }
       />
       <NewFolderModal

@@ -199,7 +199,11 @@ export function CategoryEditor() {
     <Container size="xl">
       <PageHeader
         title={isEdit ? "Edit Category" : "Add Category"}
-        subtitle="Create a new categories and curate the products that define it."
+        subtitle={
+          isEdit
+            ? "Update this category's details and visibility."
+            : "Create a new category and curate the products that define it."
+        }
         actions={
           <Group gap="sm">
             <Button type="button" variant="default" onClick={() => navigate("/categories")}>

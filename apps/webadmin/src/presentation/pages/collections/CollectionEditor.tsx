@@ -305,7 +305,7 @@ export function CollectionEditor() {
     <Container size="xl" ref={containerRef}>
       <PageHeader
         title={isEdit ? "Edit Collection" : "Add Collection"}
-        subtitle="Create a new collections and curate the products that define it."
+        subtitle="Create a new collection and curate the products that define it."
         actions={
           <Group gap="sm">
             <Button variant="default" disabled={isSaving} onClick={() => navigate("/collections")}>

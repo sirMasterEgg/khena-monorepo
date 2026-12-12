@@ -31,11 +31,11 @@ export function ReplyComposer({ inquiry, onSent }: ReplyComposerProps) {
         loading={replyMutation.isPending}
         disabled={alreadyReplied}
       >
-        {alreadyReplied ? "Replied" : "Already replied"}
+        {alreadyReplied ? "Replied" : "Mark as replied"}
       </Button>
       <Text size="xs" c="dimmed">
-        Balasan dikirim di luar sistem ini (mis. lewat email). Tombol ini hanya mencatat kapan pesan
-        ditandai sudah dibalas.
+        Replies are sent outside this system (e.g. by email). This button only records when the
+        message was marked as replied.
       </Text>
     </Stack>
   );

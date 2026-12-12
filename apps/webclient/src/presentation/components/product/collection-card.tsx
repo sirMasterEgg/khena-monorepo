@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CollectionSummary } from "@/domain/entities/collection-summary";
 import { RemoteImage } from "@/presentation/components/ui/remote-image";
+import { pluralize } from "@/presentation/lib/format";
 
 export type CollectionCardProps = {
   collection: CollectionSummary;
@@ -28,7 +29,7 @@ export function CollectionCard({ collection }: CollectionCardProps) {
       </div>
       <div className="mt-4 text-center">
         <p className="text-xs uppercase tracking-eyebrow text-muted">
-          {collection.totalProducts} Pieces
+          {pluralize(collection.totalProducts, "Piece", "Pieces")}
         </p>
         <p className="mt-2 font-display text-2xl">{collection.name}</p>
       </div>

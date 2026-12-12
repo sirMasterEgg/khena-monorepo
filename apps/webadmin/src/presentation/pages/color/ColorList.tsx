@@ -225,7 +225,7 @@ export function ColorList() {
       ) : finishes.length === 0 ? (
         <Card withBorder>
           <Text c="dimmed" ta="center" py="xl">
-            Belum ada material type. Klik "Add material type" untuk memulai.
+            No material types yet. Click "Add material type" to get started.
           </Text>
         </Card>
       ) : (

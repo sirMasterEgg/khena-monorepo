@@ -4,14 +4,14 @@ import dayjs from "dayjs";
 
 /**
  * Waktu ringkas untuk baris daftar pesan: hari ini → "09:41", kemarin →
- * "Kemarin", tahun yang sama → "12 Aug", selain itu → "12 Aug 2025".
+ * "Yesterday", tahun yang sama → "12 Aug", selain itu → "12 Aug 2025".
  * Tidak pakai plugin relativeTime — belum pernah didaftarkan di project ini.
  */
 export function formatInboxTime(iso: string): string {
   const date = dayjs(iso);
   const now = dayjs();
   if (date.isSame(now, "day")) return date.format("HH:mm");
-  if (date.isSame(now.subtract(1, "day"), "day")) return "Kemarin";
+  if (date.isSame(now.subtract(1, "day"), "day")) return "Yesterday";
   if (date.isSame(now, "year")) return date.format("DD MMM");
   return date.format("DD MMM YYYY");
 }

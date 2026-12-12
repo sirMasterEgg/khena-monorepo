@@ -52,7 +52,7 @@ test("categories menampilkan kategori published beserta jumlah produk", async ({
     "href",
     "/shop?category=sofa",
   );
-  await expect(page.getByText("1 Pieces").first()).toBeVisible();
+  await expect(page.getByText("1 Piece", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Lemari")).toHaveCount(0);
 });
 

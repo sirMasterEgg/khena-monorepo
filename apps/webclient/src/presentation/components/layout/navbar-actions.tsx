@@ -2,6 +2,7 @@
 
 import { Icon } from "@/presentation/components/icon";
 import { ICONS } from "@/presentation/components/icons";
+import { pluralize } from "@/presentation/lib/format";
 import { useCart } from "@/presentation/providers/cart-provider";
 import { useUi } from "@/presentation/providers/ui-provider";
 
@@ -23,7 +24,7 @@ export function NavbarActions() {
       </button>
       <button
         type="button"
-        aria-label={`Cart, ${cartItemCount} item`}
+        aria-label={`Cart, ${pluralize(cartItemCount, "item", "items")}`}
         className="relative"
         onClick={() => open("cart")}
       >

@@ -147,18 +147,18 @@ interface Lookups {
 
 function requireString(value: string | undefined, label: string): string {
   const v = (value ?? "").trim();
-  if (!v) throw new BusinessRuleError(`${label} wajib diisi`);
+  if (!v) throw new BusinessRuleError(`${label} is required`);
   return v;
 }
 
 function parseNumber(value: string | undefined, label: string, required: boolean) {
   const trimmed = (value ?? "").trim();
   if (!trimmed) {
-    if (required) throw new BusinessRuleError(`${label} wajib diisi`);
+    if (required) throw new BusinessRuleError(`${label} is required`);
     return undefined;
   }
   const n = Number(trimmed);
-  if (Number.isNaN(n)) throw new BusinessRuleError(`${label} harus berupa angka, dapat "${value}"`);
+  if (Number.isNaN(n)) throw new BusinessRuleError(`${label} must be a number, got "${value}"`);
   return n;
 }
 
@@ -188,16 +188,16 @@ export class ImportProductsCsvUseCase implements UseCase<string, ImportSummary> 
       records = this.deps.csv.parse(csvText);
     } catch (error) {
       throw new BusinessRuleError(
-        `csv tidak valid: ${error instanceof Error ? error.message : String(error)}`,
+        `invalid csv file: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
-    if (records.length === 0) throw new BusinessRuleError("csv kosong");
+    if (records.length === 0) throw new BusinessRuleError("csv file has no rows");
     const header = Object.keys(records[0] as CsvRow);
     const missing = PRODUCT_CSV_COLUMNS.filter(
       (c) => !OPTIONAL_PRODUCT_CSV_COLUMNS.has(c) && !header.includes(c),
     );
     if (missing.length > 0)
-      throw new BusinessRuleError(`kolom CSV tidak lengkap: ${missing.join(", ")}`);
+      throw new BusinessRuleError(`missing csv columns: ${missing.join(", ")}`);
 
     const lookups = await this.buildLookups(records);
 
@@ -271,7 +271,7 @@ export class ImportProductsCsvUseCase implements UseCase<string, ImportSummary> 
 
   private buildInput(rows: CsvRow[], lookups: Lookups): CreateProductInput {
     const first = rows[0];
-    if (!first) throw new BusinessRuleError("grup baseSku kosong");
+    if (!first) throw new BusinessRuleError("empty baseSku group");
     const { storage } = this.deps;
 
     const media = (url: string | undefined, label: string): string => {
@@ -285,7 +285,7 @@ export class ImportProductsCsvUseCase implements UseCase<string, ImportSummary> 
 
     const status = requireString(first.status, "status");
     if (!(PRODUCT_STATUSES as readonly string[]).includes(status)) {
-      throw new BusinessRuleError(`status "${status}" tidak valid`);
+      throw new BusinessRuleError(`invalid status "${status}"`);
     }
 
     const collectionSlug = (first.collectionSlug ?? "").trim();
@@ -333,7 +333,7 @@ export class ImportProductsCsvUseCase implements UseCase<string, ImportSummary> 
       variants: rows.map((row) => {
         const visibility = requireString(row.variantVisibility, "variantVisibility");
         if (!(VARIANT_VISIBILITIES as readonly string[]).includes(visibility)) {
-          throw new BusinessRuleError(`variantVisibility "${visibility}" tidak valid`);
+          throw new BusinessRuleError(`invalid variantVisibility "${visibility}"`);
         }
         const colorKey = (row.variantColor ?? "").trim();
         const field = (key: string, required = false) => parseNumber(row[key], key, required);

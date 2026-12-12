@@ -23,8 +23,8 @@ test("messages: tandai dibaca, bintang, balas, dan hapus", async ({ page, reques
 
   await page.getByText(subject).first().click();
   await page.getByRole("button", { name: "Star message" }).first().click();
-  await page.getByRole("button", { name: "Already replied" }).click();
-  await expect(page.getByRole("button", { name: "Replied" })).toBeVisible();
+  await page.getByRole("button", { name: "Mark as replied" }).click();
+  await expect(page.getByRole("button", { name: "Replied", exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Delete message" }).first().click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();

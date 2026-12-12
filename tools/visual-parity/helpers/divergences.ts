@@ -6,8 +6,8 @@ import type { ParityTarget } from "./apps";
  * nomor keputusan owner. Jangan menambah entri tanpa keputusan owner.
  */
 export type OldAppPatch =
-  /** Ganti teks node yang isinya (setelah trim) persis `text`. */
-  | { decision: string; scope: string; kind: "replace"; text: string; with: string }
+  /** Ganti teks node yang isinya (setelah trim) persis `text`; `path` (regex) membatasi ke halaman tertentu. */
+  | { decision: string; scope: string; kind: "replace"; text: string; with: string; path?: string }
   /** Sembunyikan `closest(selector)` dari node teks yang memuat `contains`. */
   | { decision: string; scope: string; kind: "hide"; contains: string; closest: string }
   /** CSS tambahan khusus app lama. */
@@ -151,6 +151,151 @@ export const OLD_APP_PATCHES: OldAppPatch[] = [
   // Invoice: catatan internal diganti catatan pengiriman pembeli (instruksi 26). Scope dibatasi ke area
   // cetak supaya label "Note" di halaman lain tidak ikut berubah.
   { decision: "K51", scope: ".print-area", kind: "replace", text: "Note", with: "Delivery notes:" },
+  // Teks backpanel lama yang berbahasa Indonesia diterjemahkan (instruksi 27).
+  {
+    decision: "K54",
+    scope: "main",
+    kind: "replace",
+    text: "Jadwal pengiriman mingguan",
+    with: "Weekly delivery schedule",
+  },
+  {
+    decision: "K54",
+    scope: "main",
+    kind: "replace",
+    text: "Rentang minggu ditampilkan",
+    with: "Displayed week range",
+  },
+  {
+    decision: "K54",
+    scope: "main",
+    kind: "replace",
+    text: "hari terlambat",
+    with: "days late",
+  },
+  {
+    decision: "K54",
+    scope: "main",
+    kind: "replace",
+    text: 'Belum ada material type. Klik "Add material type" untuk memulai.',
+    with: 'No material types yet. Click "Add material type" to get started.',
+  },
+  {
+    decision: "K54",
+    scope: "main",
+    kind: "replace",
+    text: "Balasan dikirim di luar sistem ini (mis. lewat email). Tombol ini hanya mencatat kapan pesan ditandai sudah dibalas.",
+    with: "Replies are sent outside this system (e.g. by email). This button only records when the message was marked as replied.",
+  },
+  {
+    decision: "K54",
+    scope: "main",
+    kind: "replace",
+    text: "Kemarin",
+    with: "Yesterday",
+  },
+  {
+    decision: "K54",
+    scope: "main",
+    kind: "replace",
+    text: 'Klik "Start processing" dulu sebelum item bisa ditandai packed.',
+    with: 'Click "Start processing" before items can be marked as packed.',
+  },
+  {
+    decision: "K54",
+    scope: "main",
+    kind: "replace",
+    text: "Tandai semua item sebagai packed untuk lanjut ke Review.",
+    with: "Mark all items as packed to continue to Review.",
+  },
+  {
+    decision: "K54",
+    scope: "main",
+    kind: "replace",
+    text: "Lengkapi alamat & item",
+    with: "Complete the address & items",
+  },
+  {
+    decision: "K54",
+    scope: "main",
+    kind: "replace",
+    text: "Ongkir final dihitung ulang server saat order dibuat.",
+    with: "Final shipping is recalculated when the order is created.",
+  },
+  {
+    decision: "K54",
+    scope: '[role="dialog"]',
+    kind: "replace",
+    text: "File CSV",
+    with: "CSV file",
+  },
+  {
+    decision: "K54",
+    scope: '[role="dialog"]',
+    kind: "replace",
+    text: "Header: sku,adjustment_type,quantity,reason. Maksimum 10 MB.",
+    with: "Header: sku,adjustment_type,quantity,reason. Maximum 10 MB.",
+  },
+  // Sumbu grafik penjualan: akhiran jt/rb menjadi M/K (angka tetap format id-ID).
+  {
+    decision: "K54",
+    scope: ".recharts-wrapper",
+    kind: "replace",
+    text: "Rp 2,5jt",
+    with: "Rp 2,5M",
+  },
+  {
+    decision: "K54",
+    scope: ".recharts-wrapper",
+    kind: "replace",
+    text: "Rp 5jt",
+    with: "Rp 5M",
+  },
+  {
+    decision: "K54",
+    scope: ".recharts-wrapper",
+    kind: "replace",
+    text: "Rp 7,5jt",
+    with: "Rp 7,5M",
+  },
+  {
+    decision: "K54",
+    scope: ".recharts-wrapper",
+    kind: "replace",
+    text: "Rp 10jt",
+    with: "Rp 10M",
+  },
+  // Label dan subjudul yang salah (instruksi 27).
+  {
+    decision: "K50",
+    scope: "main",
+    kind: "replace",
+    text: "Already replied",
+    with: "Mark as replied",
+  },
+  {
+    decision: "K50",
+    path: "/categories/new$",
+    scope: "main",
+    kind: "replace",
+    text: "Create a new categories and curate the products that define it.",
+    with: "Create a new category and curate the products that define it.",
+  },
+  {
+    decision: "K50",
+    path: "/categories/[^/]+/edit$",
+    scope: "main",
+    kind: "replace",
+    text: "Create a new categories and curate the products that define it.",
+    with: "Update this category's details and visibility.",
+  },
+  {
+    decision: "K50",
+    scope: "main",
+    kind: "replace",
+    text: "Create a new collections and curate the products that define it.",
+    with: "Create a new collection and curate the products that define it.",
+  },
 ];
 
 // K50 (instruksi 26): backpanel lama mencetak tanggal order sebagai ISO mentah di dashboard dan string
@@ -191,6 +336,7 @@ function patchOldApp(patches: OldAppPatch[]): void {
   const run = () => {
     for (const p of patches) {
       if (p.kind === "css") continue;
+      if (p.kind === "replace" && p.path && !new RegExp(p.path).test(location.pathname)) continue;
       for (const root of document.querySelectorAll(p.scope)) {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {

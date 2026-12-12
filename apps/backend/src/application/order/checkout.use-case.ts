@@ -243,7 +243,7 @@ export class CheckoutUseCase implements UseCase<CheckoutInput, CheckoutResultDto
             price: line.unitPrice,
             quantity: line.quantity,
           })),
-          { id: "SHIPPING", name: "Ongkos kirim", price: rate.price, quantity: 1 },
+          { id: "SHIPPING", name: "Shipping fee", price: rate.price, quantity: 1 },
           // Potongan promo sebagai baris bernilai negatif supaya jumlah item = gross amount.
           ...(order.discountAmount > 0 && order.discountCode
             ? [

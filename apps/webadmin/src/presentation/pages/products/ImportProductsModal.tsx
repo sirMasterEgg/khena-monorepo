@@ -65,7 +65,7 @@ export function ImportProductsModal({ opened, onClose }: ImportProductsModalProp
     <Modal opened={opened} onClose={onClose} title="Import products" centered>
       <Stack gap="md">
         <FileInput
-          label="File CSV"
+          label="CSV file"
           description="Same format as the Export result. Maximum 10 MB."
           placeholder="Select a .csv file"
           accept=".csv,text/csv"

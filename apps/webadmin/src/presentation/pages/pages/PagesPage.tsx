@@ -93,7 +93,7 @@ export function PagesPage() {
   const sections = useMemo(() => {
     return LANDING_SECTION_KEYS.map((key) => {
       const base = DEFAULT_LANDING_SECTIONS.find((s) => s.key === key);
-      if (!base) throw new Error(`default section tidak ada: ${key}`);
+      if (!base) throw new Error(`missing default section: ${key}`);
       const row = rows.find((r) => r.page === PAGE_NAME.landing && r.section === key);
       if (!row) return base;
       switch (base.kind) {
@@ -484,7 +484,7 @@ export function PagesPage() {
       <Container size="xl">
         <PageHeader title="Pages" />
         <Alert icon={<IconAlertCircle size={16} />} color="red">
-          Anda tidak punya akses ke halaman ini.
+          You don't have access to this page.
         </Alert>
       </Container>
     );

@@ -38,6 +38,7 @@ test("CRUD kategori, konflik slug, dan hapus kategori yang punya produk", async 
   await searchCategory(page, name);
   await page.getByRole("cell", { name, exact: true }).click();
   await expect(page).toHaveURL(/\/categories\/.+\/edit$/);
+  await expect(page.getByText("Update this category's details and visibility.")).toBeVisible();
   await page.getByLabel("Category name").fill(`${name} Baru`);
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Category updated")).toBeVisible();

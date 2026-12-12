@@ -77,7 +77,7 @@ export function MarketplacesPage() {
           if (data.failedCount > 0) {
             notify.error(
               `${data.successCount} rows succeeded, ${data.failedCount} failed out of ${data.total}.`,
-              "Import selesai sebagian",
+              "Import partially completed",
             );
           } else {
             notify.success(`${data.successCount} rows imported.`);

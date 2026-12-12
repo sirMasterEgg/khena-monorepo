@@ -198,10 +198,13 @@ export function PurchaseOrderModal({ opened, purchaseOrderId, onClose }: Purchas
   const doDraft = (data: PurchaseOrderFormData) =>
     draftMutation.mutate(data, handlers("Draft saved"));
   const doPromote = (data: PurchaseOrderFormData) =>
-    promoteMutation.mutate({ id: poId, values: data }, handlers("Purchase order ditandai ordered"));
+    promoteMutation.mutate(
+      { id: poId, values: data },
+      handlers("Purchase order marked as ordered"),
+    );
   const doReceive = () =>
     receiveMutation.mutate(poId, handlers("Purchase order received — stock increased"));
-  const doCancel = () => cancelMutation.mutate(poId, handlers("Purchase order dibatalkan"));
+  const doCancel = () => cancelMutation.mutate(poId, handlers("Purchase order cancelled"));
 
   // PATCH tidak bisa mengosongkan item (server menolak `products: []`), jadi
   // penghapusan seluruh item ditolak di sini supaya tidak gagal diam-diam.
@@ -225,7 +228,7 @@ export function PurchaseOrderModal({ opened, purchaseOrderId, onClose }: Purchas
       zIndex: CONFIRM_Z_INDEX,
       children: (
         <Text size="sm">
-          Purchase order dikirim ke supplier dan tidak bisa dikembalikan ke draft.
+          The purchase order will be sent to the supplier and cannot be moved back to draft.
         </Text>
       ),
       labels: { confirm: "Mark as ordered", cancel: "Cancel" },
@@ -239,7 +242,7 @@ export function PurchaseOrderModal({ opened, purchaseOrderId, onClose }: Purchas
       zIndex: CONFIRM_Z_INDEX,
       children: (
         <Text size="sm">
-          Stok tiap item akan ditambahkan ke inventory dan status tidak bisa diubah lagi.
+          Each item's stock will be added to inventory and the status can no longer be changed.
         </Text>
       ),
       labels: { confirm: "Receive", cancel: "Cancel" },

@@ -19,7 +19,7 @@ test("buat folder, rename, lalu hapus", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Rename" }).click();
   await page.getByLabel("Folder name").fill(`${name} Baru`);
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Folder di-rename")).toBeVisible();
+  await expect(page.getByText("Folder renamed")).toBeVisible();
   await expect(page.getByTestId("folder-card").filter({ hasText: `${name} Baru` })).toBeVisible();
 
   await page.getByLabel(`Folder menu ${name} Baru`).click();
