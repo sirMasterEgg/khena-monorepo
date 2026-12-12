@@ -12,6 +12,7 @@ import { CreatePageUseCase, ListPublicPagesUseCase, UpdatePageUseCase } from "./
 
 const NOW = new Date("2026-12-11T03:00:00.000Z");
 const MB = 1024 * 1024;
+const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]);
 
 function setup() {
   const pages = new InMemoryPageRepository();
@@ -52,10 +53,11 @@ async function pdfOfSize(size: number): Promise<Uint8Array> {
 }
 
 /** Bentuk yang dikirim admin: meta diisi sembarang nilai, backend harus mengabaikannya. */
-const catalogue = (fileUrl: string, edition = "2026 Edition") =>
+const catalogue = (fileUrl: string, edition = "2026 Edition", thumbnailUrl?: string) =>
   JSON.stringify({
     edition,
     fileUrl,
+    thumbnailUrl,
     fileName: "palsu.pdf",
     sizeBytes: 1,
     pageCount: 999,
@@ -85,6 +87,7 @@ describe("cms catalogue/file", () => {
       sizeBytes: bytes.byteLength,
       pageCount: 3,
       updatedAt: NOW.toISOString(),
+      thumbnailUrl: "",
     });
     expect(stored.fileUrl).toMatch(/^storage:pages\/catalogue\/file\/.+\.pdf$/);
     expect(s.storage.objects.size).toBe(1);
@@ -175,6 +178,55 @@ describe("cms catalogue/file", () => {
       ).rejects.toMatchObject({ message: "invalid page data: edition" });
     }
     expect(s.storage.objects.size).toBe(0);
+  });
+
+  it("menyimpan sampul yang diupload bersama PDF dan mempertahankannya saat PDF tidak diganti", async () => {
+    const s = setup();
+    const created = await s.create.execute(
+      {
+        ...input(catalogue("@file:pdf", "2026 Edition", "@file:cover")),
+        files: [
+          { field: "pdf", bytes: await pdfWithPages(2), fileName: "khena.pdf" },
+          { field: "cover", bytes: JPEG, fileName: "cover.jpg" },
+        ],
+      },
+      adminCtx(),
+    );
+    const before = storedOf(s.pages.rows[0]);
+    expect(before.thumbnailUrl).toMatch(/^storage:pages\/catalogue\/file\/.+\.jpg$/);
+
+    const data = created.data as CatalogueFileData;
+    expect(data.thumbnailUrl).toStartWith("http://storage.test/pages/catalogue/file/");
+    // Kiriman client diabaikan selama PDF-nya sama.
+    await s.update.execute(
+      { id: created.id, data: catalogue(data.fileUrl, "2027 Edition", ""), files: [] },
+      adminCtx(),
+    );
+    expect(storedOf(s.pages.rows[0]).thumbnailUrl).toBe(before.thumbnailUrl ?? "");
+  });
+
+  it("PDF baru tanpa sampul membuang sampul lama, dan penanda buatan client ditolak", async () => {
+    const s = setup();
+    const created = await s.create.execute(
+      {
+        ...input(catalogue("@file:pdf", "2026 Edition", "@file:cover")),
+        files: [
+          { field: "pdf", bytes: await pdfWithPages(1), fileName: "a.pdf" },
+          { field: "cover", bytes: JPEG, fileName: "cover.jpg" },
+        ],
+      },
+      adminCtx(),
+    );
+    const old = storedOf(s.pages.rows[0]).thumbnailUrl ?? "";
+    await s.update.execute(
+      {
+        id: created.id,
+        data: catalogue("@file:pdf", "2026 Edition", old),
+        files: [{ field: "pdf", bytes: await pdfWithPages(1), fileName: "b.pdf" }],
+      },
+      adminCtx(),
+    );
+    expect(storedOf(s.pages.rows[0]).thumbnailUrl).toBe("");
   });
 
   it("daftar publik mengembalikan fileUrl berupa URL publik", async () => {

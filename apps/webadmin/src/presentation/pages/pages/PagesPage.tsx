@@ -12,14 +12,16 @@ import {
   Text,
 } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { PageHeader } from "@/presentation/components/PageHeader";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
 import { usePermissions } from "@/presentation/hooks/usePermissions";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
+import { renderCatalogueCover } from "../../../application/cms/render-catalogue-cover";
 import type { PageFilePart } from "../../../application/ports/page-repository.port";
+import { container } from "../../../container";
 import { AssemblyManualsEditor } from "./AssemblyManualsEditor";
 import { CatalogueEditor, catalogueErrorMessage } from "./CatalogueEditor";
 import { ContractProjectsEditor } from "./ContractProjectsEditor";
@@ -62,6 +64,8 @@ import type { SignatureSectionFormData } from "./signatureSectionSchema";
 import { usePagesApi } from "./usePagesApi";
 
 export function PagesPage() {
+  // Sampul katalog digambar dari PDF sebelum dikirim; tombol Save tetap memuat selama itu.
+  const [preparingCover, setPreparingCover] = useState(false);
   usePageTitle("Pages");
   const navigate = useNavigate();
   const { can } = usePermissions();
@@ -288,24 +292,45 @@ export function PagesPage() {
     );
   };
 
-  const handleSaveCatalogue = (edition: string, file: File | null) => {
+  const handleSaveCatalogue = async (edition: string, file: File | null) => {
+    setPreparingCover(true);
+    const cover = file ? await renderCatalogueCover(container.pdfCover, file) : null;
+    setPreparingCover(false);
     const { data, files } = catalogueToPayload({
       edition,
       fileUrl: catalogue?.fileUrl ?? "",
       file,
+      cover,
     });
     saveMutation.mutate(
       {
         existingId: catalogueRow?.id,
         page: PAGE_NAME.catalogue,
         section: COLLECTION_SECTION.catalogue,
-        status: "published",
+        // Terbit atau tidaknya diatur tombol Publish/Unpublish (K58), bukan oleh Save.
+        status: catalogueRow?.status ?? "draft",
         data,
         files,
       },
       {
         onSuccess: () => notify.success("Section updated"),
         onError: (err) => notify.error(catalogueErrorMessage(err)),
+      },
+    );
+  };
+
+  const handleToggleCataloguePublish = () => {
+    if (!catalogueRow) return;
+    const nextStatus: PageStatus = catalogueRow.status === "published" ? "draft" : "published";
+    // Hanya `status`, supaya file dan sampul tersimpan tidak tersentuh.
+    toggleStatusMutation.mutate(
+      { id: catalogueRow.id, status: nextStatus },
+      {
+        onSuccess: () =>
+          notify.success(
+            nextStatus === "published" ? "Catalogue published" : "Catalogue unpublished",
+          ),
+        onError: (err) => notify.error(errorMessage(err)),
       },
     );
   };
@@ -470,7 +495,9 @@ export function PagesPage() {
             catalogue={catalogue}
             status={catalogueRow?.status ?? null}
             onSave={handleSaveCatalogue}
-            isSaving={saveMutation.isPending}
+            onTogglePublish={handleToggleCataloguePublish}
+            isSaving={preparingCover || saveMutation.isPending}
+            isTogglingPublish={toggleStatusMutation.isPending}
             canSave={canEdit}
           />
         );

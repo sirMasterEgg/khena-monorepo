@@ -210,6 +210,7 @@
             "edition": "2026 Edition",
             "fileUrl": "http://localhost:9000/assets/khena-catalogue.pdf",
             "fileName": "khena-catalogue.pdf",
+            "thumbnailUrl": "http://localhost:9000/assets/sofa-1.png",
             "sizeBytes": 13002342,
             "pageCount": 84,
             "updatedAt": "2026-11-22T05:15:00.000Z"

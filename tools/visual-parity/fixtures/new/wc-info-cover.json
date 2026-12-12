@@ -1,0 +1,271 @@
+{
+  "GET /api/categories": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "room-living",
+          "name": "Living Room",
+          "slug": "living-room",
+          "categories": [
+            {
+              "id": "cat-sofa",
+              "name": "Sofa",
+              "slug": "sofa"
+            },
+            {
+              "id": "cat-lounge-chair",
+              "name": "Lounge Chair",
+              "slug": "lounge-chair"
+            },
+            {
+              "id": "cat-coffee-table",
+              "name": "Coffee Table",
+              "slug": "coffee-table"
+            }
+          ]
+        },
+        {
+          "id": "room-dining",
+          "name": "Dining Room",
+          "slug": "dining-room",
+          "categories": [
+            {
+              "id": "cat-dining-table",
+              "name": "Dining Table",
+              "slug": "dining-table"
+            },
+            {
+              "id": "cat-dining-chair",
+              "name": "Dining Chair",
+              "slug": "dining-chair"
+            }
+          ]
+        },
+        {
+          "id": "room-bed",
+          "name": "Bed Room",
+          "slug": "bed-room",
+          "categories": [
+            {
+              "id": "cat-bed-frame",
+              "name": "Bed Frame",
+              "slug": "bed-frame"
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 3,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/collections": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "col-1",
+          "name": "Signature",
+          "slug": "signature",
+          "coverImage": "http://localhost:9000/assets/sofa-1.png",
+          "heroImage": "http://localhost:9000/assets/sofa-1.png",
+          "totalProducts": 6,
+          "hasSoldOutProduct": false
+        },
+        {
+          "id": "col-2",
+          "name": "Linen Edit",
+          "slug": "linen-edit",
+          "coverImage": null,
+          "heroImage": null,
+          "totalProducts": 3,
+          "hasSoldOutProduct": true
+        },
+        {
+          "id": "col-3",
+          "name": "Oak Series",
+          "slug": "oak-series",
+          "coverImage": "http://localhost:9000/assets/sofa-1.png",
+          "heroImage": null,
+          "totalProducts": 4,
+          "hasSoldOutProduct": false
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 3,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/auth/get-session": {
+    "status": 200,
+    "body": null
+  },
+  "POST /api/logs": {
+    "status": 200,
+    "body": {
+      "data": {
+        "accepted": 0
+      }
+    }
+  },
+  "GET /api/pages?page=faq&section=items": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "faq-items",
+          "page": "faq",
+          "section": "items",
+          "data": {
+            "items": []
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/pages?page=care&section=items": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "care-items",
+          "page": "care",
+          "section": "items",
+          "data": {
+            "items": []
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/pages?page=shipping&section=items": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "shipping-items",
+          "page": "shipping",
+          "section": "items",
+          "data": {
+            "items": []
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/pages?page=returns&section=items": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "returns-items",
+          "page": "returns",
+          "section": "items",
+          "data": {
+            "items": []
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/pages?page=assembly&section=manuals": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "assembly-manuals",
+          "page": "assembly",
+          "section": "manuals",
+          "data": {
+            "manuals": []
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/pages?page=contract&section=projects": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "contract-projects",
+          "page": "contract",
+          "section": "projects",
+          "data": {
+            "projects": []
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/pages?page=catalogue&section=file": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "catalogue-file",
+          "page": "catalogue",
+          "section": "file",
+          "data": {
+            "edition": "2026 Edition",
+            "fileUrl": "http://localhost:9000/assets/khena-catalogue.pdf",
+            "fileName": "khena-catalogue.pdf",
+            "sizeBytes": 13002342,
+            "pageCount": 84,
+            "updatedAt": "2026-10-01T00:00:00.000Z",
+            "thumbnailUrl": "http://localhost:9000/assets/sofa-1.png"
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  }
+}

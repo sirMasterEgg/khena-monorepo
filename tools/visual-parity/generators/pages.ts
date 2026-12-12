@@ -123,6 +123,7 @@ const catalogueRow = () =>
     edition: "2026 Edition",
     fileUrl: asset("khena-catalogue.pdf"),
     fileName: "khena-catalogue.pdf",
+    thumbnailUrl: asset("sofa-1.png"),
     sizeBytes: 13_002_342,
     pageCount: 84,
     updatedAt: ISO.c,

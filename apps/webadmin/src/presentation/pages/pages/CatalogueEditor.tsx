@@ -1,6 +1,16 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { CatalogueFileData, PageStatus } from "@khena/shared";
-import { Badge, Button, Card, FileInput, Group, Stack, Text, TextInput } from "@mantine/core";
+import {
+  Badge,
+  Button,
+  Card,
+  FileInput,
+  Group,
+  Image,
+  Stack,
+  Text,
+  TextInput,
+} from "@mantine/core";
 import { IconExternalLink, IconFileTypePdf, IconUpload } from "@tabler/icons-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -25,7 +35,9 @@ interface CatalogueEditorProps {
   status: PageStatus | null;
   /** `file` = PDF baru yang belum diupload; null kalau file lama dipertahankan. */
   onSave: (edition: string, file: File | null) => void;
+  onTogglePublish: () => void;
   isSaving?: boolean;
+  isTogglingPublish?: boolean;
   canSave?: boolean;
 }
 
@@ -33,7 +45,9 @@ export function CatalogueEditor({
   catalogue,
   status,
   onSave,
+  onTogglePublish,
   isSaving = false,
+  isTogglingPublish = false,
   canSave = true,
 }: CatalogueEditorProps) {
   const [file, setFile] = useState<File | null>(null);
@@ -60,7 +74,17 @@ export function CatalogueEditor({
         {catalogue ? (
           <Group justify="space-between" wrap="nowrap">
             <Group gap="sm" wrap="nowrap">
-              <IconFileTypePdf size={32} />
+              {catalogue.thumbnailUrl ? (
+                <Image
+                  src={catalogue.thumbnailUrl}
+                  alt="Catalogue cover"
+                  w={64}
+                  h={90}
+                  fit="contain"
+                />
+              ) : (
+                <IconFileTypePdf size={32} />
+              )}
               <Stack gap={2}>
                 <Group gap="xs">
                   <Text fw={600}>{catalogue.fileName}</Text>
@@ -122,6 +146,16 @@ export function CatalogueEditor({
       </Card>
 
       <Group justify="flex-end">
+        {canSave && status && (
+          <Button
+            type="button"
+            variant="default"
+            loading={isTogglingPublish}
+            onClick={onTogglePublish}
+          >
+            {status === "published" ? "Unpublish" : "Publish"}
+          </Button>
+        )}
         {canSave && (
           <Button type="button" loading={isSaving} onClick={handleSubmit(onSubmit)}>
             Save changes

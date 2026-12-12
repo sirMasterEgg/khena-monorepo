@@ -2,6 +2,7 @@
 import { BetterAuthAdminGateway } from "./infrastructure/auth/better-auth-admin-gateway";
 import { HttpActionLogger } from "./infrastructure/logging/http-action-logger";
 import { EventSourceNotificationStream } from "./infrastructure/notification/event-source-notification-stream";
+import { PdfjsCoverRenderer } from "./infrastructure/pdf/pdfjs-cover-renderer";
 import { HttpAccessRepository } from "./infrastructure/repositories/http-access.repository";
 import { HttpCareInstructionRepository } from "./infrastructure/repositories/http-care-instruction.repository";
 import {
@@ -59,6 +60,7 @@ export const container = {
   access: new HttpAccessRepository(),
   notifications: new HttpNotificationRepository(),
   notificationStream: new EventSourceNotificationStream(),
+  pdfCover: new PdfjsCoverRenderer(),
   stocks: new HttpStockRepository(),
   suppliers: new HttpSupplierRepository(),
   purchaseOrders: new HttpPurchaseOrderRepository(),

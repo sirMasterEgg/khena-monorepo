@@ -147,7 +147,7 @@ function pagesFixture(
   items: Record<string, unknown[]>,
   manuals: unknown[],
   projects: unknown[],
-  catalogue?: typeof CATALOGUE,
+  catalogue?: typeof CATALOGUE & { thumbnailUrl?: string },
 ) {
   const qa = (page: string) => ok(list([row(page, "items", { items: items[page] ?? [] })]));
   return {
@@ -168,6 +168,14 @@ function pagesFixture(
 }
 
 const MESSAGE = (message: string) => ({ data: { message } });
+
+/** Katalog dengan sampul (K58): tidak ada di website lama, hanya untuk spec regresi. */
+export function infoCoverFixtures(): Fixture {
+  return pagesFixture({}, [], [], {
+    ...CATALOGUE,
+    thumbnailUrl: "http://localhost:9000/assets/sofa-1.png",
+  });
+}
 
 /** Konten terisi, lowongan, dan semua form menerima kiriman. */
 export function infoContentFixtures(): Fixture {

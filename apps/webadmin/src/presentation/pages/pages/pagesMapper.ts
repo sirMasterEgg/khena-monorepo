@@ -225,6 +225,8 @@ export function catalogueToPayload(form: {
   /** URL file tersimpan; "" kalau belum ada. */
   fileUrl: string;
   file: File | null;
+  /** Sampul dari PDF baru; null kalau PDF tidak diganti atau tidak bisa digambar. */
+  cover: File | null;
 }): { data: CatalogueFileData; files: PageFilePart[] } {
   const collector = createFileCollector();
   const data = {
@@ -234,6 +236,8 @@ export function catalogueToPayload(form: {
     sizeBytes: 0,
     pageCount: 0,
     updatedAt: "",
+    // PDF lama dipertahankan → backend memakai sampul tersimpan.
+    thumbnailUrl: form.cover ? collector.ref({ url: "", file: form.cover }) : "",
   };
   return { data, files: collector.files };
 }

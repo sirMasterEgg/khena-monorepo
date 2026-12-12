@@ -9,6 +9,7 @@ export interface UploadedCatalogue {
   key: string;
   bytes: Uint8Array;
   fileName: string;
+  mime: string;
 }
 
 const MAX_FILE_NAME = 255;
@@ -23,9 +24,14 @@ export async function applyCatalogueFileMeta(
   deps: { pdf: PdfInspector; clock: Clock },
   input: { data: unknown; uploads: UploadedCatalogue[]; stored: unknown },
 ): Promise<CatalogueFileData> {
-  const { edition, fileUrl } = input.data as CatalogueFileData;
+  const { edition, fileUrl, thumbnailUrl } = input.data as CatalogueFileData;
   const uploaded = input.uploads.find((file) => fileUrl === `${STORAGE_MARKER}${file.key}`);
   if (uploaded) {
+    // Sampul hanya diterima kalau berupa gambar yang diupload bersama PDF ini (K58): nilai lain dari
+    // client, termasuk sampul milik PDF lama, dibuang.
+    const cover = input.uploads.find(
+      (file) => file.mime.startsWith("image/") && thumbnailUrl === `${STORAGE_MARKER}${file.key}`,
+    );
     return {
       edition,
       fileUrl,
@@ -33,13 +39,15 @@ export async function applyCatalogueFileMeta(
       sizeBytes: uploaded.bytes.byteLength,
       pageCount: await deps.pdf.pageCount(uploaded.bytes),
       updatedAt: deps.clock.now().toISOString(),
+      thumbnailUrl: cover ? `${STORAGE_MARKER}${cover.key}` : "",
     };
   }
 
   const stored = input.stored as CatalogueFileData | null;
   if (input.uploads.length === 0 && stored && stored.fileUrl === fileUrl) {
     const { fileName, sizeBytes, pageCount, updatedAt } = stored;
-    return { edition, fileUrl, fileName, sizeBytes, pageCount, updatedAt };
+    const coverUrl = stored.thumbnailUrl ?? "";
+    return { edition, fileUrl, fileName, sizeBytes, pageCount, updatedAt, thumbnailUrl: coverUrl };
   }
   throw new BusinessRuleError("catalogue file is required");
 }

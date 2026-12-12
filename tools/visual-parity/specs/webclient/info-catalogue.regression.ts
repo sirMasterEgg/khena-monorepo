@@ -9,3 +9,12 @@ test("catalogue not available yet", async ({ page, app }) => {
   await stabilize(page);
   await expect(page).toHaveScreenshot("catalogue-unavailable.png", { fullPage: true });
 });
+
+// Sampul dari halaman pertama PDF (K58) tidak ada di website lama.
+test("catalogue with cover", async ({ page, app }) => {
+  await useClientScenario(page, app, "wc-info-cover");
+  await page.goto(app.webclient("/info/catalogue"));
+  await expect(page.getByRole("img", { name: /catalogue cover/ })).toBeVisible();
+  await stabilize(page);
+  await expect(page).toHaveScreenshot("catalogue-cover.png", { fullPage: true });
+});

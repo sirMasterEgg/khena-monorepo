@@ -30,6 +30,8 @@ export type CatalogueFile = {
   fileName: string;
   sizeBytes: number;
   pageCount: number;
+  /** Gambar halaman pertama; "" kalau tidak ada. */
+  thumbnailUrl: string;
 };
 
 export type ContractProject = {

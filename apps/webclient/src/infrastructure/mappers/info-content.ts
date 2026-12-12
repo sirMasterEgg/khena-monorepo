@@ -66,6 +66,7 @@ export function toCatalogueFile(rows: PublicPageDto[]): CatalogueFile | null {
     fileName: str(data.fileName),
     sizeBytes: num(data.sizeBytes),
     pageCount: num(data.pageCount),
+    thumbnailUrl: str(data.thumbnailUrl),
   };
 }
 

@@ -73,6 +73,8 @@ export interface CatalogueFileData {
   sizeBytes: number;
   pageCount: number;
   updatedAt: string;
+  /** Gambar halaman pertama (K58). Kosong/tidak ada: storefront memakai sampul bawaan. */
+  thumbnailUrl?: MediaUrl;
 }
 
 /* ── home ───────────────────────────────────────────────────────────── */

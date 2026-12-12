@@ -1,4 +1,4 @@
-import { both } from "./lib";
+import { both, writeScenario } from "./lib";
 import { accountGuestErrorFixtures, accountUserFixtures } from "./webclient-account";
 import {
   categoryCountFixtures,
@@ -21,6 +21,7 @@ import {
   infoCareerFailedFixtures,
   infoCareerRejectedFixtures,
   infoContentFixtures,
+  infoCoverFixtures,
   infoEmptyFixtures,
 } from "./webclient-info";
 
@@ -60,6 +61,7 @@ export function generateWebclient(): void {
   // Tahap 6: halaman info, karier, katalog, dan kontak.
   both("wc-info", () => ({ ...webclientCommon(), ...infoContentFixtures() }));
   both("wc-info-empty", () => ({ ...webclientCommon(), ...infoEmptyFixtures() }));
+  writeScenario("new", "wc-info-cover", { ...webclientCommon(), ...infoCoverFixtures() });
   both("wc-info-career-failed", () => ({ ...webclientCommon(), ...infoCareerFailedFixtures() }));
   both("wc-info-career-rejected", () => ({
     ...webclientCommon(),

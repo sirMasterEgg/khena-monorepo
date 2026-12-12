@@ -29,9 +29,13 @@ test("pages: tambah item FAQ, tersimpan terbit, dan tampil di API publik", async
 });
 
 // Butuh object storage (MinIO), sama seperti spec Media Library.
-test("pages: upload katalog PDF menampilkan jumlah halaman; file bukan PDF ditolak", async ({
+test("pages: upload katalog PDF menampilkan sampul; terbit hanya lewat Publish", async ({
   page,
+  request,
 }) => {
+  test.slow();
+  const publicCatalogue = async () =>
+    (await (await request.get(`${API}/pages?page=catalogue&section=file`)).json()).data;
   await loginAsOwner(page);
   await page.goto("/pages/catalogue");
   await page.getByLabel("Edition").fill("2026 Edition");
@@ -41,6 +45,28 @@ test("pages: upload katalog PDF menampilkan jumlah halaman; file bukan PDF ditol
   await expect(page.getByText("Section updated")).toBeVisible();
   await expect(page.getByText(/\b3 pages\b/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Open" })).toHaveAttribute("href", /\.pdf$/);
+  // Sampul digambar browser dari halaman pertama PDF.
+  await expect(page.getByRole("img", { name: "Catalogue cover" })).toHaveAttribute("src", /\.jpg$/);
+
+  // Upload pertama belum terbit.
+  await expect(page.getByText("Draft", { exact: true })).toBeVisible();
+  expect(await publicCatalogue()).toEqual([]);
+  // Toast muncul tepat di bawah mouse (bekas klik Save) dan menutupi tombol; selama di-hover ia tidak
+  // tertutup sendiri, jadi mouse disingkirkan dulu.
+  await page.mouse.move(0, 0);
+  await expect(page.getByText("Section updated")).toBeHidden({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.getByText("Catalogue published")).toBeVisible();
+  const [published] = await publicCatalogue();
+  expect(published.data.thumbnailUrl).toMatch(/\/pages\/catalogue\/file\/.+\.jpg$/);
+
+  await page.mouse.move(0, 0);
+  await expect(page.getByText("Catalogue published")).toBeHidden({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Unpublish" }).click();
+  await expect(page.getByText("Catalogue unpublished")).toBeVisible();
+  expect(await publicCatalogue()).toEqual([]);
+  await page.mouse.move(0, 0);
+  await expect(page.getByText("Catalogue unpublished")).toBeHidden({ timeout: 10_000 });
 
   // Tipe dideteksi dari isi file, bukan dari nama atau klaim browser.
   await fileInput.setInputFiles({

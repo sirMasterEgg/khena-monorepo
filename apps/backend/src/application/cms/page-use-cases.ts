@@ -146,7 +146,12 @@ async function prepareData(
       await deps.storage.put(key, file.bytes, file.mime);
       uploadedKeys.push(key);
       keys.set(file.field, key);
-      uploads.push({ key, bytes: file.bytes, fileName: file.fileName ?? "catalogue.pdf" });
+      uploads.push({
+        key,
+        bytes: file.bytes,
+        fileName: file.fileName ?? "catalogue.pdf",
+        mime: file.mime,
+      });
     }
     let data = replaceFileMarkers(parsed, keys);
     if (isCatalogueFile(page, section)) {
