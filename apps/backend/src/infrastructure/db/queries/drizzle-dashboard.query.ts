@@ -15,7 +15,6 @@ import type { DbExecutor } from "../executor";
 import { countAll, notDeleted } from "../query-helpers";
 import { customers, inquiries, orders, products } from "../schema";
 
-const AWAITING: OrderStatus[] = ["pending", "processing"];
 /** POS dan marketplace selesai saat dicatat: bukan pekerjaan lanjutan untuk tim sales/gudang. */
 const SELF_SERVICE_CHANNELS: OrderChannel[] = ["pos", "marketplace"];
 
@@ -159,7 +158,8 @@ export class DrizzleDashboardQuery implements DashboardQuery {
   }
 
   async ordersAwaitingAction(limit: number): Promise<BucketRows<PendingOrderRow>> {
-    const where = and(notDeleted(orders), inArray(orders.status, AWAITING));
+    // Hanya yang belum diproses (K56), sama dengan tautan kartunya (`/orders?status=pending`).
+    const where = and(notDeleted(orders), eq(orders.status, "pending"));
     const [rows, [counted]] = await Promise.all([
       this.db
         .select({

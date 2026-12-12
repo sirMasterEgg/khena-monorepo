@@ -193,7 +193,7 @@ describe("DrizzleDashboardQuery (PostgreSQL)", () => {
     ]);
   });
 
-  it("order menunggu tindakan bertambah untuk pending dan processing saja", async () => {
+  it("order menunggu tindakan bertambah untuk pending saja", async () => {
     const variant = await variantFixture();
     const before = await query.ordersAwaitingAction(5);
     await seedOrder(variant, {
@@ -205,7 +205,7 @@ describe("DrizzleDashboardQuery (PostgreSQL)", () => {
     await seedOrder(variant, { at: `${YEAR}-08-03T03:00:00.000Z`, status: "shipped" });
     await seedOrder(variant, { at: `${YEAR}-08-04T03:00:00.000Z`, status: "completed" });
     const after = await query.ordersAwaitingAction(5);
-    expect(after.total).toBe(before.total + 2);
+    expect(after.total).toBe(before.total + 1);
     expect(after.rows.length).toBeLessThanOrEqual(5);
     // Terlama dulu: urutan naik menurut tanggal order.
     const dates = after.rows.map((r) => r.orderDate.getTime());

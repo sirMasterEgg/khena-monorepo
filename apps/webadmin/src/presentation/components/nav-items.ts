@@ -67,7 +67,8 @@ export const NAV_SECTIONS: NavSection[] = [
         label: "Departments & Types",
         icon: IconSitemap,
         path: "/jobs/references",
-        permissions: ["department.read", "employment_type.read"],
+        // Sama dengan izin route-nya (K57): menu yang berakhir "Access denied" tidak ditampilkan.
+        permissions: ["department.read"],
       },
       {
         label: "Applications",
@@ -103,7 +104,7 @@ export const NAV_SECTIONS: NavSection[] = [
         label: "Purchasing",
         icon: IconShoppingCart,
         path: "/purchasing",
-        permissions: ["supplier.read", "purchase_order.read"],
+        permissions: ["purchase_order.read"],
       },
       {
         label: "Marketplaces",

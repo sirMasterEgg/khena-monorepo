@@ -186,3 +186,19 @@ test("role tanpa permission: beranda menampilkan sapaan", async ({ page, browser
   await expect(staffPage.getByText("Please contact an owner to request access.")).toBeVisible();
   await expect(staffPage).toHaveURL(/\/$/);
 });
+
+test("menu yang halamannya terlarang tidak ditampilkan", async ({ page, browser }) => {
+  const tag = Date.now();
+  const staffPage = await loginAsNewStaff(page, browser, {
+    roleName: `E2E Menu Terbatas ${tag}`,
+    name: `Menu Terbatas ${tag}`,
+    email: `menu${tag}@khena.local`,
+    // Keduanya tidak cukup untuk route-nya (purchase_order.read, department.read).
+    permissions: ["supplier.read", "employment_type.read"],
+  });
+
+  const menu = await menuOf(staffPage);
+  expect(menu).toContain("Settings");
+  expect(menu).not.toContain("Purchasing");
+  expect(menu).not.toContain("Departments & Types");
+});
