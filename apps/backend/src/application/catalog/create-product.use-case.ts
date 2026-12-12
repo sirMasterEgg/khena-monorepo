@@ -39,6 +39,7 @@ import {
   productDimensionPatch,
   resolvePricing,
 } from "./product-extras";
+import { appendStockMovements } from "./stock-movements";
 
 export interface NewVariantInput {
   sku: string;
@@ -222,7 +223,7 @@ export class CreateProductUseCase implements UseCase<CreateProductInput, Product
             ]
           : [];
       });
-      await repos.stock.append(initial, ctx.actor);
+      await appendStockMovements(repos, initial, ctx, this.deps.ids);
 
       const images = created.flatMap((row, index) => {
         const ids = variants[index]?.imageMediaIds ?? [];

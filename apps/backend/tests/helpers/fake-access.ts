@@ -24,6 +24,7 @@ import {
   InMemoryMediaRepository,
   InMemoryMediaStore,
 } from "../fakes/in-memory-media.repository";
+import { InMemoryNotificationRepository } from "../fakes/in-memory-notification.repository";
 import {
   InMemoryInvoiceSequenceRepository,
   InMemoryOrderRepository,
@@ -81,6 +82,7 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
   const leads = new InMemoryLeadRepository();
   const newsletter = new InMemoryNewsletterRepository();
   const wishlists = new InMemoryWishlistRepository();
+  const notifications = new InMemoryNotificationRepository();
   const mediaStore = new InMemoryMediaStore();
   const folders = new InMemoryFolderRepository(mediaStore);
   const media = new InMemoryMediaRepository(mediaStore);
@@ -118,6 +120,7 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     leads,
     newsletter,
     wishlists,
+    notifications,
   };
   if (options.syncedPermissions ?? true) {
     for (const code of ALL_PERMISSION_CODES) {
@@ -171,5 +174,6 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     leads,
     newsletter,
     wishlists,
+    notifications,
   };
 }

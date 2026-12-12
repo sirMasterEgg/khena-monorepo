@@ -15,6 +15,12 @@ export type OldAppPatch =
 
 /** Diterapkan ke app LAMA saja, sebelum script halaman berjalan, dan diulang setiap DOM berubah. */
 export const OLD_APP_PATCHES: OldAppPatch[] = [
+  // Lonceng lama selalu bertitik merah; yang baru hanya saat ada notifikasi belum dibaca (instruksi 20).
+  {
+    decision: "K38",
+    kind: "css",
+    css: "header .mantine-Indicator-indicator{display:none!important}",
+  },
   // Sidebar: grup SETTING backpanel lama (lima item) menjadi satu item "Settings" (instruksi 19).
   { decision: "K36", scope: "nav", kind: "replace", text: "General", with: "Settings" },
   {

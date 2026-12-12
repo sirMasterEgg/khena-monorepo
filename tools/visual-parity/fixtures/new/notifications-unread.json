@@ -1,0 +1,86 @@
+{
+  "GET /api/admin/notifications/summary": {
+    "status": 200,
+    "body": {
+      "data": {
+        "unread": 3
+      }
+    }
+  },
+  "GET /api/admin/notifications": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": "ntf-4",
+          "type": "order_paid",
+          "title": "New paid order",
+          "body": "WEB-202612-0007 from Rina Wulandari",
+          "link": "/orders/ord-1",
+          "createdAt": "2026-12-01T02:55:00.000Z",
+          "readAt": null
+        },
+        {
+          "id": "ntf-3",
+          "type": "stock_out",
+          "title": "Out of stock",
+          "body": "Aria Lounge Chair (CHR-001-BLK) is out of stock",
+          "link": "/stocks",
+          "createdAt": "2026-12-01T01:00:00.000Z",
+          "readAt": null
+        },
+        {
+          "id": "ntf-2",
+          "type": "inquiry_received",
+          "title": "New contact message",
+          "body": "Budi Santoso: Can the Sora dining table be made in a longer size for a restaurant fit-out in Bandung, and how long would that take?",
+          "link": "/messages/inq-1",
+          "createdAt": "2026-11-30T03:00:00.000Z",
+          "readAt": null
+        },
+        {
+          "id": "ntf-1",
+          "type": "newsletter_subscribed",
+          "title": "New newsletter subscriber",
+          "body": "sari@example.com",
+          "link": "/newsletter",
+          "createdAt": "2026-11-27T03:00:00.000Z",
+          "readAt": "2026-11-27T05:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 4,
+        "totalPages": 1
+      }
+    }
+  },
+  "GET /api/admin/dashboard/pending": {
+    "status": 200,
+    "body": {
+      "data": {
+        "orderAwaitingAction": {
+          "total": 0,
+          "items": []
+        },
+        "outOfStockProducts": {
+          "total": 0,
+          "items": []
+        },
+        "lowStockProducts": {
+          "total": 0,
+          "items": []
+        },
+        "unreadMessages": {
+          "total": 0,
+          "items": []
+        },
+        "draftProducts": {
+          "total": 0,
+          "items": []
+        }
+      }
+    }
+  }
+}

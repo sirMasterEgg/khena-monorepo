@@ -30,6 +30,7 @@ import type {
 } from "../../domain/inquiry/inquiry.repository";
 import type { FolderRepository } from "../../domain/media/folder.repository";
 import type { MediaRepository } from "../../domain/media/media.repository";
+import type { NotificationRepository } from "../../domain/notification/notification.repository";
 import type {
   InvoiceSequenceRepository,
   OrderRepository,
@@ -77,6 +78,7 @@ export interface Repositories {
   leads: LeadRepository;
   newsletter: NewsletterRepository;
   wishlists: WishlistRepository;
+  notifications: NotificationRepository;
 }
 
 /**

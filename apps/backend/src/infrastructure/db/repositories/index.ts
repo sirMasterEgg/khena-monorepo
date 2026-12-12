@@ -1,3 +1,4 @@
+import type { PublishedNotification } from "../../../application/ports/notification-hub.port";
 import type { Repositories } from "../../../application/ports/unit-of-work.port";
 import type { DbExecutor } from "../executor";
 import { DrizzleAdminLoginRepository } from "./drizzle-admin-login.repository";
@@ -18,6 +19,7 @@ import { DrizzleJobRepository } from "./drizzle-job.repository";
 import { DrizzleLeadRepository } from "./drizzle-lead.repository";
 import { DrizzleMediaRepository } from "./drizzle-media.repository";
 import { DrizzleNewsletterRepository } from "./drizzle-newsletter.repository";
+import { DrizzleNotificationRepository } from "./drizzle-notification.repository";
 import { DrizzleOrderRepository } from "./drizzle-order.repository";
 import { DrizzlePageRepository } from "./drizzle-page.repository";
 import { DrizzlePermissionRepository } from "./drizzle-permission.repository";
@@ -41,7 +43,10 @@ import { DrizzleWishlistRepository } from "./drizzle-wishlist.repository";
  * container (executor = db) dan DrizzleUnitOfWork (executor = tx).
  * Setiap instruksi yang menambah repository wajib menambahkannya di sini.
  */
-export function createRepositories(executor: DbExecutor): Repositories {
+export function createRepositories(
+  executor: DbExecutor,
+  hooks: { onNotificationCreated?: (notification: PublishedNotification) => void } = {},
+): Repositories {
   return {
     administrators: new DrizzleAdministratorRepository(executor),
     roles: new DrizzleRoleRepository(executor),
@@ -76,5 +81,6 @@ export function createRepositories(executor: DbExecutor): Repositories {
     leads: new DrizzleLeadRepository(executor),
     newsletter: new DrizzleNewsletterRepository(executor),
     wishlists: new DrizzleWishlistRepository(executor),
+    notifications: new DrizzleNotificationRepository(executor, hooks.onNotificationCreated),
   };
 }

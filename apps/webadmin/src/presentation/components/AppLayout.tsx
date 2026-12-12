@@ -5,7 +5,6 @@ import {
   Badge,
   Divider,
   Group,
-  Indicator,
   Menu,
   NavLink,
   Stack,
@@ -14,7 +13,6 @@ import {
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import {
-  IconBell,
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
@@ -28,8 +26,10 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useMatches, useNavigate } from "react-router";
 import { container } from "../../container";
 import { can, canAny } from "../../domain/access/permission";
+import { useNotificationStream } from "../hooks/notifications";
 import { usePendingOrderCount } from "../hooks/orders";
 import { useSession } from "../stores/session.store";
+import { NotificationBell } from "./NotificationBell";
 import { canSeeNavItem, NAV_SECTIONS, type NavItem } from "./nav-items";
 import "./AppLayout.css";
 
@@ -57,6 +57,7 @@ export function AppLayout() {
   const me = useSession((state) => state.me);
   const setMe = useSession((state) => state.setMe);
   const pendingOrders = usePendingOrderCount();
+  useNotificationStream();
   const permissions = me?.permissions ?? [];
   const admin = me ? { name: me.name, email: me.email, role: me.role.name } : null;
 
@@ -186,12 +187,7 @@ export function AppLayout() {
           </ActionIcon>
 
           <Group gap="lg">
-            {/* Notification bell */}
-            <Indicator color="red" size={8}>
-              <ActionIcon variant="light" size="lg">
-                <IconBell size={20} />
-              </ActionIcon>
-            </Indicator>
+            <NotificationBell />
 
             <Divider size="sm" orientation="vertical" />
 

@@ -17,6 +17,7 @@ import { DrizzleUnitOfWork } from "../src/infrastructure/db/drizzle-unit-of-work
 import type { DbExecutor } from "../src/infrastructure/db/executor";
 import { createRepositories } from "../src/infrastructure/db/repositories";
 import { careInstructions, departments, employmentTypes } from "../src/infrastructure/db/schema";
+import { InMemoryNotificationHub } from "../src/infrastructure/notification/in-memory-notification-hub";
 import { runAction } from "../src/presentation/http/run-action";
 
 const OWNER_ROLE_NAME = "Owner";
@@ -27,7 +28,7 @@ export async function seed(options: { sample: boolean }): Promise<void> {
   const container = await createContainer(config);
   const { db, pool } = createDb(config.databaseUrl);
   const repos = createRepositories(db);
-  const uow = new DrizzleUnitOfWork(db);
+  const uow = new DrizzleUnitOfWork(db, new InMemoryNotificationHub(container.logger));
   const ctx = { actor: SYSTEM_ACTOR, requestId: "seed" };
   const log = (message: string) => process.stdout.write(`seed: ${message}\n`);
 

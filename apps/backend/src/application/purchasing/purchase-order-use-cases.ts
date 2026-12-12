@@ -28,6 +28,7 @@ import type {
 import type { SupplierRepository } from "../../domain/purchasing/supplier.repository";
 import { BusinessRuleError, NotFoundError } from "../../domain/shared/errors";
 import type { Paginated } from "../../domain/shared/pagination";
+import { appendStockMovements } from "../catalog/stock-movements";
 import type { Clock } from "../ports/clock.port";
 import type { IdGenerator } from "../ports/id-generator.port";
 import type { Repositories, UnitOfWork } from "../ports/unit-of-work.port";
@@ -246,7 +247,8 @@ export class UpdatePurchaseOrderUseCase
   ) {
     // Urutan kunci terurut di repository (anti-deadlock dengan checkout).
     await repos.variants.lockForUpdate(lines.map((line) => line.variantId));
-    await repos.stock.append(
+    await appendStockMovements(
+      repos,
       lines.map((line) => ({
         id: this.deps.ids.next(),
         variantId: line.variantId,
@@ -256,7 +258,8 @@ export class UpdatePurchaseOrderUseCase
         note: `purchase order ${order.invoiceNumber}`,
         unitCost: line.unitCost,
       })),
-      ctx.actor,
+      ctx,
+      this.deps.ids,
     );
   }
 }

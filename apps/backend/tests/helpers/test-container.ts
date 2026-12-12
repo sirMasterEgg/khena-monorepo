@@ -169,6 +169,13 @@ import {
   MultipartPartUseCase,
   UploadDirectUseCase,
 } from "../../src/application/media/upload-use-cases";
+import {
+  ListNotificationsUseCase,
+  MarkAllNotificationsReadUseCase,
+  MarkNotificationReadUseCase,
+  NotificationSummaryUseCase,
+  StreamNotificationsUseCase,
+} from "../../src/application/notification/notification-use-cases";
 import { CalculateShippingUseCase } from "../../src/application/order/calculate-shipping.use-case";
 import { CheckoutUseCase } from "../../src/application/order/checkout.use-case";
 import {
@@ -229,6 +236,7 @@ import {
 } from "../../src/application/wishlist/wishlist-use-cases";
 import type { AppConfig, Container } from "../../src/container";
 import { NodeCsvCodec } from "../../src/infrastructure/csv/csv-codec";
+import { InMemoryNotificationHub } from "../../src/infrastructure/notification/in-memory-notification-hub";
 import { FakePaymentGateway } from "../../src/infrastructure/payment/fake-payment-gateway";
 import { PdfLibInspector } from "../../src/infrastructure/pdf/pdf-lib-inspector";
 import { CryptoSecureTokens } from "../../src/infrastructure/security/crypto-secure-tokens";
@@ -317,6 +325,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   const csrf = new FakeCsrfTokens();
   const hasher = new FakePasswordHasher();
   const uow = access.uow;
+  const notificationHub = new InMemoryNotificationHub(logger);
   const ids = new UuidLikeIds();
   const storage = new InMemoryFileStorage();
   const detector = new FakeFileTypeDetector();
@@ -588,6 +597,16 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         deleteApplicant: new DeleteApplicantUseCase({ ...privateDeps, uow: uow }),
         downloadApplicantCv: new DownloadApplicantCvUseCase({ storage, uow: uow }),
       },
+      notification: {
+        list: new ListNotificationsUseCase({ notifications: access.notifications, clock }),
+        summary: new NotificationSummaryUseCase({ notifications: access.notifications, clock }),
+        markRead: new MarkNotificationReadUseCase({ notifications: access.notifications, clock }),
+        markAllRead: new MarkAllNotificationsReadUseCase({
+          notifications: access.notifications,
+          clock,
+        }),
+        stream: new StreamNotificationsUseCase({ subscriber: notificationHub }),
+      },
       inquiry: {
         submit: new SubmitInquiryUseCase({ ...privateDeps, uow: uow, clock }),
         list: new ListInquiriesUseCase({ uow: uow }),
@@ -604,10 +623,10 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         remove: new RemoveWishlistItemUseCase({ uow }),
       },
       marketing: {
-        createLead: new CreateLeadUseCase({ leads: access.leads, ids }),
+        createLead: new CreateLeadUseCase({ uow, ids }),
         listLeads: new ListLeadsUseCase({ leads: access.leads }),
         deleteLead: new DeleteLeadUseCase({ leads: access.leads }),
-        subscribe: new SubscribeNewsletterUseCase({ newsletter: access.newsletter, ids }),
+        subscribe: new SubscribeNewsletterUseCase({ uow, ids }),
         listSubscribers: new ListNewsletterSubscribersUseCase({ newsletter: access.newsletter }),
         deleteSubscriber: new DeleteNewsletterSubscriberUseCase({ newsletter: access.newsletter }),
       },
@@ -827,7 +846,17 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   return {
     ...container,
     logger,
-    fakes: { access, adminSession, userSession, handlers, csrf, storage, clock, dashboardQuery },
+    fakes: {
+      access,
+      adminSession,
+      userSession,
+      handlers,
+      csrf,
+      storage,
+      clock,
+      dashboardQuery,
+      notificationHub,
+    },
   };
 }
 
