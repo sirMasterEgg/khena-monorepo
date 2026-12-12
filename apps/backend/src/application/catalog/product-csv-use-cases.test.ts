@@ -142,16 +142,16 @@ describe("import CSV produk", () => {
     const errors = Object.fromEntries(summary.results.map((r) => [r.baseSku, r.error]));
     expect(errors["AAA-002"]).toContain('category "Tidak Ada" not found');
     expect(errors["SOFA-001"]).toBe("base sku already exists");
-    expect(errors["AAA-004"]).toContain("tidak valid");
-    expect(errors["AAA-005"]).toContain("harus berupa angka");
+    expect(errors["AAA-004"]).toContain("invalid");
+    expect(errors["AAA-005"]).toContain("must be a number");
     expect(s.store.products.map((p) => p.baseSku).sort()).toEqual(["AAA-001", "SOFA-001"]);
   });
 
   it("menolak CSV kosong, tidak valid, atau header tidak lengkap", async () => {
     const s = setupCatalog();
-    await expect(s.importCsv.execute("", adminCtx())).rejects.toThrow("csv kosong");
+    await expect(s.importCsv.execute("", adminCtx())).rejects.toThrow("csv file has no rows");
     await expect(s.importCsv.execute("productName\nx", adminCtx())).rejects.toThrow(
-      "kolom CSV tidak lengkap",
+      "missing csv columns",
     );
   });
 });

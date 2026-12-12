@@ -65,8 +65,8 @@ export function ImportStockCsvModal({ opened, onClose }: ImportStockCsvModalProp
     <Modal opened={opened} onClose={onClose} title="Import stock adjustments" centered>
       <Stack gap="md">
         <FileInput
-          label="File CSV"
-          description="Header: sku,adjustment_type,quantity,reason. Maksimum 10 MB."
+          label="CSV file"
+          description="Header: sku,adjustment_type,quantity,reason. Maximum 10 MB."
           placeholder="Select a .csv file"
           accept=".csv,text/csv"
           leftSection={<IconFileTypeCsv size={16} />}

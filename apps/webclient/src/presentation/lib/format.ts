@@ -68,3 +68,8 @@ export function formatFileSize(bytes: number): string {
 export function formatWeightKg(grams: number): string {
   return `${Math.round(grams / 100) / 10} kg`;
 }
+
+/** `1 Piece` / `3 Pieces`: jamak hanya untuk n selain 1. */
+export function pluralize(count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}

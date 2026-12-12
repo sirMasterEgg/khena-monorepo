@@ -194,7 +194,7 @@ export function OrderDetail() {
       updateDetails.mutate(
         { id: orderId, body },
         {
-          onSuccess: () => notify.success("Jadwal pengiriman tersimpan"),
+          onSuccess: () => notify.success("Delivery schedule saved"),
           onError: (err) => notify.error(errorMessage(err)),
         },
       ),
@@ -348,7 +348,7 @@ export function OrderDetail() {
                   >
                     <Stack gap="sm">
                       <Text size="sm">
-                        Klik "Start processing" dulu sebelum item bisa ditandai packed.
+                        Click "Start processing" before items can be marked as packed.
                       </Text>
                       <Button
                         leftSection={<IconSettings size={16} />}
@@ -368,7 +368,7 @@ export function OrderDetail() {
                 />
                 {canUpdate && order.status === "processing" && !allPacked && (
                   <Text size="sm" c="dimmed" mt="md">
-                    Tandai semua item sebagai packed untuk lanjut ke Review.
+                    Mark all items as packed to continue to Review.
                   </Text>
                 )}
               </Stepper.Step>
@@ -570,7 +570,7 @@ export function OrderDetail() {
                           </Group>
                           <TextInput
                             label="Delivery notes"
-                            placeholder="mis. Titip ke satpam"
+                            placeholder="e.g. Leave with security"
                             value={deliveryNotes}
                             onChange={(e) => setDeliveryNotes(e.currentTarget.value)}
                           />

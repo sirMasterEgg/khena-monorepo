@@ -85,7 +85,7 @@ export function DeliveriesPage() {
 
       <PageHeader
         title="Deliveries"
-        subtitle="Jadwal pengiriman mingguan"
+        subtitle="Weekly delivery schedule"
         actions={
           <Group gap="xs">
             <Button variant="default" onClick={() => setFilters({ week: defaultWeek })}>
@@ -134,7 +134,7 @@ export function DeliveriesPage() {
             icon={<IconCalendar size={20} />}
             label="Week of"
             value={formatWeekRange(weekStart)}
-            subtitle="Rentang minggu ditampilkan"
+            subtitle="Displayed week range"
           />
         </Grid.Col>
       </Grid>
@@ -201,6 +201,7 @@ export function DeliveriesPage() {
                           city={d.shippingDetail.city}
                           status={d.status}
                           timeSlot={d.shippingDetail.timeSlot}
+                          compact
                         />
                       ))}
                     </Stack>

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL } from "@/domain/order/order-status";
 import { Button } from "@/presentation/components/ui/button";
 import { useMyOrders } from "@/presentation/hooks/orders";
-import { formatIDR, formatOrderDate } from "@/presentation/lib/format";
+import { formatIDR, formatOrderDate, pluralize } from "@/presentation/lib/format";
 
 /** Tab "Orders" di /account: riwayat order user (GET /api/me/orders), berpaginasi. */
 export function OrdersTab() {
@@ -40,8 +40,8 @@ export function OrdersTab() {
               <div>
                 <p className="font-display text-xl">{order.invoiceNumber}</p>
                 <p className="mt-1 text-xs text-muted">
-                  {formatOrderDate(order.orderDate)} · {order.itemCount}{" "}
-                  {order.itemCount === 1 ? "piece" : "pieces"}
+                  {formatOrderDate(order.orderDate)} ·{" "}
+                  {pluralize(order.itemCount, "piece", "pieces")}
                 </p>
               </div>
               <div className="text-right text-sm">

@@ -9,18 +9,18 @@ export function formatIDR(value: number): string {
 
 /**
  * Rupiah ringkas untuk label sumbu grafik supaya tidak melebar dan overflow.
- * mis. 4500000 → "Rp 4,5jt", 420000000 → "Rp 420jt", 12000 → "Rp 12rb".
+ * mis. 4500000 → "Rp 4,5M", 420000000 → "Rp 420M", 12000 → "Rp 12K".
  */
 export function formatIDRCompact(value: number): string {
   const opts = { maximumFractionDigits: 1 } as const;
   if (value >= 1_000_000_000) {
-    return `Rp ${(value / 1_000_000_000).toLocaleString("id-ID", opts)}m`;
+    return `Rp ${(value / 1_000_000_000).toLocaleString("id-ID", opts)}B`;
   }
   if (value >= 1_000_000) {
-    return `Rp ${(value / 1_000_000).toLocaleString("id-ID", opts)}jt`;
+    return `Rp ${(value / 1_000_000).toLocaleString("id-ID", opts)}M`;
   }
   if (value >= 1_000) {
-    return `Rp ${Math.round(value / 1_000).toLocaleString("id-ID")}rb`;
+    return `Rp ${Math.round(value / 1_000).toLocaleString("id-ID")}K`;
   }
   return `Rp ${value}`;
 }

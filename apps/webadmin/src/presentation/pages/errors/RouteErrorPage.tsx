@@ -13,7 +13,7 @@ export function RouteErrorPage() {
   }, [error]);
   return (
     <Stack align="center" mt="xl">
-      <Title order={2}>Terjadi kesalahan</Title>
+      <Title order={2}>Something went wrong</Title>
       <Text>This page failed to render. Reload the page.</Text>
       <Button onClick={() => window.location.reload()}>Reload</Button>
     </Stack>

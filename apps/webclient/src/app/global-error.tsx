@@ -12,10 +12,10 @@ export default function GlobalError({ error }: { error: Error }) {
     );
   }, [error]);
   return (
-    <html lang="id">
+    <html lang="en">
       <body>
-        <h1>Terjadi kesalahan</h1>
-        <p>Muat ulang halaman.</p>
+        <h1>Something went wrong</h1>
+        <p>Please reload the page.</p>
       </body>
     </html>
   );

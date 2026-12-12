@@ -438,7 +438,7 @@ export function OrderSales() {
                   </Text>
                   {!canEstimate ? (
                     <Text size="sm" c="dimmed">
-                      Lengkapi alamat & item
+                      Complete the address & items
                     </Text>
                   ) : shippingQuery.isFetching ? (
                     <Loader size="xs" />
@@ -456,7 +456,7 @@ export function OrderSales() {
                   <Text fw={700}>{formatCurrency(total)}</Text>
                 </Group>
                 <Text size="xs" c="dimmed">
-                  Ongkir final dihitung ulang server saat order dibuat.
+                  Final shipping is recalculated when the order is created.
                 </Text>
               </Stack>
             </Card>

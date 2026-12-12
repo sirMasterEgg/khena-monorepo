@@ -86,7 +86,7 @@ describe("CheckoutUseCase", () => {
     const [request] = s.gateway.requests;
     expect(request?.items).toEqual([
       { id: "KURSI-001-BLK", name: "Kursi Gamma - Hitam", price: 750_000, quantity: 2 },
-      { id: "SHIPPING", name: "Ongkos kirim", price: 39_000, quantity: 1 },
+      { id: "SHIPPING", name: "Shipping fee", price: 39_000, quantity: 1 },
     ]);
     expect(request?.items.reduce((sum, i) => sum + i.price * i.quantity, 0)).toBe(
       request?.grossAmount ?? -1,
