@@ -41,7 +41,8 @@ export function ColorList() {
 
   const { data, isLoading, isError, error } = useFinishesWithColors();
 
-  const finishes = data ?? [];
+  const finishes = data?.finishes ?? [];
+  const unassigned = data?.unassigned ?? [];
 
   // Grup "Brand" bawaan — read-only, tidak datang dari API. Bentuknya dipetakan
   // ke FinishWithColors supaya bisa dirender oleh MaterialTypeCard yang sama.
@@ -142,7 +143,8 @@ export function ColorList() {
     });
   };
 
-  const openColorModal = (finishId: string, color?: FinishColorView) => {
+  // `finishId` null = color tanpa material type.
+  const openColorModal = (finishId: string | null, color?: FinishColorView) => {
     setEditingFinishId(finishId);
     setEditingColor(color);
     setModalOpened(true);
@@ -227,6 +229,15 @@ export function ColorList() {
             onDeleteFinish={() => confirmDeleteFinish(finish)}
           />
         ))
+      )}
+
+      {unassigned.length > 0 && (
+        <MaterialTypeCard
+          finish={{ id: "no-finish", name: "No material type", colors: unassigned }}
+          hideActions
+          onEditColor={(color) => openColorModal(null, color)}
+          onDeleteColor={confirmDeleteColor}
+        />
       )}
 
       <ColorEditorModal

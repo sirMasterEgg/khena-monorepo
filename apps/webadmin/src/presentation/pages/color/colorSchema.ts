@@ -10,8 +10,9 @@ export const colorSchema = z.object({
   // Isinya uuid media (bukan URL) — itulah yang dikirim sebagai `swatchImage`.
   photo: z.string().optional(),
   notes: z.string().trim().optional(),
-  // Id finish dari <Select>; di API namanya `finishId`.
-  finishId: z.string().min(1, "Material type is required"),
+  // Id finish dari <Select>; di API namanya `finishId`. Kosong hanya mungkin saat mengubah color
+  // yang memang tanpa material type (menambah color selalu dimulai dari kartu material type).
+  finishId: z.string(),
 });
 
 export type ColorFormData = z.infer<typeof colorSchema>;

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { adminPost } from "./helpers/api";
 import { loginAsOwner } from "./helpers/auth";
 
 const API = `http://localhost:${process.env.E2E_API_PORT ?? "5100"}/api`;
@@ -66,4 +67,27 @@ test("validasi hex warna ditampilkan di modal", async ({ page }) => {
   await page.getByLabel("Colour").fill("abc");
   await page.getByRole("button", { name: "Add color" }).click();
   await expect(page.getByText("Hex must be 6 characters, e.g. b23a2f")).toBeVisible();
+});
+
+test("warna tanpa material type tampil di grup sendiri dan bisa diedit", async ({ page }) => {
+  await loginAsOwner(page);
+  const name = `E2E Tanpa Material ${Date.now()}`;
+  const created = await adminPost(page, "/admin/colors", { name, hexCode: "#334455" });
+  expect(created.status).toBe(201);
+
+  await page.goto("/color");
+  await expect(page.getByText(/^No material type \(\d+\)$/)).toBeVisible();
+  // Menu pada tile: ancestor terdekat nama warna yang memuat tepat satu tombol.
+  await page
+    .getByText(name, { exact: true })
+    .locator("xpath=ancestor::div[count(.//button)=1][1]")
+    .getByRole("button")
+    .click();
+  await page.getByRole("menuitem", { name: "Edit color" }).click();
+  await page.getByLabel("Color name").fill(`${name} baru`);
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Color updated")).toBeVisible();
+  // Pratinjau modal memuat nama yang sama sampai animasi tutup selesai.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText(`${name} baru`, { exact: true })).toBeVisible();
 });

@@ -20,7 +20,7 @@ import { Container } from "@/presentation/components/ui/container";
 import { Eyebrow } from "@/presentation/components/ui/eyebrow";
 import { RemoteImage } from "@/presentation/components/ui/remote-image";
 import { cn } from "@/presentation/lib/cn";
-import { formatIDR } from "@/presentation/lib/format";
+import { formatIDR, formatWeightKg } from "@/presentation/lib/format";
 import { useCart } from "@/presentation/providers/cart-provider";
 import { useToast } from "@/presentation/providers/toast-provider";
 import { useUi } from "@/presentation/providers/ui-provider";
@@ -287,7 +287,7 @@ export function ProductDetailView({ product, relatedProducts }: ProductDetailVie
               {dimensionsText ? <p>{dimensionsText}</p> : null}
               {boxText ? <p className="mt-1">Box: {boxText}</p> : null}
               {product.dimensions.product?.weight !== undefined ? (
-                <p className="mt-1">Weight: {product.dimensions.product.weight} kg</p>
+                <p className="mt-1">Weight: {formatWeightKg(product.dimensions.product.weight)}</p>
               ) : null}
               <p className="mt-1">SKU: {variant?.sku ?? product.sku}</p>
               {product.dimensions.product?.image ? (

@@ -63,3 +63,8 @@ export function formatFileSize(bytes: number): string {
   if (bytes < 1_048_576) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / 1_048_576).toFixed(1)} MB`;
 }
+
+/** Gram (satuan API) -> "40 kg" / "12.5 kg": paling banyak satu desimal, tanpa ".0". */
+export function formatWeightKg(grams: number): string {
+  return `${Math.round(grams / 100) / 10} kg`;
+}

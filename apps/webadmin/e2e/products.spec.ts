@@ -176,3 +176,24 @@ test("produk: simpan form kosong menampilkan error validasi per field", async ({
   await expect(page.getByText("Product name is required")).toBeVisible();
   await expect(page.getByText("Category is required")).toBeVisible();
 });
+
+test("produk: kartu Pricing & Inventory diringkas dari varian", async ({ page }) => {
+  await loginAsOwner(page);
+  await page.goto("/products");
+  // Detail produk hanya bisa dibuka lewat URL, jadi id seed diambil dari API admin.
+  const id = await page.evaluate(
+    async (url) => {
+      const res = await fetch(url, { credentials: "include" });
+      return ((await res.json()) as { data: { id: string }[] }).data[0]?.id;
+    },
+    `http://localhost:${process.env.E2E_API_PORT ?? "5100"}/api/admin/products?search=MEJA-001`,
+  );
+  await page.goto(`/products/${id}`);
+  const card = page
+    .locator(".mantine-Card-root")
+    .filter({ has: page.getByText("Pricing & Inventory", { exact: true }) });
+  // Seed MEJA-001: satu varian, harga 2.250.000 dengan modal 60%.
+  await expect(card.getByText(/^Rp\s2\.250\.000$/)).toBeVisible();
+  await expect(card.getByText(/^Rp\s1\.350\.000$/)).toBeVisible();
+  await expect(card.getByText("40%", { exact: true })).toBeVisible();
+});

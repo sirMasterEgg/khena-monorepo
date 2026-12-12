@@ -77,3 +77,15 @@ test("wishlist user: simpan, bertahan setelah reload, lalu hapus", async ({ page
   await page.getByRole("button", { name: /Remove .* from wishlist/ }).click();
   await expect(page.getByRole("button", { name: /Remove .* from wishlist/ })).toHaveCount(0);
 });
+
+test("accordion Dimensions menampilkan berat dalam kg", async ({ page }) => {
+  await page.goto("/product/SOFA-001");
+  const dimensions = page.getByRole("button", { name: "Dimensions" });
+  // Klik sebelum hydrate selesai tidak berefek, jadi diulang sampai terbuka.
+  await expect(async () => {
+    if ((await dimensions.getAttribute("aria-expanded")) !== "true") await dimensions.click();
+    await expect(dimensions).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
+  }).toPass();
+  // Seed: SOFA-001 beratnya 40.000 gram.
+  await expect(page.getByText("Weight: 40 kg", { exact: true })).toBeVisible();
+});

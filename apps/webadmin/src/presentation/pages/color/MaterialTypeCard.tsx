@@ -26,6 +26,8 @@ interface MaterialTypeCardProps {
    * tampil terkunci. Handler di atas diabaikan saat locked.
    */
   locked?: boolean;
+  /** Grup yang bukan material type sungguhan: tanpa tombol tambah/hapus di header. */
+  hideActions?: boolean;
 }
 
 export function MaterialTypeCard({
@@ -35,6 +37,7 @@ export function MaterialTypeCard({
   onDeleteColor,
   onDeleteFinish,
   locked,
+  hideActions,
 }: MaterialTypeCardProps) {
   // Backend menolak menghapus finish yang masih dipakai color aktif. Data
   // `colors` sudah di tangan dari GET /finishes, jadi guard-nya gratis.
@@ -53,7 +56,7 @@ export function MaterialTypeCard({
             <Badge size="sm" variant="light" color="gray" leftSection={<IconLock size={12} />}>
               Locked
             </Badge>
-          ) : (
+          ) : hideActions ? null : (
             <Group gap="xs">
               <Button leftSection={<IconPlus size={16} />} size="sm" onClick={onAddColor}>
                 Add {finish.name} color

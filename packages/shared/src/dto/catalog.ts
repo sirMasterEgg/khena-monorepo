@@ -198,6 +198,7 @@ export interface PublicDimensionDto {
   width: number | null;
   depth: number | null;
   height: number | null;
+  /** Dalam GRAM (kolom `weight_grams`); dimensi lain dalam cm. */
   weight: number | null;
   image: string | null;
 }
