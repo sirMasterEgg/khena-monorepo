@@ -261,7 +261,14 @@ export function CheckoutFlow() {
   }
 
   return (
-    <Container as="form" onSubmit={handleSubmit(handlePlaceOrder)} noValidate className="py-10">
+    // Enter di field memicu tombol submit pertama. Submit di langkah Details hanya boleh pindah ke
+    // Review: order tidak boleh dibuat sebelum pembeli melihat ringkasannya.
+    <Container
+      as="form"
+      onSubmit={step === "review" ? handleSubmit(handlePlaceOrder) : handleContinueToReview}
+      noValidate
+      className="py-10"
+    >
       <nav className="flex items-center gap-2 text-xs uppercase tracking-label text-muted">
         <button type="button" onClick={() => openOverlay("cart")} className="hover:text-ink">
           Bag ({items.reduce((sum, item) => sum + item.qty, 0)})
@@ -398,7 +405,7 @@ export function CheckoutFlow() {
             </section>
 
             <div>
-              <Button variant="dark" size="lg" type="button" onClick={handleContinueToReview}>
+              <Button variant="dark" size="lg" type={step === "details" ? "submit" : "button"}>
                 Review Order →
               </Button>
             </div>
@@ -422,7 +429,7 @@ export function CheckoutFlow() {
             {submitError ? <p className="text-xs text-danger">{submitError}</p> : null}
 
             <Button
-              type="submit"
+              type={step === "review" ? "submit" : "button"}
               variant="dark"
               size="lg"
               className="w-full"

@@ -102,3 +102,23 @@ test("error email hilang begitu diperbaiki, tanpa submit ulang", async ({ page }
   await expect(error).toBeHidden();
   await expect(page.getByRole("heading", { name: /Review/ })).toBeHidden();
 });
+
+test("enter di langkah Details hanya membuka Review, tidak membuat order", async ({ page }) => {
+  let sent = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST" && /\/api\/checkout$/.test(request.url())) sent += 1;
+  });
+  await addToCart(page, "KURSI-001", 1);
+  await page.goto("/checkout");
+  await fillCheckoutDetails(page, { name: "Budi", ...uniqueIdentity("enter") });
+
+  await page.getByLabel("Full Name").press("Enter");
+  const pay = page.getByRole("button", { name: "Continue to Payment" });
+  await expect(pay).toBeEnabled({ timeout: 15_000 });
+
+  // Kasus yang dulu membuat order: kembali ke Details saat tombol bayar sudah aktif, lalu Enter.
+  await page.getByRole("button", { name: /Back to details/ }).click();
+  await page.getByLabel("Full Name").press("Enter");
+  await expect(pay).toBeVisible();
+  expect(sent).toBe(0);
+});
