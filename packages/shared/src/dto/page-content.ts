@@ -81,7 +81,7 @@ export interface CatalogueFileData {
 export interface HeroSectionData {
   eyebrow: string;
   headline: string;
-  image: MediaUrl;
+  image: { url: MediaUrl; alt: string };
   ctaLabel: string;
   ctaHref: string;
 }

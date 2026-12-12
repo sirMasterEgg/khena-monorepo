@@ -17,14 +17,14 @@ function row(
     : { ...base, ...AUDIT };
 }
 
-/** Gambar hero: lama menyimpan `{url, alt}`, baru menyimpan string URL. */
-const heroImage = (set: FixtureSet) => (set === "old" ? { url: IMG, alt: "" } : IMG);
+/** Gambar hero berbentuk `{url, alt}` di app lama maupun baru. */
+const heroImage = { url: IMG, alt: "" };
 
 function landingRows(set: FixtureSet) {
   const hero = (eyebrow: string, headline: string) => ({
     eyebrow,
     headline,
-    image: heroImage(set),
+    image: heroImage,
     ctaLabel: "Shop now",
     ctaHref: "/collections",
   });

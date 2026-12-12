@@ -11,7 +11,10 @@
           "data": {
             "eyebrow": "New season",
             "headline": "Furniture made to live with",
-            "image": "http://localhost:9000/assets/sofa-1.png",
+            "image": {
+              "url": "http://localhost:9000/assets/sofa-1.png",
+              "alt": ""
+            },
             "ctaLabel": "Shop now",
             "ctaHref": "/collections"
           },
@@ -28,7 +31,10 @@
           "data": {
             "eyebrow": "Visit us",
             "headline": "Find your next favourite piece",
-            "image": "http://localhost:9000/assets/sofa-1.png",
+            "image": {
+              "url": "http://localhost:9000/assets/sofa-1.png",
+              "alt": ""
+            },
             "ctaLabel": "Shop now",
             "ctaHref": "/collections"
           },

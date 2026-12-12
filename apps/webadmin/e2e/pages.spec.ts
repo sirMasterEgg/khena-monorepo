@@ -3,9 +3,8 @@ import { loginAsOwner } from "./helpers/auth";
 
 const API = `http://localhost:${process.env.E2E_API_PORT ?? "5100"}/api`;
 const CATALOGUE_PDF = `${import.meta.dirname}/fixtures/catalogue-3-pages.pdf`;
+const CHAIR = `${import.meta.dirname}/fixtures/chair.png`;
 
-// Upload gambar hero (multipart `@file:`) butuh object storage (MinIO), yang tidak tersedia
-// di lingkungan ini; jalur `data` multipart + terbit diuji lewat section FAQ yang tanpa gambar.
 test("pages: tambah item FAQ, tersimpan terbit, dan tampil di API publik", async ({
   page,
   request,
@@ -52,4 +51,25 @@ test("pages: upload katalog PDF menampilkan jumlah halaman; file bukan PDF ditol
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("File must be a PDF.")).toBeVisible();
   await expect(page.getByText(/\b3 pages\b/)).toBeVisible();
+});
+
+// Butuh object storage (MinIO): hero seed belum bergambar, sedangkan editor mewajibkan gambar.
+test("pages: alt text Main Hero tersimpan", async ({ page, request }) => {
+  await loginAsOwner(page);
+  await page.goto("/pages/landing/mainHero");
+  const alt = `Ruang keluarga ${Date.now()}`;
+
+  await page.locator('input[type="file"]').setInputFiles(CHAIR);
+  await page.getByLabel("Image alt text").fill(alt);
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Section updated")).toBeVisible();
+
+  await page.goto("/pages/landing/mainHero");
+  await expect(page.getByLabel("Image alt text")).toHaveValue(alt);
+
+  const published = await (await request.get(`${API}/pages?page=home&section=mainHero`)).json();
+  expect(published.data[0].data.image).toEqual({
+    url: expect.stringMatching(/\/pages\/home\/mainHero\/.+\.png$/),
+    alt,
+  });
 });

@@ -136,7 +136,13 @@ const count: Shape = { kind: "count" };
 const obj = (fields: Record<string, Shape>): Shape => ({ kind: "object", fields });
 const arr = (of: Shape): Shape => ({ kind: "array", of });
 
-const HERO = obj({ eyebrow: str, headline: str, image: str, ctaLabel: str, ctaHref: str });
+const HERO = obj({
+  eyebrow: str,
+  headline: str,
+  image: obj({ url: str, alt: str }),
+  ctaLabel: str,
+  ctaHref: str,
+});
 const QNA = obj({
   items: arr(obj({ id: str, question: str, answer: str, category: str, updatedAt: str })),
 });
