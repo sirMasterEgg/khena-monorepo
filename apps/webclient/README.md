@@ -21,6 +21,7 @@ bun run --cwd apps/webclient dev # http://localhost:3000 (backend harus jalan di
 | `NEXT_PUBLIC_APP_URL` | URL publik situs ini (dipakai tautan reset password) |
 | `NEXT_PUBLIC_MEDIA_BASE_URL` | Base URL publik gambar (sama dengan `MEDIA_PUBLIC_BASE_URL` backend); dipakai `images.remotePatterns` |
 | `NEXT_PUBLIC_WHATSAPP_ORDER_NUMBER` | Nomor WhatsApp toko untuk tautan wa.me di footer: 62 diikuti 8-13 digit, tanpa spasi/tanda. Dibaca dan di-inline saat `next build`: build production **gagal** kalau kosong/placeholder (K47). `next dev`, e2e, dan parity boleh memakai placeholder |
+| `REVALIDATE_SECRET` | Server-only. Secret bersama dengan backend (`STOREFRONT_REVALIDATE_SECRET`) untuk `POST /api/revalidate` (K53). Wajib di production (minimal 32 karakter); kosong di development berarti endpoint menolak semua request |
 
 ENV hanya dibaca di `src/infrastructure/config/env.ts` (pengecualian: `next.config.ts`).
 
