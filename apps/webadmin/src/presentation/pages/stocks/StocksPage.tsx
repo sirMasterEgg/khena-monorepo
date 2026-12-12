@@ -93,7 +93,7 @@ export function StocksPage() {
         <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
           <StatTile
             icon={<IconAlertTriangle size={20} />}
-            label="Out of Stock"
+            label="Variants out of stock"
             value={stats?.totalOutOfStock ?? "—"}
             subtitle="need restock"
           />
@@ -101,7 +101,7 @@ export function StocksPage() {
         <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
           <StatTile
             icon={<IconTrendingDown size={20} />}
-            label="Running Low"
+            label="Variants running low"
             value={stats?.totalRunningLow ?? "—"}
             subtitle="below reorder point"
           />

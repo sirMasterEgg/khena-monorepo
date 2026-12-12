@@ -152,7 +152,7 @@ const categoryConfig: Record<PendingTaskCategoryKey, CategoryConfig> = {
     emptyMessage: "You have no orders waiting.",
   },
   outOfStock: {
-    label: "Out of stock products",
+    label: "Variants out of stock",
     icon: <IconAlertTriangle size={18} />,
     color: "red",
     ctaLabel: "View out-of-stock products",
@@ -160,7 +160,7 @@ const categoryConfig: Record<PendingTaskCategoryKey, CategoryConfig> = {
     emptyMessage: "Nothing is out of stock right now.",
   },
   lowStock: {
-    label: "Running low",
+    label: "Variants running low",
     icon: <IconAlertTriangle size={18} />,
     color: "orange",
     ctaLabel: "View low inventory",

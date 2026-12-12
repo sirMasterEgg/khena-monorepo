@@ -293,8 +293,13 @@ export function CustomersList() {
                 <Table.Tr>
                   <Table.Th>Customer</Table.Th>
                   <Table.Th>Email</Table.Th>
-                  <Table.Th>Orders</Table.Th>
-                  <Table.Th>Lifetime Value</Table.Th>
+                  <Table.Th>Completed Orders</Table.Th>
+                  <Table.Th>
+                    Lifetime Value
+                    <Text data-testid="ltv-note" size="xs" c="dimmed" fw={400}>
+                      From completed orders
+                    </Text>
+                  </Table.Th>
                   <Table.Th>Last order</Table.Th>
                   <Table.Th>Segment</Table.Th>
                   <Table.Th style={{ width: 48 }} />

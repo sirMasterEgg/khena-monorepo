@@ -169,7 +169,7 @@ export function CustomerDetail() {
         <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
           <StatTile
             icon={<IconShoppingCart size={20} />}
-            label="Total Orders"
+            label="Completed Orders"
             value={customer.totalOrders}
           />
         </Grid.Col>
@@ -178,6 +178,7 @@ export function CustomerDetail() {
             icon={<IconCoin size={20} />}
             label="Lifetime Value"
             value={formatCurrency(customer.lifetimeValue)}
+            subtitle={<span data-testid="ltv-note">From completed orders</span>}
           />
         </Grid.Col>
         <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>

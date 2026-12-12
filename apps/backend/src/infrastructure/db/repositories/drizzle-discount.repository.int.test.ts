@@ -173,6 +173,18 @@ describe("diskon (DB)", () => {
     expect((await get.execute({ id: discount.id })).used).toBe(1);
   });
 
+  it("list: used menghitung order yang memakai kode itu", async () => {
+    const { variant } = await stocked(100_000, 5);
+    const code = `N${unique()}`.toUpperCase();
+    await create.execute(input(code), action);
+    await checkout.execute(
+      { ...buyer, promoCode: code, items: [{ sku: variant.sku, quantity: 1 }] },
+      guest,
+    );
+    const listed = await list.execute({ page: 1, limit: 10, search: code });
+    expect(listed.items.map((d) => d.used)).toEqual([1]);
+  });
+
   it("limit 1 dengan dua checkout bersamaan: tepat satu sukses, satu 'usage limit reached'", async () => {
     const { variant } = await stocked(100_000, 10);
     const code = `R${unique()}`.toUpperCase();

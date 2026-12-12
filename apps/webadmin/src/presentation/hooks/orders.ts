@@ -2,6 +2,7 @@ import type {
   CheckoutItemInput,
   CreateManualOrderRequest,
   MarkOrderPackedRequest,
+  OrderStatusFilter,
   UpdateOrderDetailsRequest,
 } from "@khena/shared";
 import {
@@ -159,14 +160,23 @@ export function useCreateManualOrder() {
   });
 }
 
-/** Jumlah order berstatus pending untuk badge menu Orders. 0 bila tanpa `order.read`. */
+/** Dipakai tab "Awaiting fulfilment" dan badge menu Orders supaya angkanya selalu sama. */
+export const AWAITING_FULFILLMENT_STATUS = "awaiting_fulfillment" satisfies OrderStatusFilter;
+
+/** Jumlah order menunggu diproses untuk badge menu Orders. 0 bila tanpa `order.read`. */
 export function usePendingOrderCount(): number {
   const me = useSession((state) => state.me);
   const allowed = me?.permissions.includes("order.read") ?? false;
   const query = useQuery({
     queryKey: [...orderKeys.all, "pending-count"],
     queryFn: async () =>
-      (await listOrders(container.orders, { status: "pending", page: 1, limit: 1 })).meta.total,
+      (
+        await listOrders(container.orders, {
+          status: AWAITING_FULFILLMENT_STATUS,
+          page: 1,
+          limit: 1,
+        })
+      ).meta.total,
     enabled: allowed,
   });
   return allowed ? (query.data ?? 0) : 0;
