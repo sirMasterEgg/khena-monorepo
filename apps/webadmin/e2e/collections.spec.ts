@@ -76,3 +76,19 @@ test("collection: simpan form kosong menampilkan error validasi per field", asyn
   await expect(page.getByText("Cover image is required")).toBeVisible();
   await expect(page.getByText("Hero image is required")).toBeVisible();
 });
+
+test("collection: simpan tanpa hero image menampilkan notifikasi dan menggulir ke kartunya", async ({
+  page,
+}) => {
+  await loginAsOwner(page);
+  await uploadChair(page);
+  await page.goto("/collections/new");
+  const tag = Date.now();
+  await page.getByPlaceholder("Collection name").fill(`E2E Tanpa Hero ${tag}`);
+  await page.getByPlaceholder("collection-slug").fill(`e2e-tanpa-hero-${tag}`);
+  await chooseImage(page, 0);
+  await page.getByRole("button", { name: "Save" }).click();
+
+  await expect(page.getByText("Please fix the highlighted fields.")).toBeVisible();
+  await expect(page.getByText("Hero image is required")).toBeInViewport();
+});

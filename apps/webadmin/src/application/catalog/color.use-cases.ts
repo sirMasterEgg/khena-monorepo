@@ -33,37 +33,49 @@ async function listAllColors(repo: ColorRepository): Promise<ColorDto[]> {
   return all;
 }
 
+export interface ColorGroupsView {
+  finishes: FinishWithColorsView[];
+  /** Color tanpa material type (`finish = null`). */
+  unassigned: FinishColorView[];
+}
+
+function toColorView(color: ColorDto): FinishColorView {
+  return {
+    id: color.id,
+    name: color.name,
+    hexCode: color.hexCode.replace(/^#/, "").toLowerCase(),
+    swatchPhoto: color.swatch,
+    notes: color.notes,
+  };
+}
+
 /**
  * Halaman Color menampilkan semua finish dengan color-nya. Backend memisahkan keduanya, jadi
- * keduanya diambil lalu digabung di sini (color tanpa finish tidak punya kartu).
+ * keduanya diambil lalu digabung di sini.
  */
 export async function listFinishesWithColors(
   finishes: FinishRepository,
   colors: ColorRepository,
-): Promise<FinishWithColorsView[]> {
+): Promise<ColorGroupsView> {
   const [finishPage, allColors] = await Promise.all([
     finishes.list({ page: 1, limit: PAGE_LIMIT }),
     listAllColors(colors),
   ]);
-  return finishPage.data.map((finish) => ({
-    id: finish.id,
-    name: finish.name,
-    colors: allColors
-      .filter((color) => color.finish?.id === finish.id)
-      .map((color) => ({
-        id: color.id,
-        name: color.name,
-        hexCode: color.hexCode.replace(/^#/, "").toLowerCase(),
-        swatchPhoto: color.swatch,
-        notes: color.notes,
-      })),
-  }));
+  return {
+    finishes: finishPage.data.map((finish) => ({
+      id: finish.id,
+      name: finish.name,
+      colors: allColors.filter((color) => color.finish?.id === finish.id).map(toColorView),
+    })),
+    unassigned: allColors.filter((color) => color.finish === null).map(toColorView),
+  };
 }
 
 export interface ColorFormValues {
   name: string;
   /** 6 digit tanpa "#". */
   hex: string;
+  /** Kosong = tanpa material type. */
   finishId: string;
   swatchMediaId?: string;
   notes?: string;
@@ -73,7 +85,7 @@ function toInput(values: ColorFormValues): ColorInput {
   return {
     name: values.name.trim(),
     hexCode: toApiHex(values.hex),
-    finishId: values.finishId,
+    finishId: values.finishId || null,
     swatchMediaId: values.swatchMediaId || null,
     // Kosong = notes dikosongkan (null).
     notes: values.notes?.trim() || null,

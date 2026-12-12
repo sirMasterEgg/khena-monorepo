@@ -13,6 +13,7 @@ import {
 } from "@mantine/core";
 import { IconArrowLeft, IconPencil } from "@tabler/icons-react";
 import { useNavigate, useParams } from "react-router";
+import { summarizeVariants } from "@/domain/catalog/variant-summary";
 import { gramsToKg } from "@/domain/catalog/weight";
 import { PageHeader } from "@/presentation/components/PageHeader";
 import { StatusBadge } from "@/presentation/components/StatusBadge";
@@ -20,7 +21,7 @@ import { useColors } from "@/presentation/hooks/colors";
 import { useProduct } from "@/presentation/hooks/products";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
 import { errorMessage } from "@/presentation/lib/error-message";
-import { formatCurrency } from "./format";
+import { formatCurrency, formatCurrencyRange } from "./format";
 
 export function ProductDetail() {
   const navigate = useNavigate();
@@ -74,6 +75,8 @@ export function ProductDetail() {
       </Container>
     );
   }
+
+  const summary = summarizeVariants(product.variants);
 
   return (
     <Container size="xl">
@@ -163,8 +166,7 @@ export function ProductDetail() {
               </Card.Section>
             </Card>
 
-            {/* Pricing & Inventory — harga/stok level produk tidak ada di API
-						    (harga per varian ada di tabel Variants). */}
+            {/* Pricing & Inventory — diringkas dari seluruh varian (rincian di tabel Variants). */}
             <Card withBorder>
               <Card.Section inheritPadding py="md" pb="lg">
                 <Text fw={600}>Pricing & Inventory</Text>
@@ -176,7 +178,7 @@ export function ProductDetail() {
                       <Text size="sm" c="dimmed">
                         Price
                       </Text>
-                      <Text fw={500}>—</Text>
+                      <Text fw={500}>{formatCurrencyRange(summary.price)}</Text>
                     </div>
                   </Grid.Col>
                   <Grid.Col span={{ base: 12, sm: 6 }}>
@@ -184,7 +186,7 @@ export function ProductDetail() {
                       <Text size="sm" c="dimmed">
                         Cost
                       </Text>
-                      <Text fw={500}>—</Text>
+                      <Text fw={500}>{formatCurrencyRange(summary.cost)}</Text>
                     </div>
                   </Grid.Col>
                   <Grid.Col span={{ base: 12, sm: 6 }}>
@@ -192,7 +194,9 @@ export function ProductDetail() {
                       <Text size="sm" c="dimmed">
                         Margin
                       </Text>
-                      <Text fw={500}>—</Text>
+                      <Text fw={500}>
+                        {summary.marginPercent === null ? "—" : `${summary.marginPercent}%`}
+                      </Text>
                     </div>
                   </Grid.Col>
                   <Grid.Col span={{ base: 12, sm: 6 }}>
@@ -201,7 +205,7 @@ export function ProductDetail() {
                         Stock
                       </Text>
                       <Badge color="gray" variant="light">
-                        —
+                        {summary.stock}
                       </Badge>
                     </div>
                   </Grid.Col>

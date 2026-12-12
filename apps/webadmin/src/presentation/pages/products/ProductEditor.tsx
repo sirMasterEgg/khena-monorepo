@@ -29,8 +29,8 @@ import {
   IconUpload,
   IconX,
 } from "@tabler/icons-react";
-import { useEffect, useState } from "react";
-import { Controller, type Path, useFieldArray, useForm } from "react-hook-form";
+import { useEffect, useRef, useState } from "react";
+import { Controller, type FieldErrors, type Path, useFieldArray, useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router";
 import { getMediaDownloadUrl } from "@/application/media/media.use-cases";
 import { isAppError } from "@/application/shared/app-error";
@@ -50,11 +50,36 @@ import { usePageTitle } from "@/presentation/hooks/usePageTitle";
 import { STATUS_OPTIONS, VISIBILITY_OPTIONS } from "@/presentation/lib/constants";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
+import { revealFirstError } from "@/presentation/lib/reveal-error";
 import { formatCurrency } from "./format";
 import { type ProductFormData, productSchema } from "./productSchema";
 
 // Order of the editor tabs, used by the Previous/Next footer navigation.
 const TAB_ORDER = ["general", "materials", "dimension", "media"];
+
+/** Tab tempat tiap field ditampilkan, supaya error saat simpan tidak tersembunyi di tab lain. */
+const FIELD_TAB: Record<keyof ProductFormData, string> = {
+  productName: "general",
+  baseSku: "general",
+  categoryId: "general",
+  status: "general",
+  description: "general",
+  lowStockAlert: "general",
+  variant: "general",
+  materialInformation: "materials",
+  careInstructionIds: "materials",
+  productDimension: "dimension",
+  boxDimension: "dimension",
+  media: "media",
+};
+
+/** Tab pertama (urutan tampil) yang memuat salah satu field error. */
+function firstErrorTab(fields: string[]): string | undefined {
+  const tabs = Object.entries(FIELD_TAB)
+    .filter(([field]) => fields.includes(field))
+    .map(([, tab]) => tab);
+  return TAB_ORDER.find((tab) => tabs.includes(tab));
+}
 
 // Opsi dropdown butuh SEMUA data, bukan 10 pertama (default limit API).
 const OPTIONS_LIMIT = 100;
@@ -218,6 +243,8 @@ export function ProductEditor() {
     formState: { errors },
   } = useForm<ProductFormData>({
     resolver: zodResolver(productSchema),
+    // Fokus diatur `revealErrors`: bawaan RHF tidak bisa menjangkau field di tab tersembunyi.
+    shouldFocusError: false,
     defaultValues: {
       productName: "",
       baseSku: "",
@@ -329,11 +356,32 @@ export function ProductEditor() {
   };
 
   // ------ Submit ------
+  const formRef = useRef<HTMLFormElement>(null);
+  const [revealRequest, setRevealRequest] = useState(0);
+  useEffect(() => {
+    if (revealRequest === 0) return;
+    // Ditunda satu giliran: tab baru dan pesan error harus sudah ter-render.
+    const timer = setTimeout(() => revealFirstError(formRef.current));
+    return () => clearTimeout(timer);
+  }, [revealRequest]);
+
+  /** Pindah ke tab yang memuat error lalu fokuskan field error pertama di sana. */
+  const revealErrors = (fields: string[]) => {
+    const tab = firstErrorTab(fields);
+    if (tab) setActiveTab(tab);
+    setRevealRequest((n) => n + 1);
+  };
+
+  const onInvalid = (invalid: FieldErrors<ProductFormData>) => {
+    revealErrors(Object.keys(invalid));
+    notify.error("Please fix the highlighted fields.", "Product not saved");
+  };
+
   const applyApiErrors = (err: unknown) => {
     // 422: taruh pesan di field yang tepat. Path dari API ("/variants/0/sku") dipetakan ke
     // nama field react-hook-form.
     if (isAppError(err) && err.code === "VALIDATION_ERROR" && Array.isArray(err.details)) {
-      let mapped = false;
+      const mapped: string[] = [];
       for (const issue of err.details) {
         if (typeof issue !== "object" || issue === null || !("path" in issue)) continue;
         const field = toFormFieldPath(String(issue.path));
@@ -341,9 +389,12 @@ export function ProductEditor() {
         const message =
           "message" in issue && typeof issue.message === "string" ? issue.message : "Invalid value";
         setError(field as Path<ProductFormData>, { message });
-        mapped = true;
+        mapped.push(field.split(".")[0] ?? field);
       }
-      if (mapped) return;
+      if (mapped.length > 0) {
+        revealErrors(mapped);
+        return;
+      }
     }
 
     const message = errorMessage(err);
@@ -351,6 +402,7 @@ export function ProductEditor() {
     // Error bisnis: kenali yang bisa ditempel ke field.
     if (raw === "base sku already exists" || raw === "sku already exists") {
       setError("baseSku", { message });
+      revealErrors(["baseSku"]);
       return;
     }
     const variantSkuMatch = raw.match(/^variant sku must start with (\S+)/);
@@ -358,6 +410,7 @@ export function ProductEditor() {
       const idx = variants.findIndex((v) => !v.sku.startsWith(variantSkuMatch[1] ?? ""));
       if (idx >= 0) {
         setError(`variant.${idx}.sku`, { message });
+        revealErrors(["variant"]);
         return;
       }
     }
@@ -436,14 +489,14 @@ export function ProductEditor() {
             <Button variant="light" disabled={isSaving} onClick={() => navigate("/products")}>
               Cancel
             </Button>
-            <Button loading={isSaving} onClick={handleSubmit(onSubmit)}>
+            <Button loading={isSaving} onClick={handleSubmit(onSubmit, onInvalid)}>
               Save
             </Button>
           </Group>
         }
       />
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form ref={formRef} onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
         <Tabs value={activeTab} onChange={setActiveTab}>
           <Tabs.List>
             <Tabs.Tab value="general">General</Tabs.Tab>
@@ -862,7 +915,7 @@ export function ProductEditor() {
                                 ))}
                               </Group>
                               {errors.variant?.[idx]?.images && (
-                                <Text size="xs" c="red" mt={4}>
+                                <Text size="xs" c="red" mt={4} data-field-error>
                                   {errors.variant[idx]?.images?.message}
                                 </Text>
                               )}
@@ -888,7 +941,7 @@ export function ProductEditor() {
                     })}
                   </Stack>
                   {errors.variant?.message && (
-                    <Text size="xs" c="red" mt={4}>
+                    <Text size="xs" c="red" mt={4} data-field-error>
                       {errors.variant.message}
                     </Text>
                   )}
@@ -959,7 +1012,7 @@ export function ProductEditor() {
                           />
                         ))}
                         {errors.careInstructionIds && (
-                          <Text size="xs" c="red">
+                          <Text size="xs" c="red" data-field-error>
                             {errors.careInstructionIds.message}
                           </Text>
                         )}
@@ -1043,7 +1096,7 @@ export function ProductEditor() {
                         </Paper>
                       )}
                       {errors.productDimension?.image && (
-                        <Text size="xs" c="red">
+                        <Text size="xs" c="red" data-field-error>
                           {errors.productDimension.image.message}
                         </Text>
                       )}
@@ -1188,7 +1241,7 @@ export function ProductEditor() {
                         </Paper>
                       )}
                       {errors.boxDimension?.image && (
-                        <Text size="xs" c="red">
+                        <Text size="xs" c="red" data-field-error>
                           {errors.boxDimension.image.message}
                         </Text>
                       )}
@@ -1353,7 +1406,7 @@ export function ProductEditor() {
                       </Text>
                     )}
                     {errors.media && (
-                      <Text size="xs" c="red">
+                      <Text size="xs" c="red" data-field-error>
                         {errors.media.message}
                       </Text>
                     )}

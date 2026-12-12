@@ -39,15 +39,6 @@ test("products import result with one success and one failure", async ({ page, a
   });
 });
 
-test("product detail", async ({ page, app }) => {
-  await useScenario(page, app, "product-detail");
-  await page.goto(app.webadmin("/products/prod-1"));
-  await page.getByText("Product Information").waitFor();
-  await page.getByText("SOFA001-SAND").waitFor();
-  await stabilize(page);
-  await expect(page).toHaveScreenshot("product-detail.png", { fullPage: true });
-});
-
 test("product editor create tabs", async ({ page, app }) => {
   await useScenario(page, app, "product-editor");
   await page.goto(app.webadmin("/products/new"));

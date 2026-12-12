@@ -290,12 +290,13 @@ export function ColorEditorModal({
                     // Sengaja "Material type", bukan "Category" — Categories
                     // adalah fitur lain yang berbeda.
                     label="Material type"
+                    placeholder="No material type"
                     data={finishes.map((f) => ({
                       value: f.id,
                       label: f.name,
                     }))}
-                    value={field.value}
-                    onChange={field.onChange}
+                    value={field.value || null}
+                    onChange={(v) => field.onChange(v ?? "")}
                     allowDeselect={false}
                     error={errors.finishId?.message}
                   />

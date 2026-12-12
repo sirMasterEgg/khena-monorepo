@@ -23,7 +23,7 @@ import {
   IconSearch,
   IconTrash,
 } from "@tabler/icons-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, type Path, useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router";
 import { isAppError } from "@/application/shared/app-error";
@@ -38,6 +38,7 @@ import { useLoadProduct, useProducts } from "@/presentation/hooks/products";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
+import { revealFirstError } from "@/presentation/lib/reveal-error";
 import { type CollectionFormData, collectionSchema } from "./collectionSchema";
 
 /** Label varian yang sudah dipilih — form hanya menyimpan id-nya. */
@@ -90,6 +91,8 @@ export function CollectionEditor() {
     formState: { errors },
   } = useForm<CollectionFormData>({
     resolver: zodResolver(collectionSchema),
+    // Fokus diatur `revealErrors`: bawaan RHF tidak menggulir ke error pada kartu gambar.
+    shouldFocusError: false,
     defaultValues: {
       name: "",
       slug: "",
@@ -194,6 +197,21 @@ export function CollectionEditor() {
   const heroSrc = heroPreview ?? detail?.bannerImage?.url ?? HERO_PLACEHOLDER;
 
   // ------ Submit ------
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [revealRequest, setRevealRequest] = useState(0);
+  useEffect(() => {
+    if (revealRequest === 0) return;
+    // Ditunda satu giliran: pesan error harus sudah ter-render.
+    const timer = setTimeout(() => revealFirstError(containerRef.current));
+    return () => clearTimeout(timer);
+  }, [revealRequest]);
+  const revealErrors = () => setRevealRequest((n) => n + 1);
+
+  const onInvalid = () => {
+    revealErrors();
+    notify.error("Please fix the highlighted fields.", "Collection not saved");
+  };
+
   const applyApiErrors = (err: unknown) => {
     // 422: taruh pesan di field yang tepat — nama field backend dipetakan ke nama field form.
     if (isAppError(err) && err.code === "VALIDATION_ERROR" && Array.isArray(err.details)) {
@@ -208,7 +226,10 @@ export function CollectionEditor() {
         setError(field, { message });
         mapped = true;
       }
-      if (mapped) return;
+      if (mapped) {
+        revealErrors();
+        return;
+      }
     }
     // Error bisnis (slug already exists, cover/banner media not found, variant not found)
     // cukup lewat toast.
@@ -281,7 +302,7 @@ export function CollectionEditor() {
   }
 
   return (
-    <Container size="xl">
+    <Container size="xl" ref={containerRef}>
       <PageHeader
         title={isEdit ? "Edit Collection" : "Add Collection"}
         subtitle="Create a new collections and curate the products that define it."
@@ -290,7 +311,7 @@ export function CollectionEditor() {
             <Button variant="default" disabled={isSaving} onClick={() => navigate("/collections")}>
               Cancel
             </Button>
-            <Button loading={isSaving} onClick={handleSubmit(onSubmit)}>
+            <Button loading={isSaving} onClick={handleSubmit(onSubmit, onInvalid)}>
               Save
             </Button>
           </Group>
@@ -501,7 +522,7 @@ export function CollectionEditor() {
               </div>
               <Image src={coverSrc} alt="Cover preview" radius="md" />
               {errors.coverId && (
-                <Text size="xs" c="red">
+                <Text size="xs" c="red" data-field-error>
                   {errors.coverId.message}
                 </Text>
               )}
@@ -522,7 +543,7 @@ export function CollectionEditor() {
               </div>
               <Image src={heroSrc} alt="Hero preview" radius="md" />
               {errors.heroId && (
-                <Text size="xs" c="red">
+                <Text size="xs" c="red" data-field-error>
                   {errors.heroId.message}
                 </Text>
               )}
