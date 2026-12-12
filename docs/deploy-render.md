@@ -368,7 +368,7 @@ Penutupan (model): tambahkan baris status di bawah, commit
 |---|---|---|
 | 1 | Selesai (724d27a) | Cookie sesi diuji di `infrastructure/auth/auth-cookies.test.ts`, bukan `app.auth.test.ts`, karena handler better-auth di test HTTP palsu |
 | 2 | Menunggu owner | |
-| 3 | Belum | |
+| 3 | Selesai (c9cac87) | `claude/dev`, `dev`, dan `main` sudah di-push |
 | 4 | Belum | |
 | 5 | Belum | |
 | 6 | Belum | |
