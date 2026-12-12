@@ -24,9 +24,13 @@ describe("permission modul katalog lanjutan", () => {
       "collection.update",
       "media.read",
       "care_instruction.read",
+      // K49 (instruksi 25): care instruction sekarang dikelola admin.
+      "care_instruction.create",
+      "care_instruction.update",
+      "care_instruction.delete",
     ]) {
       expect(isPermissionCode(code)).toBe(true);
     }
-    expect(isPermissionCode("care_instruction.create")).toBe(false);
+    expect(isPermissionCode("care_instruction.publish")).toBe(false);
   });
 });

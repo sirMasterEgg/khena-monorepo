@@ -45,12 +45,21 @@ export const finishes = pgTable(
   ],
 );
 
-export const careInstructions = pgTable("care_instructions", {
-  id: uuid("id").primaryKey(),
-  instruction: text("instruction").notNull(),
-  sortOrder: integer("sort_order").notNull().default(0),
-  ...auditColumns,
-});
+export const careInstructions = pgTable(
+  "care_instructions",
+  {
+    id: uuid("id").primaryKey(),
+    instruction: text("instruction").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    ...auditColumns,
+  },
+  (t) => [
+    uniqueIndex("care_instructions_instruction_unique")
+      .on(sql`lower(${t.instruction})`)
+      .where(sql`${t.deletedAt} is null`),
+    index("care_instructions_deleted_at_idx").on(t.deletedAt),
+  ],
+);
 
 export const categories = pgTable(
   "categories",

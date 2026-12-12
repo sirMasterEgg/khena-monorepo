@@ -5,6 +5,7 @@ import { firstAccessibleNavPath } from "../components/nav-items";
 import { RequirePermission } from "../components/RequirePermission";
 import { ProfilePage } from "../pages/account/ProfilePage";
 import { ApplicationsList } from "../pages/applications/ApplicationsList";
+import { CareInstructionsPage } from "../pages/care-instructions/CareInstructionsPage";
 import { CategoriesList } from "../pages/categories/CategoriesList";
 import { CategoryEditor } from "../pages/categories/CategoryEditor";
 import { CollectionDetail } from "../pages/collections/CollectionDetail";
@@ -231,6 +232,15 @@ export const router = createBrowserRouter([
             ),
           },
           { id: "/colors", path: "/colors", element: <Navigate to="/color" replace /> },
+          {
+            id: "/care-instructions",
+            path: "/care-instructions",
+            element: (
+              <RequirePermission code="care_instruction.read">
+                <CareInstructionsPage />
+              </RequirePermission>
+            ),
+          },
           {
             id: "/products",
             path: "/products",

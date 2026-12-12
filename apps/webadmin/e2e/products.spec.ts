@@ -3,8 +3,8 @@ import { expect, type Page, test } from "@playwright/test";
 import { choose, loginAsOwner } from "./helpers/auth";
 
 const CHAIR = `${import.meta.dirname}/fixtures/chair.png`;
-// Label ini data seed (`apps/backend/scripts/seed.ts`), bukan teks UI, jadi tetap bahasa Indonesia.
-const CARE_LABEL = "Bersihkan dengan kain lembap dan lembut.";
+// Data seed wajib (`apps/backend/scripts/seed.ts`).
+const CARE_LABEL = "Wipe clean with a soft, damp cloth.";
 
 /** Unggah gambar uji ke Media Library (butuh object storage: MinIO via docker-compose). */
 async function uploadChair(page: Page) {
@@ -238,4 +238,40 @@ test("produk: duplikat dari daftar menjadi draft baru, base SKU terpakai ditolak
   await dialog.getByLabel("Base SKU").fill(base);
   await dialog.getByRole("button", { name: "Duplicate" }).click();
   await expect(dialog.getByText("This base SKU is already used by another product.")).toBeVisible();
+});
+
+test("produk: edit produk seed lalu simpan", async ({ page }) => {
+  await loginAsOwner(page);
+  await uploadChair(page);
+
+  await page.goto("/products");
+  await page.getByPlaceholder("Search products...").fill("KURSI-001");
+  await page.getByText("Kursi Gamma").click();
+  await expect(page.getByLabel("Product Name")).toHaveValue("Kursi Gamma");
+
+  // Data seed tidak punya gambar, material, maupun dimensi: field wajib dilengkapi dulu.
+  const selectImage = page.getByText("Select", { exact: true });
+  for (const index of [0, 1]) {
+    await pickChair(page, () => selectImage.nth(index).click({ force: true }));
+  }
+  await page.getByRole("tab", { name: "Materials & Care" }).click();
+  await page.getByPlaceholder("Enter material information").fill("Rangka kayu");
+  await expect(page.getByLabel(CARE_LABEL)).toBeChecked();
+  await page.getByRole("tab", { name: "Dimension" }).click();
+  for (const label of ["Width (cm)", "Depth (cm)", "Height (cm)"]) {
+    await page.getByLabel(label, { exact: true }).fill("45");
+  }
+  await page.getByLabel("Box W (cm)").fill("50");
+  await page.getByLabel("Box D (cm)").fill("50");
+  await page.getByLabel("Box H (cm)").fill("50");
+  await page.getByLabel("Box Weight (kg)").fill("7");
+  await pickChair(page, () => page.getByText("Select dimension diagram").click({ force: true }));
+  await pickChair(page, () => page.getByText("Select box diagram").click({ force: true }));
+  await page.getByRole("tab", { name: "Media" }).click();
+  await pickChair(page, () =>
+    page.getByText("Click to select images from the media library").click(),
+  );
+
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Product updated")).toBeVisible();
 });

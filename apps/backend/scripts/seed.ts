@@ -16,12 +16,20 @@ import { createDb } from "../src/infrastructure/db/client";
 import { DrizzleUnitOfWork } from "../src/infrastructure/db/drizzle-unit-of-work";
 import type { DbExecutor } from "../src/infrastructure/db/executor";
 import { createRepositories } from "../src/infrastructure/db/repositories";
-import { careInstructions, departments, employmentTypes } from "../src/infrastructure/db/schema";
+import { departments, employmentTypes } from "../src/infrastructure/db/schema";
 import { InMemoryNotificationHub } from "../src/infrastructure/notification/in-memory-notification-hub";
 import { runAction } from "../src/presentation/http/run-action";
 
 const OWNER_ROLE_NAME = "Owner";
 const SUPER_ADMIN = { name: "Super Admin", email: "admin@khena.local", password: "password123" };
+
+/** Daftar awal (bahasa Inggris, tampil di storefront); admin mengubahnya di menu Care Instructions. */
+const DEFAULT_CARE_INSTRUCTIONS = [
+  "Wipe clean with a soft, damp cloth.",
+  "Avoid direct sunlight.",
+  "Keep away from heat sources and open flames.",
+  "Avoid harsh chemicals or bleach.",
+] as const;
 
 export async function seed(options: { sample: boolean }): Promise<void> {
   const config = loadConfig();
@@ -76,7 +84,16 @@ export async function seed(options: { sample: boolean }): Promise<void> {
       log(`administrator ${SUPER_ADMIN.email} dibuat`);
     }
 
-    // 4. --sample: data contoh katalog (dipakai e2e instruksi 07/08; jangan ubah nama/SKU/harga
+    // 4. Care instruction default (data wajib): form produk butuh minimal satu.
+    const care = await runAction(
+      container.logger,
+      container.useCases.catalog.seedDefaultCareInstructions,
+      { instructions: DEFAULT_CARE_INSTRUCTIONS },
+      ctx,
+    );
+    log(`care instruction default: ${care.inserted}`);
+
+    // 5. --sample: data contoh katalog (dipakai e2e instruksi 07/08; jangan ubah nama/SKU/harga
     // tanpa memperbarui e2e). Idempoten berdasarkan slug / nama / base SKU.
     if (options.sample) {
       await seedSampleCatalog(container, repos, db, ctx, log);
@@ -120,17 +137,6 @@ const SAMPLE_COLLECTION = {
   status: "published",
   skus: ["SOFA-001-BLK", "MEJA-001-OAK"],
 } as const;
-
-/**
- * Teks perawatan DUMMY (data asli hanya ada di DB lama). Ganti lewat DB/import saat data
- * sungguhan tersedia; seed tidak menimpa teks yang sudah ada.
- */
-const SAMPLE_CARE_INSTRUCTIONS = [
-  "Bersihkan dengan kain lembap dan lembut.",
-  "Hindari paparan sinar matahari langsung.",
-  "Jauhkan dari sumber panas dan api.",
-  "Hindari bahan kimia keras atau pemutih.",
-] as const;
 
 /** Harga modal contoh: 60% dari harga jual. */
 const capitalPriceOf = (price: number) => Math.round(price * 0.6);
@@ -445,18 +451,15 @@ async function seedSampleCatalog(
     }
   }
 
+  // Produk contoh memakai daftar default (sudah diisi di atas); yang belum ada ditambahkan.
   const existingCare = new Map(
-    (await repos.careInstructions.listAll()).map((c) => [c.instruction, c.id]),
+    (await repos.careInstructions.listAll()).map((c) => [c.instruction.toLowerCase(), c.id]),
   );
-  for (const [index, instruction] of SAMPLE_CARE_INSTRUCTIONS.entries()) {
-    if (existingCare.has(instruction)) continue;
-    const id = Bun.randomUUIDv7();
-    await db
-      .insert(careInstructions)
-      .values({ id, instruction, sortOrder: index + 1, ...auditInsert(SYSTEM_ACTOR) });
-    existingCare.set(instruction, id);
+  const careIds: string[] = [];
+  for (const instruction of DEFAULT_CARE_INSTRUCTIONS) {
+    const existing = existingCare.get(instruction.toLowerCase());
+    careIds.push(existing ?? (await run(uc.createCareInstruction, { instruction })).id);
   }
-  const careIds = SAMPLE_CARE_INSTRUCTIONS.flatMap((text) => existingCare.get(text) ?? []);
 
   let created = 0;
   for (const product of SAMPLE_PRODUCTS) {
@@ -496,7 +499,7 @@ async function seedSampleCatalog(
     });
   }
   log(
-    `contoh katalog: ${SAMPLE_CATEGORIES.length} kategori, ${SAMPLE_COLORS.length} warna, ${SAMPLE_FINISHES.length} finish, ${SAMPLE_CARE_INSTRUCTIONS.length} care instruction, 1 collection, ${created} produk baru`,
+    `contoh katalog: ${SAMPLE_CATEGORIES.length} kategori, ${SAMPLE_COLORS.length} warna, ${SAMPLE_FINISHES.length} finish, ${DEFAULT_CARE_INSTRUCTIONS.length} care instruction, 1 collection, ${created} produk baru`,
   );
 }
 

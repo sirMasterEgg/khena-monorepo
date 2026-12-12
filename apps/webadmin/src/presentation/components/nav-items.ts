@@ -2,6 +2,7 @@ import type { PermissionCode } from "@khena/shared";
 import {
   IconBox,
   IconBriefcase,
+  IconDroplet,
   IconFileText,
   IconFolderOpen,
   IconHome,
@@ -77,6 +78,12 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "Pages", icon: IconFileText, path: "/pages", permissions: ["page.read"] },
       { label: "Media Library", icon: IconPhoto, path: "/media", permissions: ["media.read"] },
       { label: "Color", icon: IconPalette, path: "/color", permissions: ["color.read"] },
+      {
+        label: "Care Instructions",
+        icon: IconDroplet,
+        path: "/care-instructions",
+        permissions: ["care_instruction.read"],
+      },
     ],
   },
   {

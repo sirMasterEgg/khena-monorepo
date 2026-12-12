@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { AdminProductDetailDto, MediaFileDto } from "@khena/shared";
 import {
+  Anchor,
   AspectRatio,
   Button,
   Card,
@@ -31,13 +32,14 @@ import {
 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { Controller, type FieldErrors, type Path, useFieldArray, useForm } from "react-hook-form";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { getMediaDownloadUrl } from "@/application/media/media.use-cases";
 import { isAppError } from "@/application/shared/app-error";
 import { container } from "@/container";
 import { gramsToKg } from "@/domain/catalog/weight";
 import { MediaPickerModal } from "@/presentation/components/media/MediaPickerModal";
 import { PageHeader } from "@/presentation/components/PageHeader";
+import { IfCan } from "@/presentation/components/RequirePermission";
 import { useCategories } from "@/presentation/hooks/categories";
 import { useColors } from "@/presentation/hooks/colors";
 import {
@@ -994,9 +996,17 @@ export function ProductEditor() {
                           <Text size="sm" c="dimmed">
                             {careInstructionsQuery.isLoading
                               ? "Loading care instructions..."
-                              : "No care instructions available."}
+                              : "No care instructions yet."}
                           </Text>
                         )}
+                        {careInstructionOptions.length === 0 &&
+                          !careInstructionsQuery.isLoading && (
+                            <IfCan code="care_instruction.create">
+                              <Anchor component={Link} to="/care-instructions" size="sm">
+                                Add care instructions
+                              </Anchor>
+                            </IfCan>
+                          )}
                         {careInstructionOptions.map((option) => (
                           <Checkbox
                             key={option.id}

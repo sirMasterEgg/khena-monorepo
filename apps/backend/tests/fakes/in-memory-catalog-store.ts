@@ -5,6 +5,10 @@ import type {
   StockMovementReason,
   VariantVisibility,
 } from "@khena/shared";
+import type {
+  CareInstruction,
+  CareInstructionRecord,
+} from "../../src/domain/catalog/care-instruction";
 
 export interface CatalogAudit {
   createdAt: Date;
@@ -120,7 +124,9 @@ export interface StoredImage extends CatalogAudit {
 export class InMemoryCatalogStore {
   readonly roomTypes: StoredRoomType[] = [];
   readonly finishes: StoredFinish[] = [];
-  readonly careInstructions: { id: string; instruction: string; sortOrder: number }[] = [];
+  /** Kolom audit opsional: test lain cukup mengisi id, teks, dan urutan. */
+  readonly careInstructions: (CareInstruction &
+    Partial<Omit<CareInstructionRecord, keyof CareInstruction>> & { deletedBy?: string })[] = [];
   readonly categories: StoredCategory[] = [];
   readonly colors: StoredColor[] = [];
   readonly products: StoredProduct[] = [];
