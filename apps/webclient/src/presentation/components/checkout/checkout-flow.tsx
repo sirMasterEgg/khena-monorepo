@@ -29,18 +29,6 @@ import { useUi } from "@/presentation/providers/ui-provider";
 type Step = "details" | "review";
 
 // Field yang divalidasi sebelum boleh lanjut dari step "details" ke "review".
-const DETAILS_FIELDS = [
-  "fullName",
-  "phone",
-  "email",
-  "address",
-  "city",
-  "province",
-  "postalCode",
-  // Ikut divalidasi ulang supaya error dari server hilang setelah diperbaiki.
-  "notes",
-] as const;
-
 const checkoutSchema = z.object({
   fullName: z.string().trim().min(1, "Full name is required").max(255, "Full name is too long"),
   phone: z
@@ -95,7 +83,6 @@ export function CheckoutFlow() {
   const {
     register,
     handleSubmit,
-    trigger,
     control,
     getValues,
     setValue,
@@ -103,6 +90,8 @@ export function CheckoutFlow() {
     formState: { errors },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
+    // Error validasi tidak memindahkan fokus, sama seperti perilaku tombol "Review Order" sebelumnya.
+    shouldFocusError: false,
     defaultValues: {
       fullName: "",
       phone: "",
@@ -206,11 +195,10 @@ export function CheckoutFlow() {
       : 0;
   const estimatedTotal = Math.max(subtotal - discountAmount + effectiveShippingCost, 0);
 
-  // "Review Order" cuma memvalidasi field step "details".
-  async function handleContinueToReview() {
-    const valid = await trigger(DETAILS_FIELDS);
-    if (valid) setStep("review");
-  }
+  // Skemanya hanya berisi field step "details". Dijalankan lewat `handleSubmit` (bukan `trigger`)
+  // supaya form berstatus submitted: sejak itu `reValidateMode` (default "onChange") berlaku dan
+  // error hilang begitu field diperbaiki.
+  const handleContinueToReview = handleSubmit(() => setStep("review"));
 
   async function handlePlaceOrder(formValues: CheckoutFormValues) {
     setSubmitError(null);

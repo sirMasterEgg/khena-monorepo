@@ -89,3 +89,16 @@ test("422 dari server tampil di field dan kembali ke langkah Details", async ({ 
   await expect(page.getByText("Enter a valid phone number")).toBeVisible();
   await expect(page.getByLabel("Phone (WhatsApp)")).toBeVisible();
 });
+
+test("error email hilang begitu diperbaiki, tanpa submit ulang", async ({ page }) => {
+  await addToCart(page, "KURSI-001", 1);
+  await page.goto("/checkout");
+  await fillCheckoutDetails(page, { name: "Budi", ...uniqueIdentity("basi"), email: "budi@" });
+  await page.getByRole("button", { name: /Review Order/ }).click();
+  const error = page.getByText("Enter a valid email address");
+  await expect(error).toBeVisible();
+
+  await page.getByLabel("Email", { exact: true }).fill("budi@example.com");
+  await expect(error).toBeHidden();
+  await expect(page.getByRole("heading", { name: /Review/ })).toBeHidden();
+});

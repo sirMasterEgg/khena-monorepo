@@ -72,6 +72,10 @@ test("kode promo tidak dikenal menampilkan pesan dan tidak mengubah total", asyn
   await page.getByRole("button", { name: "Apply" }).click();
   await expect(page.getByText("This promo code doesn't exist.")).toBeVisible();
   await expect(page.getByText("Promo (")).toHaveCount(0);
+
+  // Mengosongkan field membuang pesan yang sudah basi.
+  await page.getByLabel("Promo Code").fill("");
+  await expect(page.getByText("This promo code doesn't exist.")).toBeHidden();
 });
 
 test("mengubah isi keranjang membatalkan promo yang sudah diterapkan", async ({ page }) => {
