@@ -162,6 +162,8 @@ export const OLD_APP_PATCHES: OldAppPatch[] = [
 export const NEW_ONLY_SELECTORS: { decision: string; selector: string }[] = [
   // Menu "Departments & Types" (keputusan owner instruksi 16) tidak ada di backpanel lama.
   { decision: "16", selector: 'a[href="/jobs/references"]' },
+  // Menu "Care Instructions" (instruksi 25); juga tautan yang sama di editor produk.
+  { decision: "K49", selector: 'a[href="/care-instructions"]' },
   // Section "Change Password" di tab Profile /account (instruksi 24): website lama tidak punya.
   { decision: "K48", selector: '[data-testid="account-change-password"]' },
   // Tab Catalogue di halaman Pages (Mantine merender id "<uid>-tab-catalogue").

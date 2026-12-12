@@ -1,9 +1,24 @@
-import type { CareInstructionDto } from "@khena/shared";
-import type { CareInstructionRepository } from "../../application/ports/care-instruction-repository.port";
-import { getData } from "../http/api-client";
+import type { AdminCareInstructionDto } from "@khena/shared";
+import type {
+  CareInstructionInput,
+  CareInstructionRepository,
+} from "../../application/ports/care-instruction-repository.port";
+import { getData, sendData } from "../http/api-client";
 
 export class HttpCareInstructionRepository implements CareInstructionRepository {
   list() {
-    return getData<CareInstructionDto[]>("/admin/care-instructions");
+    return getData<AdminCareInstructionDto[]>("/admin/care-instructions");
+  }
+
+  create(input: CareInstructionInput) {
+    return sendData<AdminCareInstructionDto>("post", "/admin/care-instructions", input);
+  }
+
+  update(id: string, input: CareInstructionInput) {
+    return sendData<AdminCareInstructionDto>("patch", `/admin/care-instructions/${id}`, input);
+  }
+
+  async remove(id: string) {
+    await sendData("delete", `/admin/care-instructions/${id}`);
   }
 }
