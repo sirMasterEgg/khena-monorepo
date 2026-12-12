@@ -48,6 +48,9 @@ export default defineConfig({
         BETTER_AUTH_URL: API_URL,
         APP_PUBLIC_URL: APP_URL,
         MIDTRANS_FINISH_REDIRECT_URL: `${APP_URL}/checkout/finish`,
+        // Perubahan admin di backend e2e langsung membuang cache webclient e2e (K53).
+        STOREFRONT_REVALIDATE_URL: `${APP_URL}/api/revalidate`,
+        STOREFRONT_REVALIDATE_SECRET: REVALIDATE_SECRET,
       },
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

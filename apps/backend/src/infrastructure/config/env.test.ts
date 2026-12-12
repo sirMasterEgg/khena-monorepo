@@ -21,6 +21,8 @@ const BASE_ENV: Record<string, string> = {
   MIDTRANS_SERVER_KEY: "test-server-key",
   MIDTRANS_FINISH_REDIRECT_URL: "http://localhost:3000/checkout/selesai",
   MAIL_FROM: "Khena <no-reply@khena.test>",
+  STOREFRONT_REVALIDATE_URL: "http://localhost:3000/api/revalidate",
+  STOREFRONT_REVALIDATE_SECRET: "r".repeat(32),
 };
 
 const MANAGED_KEYS = [
@@ -271,5 +273,44 @@ describe("loadConfig: email", () => {
     expect(() => loadConfig()).toThrow("Invalid MAIL_FROM");
     delete process.env.MAIL_FROM;
     expect(() => loadConfig()).toThrow("Missing env: MAIL_FROM");
+  });
+});
+
+describe("loadConfig revalidasi storefront", () => {
+  it("membaca URL dan secret", () => {
+    expect(loadConfig().storefrontCache).toEqual({
+      url: "http://localhost:3000/api/revalidate",
+      secret: "r".repeat(32),
+    });
+  });
+
+  it("boleh kosong di development", () => {
+    delete process.env.STOREFRONT_REVALIDATE_URL;
+    delete process.env.STOREFRONT_REVALIDATE_SECRET;
+    expect(loadConfig().storefrontCache).toBeUndefined();
+  });
+
+  it("production wajib URL dan secret", () => {
+    Object.assign(process.env, {
+      NODE_ENV: "production",
+      SHIPPING_PROVIDER: "biteship",
+      BITESHIP_API_KEY: "key",
+      PAYMENT_PROVIDER: "midtrans",
+      MAILER_DRIVER: "resend",
+      RESEND_API_KEY: "re_test",
+    });
+    expect(loadConfig().storefrontCache).toBeDefined();
+    delete process.env.STOREFRONT_REVALIDATE_SECRET;
+    expect(() => loadConfig()).toThrow("STOREFRONT_REVALIDATE_SECRET");
+    delete process.env.STOREFRONT_REVALIDATE_URL;
+    expect(() => loadConfig()).toThrow("STOREFRONT_REVALIDATE_URL");
+  });
+
+  it("menolak URL tidak valid dan secret pendek", () => {
+    process.env.STOREFRONT_REVALIDATE_URL = "bukan url";
+    expect(() => loadConfig()).toThrow("STOREFRONT_REVALIDATE_URL must be a valid URL");
+    process.env.STOREFRONT_REVALIDATE_URL = "http://localhost:3000/api/revalidate";
+    process.env.STOREFRONT_REVALIDATE_SECRET = "pendek";
+    expect(() => loadConfig()).toThrow("at least 32 characters");
   });
 });

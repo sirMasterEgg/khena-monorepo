@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { adminDelete, adminPatch, adminPost } from "./helpers/admin";
 
 // Endpoint revalidasi cache yang dipanggil backend (K53). Secret dummy berasal dari playwright.config.ts.
 const SECRET = process.env.E2E_REVALIDATE_SECRET ?? "";
@@ -32,4 +33,28 @@ test("revalidasi dengan secret benar menerima tag yang valid saja", async ({ req
     const invalid = await request.post(ENDPOINT, { headers, data: { tags } });
     expect(invalid.status()).toBe(400);
   }
+});
+
+test("perubahan koleksi di admin langsung tampil di storefront", async ({ page, request }) => {
+  const name = `E2E Koleksi ${Date.now()}`;
+  const id = await adminPost(request, "/admin/collections", {
+    name,
+    status: "published",
+    variantIds: [],
+  });
+  // Buka dulu supaya daftar koleksi masuk cache Next (revalidate 60 detik).
+  await page.goto("/collections");
+  await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+
+  const renamed = `${name} Baru`;
+  await adminPatch(request, `/admin/collections/${id}`, { name: renamed });
+  // Batas waktu jauh di bawah masa cache: hanya bisa lolos kalau backend memicu revalidasi.
+  await expect(async () => {
+    await page.goto("/collections");
+    await expect(page.getByText(renamed, { exact: true }).first()).toBeVisible({
+      timeout: 2_000,
+    });
+  }).toPass({ timeout: 15_000 });
+
+  await adminDelete(request, `/admin/collections/${id}`);
 });

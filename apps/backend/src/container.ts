@@ -240,6 +240,7 @@ import {
   ListSuppliersUseCase,
   UpdateSupplierUseCase,
 } from "./application/purchasing/supplier-use-cases";
+import { revalidateStorefrontAfterWrites } from "./application/storefront/revalidate-after-writes";
 import { CheckHealthUseCase } from "./application/system/check-health.use-case";
 import {
   AddWishlistItemUseCase,
@@ -276,6 +277,8 @@ import { BiteshipShippingRateProvider } from "./infrastructure/shipping/biteship
 import { FakeShippingRateProvider } from "./infrastructure/shipping/fake-shipping-rate-provider";
 import { BunS3FileStorage } from "./infrastructure/storage/bun-s3-file-storage";
 import { MagicBytesFileTypeDetector } from "./infrastructure/storage/file-type-detector";
+import { HttpStorefrontCache } from "./infrastructure/storefront/http-storefront-cache";
+import { NoopStorefrontCache } from "./infrastructure/storefront/noop-storefront-cache";
 import { SystemClock } from "./infrastructure/system/system-clock";
 import { UuidV7IdGenerator } from "./infrastructure/system/uuid-v7-id-generator";
 import { runAction } from "./presentation/http/run-action";
@@ -1071,6 +1074,11 @@ export async function createContainer(
       }),
     },
   };
+
+  const storefrontCache = config.storefrontCache
+    ? new HttpStorefrontCache({ ...config.storefrontCache, logger })
+    : new NoopStorefrontCache(logger);
+  revalidateStorefrontAfterWrites(useCases, storefrontCache);
 
   return {
     config,
