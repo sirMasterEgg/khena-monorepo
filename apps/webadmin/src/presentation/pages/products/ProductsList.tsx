@@ -51,6 +51,7 @@ import {
 import { useFilterParams } from "@/presentation/hooks/useFilterParams";
 import { useOnKeyChange } from "@/presentation/hooks/useOnKeyChange";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
+import { usePermissions } from "@/presentation/hooks/usePermissions";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
 import { DuplicateProductModal } from "./DuplicateProductModal";
@@ -177,6 +178,12 @@ export function ProductsList() {
     );
   };
 
+  const { can } = usePermissions();
+  const canCreate = can("product.create");
+  const canUpdate = can("product.update");
+  const canDelete = can("product.delete");
+  // Checkbox hanya berguna kalau ada aksi massal yang boleh dijalankan.
+  const canSelect = canUpdate || canDelete;
   const deleteMutation = useDeleteProduct();
   const statusMutation = useBulkProductStatus();
   const bulkDeleteMutation = useBulkDeleteProducts();
@@ -288,14 +295,16 @@ export function ProductsList() {
                 Import
               </Button>
             </IfCan>
-            <Button
-              variant="default"
-              leftSection={<IconDownload size={16} />}
-              loading={exportMutation.isPending}
-              onClick={handleExport}
-            >
-              Export
-            </Button>
+            <IfCan code="product.read">
+              <Button
+                variant="default"
+                leftSection={<IconDownload size={16} />}
+                loading={exportMutation.isPending}
+                onClick={handleExport}
+              >
+                Export
+              </Button>
+            </IfCan>
             <IfCan code="product.create">
               <Button
                 leftSection={<IconPlus size={16} />}
@@ -319,40 +328,44 @@ export function ProductsList() {
               {selectedIds.length} selected
             </Text>
             <Group gap="sm">
-              <Button
-                size="xs"
-                variant="default"
-                loading={bulkRunning}
-                disabled={bulkRunning}
-                onClick={() => handleBulkAction("publish")}
-              >
-                Publish
-              </Button>
-              <Button
-                size="xs"
-                variant="default"
-                disabled={bulkRunning}
-                onClick={() => handleBulkAction("draft")}
-              >
-                Move to Draft
-              </Button>
-              <Button
-                size="xs"
-                variant="default"
-                disabled={bulkRunning}
-                onClick={() => handleBulkAction("archive")}
-              >
-                Archive
-              </Button>
-              <Button
-                size="xs"
-                color="red"
-                variant="light"
-                disabled={bulkRunning}
-                onClick={() => handleBulkAction("delete")}
-              >
-                Delete
-              </Button>
+              <IfCan code="product.update">
+                <Button
+                  size="xs"
+                  variant="default"
+                  loading={bulkRunning}
+                  disabled={bulkRunning}
+                  onClick={() => handleBulkAction("publish")}
+                >
+                  Publish
+                </Button>
+                <Button
+                  size="xs"
+                  variant="default"
+                  disabled={bulkRunning}
+                  onClick={() => handleBulkAction("draft")}
+                >
+                  Move to Draft
+                </Button>
+                <Button
+                  size="xs"
+                  variant="default"
+                  disabled={bulkRunning}
+                  onClick={() => handleBulkAction("archive")}
+                >
+                  Archive
+                </Button>
+              </IfCan>
+              <IfCan code="product.delete">
+                <Button
+                  size="xs"
+                  color="red"
+                  variant="light"
+                  disabled={bulkRunning}
+                  onClick={() => handleBulkAction("delete")}
+                >
+                  Delete
+                </Button>
+              </IfCan>
               <Button size="xs" variant="subtle" disabled={bulkRunning} onClick={clearSelection}>
                 Clear
               </Button>
@@ -473,15 +486,17 @@ export function ProductsList() {
           <Table striped>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th style={{ width: 40 }}>
-                  <Checkbox
-                    checked={allOnPageSelected}
-                    onChange={toggleSelectAll}
-                    indeterminate={
-                      !allOnPageSelected && products.some((p) => selectedIds.includes(p.id))
-                    }
-                  />
-                </Table.Th>
+                {canSelect && (
+                  <Table.Th style={{ width: 40 }}>
+                    <Checkbox
+                      checked={allOnPageSelected}
+                      onChange={toggleSelectAll}
+                      indeterminate={
+                        !allOnPageSelected && products.some((p) => selectedIds.includes(p.id))
+                      }
+                    />
+                  </Table.Th>
+                )}
                 <Table.Th>Product</Table.Th>
                 <Table.Th>Category</Table.Th>
                 <Table.Th>Last Updated</Table.Th>
@@ -495,15 +510,17 @@ export function ProductsList() {
                   <Table.Tr
                     key={product.id}
                     style={{ cursor: "pointer" }}
-                    onClick={() => navigate(`/products/${product.id}/edit`)}
+                    onClick={() => navigate(`/products/${product.id}${canUpdate ? "/edit" : ""}`)}
                   >
-                    <Table.Td onClick={(e) => e.stopPropagation()}>
-                      <Checkbox
-                        checked={selectedIds.includes(product.id)}
-                        onChange={() => toggleSelectProduct(product.id)}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    </Table.Td>
+                    {canSelect && (
+                      <Table.Td onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          checked={selectedIds.includes(product.id)}
+                          onChange={() => toggleSelectProduct(product.id)}
+                          onClick={(e) => e.stopPropagation()}
+                        />
+                      </Table.Td>
+                    )}
                     <Table.Td>
                       <Stack gap={0}>
                         <span style={{ fontWeight: 500 }}>{product.name}</span>
@@ -518,32 +535,41 @@ export function ProductsList() {
                       {product.status ? <StatusBadge status={product.status} /> : "—"}
                     </Table.Td>
                     <Table.Td onClick={(e) => e.stopPropagation()}>
-                      <Menu>
-                        <Menu.Target>
-                          <ActionIcon size="sm" variant="subtle">
-                            <IconDots size={14} />
-                          </ActionIcon>
-                        </Menu.Target>
-                        <Menu.Dropdown>
-                          <Menu.Item onClick={() => navigate(`/products/${product.id}/edit`)}>
-                            Edit
-                          </Menu.Item>
-                          <IfCan code="product.create">
-                            <Menu.Item onClick={() => setDuplicateSource(product)}>
-                              Duplicate
-                            </Menu.Item>
-                          </IfCan>
-                          <Menu.Item color="red" onClick={() => confirmDeleteProduct(product)}>
-                            Delete
-                          </Menu.Item>
-                        </Menu.Dropdown>
-                      </Menu>
+                      {(canCreate || canUpdate || canDelete) && (
+                        <Menu>
+                          <Menu.Target>
+                            <ActionIcon size="sm" variant="subtle">
+                              <IconDots size={14} />
+                            </ActionIcon>
+                          </Menu.Target>
+                          <Menu.Dropdown>
+                            <IfCan code="product.update">
+                              <Menu.Item onClick={() => navigate(`/products/${product.id}/edit`)}>
+                                Edit
+                              </Menu.Item>
+                            </IfCan>
+                            <IfCan code="product.create">
+                              <Menu.Item onClick={() => setDuplicateSource(product)}>
+                                Duplicate
+                              </Menu.Item>
+                            </IfCan>
+                            <IfCan code="product.delete">
+                              <Menu.Item color="red" onClick={() => confirmDeleteProduct(product)}>
+                                Delete
+                              </Menu.Item>
+                            </IfCan>
+                          </Menu.Dropdown>
+                        </Menu>
+                      )}
                     </Table.Td>
                   </Table.Tr>
                 ))
               ) : (
                 <Table.Tr>
-                  <Table.Td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>
+                  <Table.Td
+                    colSpan={canSelect ? 6 : 5}
+                    style={{ textAlign: "center", padding: "2rem" }}
+                  >
                     No products found
                   </Table.Td>
                 </Table.Tr>

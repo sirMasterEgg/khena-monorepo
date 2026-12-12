@@ -8,6 +8,8 @@ interface LandingSectionCardProps {
   section: LandingSection;
   onEdit: (key: LandingSectionKey) => void;
   onTogglePublish: (key: LandingSectionKey) => void;
+  /** Tanpa izin ubah: tanpa tombol, dan klik kartu tidak membuka editor. */
+  canEdit?: boolean;
   disabled?: boolean;
 }
 
@@ -42,6 +44,7 @@ export function LandingSectionCard({
   section,
   onEdit,
   onTogglePublish,
+  canEdit = true,
   disabled = false,
 }: LandingSectionCardProps) {
   // Cegah klik tombol ikut membuka editor (kartu punya onClick sendiri).
@@ -53,7 +56,11 @@ export function LandingSectionCard({
   const thumb = thumbnailUrl(section);
 
   return (
-    <Card withBorder onClick={() => onEdit(section.key)} style={{ cursor: "pointer" }}>
+    <Card
+      withBorder
+      onClick={canEdit ? () => onEdit(section.key) : undefined}
+      style={canEdit ? { cursor: "pointer" } : undefined}
+    >
       <Grid>
         {/* KOLOM KIRI — preview gambar */}
         <Grid.Col span={{ base: 12, md: 4 }}>
@@ -91,24 +98,26 @@ export function LandingSectionCard({
               </Text>
               <Text fw={600}>{section.label}</Text>
             </Stack>
-            <Group gap="xs">
-              <Button
-                size="xs"
-                variant="light"
-                disabled={disabled}
-                onClick={stop(() => onTogglePublish(section.key))}
-              >
-                {section.status === "published" ? "Unpublish" : "Publish"}
-              </Button>
-              <Button
-                size="xs"
-                variant="default"
-                disabled={disabled}
-                onClick={stop(() => onEdit(section.key))}
-              >
-                Edit section
-              </Button>
-            </Group>
+            {canEdit && (
+              <Group gap="xs">
+                <Button
+                  size="xs"
+                  variant="light"
+                  disabled={disabled}
+                  onClick={stop(() => onTogglePublish(section.key))}
+                >
+                  {section.status === "published" ? "Unpublish" : "Publish"}
+                </Button>
+                <Button
+                  size="xs"
+                  variant="default"
+                  disabled={disabled}
+                  onClick={stop(() => onEdit(section.key))}
+                >
+                  Edit section
+                </Button>
+              </Group>
+            )}
           </Group>
 
           {section.kind === "hero" && (

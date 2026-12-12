@@ -17,6 +17,7 @@ import { useForm } from "react-hook-form";
 import type { FinishColorView, FinishWithColorsView } from "@/application/catalog/color.use-cases";
 import { isAppError } from "@/application/shared/app-error";
 import { PageHeader } from "@/presentation/components/PageHeader";
+import { IfCan } from "@/presentation/components/RequirePermission";
 import {
   useCreateFinish,
   useDeleteColor,
@@ -24,6 +25,7 @@ import {
   useFinishesWithColors,
 } from "@/presentation/hooks/colors";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
+import { usePermissions } from "@/presentation/hooks/usePermissions";
 import { BRAND_COLOR } from "@/presentation/lib/constants";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
@@ -75,6 +77,9 @@ export function ColorList() {
   };
 
   const createFinishMutation = useCreateFinish();
+  const { can } = usePermissions();
+  const canCreateColor = can("color.create");
+  const canDeleteFinish = can("finish.delete");
 
   const submitFinish = handleFinishSubmit(({ name }) => {
     // Cek duplikat di client dulu: backend membalas 400 CONFLICT untuk nama
@@ -150,15 +155,21 @@ export function ColorList() {
     setModalOpened(true);
   };
 
+  // Handler kosong = tombolnya tidak dirender di kartu.
+  const editColor = can("color.update") ? openColorModal : undefined;
+  const deleteColor = can("color.delete") ? confirmDeleteColor : undefined;
+
   return (
     <Container size="xl">
       <PageHeader
         title="Color"
         subtitle="Manage brand and material colors used across products."
         actions={
-          <Button leftSection={<IconPlus size={16} />} onClick={() => setIsAdding(true)}>
-            Add material type
-          </Button>
+          <IfCan code="finish.create">
+            <Button leftSection={<IconPlus size={16} />} onClick={() => setIsAdding(true)}>
+              Add material type
+            </Button>
+          </IfCan>
         }
       />
 
@@ -223,10 +234,10 @@ export function ColorList() {
           <MaterialTypeCard
             key={finish.id}
             finish={finish}
-            onAddColor={() => openColorModal(finish.id)}
-            onEditColor={(color) => openColorModal(finish.id, color)}
-            onDeleteColor={confirmDeleteColor}
-            onDeleteFinish={() => confirmDeleteFinish(finish)}
+            onAddColor={canCreateColor ? () => openColorModal(finish.id) : undefined}
+            onEditColor={editColor && ((color) => editColor(finish.id, color))}
+            onDeleteColor={deleteColor}
+            onDeleteFinish={canDeleteFinish ? () => confirmDeleteFinish(finish) : undefined}
           />
         ))
       )}
@@ -235,8 +246,8 @@ export function ColorList() {
         <MaterialTypeCard
           finish={{ id: "no-finish", name: "No material type", colors: unassigned }}
           hideActions
-          onEditColor={(color) => openColorModal(null, color)}
-          onDeleteColor={confirmDeleteColor}
+          onEditColor={editColor && ((color) => editColor(null, color))}
+          onDeleteColor={deleteColor}
         />
       )}
 

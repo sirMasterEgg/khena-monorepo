@@ -5,8 +5,9 @@ import { IconBookmark, IconDots } from "@tabler/icons-react";
 interface FolderCardProps {
   folder: FolderDto;
   onOpen: () => void;
-  onRename: () => void;
-  onDelete: () => void;
+  /** Kosong = admin tidak punya izin; item menunya tidak dirender. */
+  onRename?: () => void;
+  onDelete?: () => void;
 }
 
 export function FolderCard({ folder, onOpen, onRename, onDelete }: FolderCardProps) {
@@ -32,24 +33,28 @@ export function FolderCard({ folder, onOpen, onRename, onDelete }: FolderCardPro
             </Text>
           </Stack>
         </Group>
-        <Menu position="bottom-end">
-          <Menu.Target>
-            <ActionIcon
-              size="sm"
-              variant="subtle"
-              aria-label={`Folder menu ${folder.name}`}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <IconDots size={14} />
-            </ActionIcon>
-          </Menu.Target>
-          <Menu.Dropdown onClick={(e) => e.stopPropagation()}>
-            <Menu.Item onClick={onRename}>Rename</Menu.Item>
-            <Menu.Item color="red" onClick={onDelete}>
-              Delete
-            </Menu.Item>
-          </Menu.Dropdown>
-        </Menu>
+        {(onRename || onDelete) && (
+          <Menu position="bottom-end">
+            <Menu.Target>
+              <ActionIcon
+                size="sm"
+                variant="subtle"
+                aria-label={`Folder menu ${folder.name}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <IconDots size={14} />
+              </ActionIcon>
+            </Menu.Target>
+            <Menu.Dropdown onClick={(e) => e.stopPropagation()}>
+              {onRename && <Menu.Item onClick={onRename}>Rename</Menu.Item>}
+              {onDelete && (
+                <Menu.Item color="red" onClick={onDelete}>
+                  Delete
+                </Menu.Item>
+              )}
+            </Menu.Dropdown>
+          </Menu>
+        )}
       </Group>
     </Card>
   );

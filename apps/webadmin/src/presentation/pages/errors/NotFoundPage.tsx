@@ -1,6 +1,7 @@
-import { PlaceholderPage } from "../placeholder/PlaceholderPage";
+import { ErrorStatePage } from "./ErrorStatePage";
 
-// Teks Indonesia ini memang ada di backpanel lama (jangan diterjemahkan).
 export function NotFoundPage() {
-  return <PlaceholderPage title="Page not found" />;
+  return (
+    <ErrorStatePage title="Page not found" text="The page you are looking for doesn't exist." />
+  );
 }

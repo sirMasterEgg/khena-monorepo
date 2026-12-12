@@ -14,6 +14,7 @@ import {
 import { IconArrowLeft, IconPencil } from "@tabler/icons-react";
 import { useNavigate, useParams } from "react-router";
 import { PageHeader } from "@/presentation/components/PageHeader";
+import { IfCan } from "@/presentation/components/RequirePermission";
 import { StatusBadge } from "@/presentation/components/StatusBadge";
 import { useCollection } from "@/presentation/hooks/collections";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
@@ -79,12 +80,14 @@ export function CollectionDetail() {
             >
               Back
             </Button>
-            <Button
-              leftSection={<IconPencil size={16} />}
-              onClick={() => navigate(`/collections/${id}/edit`)}
-            >
-              Edit
-            </Button>
+            <IfCan code="collection.update">
+              <Button
+                leftSection={<IconPencil size={16} />}
+                onClick={() => navigate(`/collections/${id}/edit`)}
+              >
+                Edit
+              </Button>
+            </IfCan>
           </Group>
         }
       />

@@ -32,6 +32,7 @@ import { StatTile } from "@/presentation/components/StatTile";
 import { StatusBadge } from "@/presentation/components/StatusBadge";
 import { useCustomer, useUpdateCustomer } from "@/presentation/hooks/customers";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
+import { usePermissions } from "@/presentation/hooks/usePermissions";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
 import { CustomerFormModal } from "./CustomerFormModal";
@@ -68,6 +69,8 @@ export function CustomerDetail() {
     setNotes(customer?.internalNotes ?? "");
   }, [customer?.internalNotes]);
 
+  const { can } = usePermissions();
+  const canUpdate = can("customer.update");
   const notesMutation = useUpdateCustomer();
 
   const handleNotesBlur = () => {
@@ -150,14 +153,16 @@ export function CustomerDetail() {
         >
           <Group justify="space-between" align="center" wrap="nowrap">
             <Text size="sm">{issue.detail}</Text>
-            <Button
-              size="xs"
-              variant="white"
-              color={issue.level === "error" ? "red" : "yellow"}
-              onClick={() => setEditOpened(true)}
-            >
-              Fix it
-            </Button>
+            <IfCan code="customer.update">
+              <Button
+                size="xs"
+                variant="white"
+                color={issue.level === "error" ? "red" : "yellow"}
+                onClick={() => setEditOpened(true)}
+              >
+                Fix it
+              </Button>
+            </IfCan>
           </Group>
         </Alert>
       )}
@@ -267,10 +272,13 @@ export function CustomerDetail() {
                 onChange={(e) => setNotes(e.currentTarget.value)}
                 onBlur={handleNotesBlur}
                 disabled={notesMutation.isPending}
+                readOnly={!canUpdate}
               />
-              <Text size="xs" c="dimmed" mt="xs">
-                Notes save when you click away.
-              </Text>
+              {canUpdate && (
+                <Text size="xs" c="dimmed" mt="xs">
+                  Notes save when you click away.
+                </Text>
+              )}
             </Card>
           </Stack>
         </Grid.Col>

@@ -3,6 +3,7 @@ import { Group, Menu } from "@mantine/core";
 import { IconChevronDown } from "@tabler/icons-react";
 import { allowedNextStatuses } from "@/domain/order/order-status";
 import { StatusBadge } from "@/presentation/components/StatusBadge";
+import { usePermissions } from "@/presentation/hooks/usePermissions";
 
 interface StatusMenuProps {
   status: OrderStatus;
@@ -12,11 +13,12 @@ interface StatusMenuProps {
 
 /** Badge status yang bisa diklik → dropdown untuk mengganti status order. */
 export function StatusMenu({ status, paymentStatus, onChange }: StatusMenuProps) {
+  const { can } = usePermissions();
   const options = allowedNextStatuses({ status, paymentStatus });
 
-  // Status terminal (completed/cancelled) tidak punya transisi keluar —
-  // tampilkan badge polos tanpa dropdown.
-  if (options.length === 0) {
+  // Status terminal (completed/cancelled) tidak punya transisi keluar, dan tanpa order.update
+  // status tidak boleh diganti — tampilkan badge polos tanpa dropdown.
+  if (options.length === 0 || !can("order.update")) {
     return <StatusBadge status={status} />;
   }
 

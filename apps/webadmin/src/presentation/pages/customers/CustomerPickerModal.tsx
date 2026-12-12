@@ -14,6 +14,7 @@ import {
 import { useDebouncedValue } from "@mantine/hooks";
 import { IconSearch, IconUserPlus } from "@tabler/icons-react";
 import { useState } from "react";
+import { IfCan } from "@/presentation/components/RequirePermission";
 import { useCustomers } from "@/presentation/hooks/customers";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { CustomerAvatar } from "./CustomerAvatar";
@@ -108,14 +109,16 @@ export function CustomerPickerModal({ opened, onClose, onSelect }: CustomerPicke
 
           <Divider />
 
-          <Button
-            type="button"
-            variant="light"
-            leftSection={<IconUserPlus size={16} />}
-            onClick={() => setFormOpened(true)}
-          >
-            Add new customer
-          </Button>
+          <IfCan code="customer.create">
+            <Button
+              type="button"
+              variant="light"
+              leftSection={<IconUserPlus size={16} />}
+              onClick={() => setFormOpened(true)}
+            >
+              Add new customer
+            </Button>
+          </IfCan>
         </Stack>
       </Modal>
 

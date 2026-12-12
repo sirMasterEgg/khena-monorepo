@@ -153,14 +153,16 @@ export function CustomersList() {
         subtitle="Manage your customers and their lifetime value"
         actions={
           <Group gap="sm">
-            <Button
-              variant="default"
-              leftSection={<IconDownload size={16} />}
-              loading={exportMutation.isPending}
-              onClick={exportCsv}
-            >
-              Export
-            </Button>
+            <IfCan code="customer.read">
+              <Button
+                variant="default"
+                leftSection={<IconDownload size={16} />}
+                loading={exportMutation.isPending}
+                onClick={exportCsv}
+              >
+                Export
+              </Button>
+            </IfCan>
             <IfCan code="customer.create">
               <Button leftSection={<IconPlus size={16} />} onClick={() => setFormOpened(true)}>
                 Add Customer
@@ -353,13 +355,15 @@ export function CustomersList() {
                         <Stack align="center" gap="sm">
                           <IconUsers size={36} color="var(--mantine-color-gray-5)" />
                           <Text c="dimmed">No customers found</Text>
-                          <Button
-                            variant="light"
-                            leftSection={<IconPlus size={16} />}
-                            onClick={() => setFormOpened(true)}
-                          >
-                            Add Customer
-                          </Button>
+                          <IfCan code="customer.create">
+                            <Button
+                              variant="light"
+                              leftSection={<IconPlus size={16} />}
+                              onClick={() => setFormOpened(true)}
+                            >
+                              Add Customer
+                            </Button>
+                          </IfCan>
                         </Stack>
                       </Center>
                     </Table.Td>

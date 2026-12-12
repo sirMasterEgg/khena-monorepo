@@ -1,6 +1,6 @@
 import { Container } from "@mantine/core";
-import { useLocation, useNavigate } from "react-router";
 import { PageHeader } from "../../components/PageHeader";
+import { useGoBack } from "../../hooks/useGoBack";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { ComingSoonPanel } from "./ComingSoonPanel";
 
@@ -11,14 +11,12 @@ interface PlaceholderPageProps {
 
 export function PlaceholderPage({ title, subtitle }: PlaceholderPageProps) {
   usePageTitle(title);
-  const navigate = useNavigate();
-  const location = useLocation();
+  const goBack = useGoBack();
 
   return (
     <Container size="xl">
       <PageHeader title={title} subtitle={subtitle} />
-      {/* key "default" = halaman pertama yang dibuka, belum ada riwayat di dalam app. */}
-      <ComingSoonPanel onBack={() => (location.key !== "default" ? navigate(-1) : navigate("/"))} />
+      <ComingSoonPanel onBack={goBack} />
     </Container>
   );
 }

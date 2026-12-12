@@ -19,6 +19,7 @@ import { useEffect, useRef, useState } from "react";
 import { getMediaDownloadUrl } from "@/application/media/media.use-cases";
 import { container } from "@/container";
 import { PageHeader } from "@/presentation/components/PageHeader";
+import { IfCan } from "@/presentation/components/RequirePermission";
 import {
   useCreateFolder,
   useDeleteFolder,
@@ -30,6 +31,7 @@ import {
 } from "@/presentation/hooks/media";
 import { useFilterParams } from "@/presentation/hooks/useFilterParams";
 import { usePageTitle } from "@/presentation/hooks/usePageTitle";
+import { usePermissions } from "@/presentation/hooks/usePermissions";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { notify } from "@/presentation/lib/notify";
 import { FolderCard } from "./FolderCard";
@@ -120,6 +122,10 @@ export function MediaLibrary() {
   const detailFile = files.find((f) => f.id === detailFileId) ?? null;
 
   // ----- Mutations -----
+
+  const { can } = usePermissions();
+  const canUpdate = can("media.update");
+  const canDelete = can("media.delete");
 
   const createFolderMutation = useCreateFolder();
   const renameFolderMutation = useRenameFolder();
@@ -293,20 +299,22 @@ export function MediaLibrary() {
         subtitle={subtitle}
         actions={
           <Group gap="sm">
-            <Button
-              variant="default"
-              leftSection={<IconFolderPlus size={16} />}
-              onClick={() => setNewFolderOpened(true)}
-            >
-              New folder
-            </Button>
-            <Button
-              leftSection={<IconUpload size={16} />}
-              loading={uploadMutation.isPending}
-              onClick={() => uploadInputRef.current?.click()}
-            >
-              Upload New
-            </Button>
+            <IfCan code="media.create">
+              <Button
+                variant="default"
+                leftSection={<IconFolderPlus size={16} />}
+                onClick={() => setNewFolderOpened(true)}
+              >
+                New folder
+              </Button>
+              <Button
+                leftSection={<IconUpload size={16} />}
+                loading={uploadMutation.isPending}
+                onClick={() => uploadInputRef.current?.click()}
+              >
+                Upload New
+              </Button>
+            </IfCan>
           </Group>
         }
       />
@@ -378,8 +386,8 @@ export function MediaLibrary() {
                     key={folder.id}
                     folder={folder}
                     onOpen={() => setFilters({ path: folder.path })}
-                    onRename={() => setRenameTarget(folder)}
-                    onDelete={() => confirmDeleteFolder(folder)}
+                    onRename={canUpdate ? () => setRenameTarget(folder) : undefined}
+                    onDelete={canDelete ? () => confirmDeleteFolder(folder) : undefined}
                   />
                 ))}
               </SimpleGrid>
@@ -406,7 +414,7 @@ export function MediaLibrary() {
                     onOpenDetail={() => setDetailFileId(file.id)}
                     onCopyUrl={() => copyUrl(file.url)}
                     onDownload={() => downloadFile(file)}
-                    onDelete={() => confirmDeleteFile(file.id, file.name)}
+                    onDelete={canDelete ? () => confirmDeleteFile(file.id, file.name) : undefined}
                   />
                 ))}
               </SimpleGrid>
@@ -420,10 +428,12 @@ export function MediaLibrary() {
         file={detailFile}
         folderPath={isSearching ? "—" : currentPath}
         onClose={() => setDetailFileId(null)}
-        onSaveAltText={saveAltText}
+        onSaveAltText={canUpdate ? saveAltText : undefined}
         onCopyUrl={copyUrl}
         onDownload={downloadFile}
-        onDelete={(id) => confirmDeleteFile(id, detailFile?.name ?? "file ini")}
+        onDelete={
+          canDelete ? (id) => confirmDeleteFile(id, detailFile?.name ?? "file ini") : undefined
+        }
       />
       <NewFolderModal
         opened={newFolderOpened}

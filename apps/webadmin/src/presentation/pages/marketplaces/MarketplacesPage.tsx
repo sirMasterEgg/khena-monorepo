@@ -11,6 +11,7 @@ import {
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { PageHeader } from "@/presentation/components/PageHeader";
+import { IfCan } from "@/presentation/components/RequirePermission";
 import { StatTile } from "@/presentation/components/StatTile";
 import {
   useDownloadMarketplaceTemplate,
@@ -38,7 +39,6 @@ export function MarketplacesPage() {
   const { can } = usePermissions();
 
   const canRead = can("marketplace.read");
-  const canCreate = can("marketplace.create");
 
   const [filters, setFilters] = useFilterParams({ channel: "all" });
   // Aturan 2.5 — user bisa mengetik ?channel=ngawur di address bar.
@@ -117,36 +117,33 @@ export function MarketplacesPage() {
         subtitle="Track your Tokopedia and Shopee orders in one place."
         actions={
           <Group>
-            <Menu shadow="md" position="bottom-end" withinPortal>
-              <Menu.Target>
-                <Button variant="default" rightSection={<IconChevronDown size={16} />}>
-                  Import
-                </Button>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Item
-                  leftSection={<IconDownload size={16} />}
-                  disabled={!canRead}
-                  onClick={() => downloadTemplateMutation.mutate()}
-                >
-                  Download template
-                </Menu.Item>
-                <Menu.Item
-                  leftSection={<IconFileImport size={16} />}
-                  disabled={!canCreate}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  Import CSV
-                </Menu.Item>
-              </Menu.Dropdown>
-            </Menu>
-            <Button
-              leftSection={<IconPlus size={16} />}
-              disabled={!canCreate}
-              onClick={() => setLogOpened(true)}
-            >
-              Log order
-            </Button>
+            <IfCan code="marketplace.create">
+              <Menu shadow="md" position="bottom-end" withinPortal>
+                <Menu.Target>
+                  <Button variant="default" rightSection={<IconChevronDown size={16} />}>
+                    Import
+                  </Button>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Menu.Item
+                    leftSection={<IconDownload size={16} />}
+                    disabled={!canRead}
+                    onClick={() => downloadTemplateMutation.mutate()}
+                  >
+                    Download template
+                  </Menu.Item>
+                  <Menu.Item
+                    leftSection={<IconFileImport size={16} />}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    Import CSV
+                  </Menu.Item>
+                </Menu.Dropdown>
+              </Menu>
+              <Button leftSection={<IconPlus size={16} />} onClick={() => setLogOpened(true)}>
+                Log order
+              </Button>
+            </IfCan>
           </Group>
         }
       />

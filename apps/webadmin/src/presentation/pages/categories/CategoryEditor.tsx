@@ -20,6 +20,7 @@ import { useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useNavigate, useParams } from "react-router";
 import { PageHeader } from "@/presentation/components/PageHeader";
+import { IfCan } from "@/presentation/components/RequirePermission";
 import {
   useCategory,
   useCountCategoriesByRoomType,
@@ -300,27 +301,31 @@ export function CategoryEditor() {
                           />
                         )}
                       />
-                      <Button
-                        type="button"
-                        variant="subtle"
-                        size="sm"
-                        leftSection={<IconPlus size={14} />}
-                        onClick={() => setIsAddingRoomType(true)}
-                      >
-                        New Room Type
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="subtle"
-                        color="red"
-                        size="sm"
-                        leftSection={<IconTrash size={14} />}
-                        onClick={() => checkUsageAndDelete(selectedRoomTypeId)}
-                        loading={isRoomTypeBusy}
-                        disabled={!selectedRoomTypeId || isRoomTypeBusy}
-                      >
-                        Delete
-                      </Button>
+                      <IfCan code="room_type.create">
+                        <Button
+                          type="button"
+                          variant="subtle"
+                          size="sm"
+                          leftSection={<IconPlus size={14} />}
+                          onClick={() => setIsAddingRoomType(true)}
+                        >
+                          New Room Type
+                        </Button>
+                      </IfCan>
+                      <IfCan code="room_type.delete">
+                        <Button
+                          type="button"
+                          variant="subtle"
+                          color="red"
+                          size="sm"
+                          leftSection={<IconTrash size={14} />}
+                          onClick={() => checkUsageAndDelete(selectedRoomTypeId)}
+                          loading={isRoomTypeBusy}
+                          disabled={!selectedRoomTypeId || isRoomTypeBusy}
+                        >
+                          Delete
+                        </Button>
+                      </IfCan>
                     </>
                   )}
                 </Group>

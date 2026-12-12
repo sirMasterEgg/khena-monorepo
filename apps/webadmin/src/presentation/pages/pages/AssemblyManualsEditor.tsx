@@ -10,13 +10,16 @@ interface AssemblyManualsEditorProps {
   manuals: AssemblyManual[];
   /** Selalu kirim SELURUH array — endpoint tidak punya DELETE (gotcha #10). */
   onChange: (manuals: AssemblyManual[]) => void;
-  /** Mutation sedang berjalan / user tidak punya izin — cegah PATCH balapan. */
+  /** Tanpa izin ubah, tombol aksi tidak dirender. */
+  canEdit?: boolean;
+  /** Mutation sedang berjalan — cegah PATCH balapan. */
   disabled?: boolean;
 }
 
 export function AssemblyManualsEditor({
   manuals,
   onChange,
+  canEdit = true,
   disabled = false,
 }: AssemblyManualsEditorProps) {
   const [modalOpened, setModalOpened] = useState(false);
@@ -87,14 +90,16 @@ export function AssemblyManualsEditor({
         <Text size="sm" c="dimmed">
           Upload assembly manual PDFs for each product.
         </Text>
-        <Button
-          size="xs"
-          leftSection={<IconPlus size={14} />}
-          disabled={disabled}
-          onClick={handleAdd}
-        >
-          Add manual
-        </Button>
+        {canEdit && (
+          <Button
+            size="xs"
+            leftSection={<IconPlus size={14} />}
+            disabled={disabled}
+            onClick={handleAdd}
+          >
+            Add manual
+          </Button>
+        )}
       </Group>
 
       <TextInput
@@ -157,25 +162,27 @@ export function AssemblyManualsEditor({
                   <Table.Td>{manual.fileSize}</Table.Td>
                   <Table.Td>{formatUpdatedAt(manual.updatedAt)}</Table.Td>
                   <Table.Td>
-                    <Group gap="xs" wrap="nowrap">
-                      <Button
-                        size="xs"
-                        variant="default"
-                        disabled={disabled}
-                        onClick={() => handleReplace(manual)}
-                      >
-                        Replace
-                      </Button>
-                      <Button
-                        size="xs"
-                        color="red"
-                        variant="subtle"
-                        disabled={disabled}
-                        onClick={() => confirmDelete(manual)}
-                      >
-                        Delete
-                      </Button>
-                    </Group>
+                    {canEdit && (
+                      <Group gap="xs" wrap="nowrap">
+                        <Button
+                          size="xs"
+                          variant="default"
+                          disabled={disabled}
+                          onClick={() => handleReplace(manual)}
+                        >
+                          Replace
+                        </Button>
+                        <Button
+                          size="xs"
+                          color="red"
+                          variant="subtle"
+                          disabled={disabled}
+                          onClick={() => confirmDelete(manual)}
+                        >
+                          Delete
+                        </Button>
+                      </Group>
+                    )}
                   </Table.Td>
                 </Table.Tr>
               ))}

@@ -1,13 +1,16 @@
+import type { PermissionCode } from "@khena/shared";
 import { Button, Card, type MantineSpacing, SimpleGrid, Text } from "@mantine/core";
 import { IconArrowRight } from "@tabler/icons-react";
 import { Link } from "react-router";
+import { usePermissions } from "../../hooks/usePermissions";
 
-const actions: { label: string; to: string }[] = [
-  { label: "Add New Product", to: "/products/new" },
-  { label: "Add New Collection", to: "/collections/new" },
-  { label: "View Orders", to: "/orders" },
-  { label: "Manage Users & Roles", to: "/settings/users" },
-  { label: "Upload Media", to: "/media" },
+/** `permission` = izin yang dibutuhkan di halaman tujuan. */
+const ACTIONS: { label: string; to: string; permission: PermissionCode }[] = [
+  { label: "Add New Product", to: "/products/new", permission: "product.create" },
+  { label: "Add New Collection", to: "/collections/new", permission: "collection.create" },
+  { label: "View Orders", to: "/orders", permission: "order.read" },
+  { label: "Manage Users & Roles", to: "/settings/users", permission: "administrator.read" },
+  { label: "Upload Media", to: "/media", permission: "media.create" },
 ];
 
 interface QuickActionsCardProps {
@@ -15,6 +18,10 @@ interface QuickActionsCardProps {
 }
 
 export function QuickActionsCard({ mb }: QuickActionsCardProps) {
+  const { can } = usePermissions();
+  const actions = ACTIONS.filter((action) => can(action.permission));
+  if (actions.length === 0) return null;
+
   return (
     <Card withBorder mb={mb}>
       <Card.Section inheritPadding py="md">

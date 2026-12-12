@@ -6,7 +6,7 @@ interface LandingSectionsListProps {
   sections: LandingSection[];
   onEdit: (key: LandingSectionKey) => void;
   onTogglePublish: (key: LandingSectionKey) => void;
-  /** `page.update` tidak dimiliki user — tombol Publish/Edit di-disabled. */
+  /** Tanpa izin page, tombol Publish/Edit tidak dirender. */
   canEdit?: boolean;
   /** Ada toggle publish yang sedang berjalan — cegah klik ganda. */
   isToggling?: boolean;
@@ -32,7 +32,8 @@ export function LandingSectionsList({
             section={section}
             onEdit={onEdit}
             onTogglePublish={onTogglePublish}
-            disabled={!canEdit || isToggling}
+            canEdit={canEdit}
+            disabled={isToggling}
           />
         ))}
       </Stack>

@@ -124,11 +124,13 @@ export function StocksPage() {
           </IfCan>
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 6 }}>
-          <BulkUpdateCard
-            onOpenImport={() => setImportOpened(true)}
-            onDownloadTemplate={downloadTemplate}
-            downloadingTemplate={downloadTemplateMutation.isPending}
-          />
+          <IfCan code="stock.create">
+            <BulkUpdateCard
+              onOpenImport={() => setImportOpened(true)}
+              onDownloadTemplate={downloadTemplate}
+              downloadingTemplate={downloadTemplateMutation.isPending}
+            />
+          </IfCan>
         </Grid.Col>
       </Grid>
 

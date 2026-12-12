@@ -123,13 +123,11 @@ export function JobsList() {
             <Button variant="default" onClick={() => navigate("/applications")}>
               View Applications
             </Button>
-            <Button
-              leftSection={<IconPlus size={16} />}
-              disabled={!canCreate}
-              onClick={() => navigate("/jobs/new")}
-            >
-              Add Position
-            </Button>
+            {canCreate && (
+              <Button leftSection={<IconPlus size={16} />} onClick={() => navigate("/jobs/new")}>
+                Add Position
+              </Button>
+            )}
           </Group>
         }
       />
@@ -221,13 +219,14 @@ export function JobsList() {
                 <Table.Td colSpan={5} style={{ textAlign: "center", padding: "2rem" }}>
                   <Stack align="center" gap="sm">
                     <Text c="dimmed">No positions yet</Text>
-                    <Button
-                      leftSection={<IconPlus size={16} />}
-                      disabled={!canCreate}
-                      onClick={() => navigate("/jobs/new")}
-                    >
-                      Add Position
-                    </Button>
+                    {canCreate && (
+                      <Button
+                        leftSection={<IconPlus size={16} />}
+                        onClick={() => navigate("/jobs/new")}
+                      >
+                        Add Position
+                      </Button>
+                    )}
                   </Stack>
                 </Table.Td>
               </Table.Tr>

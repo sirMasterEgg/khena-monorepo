@@ -62,6 +62,24 @@ describe("room type, finish, care instruction, statistik kategori (admin)", () =
     expect(del.body.error.message).toBe("room type is in use");
   });
 
+  it("daftar room type boleh dibaca dengan category.read, tulis tetap room_type.*", async () => {
+    const container = createTestContainer();
+    const app = createApp(container);
+    const list = (headers: Record<string, string>) => call(app, "/admin/room-types", { headers });
+
+    const viewer = signInAdmin(container, ["category.read"]);
+    expect((await list(viewer.read)).res.status).toBe(200);
+    const create = await call(app, "/admin/room-types", {
+      method: "POST",
+      headers: viewer.write,
+      body: JSON.stringify({ name: "Living Room" }),
+    });
+    expect(create.res.status).toBe(403);
+
+    const unrelated = signInAdmin(container, ["product.read"]);
+    expect((await list(unrelated.read)).res.status).toBe(403);
+  });
+
   it("finish dan care instruction mengikuti permission", async () => {
     const container = createTestContainer();
     const app = createApp(container);

@@ -58,24 +58,28 @@ export function MaterialTypeCard({
             </Badge>
           ) : hideActions ? null : (
             <Group gap="xs">
-              <Button leftSection={<IconPlus size={16} />} size="sm" onClick={onAddColor}>
-                Add {finish.name} color
-              </Button>
-              <Tooltip label="Delete all colors inside it first" disabled={!hasColors}>
-                {/* Tooltip butuh elemen yang tetap menerima event walau disabled. */}
-                <Box>
-                  <ActionIcon
-                    color="red"
-                    variant="light"
-                    size="sm"
-                    disabled={hasColors}
-                    aria-label={`Delete material type ${finish.name}`}
-                    onClick={onDeleteFinish}
-                  >
-                    <IconTrash size={16} />
-                  </ActionIcon>
-                </Box>
-              </Tooltip>
+              {onAddColor && (
+                <Button leftSection={<IconPlus size={16} />} size="sm" onClick={onAddColor}>
+                  Add {finish.name} color
+                </Button>
+              )}
+              {onDeleteFinish && (
+                <Tooltip label="Delete all colors inside it first" disabled={!hasColors}>
+                  {/* Tooltip butuh elemen yang tetap menerima event walau disabled. */}
+                  <Box>
+                    <ActionIcon
+                      color="red"
+                      variant="light"
+                      size="sm"
+                      disabled={hasColors}
+                      aria-label={`Delete material type ${finish.name}`}
+                      onClick={onDeleteFinish}
+                    >
+                      <IconTrash size={16} />
+                    </ActionIcon>
+                  </Box>
+                </Tooltip>
+              )}
             </Group>
           )}
         </Group>
@@ -90,7 +94,7 @@ export function MaterialTypeCard({
             }}
           >
             <Text c="dimmed" size="sm">
-              No colors yet. Click 'Add color' to get started.
+              {onAddColor ? "No colors yet. Click 'Add color' to get started." : "No colors yet."}
             </Text>
           </Box>
         ) : (
@@ -100,8 +104,8 @@ export function MaterialTypeCard({
                 key={color.id}
                 color={color}
                 locked={locked}
-                onEdit={() => onEditColor?.(color)}
-                onDelete={() => onDeleteColor?.(color)}
+                onEdit={onEditColor && (() => onEditColor(color))}
+                onDelete={onDeleteColor && (() => onDeleteColor(color))}
               />
             ))}
           </SimpleGrid>

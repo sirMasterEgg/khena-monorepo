@@ -7,11 +7,10 @@ import { notify } from "@/presentation/lib/notify";
 
 interface ReplyComposerProps {
   inquiry: InquiryDto;
-  canUpdate: boolean;
   onSent: (updated: InquiryDto) => void;
 }
 
-export function ReplyComposer({ inquiry, canUpdate, onSent }: ReplyComposerProps) {
+export function ReplyComposer({ inquiry, onSent }: ReplyComposerProps) {
   const replyMutation = useMarkInquiryReplied();
 
   const alreadyReplied = inquiry.repliedAt !== null;
@@ -30,7 +29,7 @@ export function ReplyComposer({ inquiry, canUpdate, onSent }: ReplyComposerProps
           })
         }
         loading={replyMutation.isPending}
-        disabled={!canUpdate || alreadyReplied}
+        disabled={alreadyReplied}
       >
         {alreadyReplied ? "Replied" : "Already replied"}
       </Button>
