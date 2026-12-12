@@ -1,0 +1,215 @@
+# Blueprint Render untuk Khena monorepo: 2 web service + 1 static site.
+#
+#   khena-backend   web service (Bun + Elysia)   -> mis. https://api.<domain>
+#   khena-webclient web service (Next.js)        -> mis. https://<domain>
+#   khena-webadmin  static site (Vite SPA)       -> mis. https://admin.<domain>
+#
+# Langkah pakai dan daftar nilai yang harus diisi: lihat docs/deploy-render.md.
+#
+# PENTING: cookie auth backend memakai SameSite=Lax. Ketiga aplikasi WAJIB memakai custom domain
+# di bawah SATU domain yang sama (mis. khena.co.id, admin.khena.co.id, api.khena.co.id). Di domain
+# bawaan *.onrender.com login tidak akan jalan, karena onrender.com termasuk Public Suffix List
+# sehingga tiap subdomain dihitung sebagai situs berbeda dan cookie lintas situs tidak dikirim.
+#
+# Versi Bun diambil dari file .bun-version di root repo (sama dengan packageManager di package.json).
+# `sync: false` = nilai diminta saat Blueprint pertama kali dibuat (rahasia / bergantung domain).
+
+previews:
+  generation: off
+
+services:
+  # ---------------------------------------------------------------------------
+  # Backend API
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: khena-backend
+    runtime: node # Bun berjalan di runtime native Node Render (dipilih lewat .bun-version).
+    region: singapore
+    # preDeployCommand (migrasi) hanya tersedia di plan berbayar.
+    plan: 0.5c-512mb
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: bun install --frozen-lockfile
+    # Migrasi Drizzle dijalankan sebelum instance baru menerima traffic.
+    preDeployCommand: bun run --cwd apps/backend db:migrate
+    startCommand: bun run --cwd apps/backend start
+    healthCheckPath: /api/health
+    buildFilter:
+      paths:
+        - apps/backend/**
+        - packages/shared/**
+        - package.json
+        - bun.lock
+        - .bun-version
+        - tsconfig.base.json
+        - render.yaml
+    envVars:
+      # --- Umum (PORT diisi Render otomatis: 10000) ---
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      - key: LOG_DIR
+        value: ./logs
+      - key: TRUST_PROXY
+        value: "true"
+
+      # --- Database (PostgreSQL; mis. Render Postgres internal URL) ---
+      - key: DATABASE_URL
+        sync: false
+
+      # --- Origin frontend & URL backend (https, tanpa trailing slash) ---
+      - key: APP_PUBLIC_URL # https://<domain>
+        sync: false
+      - key: ADMIN_APP_URL # https://admin.<domain>
+        sync: false
+      - key: BETTER_AUTH_URL # https://api.<domain>
+        sync: false
+
+      # --- Auth: tiga secret berbeda, dibuat Render (base64 256-bit, > 32 karakter) ---
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: ADMIN_BETTER_AUTH_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+
+      # --- Object storage S3-compatible (mis. Cloudflare R2 / AWS S3) ---
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION # R2: auto
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: MEDIA_PUBLIC_BASE_URL # base URL publik bucket/CDN, tanpa trailing slash
+        sync: false
+      - key: MEDIA_MAX_DIRECT_UPLOAD_BYTES
+        value: "10485760"
+      - key: MEDIA_MAX_MULTIPART_UPLOAD_BYTES
+        value: "524288000"
+
+      # --- Pengiriman (Biteship) ---
+      - key: SHIPPING_PROVIDER
+        value: biteship
+      - key: BITESHIP_API_KEY
+        sync: false
+      - key: BITESHIP_BASE_URL
+        value: https://api.biteship.com
+      - key: SHIPPING_ORIGIN_POSTAL_CODE # 5 digit kode pos gudang
+        sync: false
+
+      # --- Pembayaran (Midtrans) ---
+      - key: PAYMENT_PROVIDER
+        value: midtrans
+      - key: MIDTRANS_SERVER_KEY
+        sync: false
+      - key: MIDTRANS_IS_PRODUCTION # true / false (sandbox)
+        sync: false
+      - key: MIDTRANS_FINISH_REDIRECT_URL # https://<domain>/checkout/finish
+        sync: false
+
+      # --- Email (production wajib resend atau mailtrap) ---
+      - key: MAILER_DRIVER
+        value: resend
+      - key: MAIL_FROM # "Khena <no-reply@<domain terverifikasi>>"
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_TIMEOUT_MS
+        value: "10000"
+
+      # --- Revalidasi cache storefront (K53) ---
+      - key: STOREFRONT_REVALIDATE_URL # https://<domain>/api/revalidate
+        sync: false
+      - key: STOREFRONT_REVALIDATE_SECRET # dipakai juga oleh webclient (REVALIDATE_SECRET)
+        generateValue: true
+
+  # ---------------------------------------------------------------------------
+  # Storefront (Next.js)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: khena-webclient
+    runtime: node
+    region: singapore
+    plan: 0.5c-512mb
+    branch: main
+    autoDeployTrigger: commit
+    # NEXT_PUBLIC_* di-inline saat build: ubah nilainya = deploy ulang (build baru).
+    buildCommand: bun install --frozen-lockfile && bun run --cwd apps/webclient build
+    startCommand: cd apps/webclient && bunx next start --port $PORT
+    buildFilter:
+      paths:
+        - apps/webclient/**
+        - packages/shared/**
+        - package.json
+        - bun.lock
+        - .bun-version
+        - tsconfig.base.json
+        - render.yaml
+    envVars:
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: NEXT_PUBLIC_API_BASE_URL # https://api.<domain> (tanpa /api)
+        sync: false
+      - key: NEXT_PUBLIC_APP_URL # https://<domain>
+        sync: false
+      - key: NEXT_PUBLIC_MEDIA_BASE_URL # sama dengan MEDIA_PUBLIC_BASE_URL backend
+        sync: false
+      - key: NEXT_PUBLIC_WHATSAPP_ORDER_NUMBER # 62 + 8-13 digit; build GAGAL kalau kosong (K47)
+        sync: false
+      - key: REVALIDATE_SECRET
+        fromService:
+          type: web
+          name: khena-backend
+          envVarKey: STOREFRONT_REVALIDATE_SECRET
+
+  # ---------------------------------------------------------------------------
+  # Admin panel (Vite SPA, static)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: khena-webadmin
+    runtime: static
+    branch: main
+    autoDeployTrigger: commit
+    # Bun disediakan Render karena ada bun.lock/.bun-version di root; fallback npm untuk jaga-jaga.
+    buildCommand: >-
+      (command -v bun >/dev/null 2>&1 || npm install -g bun@1.3.13)
+      && bun install --frozen-lockfile
+      && bun run --cwd apps/webadmin build
+    staticPublishPath: apps/webadmin/dist
+    buildFilter:
+      paths:
+        - apps/webadmin/**
+        - packages/shared/**
+        - package.json
+        - bun.lock
+        - .bun-version
+        - tsconfig.base.json
+        - render.yaml
+    routes:
+      # SPA: semua rute react-router dilayani index.html (file yang ada tetap didahulukan).
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+    envVars:
+      - key: VITE_API_BASE_URL # https://api.<domain> (tanpa /api); di-inline saat build
+        sync: false
