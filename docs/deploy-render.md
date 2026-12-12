@@ -197,8 +197,8 @@ git checkout main && git merge --ff-only dev && git push origin main
 
 Kalau `--ff-only` gagal, **berhenti** dan tanya owner (jangan force push, jangan rebase branch bersama).
 
-**Selesai jika:** `git log -1 origin/main` sama dengan commit Tahap 1 dan berisi `render.yaml` +
-`.bun-version`.
+**Selesai jika:** `origin/main` memuat commit Tahap 1 (`git branch -r --contains 724d27a`) beserta
+`render.yaml` + `.bun-version`.
 
 ---
 
@@ -285,6 +285,8 @@ permission baru.
 
 ### 5.2 Smoke test (Chrome atau Firefox, bukan Safari)
 
+Di mode testing jangan pakai jendela incognito/private: cookie lintas situs diblokir di sana.
+
 | # | Langkah | Hasil yang diharapkan |
 |---|---|---|
 | 1 | Buka `https://<webadmin>`, login `admin@khena.local` / `password123` | Masuk dashboard |
@@ -364,8 +366,8 @@ Penutupan (model): tambahkan baris status di bawah, commit
 
 | Tahap | Status | Catatan |
 |---|---|---|
-| 1 | Belum | |
-| 2 | Belum | |
+| 1 | Selesai (724d27a) | Cookie sesi diuji di `infrastructure/auth/auth-cookies.test.ts`, bukan `app.auth.test.ts`, karena handler better-auth di test HTTP palsu |
+| 2 | Menunggu owner | |
 | 3 | Belum | |
 | 4 | Belum | |
 | 5 | Belum | |
