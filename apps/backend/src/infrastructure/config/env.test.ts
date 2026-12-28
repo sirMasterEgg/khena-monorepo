@@ -21,6 +21,7 @@ const BASE_ENV: Record<string, string> = {
   MIDTRANS_SERVER_KEY: "test-server-key",
   MIDTRANS_FINISH_REDIRECT_URL: "http://localhost:3000/checkout/selesai",
   MAIL_FROM: "Khena <no-reply@khena.test>",
+  TURNSTILE_SECRET_KEY: "0x4AAAAAAA-dummy-secret",
 };
 
 const MANAGED_KEYS = [
@@ -292,5 +293,37 @@ describe("loadConfig: email", () => {
     expect(() => loadConfig()).toThrow("Invalid MAIL_FROM");
     delete process.env.MAIL_FROM;
     expect(() => loadConfig()).toThrow("Missing env: MAIL_FROM");
+  });
+});
+
+describe("loadConfig: captcha", () => {
+  function useProduction() {
+    Object.assign(process.env, {
+      NODE_ENV: "production",
+      SHIPPING_PROVIDER: "biteship",
+      BITESHIP_API_KEY: "key",
+      PAYMENT_PROVIDER: "midtrans",
+      MAILER_DRIVER: "resend",
+      RESEND_API_KEY: "re_test",
+    });
+  }
+
+  it("development tanpa env memakai kunci uji Cloudflare yang selalu lolos", () => {
+    delete process.env.TURNSTILE_SECRET_KEY;
+    expect(loadConfig().captcha).toEqual({
+      secretKey: "1x0000000000000000000000000000000AA",
+      timeoutMs: 5_000,
+    });
+  });
+
+  it("production menolak secret kosong dan kunci uji", () => {
+    useProduction();
+    expect(loadConfig().captcha.secretKey).toBe("0x4AAAAAAA-dummy-secret");
+    process.env.TURNSTILE_SECRET_KEY = "";
+    expect(() => loadConfig()).toThrow("Missing env: TURNSTILE_SECRET_KEY");
+    for (const prefix of ["1", "2", "3"]) {
+      process.env.TURNSTILE_SECRET_KEY = `${prefix}x0000000000000000000000000000000AA`;
+      expect(() => loadConfig()).toThrow("must not be a Cloudflare test key in production");
+    }
   });
 });

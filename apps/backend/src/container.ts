@@ -220,6 +220,7 @@ import type {
   SessionReader,
   UserSession,
 } from "./application/ports/auth-session.port";
+import type { CaptchaVerifier } from "./application/ports/captcha-verifier.port";
 import type { CsrfTokens } from "./application/ports/csrf-token.port";
 import type { FileStorage } from "./application/ports/file-storage.port";
 import type { AppLogger } from "./application/ports/logger.port";
@@ -255,6 +256,7 @@ import {
 import { BunPasswordHasher } from "./infrastructure/auth/bun-password-hasher";
 import { HmacCsrfTokens } from "./infrastructure/auth/hmac-csrf-tokens";
 import { createUserAuth } from "./infrastructure/auth/user-auth";
+import { TurnstileCaptchaVerifier } from "./infrastructure/captcha/turnstile-captcha-verifier";
 import type { AppConfig } from "./infrastructure/config/env";
 import { NodeCsvCodec } from "./infrastructure/csv/csv-codec";
 import { createDb } from "./infrastructure/db/client";
@@ -291,6 +293,8 @@ export interface Container {
   /** Dipakai presentation untuk membentuk URL publik file. */
   storage: FileStorage;
   logger: AppLogger;
+  /** Dipakai endpoint form publik dan checkout sebelum use case dijalankan (K62). */
+  captcha: CaptchaVerifier;
   auth: {
     /** Handler better-auth user (/api/auth/*) dan admin (/api/admin/auth/*). */
     userHandler: (request: Request) => Promise<Response>;
@@ -624,6 +628,7 @@ export async function createContainer(
 
   const mailer = createMailer(config, { nextId: () => ids.next(), now: () => clock.now() });
   logger.info({ type: "system", mailer: config.mail.driver }, "mailer configured");
+  const captcha = new TurnstileCaptchaVerifier(config.captcha, logger);
   const userAuth = createUserAuth({
     db,
     config,
@@ -1076,6 +1081,7 @@ export async function createContainer(
     config,
     storage,
     logger,
+    captcha,
     auth: {
       userHandler: (request) => userAuth.handler(request),
       adminHandler: (request) => adminAuth.handler(request),

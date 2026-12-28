@@ -51,6 +51,20 @@ export class RateLimitedError extends DomainError {
     super(message);
   }
 }
+/** Token captcha kosong, kedaluwarsa, sudah dipakai, atau ditolak. */
+export class CaptchaFailedError extends DomainError {
+  readonly code = "CAPTCHA_FAILED";
+  constructor(message = "captcha verification failed") {
+    super(message);
+  }
+}
+/** Layanan captcha tidak bisa dihubungi atau salah konfigurasi. Request tetap ditolak (K64). */
+export class CaptchaUnavailableError extends DomainError {
+  readonly code = "CAPTCHA_UNAVAILABLE";
+  constructor(message = "captcha verification unavailable") {
+    super(message);
+  }
+}
 /** Provider ongkir (Biteship) gagal / tidak memberi tarif. */
 export class ShippingProviderError extends DomainError {
   readonly code = "SHIPPING_ERROR";

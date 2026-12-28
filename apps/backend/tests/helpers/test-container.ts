@@ -247,6 +247,7 @@ import { FakePaymentGateway } from "../../src/infrastructure/payment/fake-paymen
 import { PdfLibInspector } from "../../src/infrastructure/pdf/pdf-lib-inspector";
 import { CryptoSecureTokens } from "../../src/infrastructure/security/crypto-secure-tokens";
 import { FakeShippingRateProvider } from "../../src/infrastructure/shipping/fake-shipping-rate-provider";
+import { FakeCaptchaVerifier } from "../fakes/fake-captcha-verifier";
 import { FakeClock } from "../fakes/fake-clock";
 import { FakeCsrfTokens } from "../fakes/fake-csrf-tokens";
 import { FakeFileTypeDetector } from "../fakes/fake-file-type-detector";
@@ -304,6 +305,7 @@ export const TEST_CONFIG: AppConfig = {
     outboxDir: "./.mail-outbox",
     timeoutMs: 10_000,
   },
+  captcha: { secretKey: "test-turnstile-secret", timeoutMs: 1_000 },
   auth: {
     baseUrl: "http://localhost:5100",
     userSecret: "test-user-secret-dummy-0123456789abcdef",
@@ -397,6 +399,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
     limits: TEST_CONFIG.storage,
   };
 
+  const captcha = new FakeCaptchaVerifier();
   // Handler better-auth palsu: mencatat request yang diteruskan dan membalas `response`.
   const handlers = {
     user: { calls: [] as Request[], response: () => Response.json({ handler: "user" }) },
@@ -407,6 +410,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
     config: { ...TEST_CONFIG, ...overrides.config },
     storage,
     logger,
+    captcha,
     auth: {
       userHandler: async (request: Request) => {
         handlers.user.calls.push(request);
@@ -879,6 +883,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
     logger,
     fakes: {
       access,
+      captcha,
       adminSession,
       userSession,
       handlers,

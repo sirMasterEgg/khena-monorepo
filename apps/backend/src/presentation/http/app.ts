@@ -1,4 +1,5 @@
 import { cors } from "@elysia/cors";
+import { CAPTCHA_TOKEN_HEADER } from "@khena/shared";
 import { Elysia } from "elysia";
 import type { Container } from "../../container";
 import { betterAuthRoutes } from "./auth/better-auth.routes";
@@ -144,7 +145,7 @@ export function createApp(container: Container) {
         origin: [config.appPublicUrl, config.adminAppUrl],
         credentials: true,
         methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allowedHeaders: ["Content-Type", "X-CSRF-Token", "X-Request-Id"],
+        allowedHeaders: ["Content-Type", "X-CSRF-Token", "X-Request-Id", CAPTCHA_TOKEN_HEADER],
         exposeHeaders: ["X-Request-Id"],
       }),
     )

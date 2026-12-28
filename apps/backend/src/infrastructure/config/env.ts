@@ -59,6 +59,11 @@ export interface AppConfig {
     /** Batas waktu satu request ke penyedia email. */
     timeoutMs: number;
   };
+  captcha: {
+    /** Secret key Cloudflare Turnstile (K62). */
+    secretKey: string;
+    timeoutMs: number;
+  };
   auth: {
     /** Base URL server ini (dipakai kedua instance better-auth). */
     baseUrl: string;
@@ -145,6 +150,26 @@ function mailConfig(nodeEnv: AppConfig["nodeEnv"]): AppConfig["mail"] {
     return { ...mail, mailtrap: { apiToken, mode, inboxId } };
   }
   return mail;
+}
+
+/** Kunci uji resmi Cloudflare: selalu lolos / selalu gagal / token sudah dipakai. */
+const TURNSTILE_TEST_SECRET = /^[123]x0+AA$/;
+const TURNSTILE_ALWAYS_PASS_SECRET = "1x0000000000000000000000000000000AA";
+
+/** Production wajib memakai secret asli: kunci uji meloloskan token apa pun (K62). */
+function captchaConfig(nodeEnv: AppConfig["nodeEnv"]): AppConfig["captcha"] {
+  const timeoutMs = positiveInt("TURNSTILE_TIMEOUT_MS", 5_000);
+  if (nodeEnv !== "production") {
+    return {
+      secretKey: process.env.TURNSTILE_SECRET_KEY || TURNSTILE_ALWAYS_PASS_SECRET,
+      timeoutMs,
+    };
+  }
+  const secretKey = required("TURNSTILE_SECRET_KEY", "NODE_ENV=production");
+  if (TURNSTILE_TEST_SECRET.test(secretKey)) {
+    throw new Error("TURNSTILE_SECRET_KEY must not be a Cloudflare test key in production");
+  }
+  return { secretKey, timeoutMs };
 }
 
 export function loadConfig(): AppConfig {
@@ -236,6 +261,7 @@ export function loadConfig(): AppConfig {
     shipping,
     payment,
     mail,
+    captcha: captchaConfig(nodeEnv),
     auth,
   };
 }

@@ -84,6 +84,8 @@ Dibaca hanya di `src/infrastructure/config/env.ts`. Server menolak start kalau a
 | `MAILTRAP_MODE` | `sending` | `sending` / `sandbox` (inbox Email Testing) |
 | `MAILTRAP_INBOX_ID` | | Wajib kalau `MAILTRAP_MODE=sandbox` |
 | `MAIL_TIMEOUT_MS` | `10000` | Batas waktu satu request ke penyedia email |
+| `TURNSTILE_SECRET_KEY` | kunci uji Cloudflare | Secret widget Cloudflare Turnstile. Production wajib kunci asli; kunci uji ditolak |
+| `TURNSTILE_TIMEOUT_MS` | `5000` | Batas waktu satu verifikasi captcha ke Cloudflare |
 
 Ketiga secret **harus berbeda** satu sama lain. Buat dengan:
 `bun -e 'console.log(require("node:crypto").randomBytes(32).toString("base64"))'`
