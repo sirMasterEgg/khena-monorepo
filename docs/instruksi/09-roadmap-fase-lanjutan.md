@@ -1,7 +1,7 @@
 # 09 — Roadmap Fase Lanjutan (Rencana, BELUM untuk Dikerjakan)
 
 > Dokumen ini **bukan** instruksi kerja. Sejak 2026-12-10 hampir semua modul di sini sudah dijadikan
-> instruksi bernomor **10–29** (keputusan owner K18–K65). Yang tersisa ada di [§1.2](#12-masih-rencana).
+> instruksi bernomor **10–29** (keputusan owner K18–K66). Yang tersisa ada di [§1.2](#12-masih-rencana).
 > **Jangan mengerjakan apa pun dari dokumen ini** sampai owner menulis instruksi bernomor (30, …)
 > memakai [template di bagian 3](#3-template-instruksi-baru).
 >
@@ -42,7 +42,7 @@
 | - | Email konfirmasi order, env WhatsApp production, ganti password user | [24](24-email-order-env-whatsapp-ganti-password.md) |
 | - | Perbaikan hasil uji browser 2026-12-11 (katalog, order, akses, cache, teks) | [25](25-perbaikan-katalog-admin.md), [26](26-perbaikan-order-dan-data-tampilan.md), [27](27-akses-cache-form-dan-teks.md) |
 | - | Hapus sistem revalidate, storefront tanpa cache data | [28](28-hapus-revalidate-storefront.md) |
-| - | Cloudflare Turnstile di form storefront | [29](29-turnstile-form-webclient.md) |
+| - | Cloudflare Turnstile di form storefront dan login webadmin | [29](29-turnstile-form-webclient.md) |
 
 ### 1.2 Masih rencana
 

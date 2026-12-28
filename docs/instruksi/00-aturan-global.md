@@ -609,7 +609,8 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 
 | # | Keputusan |
 |---|---|
-| K62 | Cloudflare Turnstile dipasang di delapan form storefront: kontak, lamaran kerja, permintaan katalog, newsletter, sign in, daftar akun, lupa password, dan checkout (hanya saat order dibuat). Webadmin dan form lain tidak |
+| K62 | Cloudflare Turnstile dipasang di delapan form storefront: kontak, lamaran kerja, permintaan katalog, newsletter, sign in, daftar akun, lupa password, dan checkout (hanya saat order dibuat). Form lain tidak, kecuali login webadmin (K66) |
 | K63 | Tampilan Turnstile **muncul bila perlu** (mode Managed, `interaction-only`): kotak centang hanya terlihat kalau Cloudflare meminta interaksi |
 | K64 | Kalau Cloudflare tidak bisa dihubungi, request **ditolak** dan form menampilkan pesan coba lagi. Tidak ada jalan pintas yang meloloskan request |
 | K65 | Kunci Turnstile asli dibuat owner untuk domain onrender dan production, lalu diisi langsung di Render. Development, test, dan e2e memakai kunci uji resmi Cloudflare |
+| K66 | Login webadmin juga memakai Turnstile dengan aturan yang sama. Selama Cloudflare tidak bisa dihubungi, admin tidak bisa login; sesi yang sudah ada tetap jalan |

@@ -1,4 +1,4 @@
-# 29 — Cloudflare Turnstile di Form Webclient
+# 29 — Cloudflare Turnstile di Form Webclient dan Login Webadmin
 
 > Kerjakan **berurutan per tahap**. Setiap tahap punya "Selesai jika": jangan lanjut sebelum
 > kriteria itu terpenuhi, lalu commit. Kalau ada yang tidak sesuai, **berhenti dan tanyakan**.
@@ -13,7 +13,7 @@
   - whitelist endpoint better-auth di `user-auth.ts`: [04](04-backend-auth-rbac.md).
 - Rate limit, CSRF, CORS, dan validasi yang sudah ada **tetap berlaku**. Turnstile adalah lapisan tambahan.
 - Sebelum tahap 2, baca `apps/webclient/AGENTS.md`.
-- Keputusan owner: **K62–K65** ([00 §13.6](00-aturan-global.md#136-keputusan-tambahan-2026-12-28-berlaku-untuk-instruksi-29)).
+- Keputusan owner: **K62–K66** ([00 §13.6](00-aturan-global.md#136-keputusan-tambahan-2026-12-28-berlaku-untuk-instruksi-29)).
 
 ## 0. Ringkasan
 
@@ -45,16 +45,20 @@ sequenceDiagram
 | Create account | `account/account-drawer.tsx` | `sign_up` | `POST /auth/sign-up/email` |
 | Lupa password | `account/forgot-password-form.tsx` | `password_reset` | `POST /auth/request-password-reset` |
 | Checkout, hanya tombol buat order | `checkout/checkout-flow.tsx` | `checkout` | `POST /checkout` |
+| Login webadmin ([Tahap 4](#4-tahap-4--login-webadmin)) | `apps/webadmin/src/presentation/pages/login/SignInPage.tsx` | `admin_sign_in` | `POST /admin/auth/sign-in/email` |
 
 ### Keputusan yang sudah disepakati (dari owner, jangan diubah)
 
-- **K62:** Turnstile dipasang di delapan form di atas. Form lain tidak (lihat §6).
+- **K62:** Turnstile dipasang di delapan form storefront di atas. Form lain tidak (lihat §7).
 - **K63:** tampilan **muncul bila perlu**: widget mode *Managed* dengan `appearance: "interaction-only"`. Pengunjung biasa
   tidak melihat apa pun; kotak centang hanya muncul di atas tombol kalau Cloudflare ragu.
 - **K64:** kalau Cloudflare tidak bisa dihubungi, request **ditolak** dan form menampilkan pesan coba lagi. **Jangan**
   membuat jalan pintas yang meloloskan request.
-- **K65:** kunci asli dibuat owner ([Tahap 4](#4-tahap-4--deploy-dan-dokumentasi)). Development, test, dan e2e memakai kunci uji
+- **K65:** kunci asli dibuat owner ([Tahap 5](#5-tahap-5--deploy-dan-dokumentasi)). Development, test, dan e2e memakai kunci uji
   resmi Cloudflare. Jangan meminta kunci asli di chat dan jangan menulisnya di repo, log, atau commit.
+
+- **K66:** login webadmin juga memakai Turnstile, dengan aturan yang sama (K63–K65). Konsekuensinya: selama Cloudflare tidak bisa
+  dihubungi, admin tidak bisa login. Admin yang sudah login tidak terpengaruh.
 
 ### Fakta yang sudah diverifikasi (2026-12-28, jangan diulang)
 
@@ -1042,16 +1046,212 @@ Semua path relatif terhadap `apps/webclient/`.
 
 ---
 
-## 4. Tahap 4 — Deploy dan dokumentasi
+## 4. Tahap 4 — Login webadmin
+
+Ditambahkan atas permintaan owner setelah tahap 1–3 (**K66**). Form yang dilindungi hanya login (`/sign-in`): itu satu-satunya
+endpoint admin yang bisa dipanggil tanpa sesi.
+
+1. **Backend, satu helper untuk kedua auth.** File baru `apps/backend/src/infrastructure/auth/require-captcha.ts`:
+
+   ```ts
+   import { CAPTCHA_TOKEN_HEADER } from "@khena/shared";
+   import { APIError } from "better-auth/api";
+   import type { CaptchaVerifier } from "../../application/ports/captcha-verifier.port";
+   import { CaptchaFailedError, CaptchaUnavailableError } from "../../domain/shared/errors";
+
+   /** Dipakai `hooks.before` auth user dan admin. Error domain diterjemahkan ke APIError di batas library. */
+   export async function requireCaptcha(
+     captcha: CaptchaVerifier,
+     headers: Headers | undefined,
+   ): Promise<void> {
+     try {
+       await captcha.verify(headers?.get(CAPTCHA_TOKEN_HEADER) ?? null);
+     } catch (error) {
+       if (error instanceof CaptchaFailedError)
+         throw new APIError("FORBIDDEN", { code: error.code, message: error.message });
+       if (error instanceof CaptchaUnavailableError)
+         throw new APIError("SERVICE_UNAVAILABLE", { code: error.code, message: error.message });
+       throw error;
+     }
+   }
+   ```
+
+   - `user-auth.ts`: hapus dua pemeriksaan `Captcha…Error` di `toApiError`; hook menjadi
+     `if (CAPTCHA_PATHS.has(ctx.path)) await requireCaptcha(captcha, ctx.headers);`.
+   - `admin-auth.ts`: `createAdminAuth` menerima `captcha: CaptchaVerifier`. Di `hooks.before`, setelah whitelist:
+     `if (ctx.path === "/sign-in/email") await requireCaptcha(captcha, ctx.headers);`.
+   - Pemanggil `createAdminAuth`: `container.ts`, `auth-cookies.test.ts`, dan `scripts/auth-cli/admin-auth.cli.ts`
+     (`captcha: { verify: async () => {} }`).
+   - `app.captcha.test.ts`: ganti blok `describe("captcha di auth user", …)` dari tahap 3 dengan ini (impor
+     `createAdminAuth`):
+
+   ```ts
+   describe("captcha di auth user dan admin", () => {
+     // Database tidak boleh tersentuh: captcha menolak lebih dulu.
+     const db = {} as Db;
+     const password = "abcd1234";
+
+     function setup(scope: "user" | "admin") {
+       const container = createTestContainer();
+       const { captcha } = container.fakes;
+       const { config, logger } = container;
+       const auth =
+         scope === "admin"
+           ? createAdminAuth({
+               db,
+               config,
+               captcha,
+               hasher: {} as Parameters<typeof createAdminAuth>[0]["hasher"],
+             })
+           : createUserAuth({
+               db,
+               config,
+               logger,
+               captcha,
+               policy: {} as Parameters<typeof createUserAuth>[0]["policy"],
+               mailer: {} as Parameters<typeof createUserAuth>[0]["mailer"],
+             });
+       const send = (path: string, body: unknown) =>
+         auth.handler(
+           new Request(`${config.auth.baseUrl}/api${path}`, {
+             method: "POST",
+             headers: {
+               "content-type": "application/json",
+               origin: scope === "admin" ? config.adminAppUrl : config.appPublicUrl,
+               [CAPTCHA_TOKEN_HEADER]: "token-uji",
+             },
+             body: JSON.stringify(body),
+           }),
+         );
+       return { captcha, send };
+     }
+
+     for (const [scope, path, body] of [
+       ["user", "/auth/sign-in/email", { email, password }],
+       ["user", "/auth/sign-up/email", { name: "Bot", email, phone: "081234567890", password }],
+       ["user", "/auth/request-password-reset", { email }],
+       ["admin", "/admin/auth/sign-in/email", { email, password }],
+     ] as const) {
+       it(`${path}: ditolak → 403, layanan mati → 503, kode ada di body`, async () => {
+         const { captcha, send } = setup(scope);
+         captcha.error = new CaptchaFailedError();
+         const failed = await send(path, body);
+         expect(failed.status).toBe(403);
+         expect(await failed.json()).toMatchObject({ code: "CAPTCHA_FAILED" });
+         captcha.error = new CaptchaUnavailableError();
+         const unavailable = await send(path, body);
+         expect(unavailable.status).toBe(503);
+         expect(await unavailable.json()).toMatchObject({ code: "CAPTCHA_UNAVAILABLE" });
+         expect(captcha.tokens).toEqual(["token-uji", "token-uji"]);
+       });
+     }
+   });
+   ```
+
+2. **Webadmin** (`apps/webadmin/src/`). Pola setiap app punya adapter sendiri tetap dipakai: salin dari webclient, jangan
+   memindahkannya ke `packages/shared` (paket itu dipakai backend dan tidak boleh bergantung pada DOM).
+
+   | File | Isi |
+   |---|---|
+   | `application/ports/captcha.port.ts` | Sama dengan webclient, tetapi `CaptchaAction = "admin_sign_in"` |
+   | `infrastructure/captcha/turnstile-captcha.ts` | Sama dengan webclient, tetapi `siteKey` dan `logger` ditulis sebagai field biasa yang diisi di constructor (`erasableSyntaxOnly` melarang parameter property) |
+   | `presentation/hooks/use-captcha.ts` | Sama dengan webclient, tanpa `"use client"`, impor relatif, memakai `container` |
+   | `infrastructure/config/env.ts` | `turnstileSiteKey: import.meta.env.VITE_TURNSTILE_SITE_KEY \|\| "1x00000000000000000000AA"` |
+   | `container.ts` | `const logger = new HttpActionLogger();` lalu `captcha: new TurnstileCaptcha(env.turnstileSiteKey, logger)` |
+   | `application/ports/auth-gateway.port.ts`, `infrastructure/auth/better-auth-admin-gateway.ts` | `signIn(email, password, captchaToken)`; header di argumen kedua `signIn.email`; kode `CAPTCHA_*` dilempar sebagai `AppError` dengan kode yang sama, sebelum error umum "sign in failed" |
+   | `presentation/lib/error-message.ts` | Dua pesan yang sama dengan webclient |
+   | `presentation/pages/login/SignInPage.tsx` | `useCaptcha("admin_sign_in")`; `onFocus={captcha.preload}` di `<form>`; `await captcha.getToken()` di `mutationFn`; container dan tombol dibungkus satu `<Box>` karena `Stack` memberi jarak ke setiap anak |
+
+3. **Build gagal tanpa kunci asli.** Env Vite yang salah baru terlihat saat halaman dibuka, jadi periksa di
+   `apps/webadmin/vite.config.ts`:
+
+   ```ts
+   import path from "node:path";
+   import react from "@vitejs/plugin-react";
+   import { defineConfig, loadEnv } from "vite";
+
+   /** Kunci uji resmi Cloudflare: hasilnya selalu sama, tidak menahan bot. */
+   const TURNSTILE_TEST_SITE_KEY = /^[123]x0+(AA|AB|BB|FF)$/;
+
+   export default defineConfig(({ command, mode }) => {
+     // Env Vite tidak diperiksa saat build, jadi diperiksa di sini: build gagal, bukan halaman login (K66).
+     const siteKey = loadEnv(mode, import.meta.dirname, "VITE_").VITE_TURNSTILE_SITE_KEY;
+     if (command === "build" && (!siteKey || TURNSTILE_TEST_SITE_KEY.test(siteKey))) {
+       throw new Error(
+         "VITE_TURNSTILE_SITE_KEY must be a real Turnstile site key (not a Cloudflare test key) for vite build",
+       );
+     }
+     return {
+       plugins: [react()],
+       resolve: {
+         alias: { "@": path.resolve(import.meta.dirname, "src") },
+       },
+     };
+   });
+   ```
+
+   `.env.example` dan tabel ENV di `README.md` mendapat `VITE_TURNSTILE_SITE_KEY` (kunci uji), dan README menyebut e2e butuh
+   internet.
+4. **Harness parity:** `useScenario` di `stabilize.ts` juga memanggil `stubTurnstile` untuk target `new` (halaman sign in admin
+   memakai jam beku).
+5. **E2e:**
+   - `apps/webadmin/e2e/helpers/auth.ts`: `login()` menunggu respons `/admin/auth/sign-in/email` (batas 15 detik) setelah
+     menekan tombol, supaya semua pemanggil tidak berlomba dengan verifikasi.
+   - `apps/webadmin/e2e/auth.spec.ts`: `toHaveURL(/\/products$/)` memakai `timeout: 15_000`.
+   - `apps/webclient/e2e/helpers/admin.ts`: `loginAdmin` mengirim header `X-Captcha-Response`.
+   - File baru `apps/webadmin/e2e/captcha.spec.ts`:
+
+   ```ts
+   import { expect, test } from "@playwright/test";
+   import { OWNER } from "./helpers/auth";
+
+   const API = `http://localhost:${process.env.E2E_API_PORT ?? "5100"}/api`;
+   const TURNSTILE = "https://challenges.cloudflare.com/**";
+
+   test("API menolak login admin tanpa token captcha walaupun password benar", async ({ request }) => {
+     const response = await request.post(`${API}/admin/auth/sign-in/email`, { data: OWNER });
+     expect(response.status()).toBe(403);
+     expect(await response.json()).toMatchObject({ code: "CAPTCHA_FAILED" });
+   });
+
+   test("script Turnstile diblokir: login tidak dikirim, pesan jelas, bisa dicoba lagi", async ({
+     page,
+   }) => {
+     await page.route(TURNSTILE, (route) => route.abort());
+     let sent = 0;
+     page.on("request", (r) => {
+       if (r.url().endsWith("/admin/auth/sign-in/email")) sent++;
+     });
+     await page.goto("/sign-in");
+     await page.getByLabel("Email Address").fill(OWNER.email);
+     await page.getByLabel("Password", { exact: true }).fill(OWNER.password);
+     await page.getByRole("button", { name: "Sign in" }).click();
+     await expect(page.getByText(/security check is unavailable/)).toBeVisible();
+     expect(sent).toBe(0);
+
+     await page.unroute(TURNSTILE);
+     await page.getByRole("button", { name: "Sign in" }).click();
+     await expect(page.getByTestId("admin-name")).toHaveText("Super Admin", { timeout: 15_000 });
+   });
+   ```
+
+**Selesai jika:** `bun run check` dan `bun run verify` hijau; e2e webclient dan webadmin hijau; parity
+`specs/webadmin/sign-in` hijau tanpa baseline baru; `vite build` gagal untuk kunci kosong dan kunci uji. Commit:
+`feat(webadmin): turnstile di login admin`.
+
+---
+
+## 5. Tahap 5 — Deploy dan dokumentasi
 
 1. `render.yaml`:
    - `khena-backend`: `TURNSTILE_SECRET_KEY` (`sync: false`, komentar: server GAGAL start kalau kosong atau kunci uji) dan
      `TURNSTILE_TIMEOUT_MS` = `"5000"`.
    - `khena-webclient`: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (`sync: false`, komentar: build GAGAL kalau kosong atau kunci uji).
+   - `khena-webadmin`: `VITE_TURNSTILE_SITE_KEY` (`sync: false`), nilainya sama dengan webclient.
 2. [`docs/deploy-render.md`](../deploy-render.md):
    - Tahap 2, baris tabel baru **Captcha**: Cloudflare Turnstile → `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
-     dengan langkah **[OWNER]** di bawah.
-   - Tahap 4: kedua key di tabel env masing-masing layanan.
+     `VITE_TURNSTILE_SITE_KEY`, dengan langkah **[OWNER]** di bawah.
+   - Tahap 4: key di tabel env masing-masing layanan.
    - Tahap 6: tambahkan domain production ke hostname widget sebelum pindah domain.
    - Smoke test 5.2, baris baru: kirim form kontak dan newsletter dari `https://<webclient>` → berhasil;
      `curl -X POST https://<backend>/api/newsletter/subscribe -H "content-type: application/json" -d '{"email":"uji@example.com"}'`
@@ -1060,23 +1260,24 @@ Semua path relatif terhadap `apps/webclient/`.
    Langkah **[OWNER]** membuat kunci:
 
    1. Cloudflare Dashboard → **Turnstile** → **Add widget**. Domain tidak perlu memakai DNS Cloudflare.
-   2. Hostname: `<webclient>.onrender.com` dan domain production (mis. `khena.co.id`; subdomain ikut tercakup). Tanpa
+   2. Hostname: `<webclient>.onrender.com`, `<webadmin>.onrender.com`, dan domain production (mis. `khena.co.id`; subdomain ikut tercakup). Tanpa
       `https://`, port, atau path. Jangan menambahkan `localhost`.
    3. Widget mode: **Managed**.
-   4. **Site Key** → `NEXT_PUBLIC_TURNSTILE_SITE_KEY` di `khena-webclient`. **Secret Key** → `TURNSTILE_SECRET_KEY` di
+   4. **Site Key** → `NEXT_PUBLIC_TURNSTILE_SITE_KEY` di `khena-webclient` dan
+      `VITE_TURNSTILE_SITE_KEY` di `khena-webadmin`. **Secret Key** → `TURNSTILE_SECRET_KEY` di
       `khena-backend`. Isi langsung di Render, jangan kirim lewat chat.
 
 3. Tulis di laporan akhir, **sebelum** owner menyuruh merge ke `main`:
-   - Kedua env harus sudah diisi di Render. Kalau belum, build webclient dan start backend gagal.
-   - Render men-deploy kedua layanan terpisah. Selama jeda itu, dan di tab browser yang belum di-refresh, pengiriman form
+   - Ketiga env harus sudah diisi di Render. Kalau belum, start backend serta build webclient dan webadmin gagal.
+   - Render men-deploy setiap layanan terpisah. Selama jeda itu, dan di tab browser yang belum di-refresh, pengiriman form
      bisa gagal.
-4. Kerjakan checklist §5, lalu ubah status 29 di [README](README.md).
+4. Kerjakan checklist §6, lalu ubah status 29 di [README](README.md).
 
 **Selesai jika:** `bun run verify` hijau; `bun run parity` penuh hijau (screenshot dikembalikan);
 `git grep -nE "0x4[A-Za-z0-9_-]{15,}"` hanya menampilkan `0x4AAAAAAA-dummy-secret` (bukan kunci asli). Commit:
 `chore(root): env turnstile di blueprint dan docs deploy`.
 
-## 5. Checklist pengujian manual
+## 6. Checklist pengujian manual
 
 Di lokal (kunci uji):
 
@@ -1088,7 +1289,8 @@ Di lokal (kunci uji):
       `captcha.unavailable` tanpa token maupun secret.
 - [ ] Sign in dengan password salah lalu benar → percobaan kedua berhasil tanpa refresh.
 - [ ] `next build` dengan site key kosong atau kunci uji → gagal dengan pesan yang menyebut nama env.
-- [ ] Login webadmin, POS, ongkir, dan validasi promo tidak terpengaruh.
+- [ ] Login webadmin berhasil; dengan password salah muncul "invalid credentials", lalu percobaan kedua berhasil.
+- [ ] POS, ongkir, dan validasi promo tidak terpengaruh.
 
 Setelah deploy, dengan kunci asli **[OWNER]**:
 
@@ -1098,9 +1300,9 @@ Setelah deploy, dengan kunci asli **[OWNER]**:
 Kalau semua form gagal dan log aksi memuat `captcha.error`: kode `110200` berarti domain belum terdaftar di widget,
 `400020` berarti site key salah.
 
-## 6. Di Luar Scope (JANGAN dikerjakan)
+## 7. Di Luar Scope (JANGAN dikerjakan)
 
-- Turnstile di webadmin, ubah profil, ganti password, reset password (sudah memakai token email), ongkir, validasi promo,
+- Turnstile di form webadmin selain login, ubah profil, ganti password, reset password (sudah memakai token email), ongkir, validasi promo,
   wishlist, dan webhook Midtrans.
 - Meloloskan request saat Cloudflare mati, dalam bentuk apa pun (K64), termasuk env untuk mematikan captcha.
 - Mengubah batas rate limiter atau menambah aturan WAF Cloudflare.
