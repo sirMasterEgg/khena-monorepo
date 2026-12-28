@@ -219,13 +219,13 @@ e2e webadmin + webclient hijau;
 Pakai build production (`next build` + `next start`), bukan `next dev`: halaman statis dan Client Cache hanya ada di
 production.
 
-- [ ] Ubah nama/harga produk di admin → `/shop` dan `/product/<sku>` berubah pada refresh pertama.
-- [ ] Ubah nama koleksi → `/collections` dan menu COLLECTION di navbar `/about` berubah pada refresh pertama.
-- [ ] Ubah hero landing dan satu FAQ di CMS → `/` dan `/info/faq` berubah pada refresh pertama.
+- [x] Ubah nama/harga produk di admin → `/shop` dan `/product/<sku>` berubah pada refresh pertama.
+- [x] Ubah nama koleksi → `/collections` dan menu COLLECTION di navbar `/about` berubah pada refresh pertama.
+- [x] Ubah hero landing dan satu FAQ di CMS → `/` dan `/info/faq` berubah pada refresh pertama.
 - [ ] Beli produk sampai stok habis lewat checkout → PDP menampilkan Sold Out pada refresh pertama (dulu menunggu cache).
-- [ ] Matikan backend → `/` dan `/shop` tetap terbuka dengan tampilan fallback; nyalakan lagi → data kembali pada
+- [x] Matikan backend → `/` dan `/shop` tetap terbuka dengan tampilan fallback; nyalakan lagi → data kembali pada
       refresh pertama.
-- [ ] Simpan produk di admin → log backend tidak memuat `storefront.revalidate_failed` maupun
+- [x] Simpan produk di admin → log backend tidak memuat `storefront.revalidate_failed` maupun
       `storefront.revalidate_disabled`.
 
 ## 5. Di Luar Scope (JANGAN dikerjakan)

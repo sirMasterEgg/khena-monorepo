@@ -206,9 +206,8 @@ Kalau `--ff-only` gagal, **berhenti** dan tanya owner (jangan force push, jangan
 
 1. Render Dashboard → **New → Blueprint** → hubungkan repo GitHub `khena-monorepo`, branch `main`.
 2. Render menampilkan 3 layanan dan meminta semua nilai `sync: false`. Isi dengan tabel di bawah. Secret
-   auth (`BETTER_AUTH_SECRET`, `ADMIN_BETTER_AUTH_SECRET`, `CSRF_SECRET`) dan
-   `STOREFRONT_REVALIDATE_SECRET` dibuat otomatis; `REVALIDATE_SECRET` webclient otomatis disalin dari
-   backend. **Jangan** isi manual.
+   auth (`BETTER_AUTH_SECRET`, `ADMIN_BETTER_AUTH_SECRET`, `CSRF_SECRET`) dibuat
+   otomatis. **Jangan** isi manual.
 3. Klik **Apply**. Build pertama bisa gagal kalau URL belum tepat; lanjut ke langkah 4.
 4. Buka tiap layanan dan catat URL aslinya (pojok kiri atas). Kalau nama sudah dipakai orang lain, Render
    menambah akhiran acak (mis. `khena-backend-x1y2.onrender.com`). Kalau berbeda dari tabel, perbaiki semua
@@ -234,7 +233,6 @@ URL onrender asli dari langkah 4.
 | `MIDTRANS_IS_PRODUCTION` | `false` |
 | `MIDTRANS_FINISH_REDIRECT_URL` | `https://<webclient>/checkout/finish` |
 | `MAIL_FROM`, `RESEND_API_KEY` | dari Tahap 2 |
-| `STOREFRONT_REVALIDATE_URL` | `https://<webclient>/api/revalidate` |
 
 ### khena-webclient
 
@@ -293,7 +291,7 @@ Di mode testing jangan pakai jendela incognito/private: cookie lintas situs dibl
 | 2 | Profile → ganti password admin | Berhasil; login ulang dengan password baru |
 | 3 | Upload gambar di Media Library | Gambar tampil (URL dari `MEDIA_PUBLIC_BASE_URL`) |
 | 4 | Buat kategori + produk visible dengan stok | Tersimpan |
-| 5 | Buka `https://<webclient>/shop` | Produk dari langkah 4 muncul (revalidasi on-demand; paling lambat 5 menit) |
+| 5 | Buka `https://<webclient>/shop` | Produk dari langkah 4 langsung muncul (storefront tanpa cache, K61) |
 | 6 | Daftar akun pelanggan, logout, login lagi | Berhasil; halaman `/account` terbuka |
 | 7 | Checkout sebagai guest sampai Midtrans sandbox, bayar dengan simulator sandbox | Halaman `/checkout/finish`; order berstatus dibayar di webadmin; lonceng notifikasi admin menyala |
 | 8 | Email konfirmasi order | Masuk ke email pemilik akun Resend (kalau `onboarding@resend.dev`) |
@@ -322,7 +320,6 @@ Syarat: ketiga aplikasi di bawah **satu** domain (mis. `khena.co.id`, `admin.khe
    | backend | `BETTER_AUTH_URL` | `https://api.khena.co.id` |
    | backend | `COOKIE_SAME_SITE` | **`lax`** |
    | backend | `MIDTRANS_FINISH_REDIRECT_URL` | `https://khena.co.id/checkout/finish` |
-   | backend | `STOREFRONT_REVALIDATE_URL` | `https://khena.co.id/api/revalidate` |
    | backend | `MAIL_FROM` | alamat di domain yang sudah diverifikasi di Resend |
    | backend | `MIDTRANS_SERVER_KEY`, `MIDTRANS_IS_PRODUCTION=true`, `BITESHIP_API_KEY` | kredensial live (saat siap go-live) |
    | webclient | `NEXT_PUBLIC_API_BASE_URL` | `https://api.khena.co.id` |
@@ -355,6 +352,9 @@ Syarat: ketiga aplikasi di bawah **satu** domain (mis. `khena.co.id`, `admin.khe
   `render.yaml` berubah.
 - **Log** backend keluar sebagai JSON di stdout (tab Logs Render). File di `LOG_DIR` hilang setiap
   deploy/restart karena disk Render sementara.
+- **[OWNER] Env revalidate lama**: kalau layanan Render sudah pernah dibuat, hapus manual
+  `STOREFRONT_REVALIDATE_URL` dan `STOREFRONT_REVALIDATE_SECRET` (backend) serta `REVALIDATE_SECRET`
+  (webclient) di tab Environment kalau masih ada. Env sisa tidak dibaca aplikasi, jadi tidak mengganggu.
 - **Bun dinaikkan**: ubah `.bun-version` dan `packageManager` di `package.json` bersamaan.
 - **Env baru di backend**: tambahkan juga ke `render.yaml` (pakai `sync: false` untuk secret / nilai yang
   bergantung domain) dan ke tabel di dokumen ini.

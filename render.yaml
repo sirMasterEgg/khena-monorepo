@@ -127,12 +127,6 @@ services:
       - key: MAIL_TIMEOUT_MS
         value: "10000"
 
-      # --- Revalidasi cache storefront (K53) ---
-      - key: STOREFRONT_REVALIDATE_URL # https://<domain>/api/revalidate
-        sync: false
-      - key: STOREFRONT_REVALIDATE_SECRET # dipakai juga oleh webclient (REVALIDATE_SECRET)
-        generateValue: true
-
   # ---------------------------------------------------------------------------
   # Storefront (Next.js)
   # ---------------------------------------------------------------------------
@@ -166,11 +160,6 @@ services:
         sync: false
       - key: NEXT_PUBLIC_WHATSAPP_ORDER_NUMBER # 62 + 8-13 digit; build GAGAL kalau kosong (K47)
         sync: false
-      - key: REVALIDATE_SECRET
-        fromService:
-          type: web
-          name: khena-backend
-          envVarKey: STOREFRONT_REVALIDATE_SECRET
 
   # ---------------------------------------------------------------------------
   # Admin panel (Vite SPA, static)
