@@ -65,6 +65,7 @@ const publicUploadErrors = {
   413: errorEnvelope,
   415: errorEnvelope,
   429: errorEnvelope,
+  503: errorEnvelope,
 };
 
 export const adminInquiryController = (c: Container) => {
@@ -196,7 +197,7 @@ export const publicInquiryController = (c: Container) => {
   return new Elysia({ name: "public-inquiry-controller", prefix: "/inquiries" }).post(
     "/",
     async ({ body, request, server, set }) => {
-      admitPublicForm(c, limiter, request, server, body.email);
+      await admitPublicForm(c, limiter, request, server, body.email);
       await runAction(
         c.logger,
         c.useCases.inquiry.submit,
@@ -240,7 +241,7 @@ export const publicLeadController = (c: Container) => {
   return new Elysia({ name: "public-lead-controller", prefix: "/leads" }).post(
     "/",
     async ({ body, request, server, set }) => {
-      admitPublicForm(c, limiter, request, server, body.email);
+      await admitPublicForm(c, limiter, request, server, body.email);
       await runAction(c.logger, c.useCases.marketing.createLead, body, contextOf(request), {
         entityId: (x) => x.id,
       });
@@ -260,7 +261,12 @@ export const publicLeadController = (c: Container) => {
         // Wajib true: ditolak di use case dengan pesan khusus (bukan 422 skema).
         privacyConsent: t.Boolean(),
       }),
-      response: { 201: dataEnvelope(publicMessageSchema), ...errorResponses, 429: errorEnvelope },
+      response: {
+        201: dataEnvelope(publicMessageSchema),
+        ...errorResponses,
+        429: errorEnvelope,
+        503: errorEnvelope,
+      },
     },
   );
 };
@@ -271,7 +277,7 @@ export const publicNewsletterController = (c: Container) => {
   return new Elysia({ name: "public-newsletter-controller", prefix: "/newsletter" }).post(
     "/subscribe",
     async ({ body, request, server }) => {
-      admitPublicForm(c, limiter, request, server, body.email);
+      await admitPublicForm(c, limiter, request, server, body.email);
       await runAction(c.logger, c.useCases.marketing.subscribe, body, contextOf(request));
       // Respons sama untuk email baru maupun yang sudah terdaftar: keberadaan email tidak bocor.
       return { data: { message: "subscribed successfully" } };
@@ -279,7 +285,12 @@ export const publicNewsletterController = (c: Container) => {
     {
       parse: "json",
       body: t.Object({ email: t.String({ format: "email", maxLength: 320 }) }),
-      response: { 200: dataEnvelope(publicMessageSchema), ...errorResponses, 429: errorEnvelope },
+      response: {
+        200: dataEnvelope(publicMessageSchema),
+        ...errorResponses,
+        429: errorEnvelope,
+        503: errorEnvelope,
+      },
     },
   );
 };

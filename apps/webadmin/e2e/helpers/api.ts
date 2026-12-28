@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { APIRequestContext, Page } from "@playwright/test";
 
 const API = `http://localhost:${process.env.E2E_API_PORT ?? "5100"}/api`;
+const CAPTCHA_HEADERS = { "X-Captcha-Response": "XXXX.DUMMY.TOKEN.XXXX" };
 const SERVER_KEY = "test-server-key";
 
 export interface CreatedOrder {
@@ -17,6 +18,7 @@ export async function createOrderViaApi(
   items: { sku: string; quantity: number }[],
 ): Promise<CreatedOrder> {
   const response = await request.post(`${API}/checkout`, {
+    headers: CAPTCHA_HEADERS,
     data: {
       name: "Budi E2E",
       email: "budi.e2e@example.com",
@@ -83,7 +85,7 @@ export async function adminPost(
 
 /** POST publik (tanpa login) berbentuk JSON. */
 export async function publicPost(request: APIRequest, path: string, data: unknown) {
-  const response = await request.post(`${API}${path}`, { data });
+  const response = await request.post(`${API}${path}`, { headers: CAPTCHA_HEADERS, data });
   if (!response.ok()) throw new Error(`POST ${path} gagal: ${response.status()}`);
 }
 
@@ -93,7 +95,10 @@ export async function publicForm(
   path: string,
   fields: Record<string, string>,
 ) {
-  const response = await request.post(`${API}${path}`, { multipart: fields });
+  const response = await request.post(`${API}${path}`, {
+    headers: CAPTCHA_HEADERS,
+    multipart: fields,
+  });
   if (!response.ok())
     throw new Error(`POST ${path} gagal: ${response.status()} ${await response.text()}`);
 }

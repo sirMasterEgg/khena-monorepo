@@ -630,6 +630,7 @@ export async function createContainer(
   logger.info({ type: "system", mailer: config.mail.driver }, "mailer configured");
   const captcha = new TurnstileCaptchaVerifier(config.captcha, logger);
   const userAuth = createUserAuth({
+    captcha,
     db,
     config,
     policy: new UserAccountPolicy({ accounts: repos.userAccounts }),

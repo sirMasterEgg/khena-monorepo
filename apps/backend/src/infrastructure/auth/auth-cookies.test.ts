@@ -17,6 +17,7 @@ async function sessionCookies(overrides: Partial<AppConfig["auth"]>) {
   const user = createUserAuth({
     ...deps,
     policy: {} as Parameters<typeof createUserAuth>[0]["policy"],
+    captcha: container.captcha,
     mailer: {} as Parameters<typeof createUserAuth>[0]["mailer"],
   });
   const admin = createAdminAuth({

@@ -10,6 +10,7 @@ async function placeOrder(
   buyer: { name: string; email: string; phone: string },
 ): Promise<{ invoiceNumber: string; trackingToken: string }> {
   const response = await page.context().request.post(`${API}/checkout`, {
+    headers: { "X-Captcha-Response": "XXXX.DUMMY.TOKEN.XXXX" },
     data: {
       ...buyer,
       address: "Jl. Mawar No. 1",

@@ -14,5 +14,6 @@ export default createUserAuth({
   }),
   // Mailer juga stub: tidak ada email yang dikirim saat generate schema.
   mailer: { send: async () => {} },
+  captcha: { verify: async () => {} },
   logger: { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} },
 });

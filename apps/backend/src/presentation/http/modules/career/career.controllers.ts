@@ -42,6 +42,7 @@ const publicUploadErrors = {
   413: errorEnvelope,
   415: errorEnvelope,
   429: errorEnvelope,
+  503: errorEnvelope,
 };
 
 const namedRefBody = t.Object({ name: t.String({ minLength: 1, maxLength: 120 }) });
@@ -362,7 +363,7 @@ export const publicCareerController = (c: Container) => {
     .post(
       "/apply",
       async ({ body, request, server, set }) => {
-        admitPublicForm(c, applyLimiter, request, server, body.email);
+        await admitPublicForm(c, applyLimiter, request, server, body.email);
         await runAction(
           c.logger,
           uc.apply,

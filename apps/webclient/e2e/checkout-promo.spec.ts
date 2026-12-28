@@ -26,7 +26,10 @@ async function createTargetedDiscount(
 
 async function subscribeNewsletter(request: APIRequestContext, email: string) {
   const api = `http://localhost:${process.env.E2E_API_PORT ?? "5100"}/api`;
-  const response = await request.post(`${api}/newsletter/subscribe`, { data: { email } });
+  const response = await request.post(`${api}/newsletter/subscribe`, {
+    headers: { "X-Captcha-Response": "XXXX.DUMMY.TOKEN.XXXX" },
+    data: { email },
+  });
   expect(response.ok()).toBe(true);
 }
 

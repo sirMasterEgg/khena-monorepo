@@ -1,3 +1,4 @@
+import { CAPTCHA_TOKEN_HEADER } from "@khena/shared";
 import { Elysia } from "elysia";
 import type { Container } from "../../../../container";
 import { RateLimitedError } from "../../../../domain/shared/errors";
@@ -47,6 +48,7 @@ export const checkoutController = (c: Container) => {
       async ({ body, request, server, user, status }) => {
         if (!checkoutLimiter.consume(clientIp(request, server, c.config.trustProxy)))
           throw new RateLimitedError();
+        await c.captcha.verify(request.headers.get(CAPTCHA_TOKEN_HEADER));
         // Actor ditetapkan SEBELUM runAction: user login → user:<id> (sudah diset guard), selain itu guest:<email>.
         if (!user)
           setRequestActor(request, { kind: "guest", email: body.email.trim().toLowerCase() });
@@ -68,6 +70,7 @@ export const checkoutController = (c: Container) => {
           ...errorResponses,
           ...limited,
           502: errorEnvelope,
+          503: errorEnvelope,
         },
       },
     );

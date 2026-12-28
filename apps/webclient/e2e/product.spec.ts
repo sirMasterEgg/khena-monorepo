@@ -11,7 +11,7 @@ const APP = `http://localhost:${process.env.E2E_APP_PORT ?? "3100"}`;
 async function signUpViaApi(page: Page) {
   const identity = uniqueIdentity("wish");
   const response = await page.context().request.post(`${API}/auth/sign-up/email`, {
-    headers: { Origin: APP },
+    headers: { Origin: APP, "X-Captcha-Response": "XXXX.DUMMY.TOKEN.XXXX" },
     data: { name: "Wishlist Buyer", password: "abcd1234", ...identity },
   });
   expect(response.ok()).toBe(true);

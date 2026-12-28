@@ -1,7 +1,23 @@
 import { expect, test } from "@playwright/test";
 import { uniqueIdentity } from "./helpers/api";
 
+const API = `http://localhost:${process.env.E2E_API_PORT ?? "5100"}/api`;
 const TURNSTILE = "https://challenges.cloudflare.com/**";
+
+test("API menolak newsletter dan auth tanpa token captcha", async ({ request }) => {
+  const { email, phone } = uniqueIdentity("bot");
+  const attempts: [string, unknown][] = [
+    ["/newsletter/subscribe", { email }],
+    ["/auth/sign-in/email", { email, password: "abcd1234" }],
+    ["/auth/sign-up/email", { name: "Bot", email, phone, password: "abcd1234" }],
+    ["/auth/request-password-reset", { email, redirectTo: "http://localhost:3100/reset-password" }],
+  ];
+  for (const [path, data] of attempts) {
+    const response = await request.post(`${API}${path}`, { data });
+    expect(response.status(), path).toBe(403);
+    expect(JSON.stringify(await response.json()), path).toContain("CAPTCHA_FAILED");
+  }
+});
 
 test("newsletter: script Turnstile baru dimuat saat form dipakai, dua kiriman memakai dua token", async ({
   page,

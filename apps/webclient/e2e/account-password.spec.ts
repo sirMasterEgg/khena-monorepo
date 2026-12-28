@@ -5,7 +5,7 @@ import { signUp } from "./helpers/ui";
 const API = `http://localhost:${process.env.E2E_API_PORT ?? "5100"}/api`;
 const APP_URL = `http://localhost:${process.env.E2E_APP_PORT ?? "3100"}`;
 // better-auth menolak request ber-cookie yang Origin-nya tidak ada di trustedOrigins.
-const headers = { origin: APP_URL };
+const headers = { origin: APP_URL, "X-Captcha-Response": "XXXX.DUMMY.TOKEN.XXXX" };
 
 /**
  * Mengisi dan mengirim section Change Password. `exact` wajib untuk "New Password": tanpa itu label
