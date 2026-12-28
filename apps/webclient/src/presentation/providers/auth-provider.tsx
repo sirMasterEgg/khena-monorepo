@@ -21,12 +21,13 @@ interface AuthContextValue {
   user: AuthUser | null;
   /** true selama sesi masih diambil dari server: render UI netral dulu. */
   isPending: boolean;
-  signIn: (email: string, password: string) => Promise<AuthResult>;
+  signIn: (email: string, password: string, captchaToken: string) => Promise<AuthResult>;
   signUp: (input: {
     name: string;
     email: string;
     password: string;
     phone: string;
+    captchaToken: string;
   }) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   updateProfile: (input: { name?: string; phone?: string }) => Promise<AuthResult>;
@@ -49,9 +50,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const changePasswordMutation = useChangePassword();
 
   const signIn = useCallback(
-    async (email: string, password: string): Promise<AuthResult> => {
+    async (email: string, password: string, captchaToken: string): Promise<AuthResult> => {
       try {
-        await signInMutation.mutateAsync({ email, password });
+        await signInMutation.mutateAsync({ email, password, captchaToken });
         return { ok: true };
       } catch (error) {
         return { ok: false, message: errorMessage(error) };
@@ -66,6 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: string;
       password: string;
       phone: string;
+      captchaToken: string;
     }): Promise<AuthResult> => {
       try {
         await signUpMutation.mutateAsync(input);

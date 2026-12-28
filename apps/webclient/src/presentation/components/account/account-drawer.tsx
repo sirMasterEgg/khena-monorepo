@@ -11,7 +11,9 @@ import { Button } from "@/presentation/components/ui/button";
 import { Drawer } from "@/presentation/components/ui/drawer";
 import { FormField } from "@/presentation/components/ui/form-field";
 import { RemoteImage } from "@/presentation/components/ui/remote-image";
+import { useCaptcha } from "@/presentation/hooks/use-captcha";
 import { useSavedProducts } from "@/presentation/hooks/use-saved-products";
+import { errorMessage } from "@/presentation/lib/error-message";
 import { formatIDR } from "@/presentation/lib/format";
 import { passwordSchema } from "@/presentation/lib/password-rules";
 import { useAuth } from "@/presentation/providers/auth-provider";
@@ -58,6 +60,8 @@ export function AccountDrawer() {
   } = useSavedProducts();
 
   const [mode, setMode] = useState<GuestMode>("signin");
+  const signInCaptcha = useCaptcha("sign_in");
+  const signUpCaptcha = useCaptcha("sign_up");
   const [formError, setFormError] = useState<string | undefined>();
 
   const signInForm = useForm<SignInValues>({ resolver: zodResolver(signInSchema) });
@@ -78,7 +82,14 @@ export function AccountDrawer() {
 
   async function handleSignIn(values: SignInValues) {
     setFormError(undefined);
-    const result = await signIn(values.email, values.password);
+    let captchaToken: string;
+    try {
+      captchaToken = await signInCaptcha.getToken();
+    } catch (error) {
+      setFormError(errorMessage(error));
+      return;
+    }
+    const result = await signIn(values.email, values.password, captchaToken);
     if (!result.ok) {
       setFormError(result.message);
       return;
@@ -89,7 +100,14 @@ export function AccountDrawer() {
 
   async function handleRegister(values: RegisterValues) {
     setFormError(undefined);
-    const result = await signUp(values);
+    let captchaToken: string;
+    try {
+      captchaToken = await signUpCaptcha.getToken();
+    } catch (error) {
+      setFormError(errorMessage(error));
+      return;
+    }
+    const result = await signUp({ ...values, captchaToken });
     if (!result.ok) {
       setFormError(result.message);
       return;
@@ -199,7 +217,12 @@ export function AccountDrawer() {
             </Button>
           </div>
         ) : mode === "signin" ? (
-          <form onSubmit={signInForm.handleSubmit(handleSignIn)} noValidate className="space-y-6">
+          <form
+            onFocus={signInCaptcha.preload}
+            onSubmit={signInForm.handleSubmit(handleSignIn)}
+            noValidate
+            className="space-y-6"
+          >
             <FormField
               label="Email"
               type="email"
@@ -213,15 +236,18 @@ export function AccountDrawer() {
               error={signInForm.formState.errors.password?.message}
             />
             {formError ? <p className="text-xs text-danger">{formError}</p> : null}
-            <Button
-              type="submit"
-              variant="dark"
-              size="lg"
-              className="w-full"
-              disabled={signInForm.formState.isSubmitting}
-            >
-              Sign In
-            </Button>
+            <div>
+              <div ref={signInCaptcha.containerRef} />
+              <Button
+                type="submit"
+                variant="dark"
+                size="lg"
+                className="w-full"
+                disabled={signInForm.formState.isSubmitting}
+              >
+                Sign In
+              </Button>
+            </div>
             <p className="text-center text-xs text-muted">
               <Link href="/forgot-password" onClick={close} className="underline">
                 Forgot password?
@@ -236,6 +262,7 @@ export function AccountDrawer() {
           </form>
         ) : (
           <form
+            onFocus={signUpCaptcha.preload}
             onSubmit={registerForm.handleSubmit(handleRegister)}
             noValidate
             className="space-y-6"
@@ -264,15 +291,18 @@ export function AccountDrawer() {
               error={registerForm.formState.errors.password?.message}
             />
             {formError ? <p className="text-xs text-danger">{formError}</p> : null}
-            <Button
-              type="submit"
-              variant="dark"
-              size="lg"
-              className="w-full"
-              disabled={registerForm.formState.isSubmitting}
-            >
-              Create Account
-            </Button>
+            <div>
+              <div ref={signUpCaptcha.containerRef} />
+              <Button
+                type="submit"
+                variant="dark"
+                size="lg"
+                className="w-full"
+                disabled={registerForm.formState.isSubmitting}
+              >
+                Create Account
+              </Button>
+            </div>
             <p className="text-center text-xs text-muted">
               Already have an account?{" "}
               <button type="button" className="underline" onClick={() => switchMode("signin")}>

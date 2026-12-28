@@ -8,7 +8,7 @@ export class HttpNewsletterService implements NewsletterService {
     this.http = http;
   }
 
-  async subscribe(email: string): Promise<void> {
-    await this.http.sendData("POST", "/newsletter/subscribe", { email });
+  async subscribe(email: string, captchaToken: string): Promise<void> {
+    await this.http.sendData("POST", "/newsletter/subscribe", { email }, { captchaToken });
   }
 }

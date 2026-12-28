@@ -33,13 +33,17 @@ export async function placeOrder(
   deps: { orders: OrderRepository; bookmarks: OrderBookmarkStorage },
   input: CheckoutRequest,
   now: Date,
+  captchaToken: string,
 ): Promise<CheckoutResultDto> {
-  const result = await deps.orders.checkout({
-    ...input,
-    name: input.name.trim(),
-    email: input.email.trim().toLowerCase(),
-    deliveryNotes: input.deliveryNotes?.trim() || undefined,
-  });
+  const result = await deps.orders.checkout(
+    {
+      ...input,
+      name: input.name.trim(),
+      email: input.email.trim().toLowerCase(),
+      deliveryNotes: input.deliveryNotes?.trim() || undefined,
+    },
+    captchaToken,
+  );
   deps.bookmarks.add({
     invoiceNumber: result.invoiceNumber,
     trackingToken: result.trackingToken,

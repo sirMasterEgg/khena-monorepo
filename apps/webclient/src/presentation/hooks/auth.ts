@@ -8,13 +8,22 @@ const auth = containerClient.auth;
 // meta.action → log `<aksi>.success` / `<aksi>.failure` otomatis (auth.sign_up.success, dst.).
 export const useSignUp = () =>
   useMutation({
-    mutationFn: (input: { name: string; email: string; phone: string; password: string }) =>
-      auth.signUp(input),
+    mutationFn: ({
+      captchaToken,
+      ...input
+    }: {
+      name: string;
+      email: string;
+      phone: string;
+      password: string;
+      captchaToken: string;
+    }) => auth.signUp(input, captchaToken),
     meta: { action: "auth.sign_up" },
   });
 export const useSignIn = () =>
   useMutation({
-    mutationFn: (v: { email: string; password: string }) => auth.signIn(v.email, v.password),
+    mutationFn: (v: { email: string; password: string; captchaToken: string }) =>
+      auth.signIn(v.email, v.password, v.captchaToken),
     meta: { action: "auth.sign_in" },
   });
 export const useSignOut = () =>
@@ -35,8 +44,8 @@ export const useChangePassword = () =>
   });
 export const useRequestPasswordReset = () =>
   useMutation({
-    mutationFn: (v: { email: string; redirectTo: string }) =>
-      auth.requestPasswordReset(v.email, v.redirectTo),
+    mutationFn: (v: { email: string; redirectTo: string; captchaToken: string }) =>
+      auth.requestPasswordReset(v.email, v.redirectTo, v.captchaToken),
     meta: { action: "auth.request_password_reset" },
   });
 export const useResetPassword = () =>

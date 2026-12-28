@@ -5,6 +5,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { containerClient } from "@/container.client";
+import { useCaptcha } from "@/presentation/hooks/use-captcha";
+import { errorMessage } from "@/presentation/lib/error-message";
 import { useToast } from "@/presentation/providers/toast-provider";
 
 const newsletterSchema = z.object({
@@ -26,14 +28,16 @@ export function NewsletterForm() {
     formState: { errors },
   } = useForm<NewsletterValues>({ resolver: zodResolver(newsletterSchema) });
 
+  const captcha = useCaptcha("newsletter");
   const subscribe = useMutation({
-    mutationFn: (email: string) => containerClient.newsletter.subscribe(email),
+    mutationFn: async (email: string) =>
+      containerClient.newsletter.subscribe(email, await captcha.getToken()),
     meta: { action: "newsletter.subscribe" },
     onSuccess: () => {
       toast("Thanks for subscribing to Khena.");
       reset();
     },
-    onError: () => toast("Something went wrong. Please try again."),
+    onError: (error) => toast(errorMessage(error)),
   });
 
   function onSubmit(values: NewsletterValues) {
@@ -41,7 +45,7 @@ export function NewsletterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6">
+    <form onFocus={captcha.preload} onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6">
       <div className="flex items-end gap-2 border-b border-ink pb-2">
         <input
           type="email"
@@ -59,6 +63,7 @@ export function NewsletterForm() {
         </button>
       </div>
       {errors.email ? <p className="mt-1 text-xs text-danger">{errors.email.message}</p> : null}
+      <div ref={captcha.containerRef} />
     </form>
   );
 }

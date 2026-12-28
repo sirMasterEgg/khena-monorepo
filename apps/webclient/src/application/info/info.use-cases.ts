@@ -58,17 +58,23 @@ export function getCareerDetail(
 export function applyForJob(
   service: CareerApplicationService,
   application: CareerApplication,
+  captchaToken: string,
 ): Promise<void> {
-  return service.submit(application);
+  return service.submit(application, captchaToken);
 }
 
-export function sendInquiry(service: InquiryService, inquiry: InquirySubmission): Promise<void> {
-  return service.submit(inquiry);
+export function sendInquiry(
+  service: InquiryService,
+  inquiry: InquirySubmission,
+  captchaToken: string,
+): Promise<void> {
+  return service.submit(inquiry, captchaToken);
 }
 
 export function requestCatalogue(
   service: LeadService,
   lead: CatalogueLeadSubmission,
+  captchaToken: string,
 ): Promise<void> {
-  return service.submit(lead);
+  return service.submit(lead, captchaToken);
 }

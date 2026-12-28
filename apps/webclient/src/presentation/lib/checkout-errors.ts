@@ -1,4 +1,5 @@
 import { isAppError } from "@/application/shared/app-error";
+import { errorMessage } from "@/presentation/lib/error-message";
 import type { CartItem } from "@/presentation/providers/cart-provider";
 
 /** Prefix pesan stok kurang dari backend, mis. `insufficient stock for SOFA-JATI-BRN`. */
@@ -75,6 +76,9 @@ export function toCheckoutErrorMessage(error: unknown, items: CartItem[]): strin
   switch (error.code) {
     case "VALIDATION_ERROR":
       return CHECK_DETAILS_MESSAGE;
+    case "CAPTCHA_FAILED":
+    case "CAPTCHA_UNAVAILABLE":
+      return errorMessage(error);
     case "SHIPPING_ERROR":
       return "We couldn't calculate shipping to this address. Please check it or try again later.";
     case "PAYMENT_ERROR":

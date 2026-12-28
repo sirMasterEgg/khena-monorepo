@@ -16,6 +16,7 @@ import { Icon } from "@/presentation/components/icon";
 import { ICONS } from "@/presentation/components/icons";
 import { Button } from "@/presentation/components/ui/button";
 import { FormField } from "@/presentation/components/ui/form-field";
+import { useCaptcha } from "@/presentation/hooks/use-captcha";
 import { errorMessage } from "@/presentation/lib/error-message";
 
 const applicationSchema = z.object({
@@ -51,6 +52,7 @@ export function CareerApplicationForm({ job }: CareerApplicationFormProps) {
   const [resume, setResume] = useState<File | null>(null);
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const captcha = useCaptcha("career_application");
   const [sent, setSent] = useState(false);
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -80,14 +82,19 @@ export function CareerApplicationForm({ job }: CareerApplicationFormProps) {
   async function onSubmit(values: ApplicationValues) {
     setSubmitError(null);
     try {
-      await applyForJob(containerClient.careerApplication, {
-        jobId: job?.id, // undefined = lamaran spontan
-        name: values.fullName,
-        email: values.email,
-        phone: values.phone,
-        message: values.coverNote,
-        cv: resume ?? undefined,
-      });
+      const captchaToken = await captcha.getToken();
+      await applyForJob(
+        containerClient.careerApplication,
+        {
+          jobId: job?.id, // undefined = lamaran spontan
+          name: values.fullName,
+          email: values.email,
+          phone: values.phone,
+          message: values.coverNote,
+          cv: resume ?? undefined,
+        },
+        captchaToken,
+      );
       setSent(true);
       reset();
       setResume(null);
@@ -112,7 +119,12 @@ export function CareerApplicationForm({ job }: CareerApplicationFormProps) {
       <h2 className="font-display text-h3">
         {job ? `Applying for: ${job.positionTitle}` : "Send us a spontaneous application"}
       </h2>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 space-y-6">
+      <form
+        onFocus={captcha.preload}
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="mt-6 space-y-6"
+      >
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <FormField label="Full Name" {...register("fullName")} error={errors.fullName?.message} />
           <FormField
@@ -161,9 +173,12 @@ export function CareerApplicationForm({ job }: CareerApplicationFormProps) {
 
         {submitError ? <p className="text-xs text-danger">{submitError}</p> : null}
 
-        <Button type="submit" variant="dark" size="lg" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Sending…" : "Send Application"}
-        </Button>
+        <div>
+          <div ref={captcha.containerRef} />
+          <Button type="submit" variant="dark" size="lg" className="w-full" disabled={isSubmitting}>
+            {isSubmitting ? "Sending…" : "Send Application"}
+          </Button>
+        </div>
       </form>
     </div>
   );

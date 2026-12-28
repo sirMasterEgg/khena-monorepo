@@ -1,4 +1,9 @@
-import { type DataEnvelope, isErrorEnvelope, type ListEnvelope } from "@khena/shared";
+import {
+  CAPTCHA_TOKEN_HEADER,
+  type DataEnvelope,
+  isErrorEnvelope,
+  type ListEnvelope,
+} from "@khena/shared";
 import { env } from "../config/env";
 import { ApiError } from "./api-error";
 
@@ -23,7 +28,13 @@ export function createHttpClient(options: { credentials: RequestCredentials }) {
   async function request(
     method: string,
     path: string,
-    init: { body?: unknown; form?: FormData; query?: Query; signal?: AbortSignal } = {},
+    init: {
+      body?: unknown;
+      form?: FormData;
+      query?: Query;
+      signal?: AbortSignal;
+      captchaToken?: string;
+    } = {},
   ): Promise<unknown> {
     let response: Response;
     try {
@@ -33,7 +44,10 @@ export function createHttpClient(options: { credentials: RequestCredentials }) {
         cache: "no-store",
         signal: init.signal,
         // FormData: browser mengisi Content-Type multipart beserta boundary-nya sendiri.
-        headers: init.body === undefined ? undefined : { "Content-Type": "application/json" },
+        headers: {
+          ...(init.body === undefined ? {} : { "Content-Type": "application/json" }),
+          ...(init.captchaToken ? { [CAPTCHA_TOKEN_HEADER]: init.captchaToken } : {}),
+        },
         body: init.form ?? (init.body === undefined ? undefined : JSON.stringify(init.body)),
       });
     } catch (error) {
@@ -65,13 +79,13 @@ export function createHttpClient(options: { credentials: RequestCredentials }) {
       method: "POST" | "PATCH" | "DELETE",
       path: string,
       body?: unknown,
-      signal?: AbortSignal,
+      options: { signal?: AbortSignal; captchaToken?: string } = {},
     ): Promise<T> {
-      return ((await request(method, path, { body, signal })) as DataEnvelope<T>).data;
+      return ((await request(method, path, { body, ...options })) as DataEnvelope<T>).data;
     },
     /** POST multipart (lamaran kerja dengan CV, pesan kontak dengan lampiran). */
-    async sendForm<T>(path: string, form: FormData): Promise<T> {
-      return ((await request("POST", path, { form })) as DataEnvelope<T>).data;
+    async sendForm<T>(path: string, form: FormData, captchaToken: string): Promise<T> {
+      return ((await request("POST", path, { form, captchaToken })) as DataEnvelope<T>).data;
     },
   };
 }

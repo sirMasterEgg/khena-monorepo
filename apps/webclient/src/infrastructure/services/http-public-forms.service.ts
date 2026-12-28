@@ -12,7 +12,7 @@ import type { HttpClient } from "../http/http-client";
 export class HttpCareerApplicationService implements CareerApplicationService {
   constructor(private readonly http: HttpClient) {}
 
-  async submit(application: CareerApplication): Promise<void> {
+  async submit(application: CareerApplication, captchaToken: string): Promise<void> {
     const form = new FormData();
     if (application.jobId) form.append("jobId", application.jobId);
     form.append("name", application.name);
@@ -20,7 +20,7 @@ export class HttpCareerApplicationService implements CareerApplicationService {
     form.append("phone", application.phone);
     if (application.message) form.append("description", application.message);
     if (application.cv) form.append("cv", application.cv);
-    await this.http.sendForm("/careers/apply", form);
+    await this.http.sendForm("/careers/apply", form, captchaToken);
   }
 }
 
@@ -28,7 +28,7 @@ export class HttpCareerApplicationService implements CareerApplicationService {
 export class HttpInquiryService implements InquiryService {
   constructor(private readonly http: HttpClient) {}
 
-  async submit(inquiry: InquirySubmission): Promise<void> {
+  async submit(inquiry: InquirySubmission, captchaToken: string): Promise<void> {
     const form = new FormData();
     form.append("name", inquiry.name);
     form.append("email", inquiry.email);
@@ -36,7 +36,7 @@ export class HttpInquiryService implements InquiryService {
     form.append("subject", inquiry.subject);
     form.append("message", inquiry.message);
     if (inquiry.attachment) form.append("attachment", inquiry.attachment);
-    await this.http.sendForm("/inquiries", form);
+    await this.http.sendForm("/inquiries", form, captchaToken);
   }
 }
 
@@ -44,10 +44,15 @@ export class HttpInquiryService implements InquiryService {
 export class HttpLeadService implements LeadService {
   constructor(private readonly http: HttpClient) {}
 
-  async submit(lead: CatalogueLeadSubmission): Promise<void> {
-    await this.http.sendData("POST", "/leads", {
-      ...lead,
-      phone: lead.phone ? lead.phone : null,
-    });
+  async submit(lead: CatalogueLeadSubmission, captchaToken: string): Promise<void> {
+    await this.http.sendData(
+      "POST",
+      "/leads",
+      {
+        ...lead,
+        phone: lead.phone ? lead.phone : null,
+      },
+      { captchaToken },
+    );
   }
 }

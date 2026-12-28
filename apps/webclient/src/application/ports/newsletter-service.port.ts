@@ -1,3 +1,3 @@
 export interface NewsletterService {
-  subscribe(email: string): Promise<void>;
+  subscribe(email: string, captchaToken: string): Promise<void>;
 }

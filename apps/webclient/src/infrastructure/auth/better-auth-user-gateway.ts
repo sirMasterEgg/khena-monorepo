@@ -1,3 +1,4 @@
+import { CAPTCHA_TOKEN_HEADER } from "@khena/shared";
 import { inferAdditionalFields } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 import type { UserAuthGateway, UserProfile } from "../../application/ports/user-auth-gateway.port";
@@ -9,6 +10,8 @@ type AuthError = { status?: number; code?: string; message?: string } | null;
 /** Error better-auth → AppError; pesan dari backend dipertahankan (mis. "phone already exists"). */
 function toAppError(error: NonNullable<AuthError>): AppError {
   const message = (error.message ?? "request failed").toLowerCase();
+  if (error.code === "CAPTCHA_FAILED" || error.code === "CAPTCHA_UNAVAILABLE")
+    return new AppError(error.status ?? 403, error.code, message);
   if (error.code === "INVALID_EMAIL_OR_PASSWORD")
     return new AppError(401, "UNAUTHORIZED", "invalid email or password");
   // Kode better-auth: USER_ALREADY_EXISTS (varian lama) / USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL.
@@ -21,6 +24,8 @@ function toAppError(error: NonNullable<AuthError>): AppError {
   if (message.includes("already exists")) return new AppError(409, "CONFLICT", message);
   return new AppError(error.status ?? 400, "BAD_REQUEST", message);
 }
+
+const withCaptcha = (token: string) => ({ headers: { [CAPTCHA_TOKEN_HEADER]: token } });
 
 const authClient = createAuthClient({
   baseURL: env.apiBaseUrl,
@@ -39,13 +44,16 @@ export class BetterAuthUserGateway implements UserAuthGateway {
     return { user, isPending };
   }
 
-  async signUp(input: { name: string; email: string; phone: string; password: string }) {
-    const { error } = await authClient.signUp.email(input);
+  async signUp(
+    input: { name: string; email: string; phone: string; password: string },
+    captchaToken: string,
+  ) {
+    const { error } = await authClient.signUp.email(input, withCaptcha(captchaToken));
     if (error) throw toAppError(error);
   }
 
-  async signIn(email: string, password: string) {
-    const { error } = await authClient.signIn.email({ email, password });
+  async signIn(email: string, password: string, captchaToken: string) {
+    const { error } = await authClient.signIn.email({ email, password }, withCaptcha(captchaToken));
     if (error) throw toAppError(error);
   }
 
@@ -67,8 +75,11 @@ export class BetterAuthUserGateway implements UserAuthGateway {
     if (error) throw toAppError(error);
   }
 
-  async requestPasswordReset(email: string, redirectTo: string) {
-    const { error } = await authClient.requestPasswordReset({ email, redirectTo });
+  async requestPasswordReset(email: string, redirectTo: string, captchaToken: string) {
+    const { error } = await authClient.requestPasswordReset(
+      { email, redirectTo },
+      withCaptcha(captchaToken),
+    );
     if (error) throw toAppError(error);
   }
 

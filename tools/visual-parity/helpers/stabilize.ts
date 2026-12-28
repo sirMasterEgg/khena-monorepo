@@ -50,11 +50,37 @@ async function revealAll(page: Page): Promise<void> {
 }
 
 /**
+ * Pengganti script Turnstile: langsung memberi token uji. Yang asli menolak jam browser yang dibekukan
+ * (`setFixedTime`, error 200100) dan butuh internet.
+ */
+async function stubTurnstile(page: Page): Promise<void> {
+  await page.route("https://challenges.cloudflare.com/turnstile/**", (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: `(() => {
+  const widgets = new Map();
+  window.turnstile = {
+    render: (_container, options) => {
+      const id = String(widgets.size + 1);
+      widgets.set(id, options);
+      return id;
+    },
+    execute: (id) => widgets.get(id)?.callback("XXXX.DUMMY.TOKEN.XXXX"),
+    reset: () => {},
+    remove: () => {},
+  };
+})();`,
+    }),
+  );
+}
+
+/**
  * Skenario untuk halaman webclient. Website lama memanggil API dari server Next (tanpa cookie browser),
  * jadi skenario juga diset lewat kontrol `/__scenario` di mock API. Webclient baru memakai cookie
  * `parity_scenario` (PARITY_MODE=1). Panggil SEBELUM page.goto.
  */
 export async function useClientScenario(page: Page, app: AppUrls, scenario: string): Promise<void> {
+  if (app.target === "new") await stubTurnstile(page);
   await applyDivergences(page, app.target);
   if (app.target === "old") {
     // `next dev` website lama menyimpan hasil fetch `revalidate` di disk; tanpa dibuang, skenario

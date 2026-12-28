@@ -2,6 +2,7 @@
 // (akses `window` hanya di dalam method dan konstruktor logger yang memeriksa `typeof window`).
 
 import { BetterAuthUserGateway } from "./infrastructure/auth/better-auth-user-gateway";
+import { TurnstileCaptcha } from "./infrastructure/captcha/turnstile-captcha";
 import { env } from "./infrastructure/config/env";
 import { createHttpClient } from "./infrastructure/http/http-client";
 import { HttpActionLogger } from "./infrastructure/logging/http-action-logger";
@@ -19,12 +20,14 @@ import { LocalStorageCartStorage } from "./infrastructure/storage/local-storage-
 import { LocalStorageOrderBookmarks } from "./infrastructure/storage/local-storage-order-bookmarks";
 
 const http = createHttpClient({ credentials: "include" });
+const logger = new HttpActionLogger();
 
 export const containerClient = {
   config: { whatsappOrderNumber: env.whatsappOrderNumber, appUrl: env.appUrl },
   http,
-  logger: new HttpActionLogger(),
+  logger,
   auth: new BetterAuthUserGateway(),
+  captcha: new TurnstileCaptcha(env.turnstileSiteKey, logger),
   cart: new LocalStorageCartStorage(),
   orders: new HttpOrderRepository(http),
   bookmarks: new LocalStorageOrderBookmarks(),

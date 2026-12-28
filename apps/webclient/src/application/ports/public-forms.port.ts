@@ -9,7 +9,7 @@ export interface CareerApplication {
 }
 
 export interface CareerApplicationService {
-  submit(application: CareerApplication): Promise<void>;
+  submit(application: CareerApplication, captchaToken: string): Promise<void>;
 }
 
 export interface InquirySubmission {
@@ -22,7 +22,7 @@ export interface InquirySubmission {
 }
 
 export interface InquiryService {
-  submit(inquiry: InquirySubmission): Promise<void>;
+  submit(inquiry: InquirySubmission, captchaToken: string): Promise<void>;
 }
 
 export interface CatalogueLeadSubmission {
@@ -37,5 +37,5 @@ export interface CatalogueLeadSubmission {
 }
 
 export interface LeadService {
-  submit(lead: CatalogueLeadSubmission): Promise<void>;
+  submit(lead: CatalogueLeadSubmission, captchaToken: string): Promise<void>;
 }

@@ -8,6 +8,7 @@ import { containerClient } from "@/container.client";
 import { Button } from "@/presentation/components/ui/button";
 import { FormField } from "@/presentation/components/ui/form-field";
 import { useRequestPasswordReset } from "@/presentation/hooks/auth";
+import { useCaptcha } from "@/presentation/hooks/use-captcha";
 import { errorMessage } from "@/presentation/lib/error-message";
 
 const schema = z.object({
@@ -24,6 +25,7 @@ export function ForgotPasswordForm() {
   const [submitted, setSubmitted] = useState(false);
   const [formError, setFormError] = useState<string | undefined>();
   const form = useForm<Values>({ resolver: zodResolver(schema) });
+  const captcha = useCaptcha("password_reset");
   const requestReset = useRequestPasswordReset();
 
   async function handleSubmit(values: Values) {
@@ -33,7 +35,8 @@ export function ForgotPasswordForm() {
     // jangan di-hardcode.
     const redirectTo = `${containerClient.config.appUrl}/reset-password`;
     try {
-      await requestReset.mutateAsync({ email: values.email, redirectTo });
+      const captchaToken = await captcha.getToken();
+      await requestReset.mutateAsync({ email: values.email, redirectTo, captchaToken });
       setSubmitted(true);
     } catch (error) {
       setFormError(errorMessage(error));
@@ -49,7 +52,12 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="space-y-6">
+    <form
+      onFocus={captcha.preload}
+      onSubmit={form.handleSubmit(handleSubmit)}
+      noValidate
+      className="space-y-6"
+    >
       <FormField
         label="Email"
         type="email"
@@ -57,15 +65,18 @@ export function ForgotPasswordForm() {
         error={form.formState.errors.email?.message}
       />
       {formError ? <p className="text-xs text-danger">{formError}</p> : null}
-      <Button
-        type="submit"
-        variant="dark"
-        size="lg"
-        className="w-full"
-        disabled={form.formState.isSubmitting}
-      >
-        Send Reset Link
-      </Button>
+      <div>
+        <div ref={captcha.containerRef} />
+        <Button
+          type="submit"
+          variant="dark"
+          size="lg"
+          className="w-full"
+          disabled={form.formState.isSubmitting}
+        >
+          Send Reset Link
+        </Button>
+      </div>
     </form>
   );
 }

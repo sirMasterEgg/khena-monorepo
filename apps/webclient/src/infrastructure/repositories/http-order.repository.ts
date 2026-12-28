@@ -20,13 +20,17 @@ export class HttpOrderRepository implements OrderRepository {
   }
 
   quoteShipping(input: ShippingQuoteRequest, signal?: AbortSignal) {
-    return this.http.sendData<ShippingQuoteDto>("POST", "/checkout/shipping-cost", input, signal);
+    return this.http.sendData<ShippingQuoteDto>("POST", "/checkout/shipping-cost", input, {
+      signal,
+    });
   }
   validatePromo(input: PromoValidateRequest, signal?: AbortSignal) {
-    return this.http.sendData<PromoValidationResultDto>("POST", "/promo/validate", input, signal);
+    return this.http.sendData<PromoValidationResultDto>("POST", "/promo/validate", input, {
+      signal,
+    });
   }
-  checkout(input: CheckoutRequest) {
-    return this.http.sendData<CheckoutResultDto>("POST", "/checkout", input);
+  checkout(input: CheckoutRequest, captchaToken: string) {
+    return this.http.sendData<CheckoutResultDto>("POST", "/checkout", input, { captchaToken });
   }
   track(invoiceNumber: string, token: string) {
     return this.http.getData<TrackOrderDto>(`/orders/track/${encodeURIComponent(invoiceNumber)}`, {

@@ -17,7 +17,7 @@ export interface OrderRepository {
     input: PromoValidateRequest,
     signal?: AbortSignal,
   ): Promise<PromoValidationResultDto>;
-  checkout(input: CheckoutRequest): Promise<CheckoutResultDto>;
+  checkout(input: CheckoutRequest, captchaToken: string): Promise<CheckoutResultDto>;
   track(invoiceNumber: string, token: string): Promise<TrackOrderDto>;
   listMine(query: { page: number; limit: number }): Promise<ListEnvelope<MyOrderSummaryDto>>;
   getMine(invoiceNumber: string): Promise<MyOrderDetailDto>;

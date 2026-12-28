@@ -12,6 +12,7 @@ import { Icon } from "@/presentation/components/icon";
 import { ICONS } from "@/presentation/components/icons";
 import { Button } from "@/presentation/components/ui/button";
 import { FormField } from "@/presentation/components/ui/form-field";
+import { useCaptcha } from "@/presentation/hooks/use-captcha";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { useToast } from "@/presentation/providers/toast-provider";
 
@@ -36,6 +37,7 @@ export function ContactForm() {
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | undefined>();
   const { toast } = useToast();
+  const captcha = useCaptcha("contact");
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files?.[0];
@@ -53,14 +55,19 @@ export function ContactForm() {
 
   async function onSubmit(values: ContactFormValues) {
     try {
-      await sendInquiry(containerClient.inquiries, {
-        name: values.fullName,
-        email: values.email,
-        phone: values.phone,
-        subject: values.subject,
-        message: values.message,
-        attachment: file ?? undefined,
-      });
+      const captchaToken = await captcha.getToken();
+      await sendInquiry(
+        containerClient.inquiries,
+        {
+          name: values.fullName,
+          email: values.email,
+          phone: values.phone,
+          subject: values.subject,
+          message: values.message,
+          attachment: file ?? undefined,
+        },
+        captchaToken,
+      );
     } catch (error) {
       toast(errorMessage(error));
       return;
@@ -71,7 +78,12 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+    <form
+      onFocus={captcha.preload}
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="space-y-6"
+    >
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <FormField label="Full Name" {...register("fullName")} error={errors.fullName?.message} />
         <FormField
@@ -131,9 +143,12 @@ export function ContactForm() {
         </p>
       </div>
 
-      <Button type="submit" variant="dark" size="lg" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? "Sending…" : "Send Message"}
-      </Button>
+      <div>
+        <div ref={captcha.containerRef} />
+        <Button type="submit" variant="dark" size="lg" className="w-full" disabled={isSubmitting}>
+          {isSubmitting ? "Sending…" : "Send Message"}
+        </Button>
+      </div>
     </form>
   );
 }

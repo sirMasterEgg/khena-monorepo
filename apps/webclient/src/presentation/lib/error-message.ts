@@ -46,6 +46,10 @@ export function errorMessage(error: unknown): string {
       return "We could not find what you were looking for.";
     case "RATE_LIMITED":
       return "Too many attempts. Please try again in a moment.";
+    case "CAPTCHA_FAILED":
+      return "We couldn't verify that you're human. Please try again.";
+    case "CAPTCHA_UNAVAILABLE":
+      return "The security check is unavailable. Turn off any ad blocker, or try again in a moment.";
     case "SHIPPING_ERROR":
       return "Delivery to this postal code is not available.";
     case "PAYMENT_ERROR":

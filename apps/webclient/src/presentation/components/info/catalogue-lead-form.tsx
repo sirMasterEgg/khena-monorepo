@@ -9,6 +9,7 @@ import { requestCatalogue } from "@/application/info/info.use-cases";
 import { containerClient } from "@/container.client";
 import { Button } from "@/presentation/components/ui/button";
 import { FormField } from "@/presentation/components/ui/form-field";
+import { useCaptcha } from "@/presentation/hooks/use-captcha";
 import { errorMessage } from "@/presentation/lib/error-message";
 import { CATALOGUE_INDUSTRIES } from "@/presentation/lib/static-info-pages";
 
@@ -36,22 +37,28 @@ export function CatalogueLeadForm({ fileUrl }: { fileUrl: string }) {
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<LeadFormValues>({ resolver: zodResolver(leadSchema) });
+  const captcha = useCaptcha("catalogue_lead");
   const [status, setStatus] = useState<"idle" | "success">("idle");
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   async function onSubmit(values: LeadFormValues) {
     setSubmitError(null);
     try {
-      await requestCatalogue(containerClient.leads, {
-        firstName: values.firstName,
-        lastName: values.lastName,
-        email: values.email,
-        phone: values.phone,
-        country: values.country,
-        industry: values.industry,
-        marketingConsent: values.marketingConsent ?? false,
-        privacyConsent: values.privacyConsent,
-      });
+      const captchaToken = await captcha.getToken();
+      await requestCatalogue(
+        containerClient.leads,
+        {
+          firstName: values.firstName,
+          lastName: values.lastName,
+          email: values.email,
+          phone: values.phone,
+          country: values.country,
+          industry: values.industry,
+          marketingConsent: values.marketingConsent ?? false,
+          privacyConsent: values.privacyConsent,
+        },
+        captchaToken,
+      );
     } catch (error) {
       setSubmitError(errorMessage(error));
       return;
@@ -74,7 +81,12 @@ export function CatalogueLeadForm({ fileUrl }: { fileUrl: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+    <form
+      onFocus={captcha.preload}
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="space-y-6"
+    >
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <FormField
           label="First Name"
@@ -127,9 +139,12 @@ export function CatalogueLeadForm({ fileUrl }: { fileUrl: string }) {
 
       {submitError ? <p className="text-xs text-danger">{submitError}</p> : null}
 
-      <Button type="submit" variant="dark" size="lg" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? "Submitting…" : "Download Catalogue"}
-      </Button>
+      <div>
+        <div ref={captcha.containerRef} />
+        <Button type="submit" variant="dark" size="lg" className="w-full" disabled={isSubmitting}>
+          {isSubmitting ? "Submitting…" : "Download Catalogue"}
+        </Button>
+      </div>
     </form>
   );
 }

@@ -17,6 +17,7 @@ import { Button } from "@/presentation/components/ui/button";
 import { Container } from "@/presentation/components/ui/container";
 import { FormField } from "@/presentation/components/ui/form-field";
 import { TextLink } from "@/presentation/components/ui/text-link";
+import { useCaptcha } from "@/presentation/hooks/use-captcha";
 import {
   isPromoError,
   toCheckoutErrorMessage,
@@ -61,6 +62,7 @@ export function CheckoutFlow() {
   const { open: openOverlay } = useUi();
   const { user, isPending: isAuthPending } = useAuth();
   const [step, setStep] = useState<Step>("details");
+  const captcha = useCaptcha("checkout");
   const [isPaying, setIsPaying] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
@@ -204,6 +206,7 @@ export function CheckoutFlow() {
     setSubmitError(null);
     setIsPaying(true);
     try {
+      const captchaToken = await captcha.getToken();
       // placeOrder juga menyimpan bookmark order di perangkat ini (token pelacakan guest hanya
       // terlihat sekali, di respons ini).
       const result = await placeOrder(
@@ -221,6 +224,7 @@ export function CheckoutFlow() {
           items: items.map((item) => ({ sku: item.variantSku, quantity: item.qty })),
         },
         new Date(),
+        captchaToken,
       );
       // Urutan penting: set URL pembayaran dulu, baru kosongkan cart. Render
       // di bawah memeriksa `paymentUrl` SEBELUM cek cart kosong.
@@ -265,6 +269,7 @@ export function CheckoutFlow() {
     // Review: order tidak boleh dibuat sebelum pembeli melihat ringkasannya.
     <Container
       as="form"
+      onFocus={captcha.preload}
       onSubmit={step === "review" ? handleSubmit(handlePlaceOrder) : handleContinueToReview}
       noValidate
       className="py-10"
@@ -428,19 +433,22 @@ export function CheckoutFlow() {
 
             {submitError ? <p className="text-xs text-danger">{submitError}</p> : null}
 
-            <Button
-              type={step === "review" ? "submit" : "button"}
-              variant="dark"
-              size="lg"
-              className="w-full"
-              disabled={isPaying || shippingEstimate.status === "loading"}
-            >
-              {isPaying
-                ? "Processing…"
-                : shippingEstimate.status === "loading"
-                  ? "Calculating shipping…"
-                  : "Continue to Payment"}
-            </Button>
+            <div>
+              <div ref={captcha.containerRef} />
+              <Button
+                type={step === "review" ? "submit" : "button"}
+                variant="dark"
+                size="lg"
+                className="w-full"
+                disabled={isPaying || shippingEstimate.status === "loading"}
+              >
+                {isPaying
+                  ? "Processing…"
+                  : shippingEstimate.status === "loading"
+                    ? "Calculating shipping…"
+                    : "Continue to Payment"}
+              </Button>
+            </div>
 
             <p className="flex items-center gap-2 text-xs text-muted">
               <Icon icon={ICONS.lock} className="size-3.5" />
