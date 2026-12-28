@@ -23,8 +23,6 @@ import {
   toQaItems,
 } from "../mappers/info-content";
 
-const REVALIDATE_SECONDS = 300;
-
 export class HttpInfoContentRepository implements InfoContentRepository {
   constructor(private readonly http: ServerHttp) {}
 
@@ -33,8 +31,6 @@ export class HttpInfoContentRepository implements InfoContentRepository {
     try {
       const result = await this.http.getList<PublicPageDto>("/pages", {
         query: { page, section },
-        revalidateSeconds: REVALIDATE_SECONDS,
-        tags: [`pages:${page}`],
       });
       return result.data;
     } catch (error) {
@@ -66,8 +62,6 @@ export class HttpCareerListRepository implements CareerListRepository {
   async list(query: CareerListQuery): Promise<CareerListPage> {
     const result = await this.http.getList<PublicJobListItemDto>("/careers", {
       query: { page: query.page ?? 1, limit: query.limit ?? 48 },
-      revalidateSeconds: REVALIDATE_SECONDS,
-      tags: ["careers"],
     });
     return {
       items: result.data.map((job) => ({

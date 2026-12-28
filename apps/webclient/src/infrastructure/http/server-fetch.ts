@@ -7,13 +7,7 @@ import { ApiError } from "./api-error";
 export interface ServerFetchOptions {
   /** Query string; nilai `undefined` otomatis dibuang. */
   query?: Record<string, string | number | undefined>;
-  /** Detik. Default 300 (5 menit): konten CMS tidak perlu real-time. */
-  revalidateSeconds?: number;
-  /** Tag untuk `revalidateTag`. */
-  tags?: string[];
 }
-
-const DEFAULT_REVALIDATE_SECONDS = 300;
 
 function buildUrl(path: string, query?: ServerFetchOptions["query"]): string {
   const url = new URL(`${env.apiBaseUrl}/api${path}`);
@@ -36,15 +30,8 @@ async function rawFetch(path: string, options?: ServerFetchOptions): Promise<unk
   try {
     response = await fetch(buildUrl(path, options?.query), {
       headers: { Accept: "application/json", ...parity },
-      // Mode parity tidak boleh memakai cache data: skenario berganti di URL yang sama.
-      ...(env.parityMode
-        ? { cache: "no-store" as const }
-        : {
-            next: {
-              revalidate: options?.revalidateSeconds ?? DEFAULT_REVALIDATE_SECONDS,
-              tags: options?.tags,
-            },
-          }),
+      // Data storefront tidak pernah di-cache (K61): perubahan admin tampil pada refresh berikutnya.
+      cache: "no-store",
     });
   } catch {
     throw new ApiError(0, "NETWORK_ERROR", "network error");
@@ -59,7 +46,7 @@ async function rawFetch(path: string, options?: ServerFetchOptions): Promise<unk
 }
 
 /**
- * Transport `fetch` untuk Server Component (konten publik yang boleh di-cache lewat `revalidate`).
+ * Transport `fetch` untuk Server Component (konten publik, tanpa cache).
  * Endpoint bersesi tetap lewat http client browser. Membuka envelope di sini, satu kali,
  * supaya lapisan di atasnya tidak perlu tahu soal envelope.
  */

@@ -39,9 +39,6 @@ import {
 
 /** Grid `/shop` 3 kolom: 12 kartu = 4 baris penuh, sama dengan default backend. */
 const SHOP_PAGE_LIMIT = 12;
-/** Katalog lebih sering berubah daripada konten CMS. */
-const CATALOG_REVALIDATE_SECONDS = 60;
-const TAXONOMY_REVALIDATE_SECONDS = 300;
 /** Paginasi `/categories` per room type, bukan per kategori: ambil sebanyak mungkin sekaligus. */
 const TAXONOMY_LIMIT = 50;
 /** Dengan 48 per halaman hampir semua koleksi muat di satu halaman; paginasi tetap ada. */
@@ -64,8 +61,6 @@ export class HttpProductCatalogRepository implements ProductCatalogRepository {
         page: query.page ?? 1,
         limit: query.limit ?? SHOP_PAGE_LIMIT,
       },
-      revalidateSeconds: CATALOG_REVALIDATE_SECONDS,
-      tags: ["products"],
     });
     return { items: result.data.map(toProductSummary), meta: toPageMeta(result.meta) };
   }
@@ -78,8 +73,6 @@ export class HttpCatalogTaxonomyRepository implements CatalogTaxonomyRepository 
     try {
       const result = await this.http.getList<PublicRoomTypeDto>("/categories", {
         query: { page: 1, limit: TAXONOMY_LIMIT },
-        revalidateSeconds: TAXONOMY_REVALIDATE_SECONDS,
-        tags: ["categories"],
       });
       return toCatalogCategories(result.data);
     } catch (error) {
@@ -92,8 +85,6 @@ export class HttpCatalogTaxonomyRepository implements CatalogTaxonomyRepository 
     try {
       const result = await this.http.getList<PublicCollectionDto>("/collections", {
         query: { page: 1, limit: TAXONOMY_LIMIT },
-        revalidateSeconds: TAXONOMY_REVALIDATE_SECONDS,
-        tags: ["collections"],
       });
       return toCatalogCollections(result.data);
     } catch (error) {
@@ -108,7 +99,6 @@ export class HttpCatalogTaxonomyRepository implements CatalogTaxonomyRepository 
       // Satu panggilan untuk semua kategori. Gagal berarti semua bernilai 0, bukan halaman mati.
       const result = await this.http.getList<PublicCategoryProductCountDto>(
         "/categories/product-counts",
-        { revalidateSeconds: CATALOG_REVALIDATE_SECONDS, tags: ["products"] },
       );
       for (const row of result.data) {
         if (row.slug in counts) counts[row.slug] = row.productCount;
@@ -126,9 +116,6 @@ export class HttpCollectionCatalogRepository implements CollectionCatalogReposit
   async list(query: CollectionCatalogQuery): Promise<CollectionCatalogPage> {
     const result = await this.http.getList<PublicCollectionDto>("/collections", {
       query: { page: query.page ?? 1, limit: query.limit ?? COLLECTIONS_PAGE_LIMIT },
-      // `totalProducts` dan `hasSoldOutProduct` ikut berubah saat stok berubah.
-      revalidateSeconds: CATALOG_REVALIDATE_SECONDS,
-      tags: ["collections"],
     });
     return { items: toCollectionSummaries(result.data), meta: toPageMeta(result.meta) };
   }
@@ -141,8 +128,6 @@ export class HttpLandingContentRepository implements LandingContentRepository {
     try {
       const result = await this.http.getList<PublicPageDto>("/pages", {
         query: { page: "home" },
-        revalidateSeconds: TAXONOMY_REVALIDATE_SECONDS,
-        tags: ["pages:home"],
       });
       return toLandingContent(result.data);
     } catch (error) {
@@ -162,10 +147,7 @@ export class HttpFeaturedProductRepository implements FeaturedProductRepository 
     // allSettled menjaga urutan editorial dari CMS.
     const results = await Promise.allSettled(
       targetIds.map((id) =>
-        this.http.getData<PublicProductDetailDto>(`/products/id/${encodeURIComponent(id)}`, {
-          revalidateSeconds: TAXONOMY_REVALIDATE_SECONDS,
-          tags: ["products:detail", `products:detail:${id}`],
-        }),
+        this.http.getData<PublicProductDetailDto>(`/products/id/${encodeURIComponent(id)}`),
       ),
     );
     const products: FeaturedProduct[] = [];
@@ -180,9 +162,6 @@ export class HttpFeaturedProductRepository implements FeaturedProductRepository 
   }
 }
 
-/** Harga dan stok berubah lebih sering daripada konten CMS. */
-const DETAIL_REVALIDATE_SECONDS = 60;
-
 export class HttpProductDetailRepository implements ProductDetailRepository {
   constructor(private readonly http: ServerHttp) {}
 
@@ -190,10 +169,6 @@ export class HttpProductDetailRepository implements ProductDetailRepository {
     try {
       const dto = await this.http.getData<PublicProductDetailDto>(
         `/products/${encodeURIComponent(sku)}`,
-        {
-          revalidateSeconds: DETAIL_REVALIDATE_SECONDS,
-          tags: ["products:detail", `products:detail:${sku}`],
-        },
       );
       return toProductDetail(dto);
     } catch (error) {
@@ -205,10 +180,6 @@ export class HttpProductDetailRepository implements ProductDetailRepository {
   async getRelatedBySku(sku: string): Promise<ProductSummary[]> {
     const rows = await this.http.getData<PublicProductSummaryDto[]>(
       `/products/${encodeURIComponent(sku)}/related`,
-      {
-        revalidateSeconds: DETAIL_REVALIDATE_SECONDS,
-        tags: ["products", `products:related:${sku}`],
-      },
     );
     return rows.map(toProductSummary);
   }

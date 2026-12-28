@@ -42,8 +42,6 @@ async function uploadHeroImages(request: APIRequestContext) {
 
 test("landing: gambar hero memakai alt text dari CMS", async ({ page, request }) => {
   await uploadHeroImages(request);
-  // Lewati cache fetch `next dev`: spec lain sudah membuka landing sebelum gambar diunggah.
-  await page.setExtraHTTPHeaders({ "cache-control": "no-cache" });
   await page.goto("/");
 
   for (const alt of Object.values(SEEDED_ALT)) {

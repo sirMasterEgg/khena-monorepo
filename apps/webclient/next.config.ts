@@ -3,8 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // @khena/shared berupa source TypeScript tanpa build step.
   transpilePackages: ["@khena/shared"],
-  // Storefront memakai model caching lama (fetch `revalidate`/`tags` di server-fetch.ts) seperti
-  // khena-website; Cache Components (08) dimatikan karena hampir semua halaman membaca searchParams/cookie.
   // Gambar dimuat browser langsung dari URL aslinya (R2/CDN), tidak lewat optimizer `/_next/image`.
   images: { unoptimized: true },
   // URL 08 (bahasa Indonesia) tetap hidup lewat 308. Ditambah bertahap: hanya bila rute pengganti sudah ada.

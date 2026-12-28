@@ -17,6 +17,9 @@ const dmSans = DM_Sans({
   weight: ["300", "400", "500", "700"],
 });
 
+// Semua halaman dirender per request (K61). Tanpa ini halaman dibuat statis saat build dan datanya basi.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: APP_NAME,
   description: "Timeless furniture, designed for quiet living.",

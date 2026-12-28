@@ -7,7 +7,6 @@ import { toNavCollections, toNavRoomGroups } from "../mappers/navigation";
 /** Dropdown SHOP menampilkan 3 room teratas (paginasi endpoint ini per room type). */
 const ROOM_LIMIT = 3;
 const COLLECTION_LIMIT = 10;
-const REVALIDATE_SECONDS = 300;
 
 export class HttpNavigationRepository implements NavigationRepository {
   private readonly http: ServerHttp;
@@ -26,8 +25,6 @@ export class HttpNavigationRepository implements NavigationRepository {
     try {
       const result = await this.http.getList<PublicRoomTypeDto>("/categories", {
         query: { page: 1, limit: ROOM_LIMIT },
-        revalidateSeconds: REVALIDATE_SECONDS,
-        tags: ["navigation", "categories"],
       });
       return toNavRoomGroups(result.data);
     } catch (error) {
@@ -40,8 +37,6 @@ export class HttpNavigationRepository implements NavigationRepository {
     try {
       const result = await this.http.getList<PublicCollectionDto>("/collections", {
         query: { page: 1, limit: COLLECTION_LIMIT },
-        revalidateSeconds: REVALIDATE_SECONDS,
-        tags: ["navigation", "collections"],
       });
       return toNavCollections(result.data);
     } catch (error) {

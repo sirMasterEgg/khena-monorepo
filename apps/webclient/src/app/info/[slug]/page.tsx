@@ -32,9 +32,6 @@ type InteractiveSlug = (typeof INTERACTIVE_SLUGS)[number];
 
 type NonStaticSlug = DynamicSlug | InteractiveSlug;
 
-// Caching konten CMS ditangani `revalidateSeconds` pada fetch server; halaman tidak dibuat statis
-// saat build karena backend belum tentu hidup.
-
 function isStaticSlug(slug: string): slug is StaticInfoPageSlug {
   return (STATIC_INFO_SLUGS as string[]).includes(slug);
 }

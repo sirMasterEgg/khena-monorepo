@@ -2,7 +2,7 @@
 
 Toko online untuk pembeli, tampilannya identik dengan website lama (`khena-website`) tetapi datanya dari
 backend monorepo: katalog, wishlist, keranjang, checkout + pembayaran Midtrans, akun, halaman info, dan kontak.
-Next.js 16 (App Router, model caching lama: `fetch` dengan `revalidate`/`tags`) + Tailwind v4 + TanStack Query +
+Next.js 16 (App Router, tanpa cache data: semua halaman dirender per request, K61) + Tailwind v4 + TanStack Query +
 better-auth client. UI berbahasa Inggris.
 
 ## Menjalankan
@@ -21,7 +21,6 @@ bun run --cwd apps/webclient dev # http://localhost:3000 (backend harus jalan di
 | `NEXT_PUBLIC_APP_URL` | URL publik situs ini (dipakai tautan reset password) |
 | `NEXT_PUBLIC_MEDIA_BASE_URL` | Base URL publik gambar (sama dengan `MEDIA_PUBLIC_BASE_URL` backend). Gambar dimuat browser langsung dari URL aslinya, tanpa `/_next/image` |
 | `NEXT_PUBLIC_WHATSAPP_ORDER_NUMBER` | Nomor WhatsApp toko untuk tautan wa.me di footer: 62 diikuti 8-13 digit, tanpa spasi/tanda. Dibaca dan di-inline saat `next build`: build production **gagal** kalau kosong/placeholder (K47). `next dev`, e2e, dan parity boleh memakai placeholder |
-| `REVALIDATE_SECRET` | Server-only. Secret bersama dengan backend (`STOREFRONT_REVALIDATE_SECRET`) untuk `POST /api/revalidate` (K53). Wajib di production (minimal 32 karakter); kosong di development berarti endpoint menolak semua request |
 
 ENV hanya dibaca di `src/infrastructure/config/env.ts` (pengecualian: `next.config.ts`).
 
@@ -71,8 +70,8 @@ Arsitektur dicek `bun run arch` dari root.
 
 ## Alur data
 
-- Konten publik (katalog, CMS, lowongan): server component -> `containerServer` -> `fetch` dengan `revalidate` 5 menit.
-  Mode parity (`PARITY_MODE`) mematikan cache data karena skenario berganti di URL yang sama.
+- Konten publik (katalog, CMS, lowongan): server component -> `containerServer` -> `fetch` dengan `no-store` (K61),
+  jadi perubahan admin tampil pada refresh berikutnya. Jangan menambah cache tanpa persetujuan owner.
 - Aksi pengguna (auth, wishlist, checkout, form publik): browser -> `containerClient` (http client dengan cookie sesi).
 - Keranjang: localStorage `khena.cart.v1`, dibungkus `CartProvider`. Order tamu: bookmark `khena.orders.v1`
   (invoice + tracking token, maks 20); token tidak pernah masuk log.
