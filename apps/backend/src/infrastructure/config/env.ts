@@ -59,8 +59,6 @@ export interface AppConfig {
     /** Batas waktu satu request ke penyedia email. */
     timeoutMs: number;
   };
-  /** Endpoint revalidasi cache webclient (K53). Kosong di development/test: tidak dipanggil. */
-  storefrontCache?: { url: string; secret: string };
   auth: {
     /** Base URL server ini (dipakai kedua instance better-auth). */
     baseUrl: string;
@@ -149,21 +147,6 @@ function mailConfig(nodeEnv: AppConfig["nodeEnv"]): AppConfig["mail"] {
   return mail;
 }
 
-/** Production wajib mengisi keduanya; di luar itu boleh kosong (adapter noop). */
-function storefrontCacheConfig(nodeEnv: AppConfig["nodeEnv"]): AppConfig["storefrontCache"] {
-  if (nodeEnv !== "production" && !process.env.STOREFRONT_REVALIDATE_URL) return undefined;
-  const when = "NODE_ENV=production or STOREFRONT_REVALIDATE_URL is set";
-  const url = required("STOREFRONT_REVALIDATE_URL", when);
-  if (!URL.canParse(url)) throw new Error("STOREFRONT_REVALIDATE_URL must be a valid URL");
-  const secret = required("STOREFRONT_REVALIDATE_SECRET", when);
-  if (secret.length < MIN_SECRET_LENGTH) {
-    throw new Error(
-      `STOREFRONT_REVALIDATE_SECRET must be at least ${MIN_SECRET_LENGTH} characters`,
-    );
-  }
-  return { url, secret };
-}
-
 export function loadConfig(): AppConfig {
   const nodeEnv = oneOf("NODE_ENV", ["development", "test", "production"] as const, "development");
   const logLevel = oneOf("LOG_LEVEL", ["silent", "debug", "info"] as const, "info");
@@ -241,7 +224,6 @@ export function loadConfig(): AppConfig {
     finishRedirectUrl: required("MIDTRANS_FINISH_REDIRECT_URL"),
   };
   const mail = mailConfig(nodeEnv);
-  const storefrontCache = storefrontCacheConfig(nodeEnv);
   return {
     nodeEnv,
     port: Number(process.env.PORT ?? 5000),
@@ -254,7 +236,6 @@ export function loadConfig(): AppConfig {
     shipping,
     payment,
     mail,
-    storefrontCache,
     auth,
   };
 }
