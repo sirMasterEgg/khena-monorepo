@@ -8,6 +8,7 @@ const FIXED_TIME = new Date("2026-12-01T03:00:00Z");
 
 /** Pilih skenario fixture + bekukan waktu. Panggil SEBELUM page.goto. */
 export async function useScenario(page: Page, app: AppUrls, scenario: string): Promise<void> {
+  if (app.target === "new") await stubTurnstile(page);
   await applyDivergences(page, app.target);
   await page.clock.setFixedTime(FIXED_TIME);
   await page.context().addCookies([

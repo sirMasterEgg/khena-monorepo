@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { useNavigate, useSearchParams } from "react-router";
 import { isAppError } from "../../../application/shared/app-error";
 import { container } from "../../../container";
+import { useCaptcha } from "../../hooks/use-captcha";
 import { errorMessage } from "../../lib/error-message";
 import { notify } from "../../lib/notify";
 import { useSession } from "../../stores/session.store";
@@ -34,10 +35,12 @@ export function SignInPage() {
     },
   });
 
+  const captcha = useCaptcha("admin_sign_in");
+
   const mutation = useMutation({
     meta: { action: "auth.sign_in" },
     mutationFn: async (data: SignInFormData) => {
-      await container.auth.signIn(data.email, data.password);
+      await container.auth.signIn(data.email, data.password, await captcha.getToken());
       return container.auth.getMe();
     },
     onSuccess: (me) => {
@@ -81,7 +84,7 @@ export function SignInPage() {
             <Text c="dimmed">Sign in to access your KHENA admin panel.</Text>
           </Stack>
 
-          <form onSubmit={handleSubmit(onSubmit)}>
+          <form onFocus={captcha.preload} onSubmit={handleSubmit(onSubmit)}>
             <Stack gap="md">
               <TextInput
                 label="Email Address"
@@ -97,14 +100,18 @@ export function SignInPage() {
                 error={errors.password?.message}
               />
 
-              <Button
-                type="submit"
-                fullWidth
-                loading={mutation.isPending}
-                disabled={mutation.isPending}
-              >
-                Sign in
-              </Button>
+              {/* Satu Box: container kosong yang berdiri sendiri mendapat jarak dari Stack. */}
+              <Box>
+                <div ref={captcha.containerRef} />
+                <Button
+                  type="submit"
+                  fullWidth
+                  loading={mutation.isPending}
+                  disabled={mutation.isPending}
+                >
+                  Sign in
+                </Button>
+              </Box>
             </Stack>
           </form>
 

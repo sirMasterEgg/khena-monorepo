@@ -13,7 +13,7 @@ const OWNER = { email: "admin@khena.local", password: "password123" };
  */
 export async function loginAdmin(request: APIRequestContext): Promise<Record<string, string>> {
   const signIn = await request.post(`${API}/admin/auth/sign-in/email`, {
-    headers: { Origin: ADMIN_ORIGIN },
+    headers: { Origin: ADMIN_ORIGIN, "X-Captcha-Response": "XXXX.DUMMY.TOKEN.XXXX" },
     data: OWNER,
   });
   if (!signIn.ok()) throw new Error(`login admin gagal: ${signIn.status()}`);

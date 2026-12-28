@@ -9,4 +9,5 @@ export default createAdminAuth({
   db: createDb(config.databaseUrl).db,
   config,
   hasher: new BunPasswordHasher(),
+  captcha: { verify: async () => {} },
 });

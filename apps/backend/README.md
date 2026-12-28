@@ -109,6 +109,23 @@ otomatis. Adapter memakai `fetch` langsung, tanpa SDK.
 - Pengiriman tidak ditunggu oleh request. Kalau gagal, log berisi `event: "mail.send_failed"` (penyedia dan
   status HTTP saja, tanpa alamat, subjek, atau tautan); tidak ada retry.
 
+## Captcha
+
+Form publik dilindungi Cloudflare Turnstile lewat port `CaptchaVerifier` (K62-K66, instruksi 29). Client mengirim token
+sekali pakai di header `X-Captcha-Response`; backend memeriksanya ke Cloudflare **sebelum** request diproses.
+
+| Endpoint | Diperiksa di |
+|---|---|
+| `POST /api/inquiries`, `/api/careers/apply`, `/api/leads`, `/api/newsletter/subscribe` | `admitPublicForm` (setelah rate limit) |
+| `POST /api/checkout` | `checkout.controller.ts` (setelah rate limit) |
+| `POST /api/auth/sign-in/email`, `/sign-up/email`, `/request-password-reset` | `hooks.before` di `user-auth.ts` |
+| `POST /api/admin/auth/sign-in/email` | `hooks.before` di `admin-auth.ts` |
+
+- Token kosong, kedaluwarsa, atau ditolak: 403 `CAPTCHA_FAILED`. Cloudflare tidak terjangkau atau secret salah: 503
+  `CAPTCHA_UNAVAILABLE` dan log `event: "captcha.unavailable"` (tanpa token dan secret). Request **tetap ditolak** (K64).
+- Development, test, dan e2e memakai kunci uji Cloudflare yang menerima token apa pun. Untuk `curl` lokal, tambahkan
+  `-H "X-Captcha-Response: uji"`. Production menolak kunci uji saat start.
+
 ## Auth
 
 Dua sistem better-auth yang terpisah penuh. **Tidak ada JWT.**
@@ -139,7 +156,7 @@ Dua sistem better-auth yang terpisah penuh. **Tidak ada JWT.**
 sequenceDiagram
   participant W as webadmin
   participant B as backend
-  W->>B: POST /api/admin/auth/sign-in/email
+  W->>B: POST /api/admin/auth/sign-in/email + header X-Captcha-Response
   B-->>W: Set-Cookie khena-admin.session_token (httpOnly)
   W->>B: GET /api/admin/auth/csrf (cookie sesi)
   B-->>W: { data: { csrfToken } } + Set-Cookie khena-admin.csrf (httpOnly)
@@ -209,7 +226,7 @@ Semua endpoint memakai envelope (rincian di 00 §4).
 
 Client membedakan error lewat `error.code`: `VALIDATION_ERROR` 422, `BAD_REQUEST` 400, `UNAUTHORIZED` 401,
 `FORBIDDEN` 403, `NOT_FOUND` 404, `CONFLICT` 409, `PAYLOAD_TOO_LARGE` 413, `UNSUPPORTED_MEDIA_TYPE` 415,
-`RATE_LIMITED` 429, `SHIPPING_ERROR` / `PAYMENT_ERROR` 502, `INTERNAL_ERROR` 500.
+`RATE_LIMITED` 429, `CAPTCHA_FAILED` 403, `CAPTCHA_UNAVAILABLE` 503, `SHIPPING_ERROR` / `PAYMENT_ERROR` 502, `INTERNAL_ERROR` 500.
 Endpoint list menerima `page` (default 1) dan `limit` (default 20, maks 100).
 
 ## Database

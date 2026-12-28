@@ -1,4 +1,4 @@
-import type { CsrfTokenDto, MeDto } from "@khena/shared";
+import { CAPTCHA_TOKEN_HEADER, type CsrfTokenDto, type MeDto } from "@khena/shared";
 import { createAuthClient } from "better-auth/client";
 import type { AuthGateway } from "../../application/ports/auth-gateway.port";
 import { AppError, isAppError } from "../../application/shared/app-error";
@@ -14,11 +14,17 @@ export class BetterAuthAdminGateway implements AuthGateway {
     fetchOptions: { credentials: "include" },
   });
 
-  async signIn(email: string, password: string): Promise<void> {
-    const { error } = await this.client.signIn.email({ email, password });
+  async signIn(email: string, password: string, captchaToken: string): Promise<void> {
+    const { error } = await this.client.signIn.email(
+      { email, password },
+      { headers: { [CAPTCHA_TOKEN_HEADER]: captchaToken } },
+    );
     if (error) {
       if (error.code === "INVALID_EMAIL_OR_PASSWORD") {
         throw new AppError(401, "UNAUTHORIZED", "invalid email or password");
+      }
+      if (error.code === "CAPTCHA_FAILED" || error.code === "CAPTCHA_UNAVAILABLE") {
+        throw new AppError(error.status ?? 403, error.code, "captcha verification failed");
       }
       throw new AppError(error.status ?? 400, "BAD_REQUEST", "sign in failed");
     }

@@ -1,5 +1,7 @@
 // Composition root: satu-satunya tempat adapter infrastructure dibuat dan dirangkai.
 import { BetterAuthAdminGateway } from "./infrastructure/auth/better-auth-admin-gateway";
+import { TurnstileCaptcha } from "./infrastructure/captcha/turnstile-captcha";
+import { env } from "./infrastructure/config/env";
 import { HttpActionLogger } from "./infrastructure/logging/http-action-logger";
 import { EventSourceNotificationStream } from "./infrastructure/notification/event-source-notification-stream";
 import { PdfjsCoverRenderer } from "./infrastructure/pdf/pdfjs-cover-renderer";
@@ -40,9 +42,12 @@ import { FileUploadSource } from "./infrastructure/upload/file-upload-source";
 
 export { setUnauthorizedHandler } from "./infrastructure/http/api-client";
 
+const logger = new HttpActionLogger();
+
 export const container = {
-  logger: new HttpActionLogger(),
+  logger,
   auth: new BetterAuthAdminGateway(),
+  captcha: new TurnstileCaptcha(env.turnstileSiteKey, logger),
   careInstructions: new HttpCareInstructionRepository(),
   categories: new HttpCategoryRepository(),
   collections: new HttpCollectionRepository(),

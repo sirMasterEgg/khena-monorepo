@@ -637,7 +637,7 @@ export async function createContainer(
     mailer,
     logger,
   });
-  const adminAuth = createAdminAuth({ db, config, hasher });
+  const adminAuth = createAdminAuth({ db, config, hasher, captcha });
   const adminSessions: SessionReader<AdminAuthSession> = new AdminSessionReader(adminAuth);
 
   const useCases: Container["useCases"] = {

@@ -1,19 +1,15 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
-import { CAPTCHA_TOKEN_HEADER } from "@khena/shared";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import type { UserAccountPolicy } from "../../application/account/user-account.policy";
 import type { CaptchaVerifier } from "../../application/ports/captcha-verifier.port";
 import type { AppLogger } from "../../application/ports/logger.port";
 import type { Mailer } from "../../application/ports/mailer.port";
-import {
-  CaptchaFailedError,
-  CaptchaUnavailableError,
-  DomainError,
-} from "../../domain/shared/errors";
+import { DomainError } from "../../domain/shared/errors";
 import type { AppConfig } from "../config/env";
 import type { Db } from "../db/client";
 import { auth_accounts, auth_sessions, auth_users, auth_verifications } from "../db/schema";
+import { requireCaptcha } from "./require-captcha";
 import { buildResetPasswordEmail, sendResetEmail } from "./reset-password-email";
 
 /** `ctx.path` relatif terhadap basePath. Endpoint lain dijawab 404 (alasan whitelist: lihat admin-auth.ts). */
@@ -39,10 +35,6 @@ const CAPTCHA_PATHS = new Set(["/sign-up/email", "/sign-in/email", "/request-pas
  * dilempar ulang supaya jadi 500 dan detail internalnya tidak bocor ke client.
  */
 function toApiError(error: unknown): never {
-  if (error instanceof CaptchaFailedError)
-    throw new APIError("FORBIDDEN", { code: error.code, message: error.message });
-  if (error instanceof CaptchaUnavailableError)
-    throw new APIError("SERVICE_UNAVAILABLE", { code: error.code, message: error.message });
   if (error instanceof DomainError) {
     throw new APIError(error.code === "UNAUTHORIZED" ? "UNAUTHORIZED" : "BAD_REQUEST", {
       message: error.message,
@@ -119,9 +111,7 @@ export function createUserAuth(deps: {
         if (!USER_ALLOWED_PATHS.has(ctx.path)) throw new APIError("NOT_FOUND");
 
         // `ctx.path` adalah route yang cocok, bukan URL mentah: variasi URL tidak bisa melewati ini.
-        if (CAPTCHA_PATHS.has(ctx.path)) {
-          await captcha.verify(ctx.headers?.get(CAPTCHA_TOKEN_HEADER) ?? null).catch(toApiError);
-        }
+        if (CAPTCHA_PATHS.has(ctx.path)) await requireCaptcha(captcha, ctx.headers);
 
         if (ctx.path === "/sign-up/email") {
           const normalized = await policy.validateSignUp(ctx.body).catch(toApiError);

@@ -25,5 +25,5 @@ test("membuka halaman tanpa login diarahkan ke /sign-in?next=", async ({ page })
   await page.getByLabel("Email Address").fill(OWNER.email);
   await page.getByLabel("Password", { exact: true }).fill(OWNER.password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/products$/);
+  await expect(page).toHaveURL(/\/products$/, { timeout: 15_000 });
 });

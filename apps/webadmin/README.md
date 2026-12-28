@@ -18,13 +18,14 @@ bun run dev                                      # backend :5000 dan webadmin :5
 | `bun run --cwd apps/webadmin build` | Typecheck + build produksi |
 | `bun run --cwd apps/webadmin test:e2e` | Reset DB `khena_test` + seed, lalu Playwright (backend `:5100`, webadmin `:5174`) |
 
-E2E butuh `bun run db:up`. Jalankan setelah menghentikan `bun run dev`.
+E2E butuh `bun run db:up` dan internet (widget dimuat dari `challenges.cloudflare.com`). Jalankan setelah menghentikan `bun run dev`.
 
 ## ENV
 
 | Variabel | Contoh | Keterangan |
 |---|---|---|
 | `VITE_API_BASE_URL` | `http://localhost:5000` | Base URL backend, tanpa `/api` dan tanpa trailing slash. Dibaca hanya di `infrastructure/config/env.ts` |
+| `VITE_TURNSTILE_SITE_KEY` | `1x00000000000000000000AA` | Site key widget Cloudflare Turnstile di halaman login (K66). `vite build` **gagal** kalau kosong atau kunci uji. Di luar build, nilai kosong berarti kunci uji yang selalu lolos |
 
 ## Struktur (clean architecture)
 

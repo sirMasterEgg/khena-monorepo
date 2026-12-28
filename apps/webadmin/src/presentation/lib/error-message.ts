@@ -113,6 +113,10 @@ export function errorMessage(error: unknown): string {
       return "Maximum file size is 5 MB.";
     case "UNSUPPORTED_MEDIA_TYPE":
       return "File must be JPG, PNG, or WebP.";
+    case "CAPTCHA_FAILED":
+      return "We couldn't verify that you're human. Please try again.";
+    case "CAPTCHA_UNAVAILABLE":
+      return "The security check is unavailable. Turn off any ad blocker, or try again in a moment.";
     case "NETWORK_ERROR":
       return "Unable to connect to the server.";
     default:

@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { CAPTCHA_TOKEN_HEADER } from "@khena/shared";
 import { createTestContainer } from "../../../tests/helpers/test-container";
 import { CaptchaFailedError, CaptchaUnavailableError } from "../../domain/shared/errors";
+import { createAdminAuth } from "../../infrastructure/auth/admin-auth";
 import { createUserAuth } from "../../infrastructure/auth/user-auth";
 import type { Db } from "../../infrastructure/db/client";
 import { createApp } from "./app";
@@ -90,26 +91,38 @@ describe("captcha di endpoint publik", () => {
   });
 });
 
-describe("captcha di auth user", () => {
-  function setup() {
+describe("captcha di auth user dan admin", () => {
+  // Database tidak boleh tersentuh: captcha menolak lebih dulu.
+  const db = {} as Db;
+  const password = "abcd1234";
+
+  function setup(scope: "user" | "admin") {
     const container = createTestContainer();
     const { captcha } = container.fakes;
-    const auth = createUserAuth({
-      // Database tidak boleh tersentuh: captcha menolak lebih dulu.
-      db: {} as Db,
-      config: container.config,
-      logger: container.logger,
-      captcha,
-      policy: {} as Parameters<typeof createUserAuth>[0]["policy"],
-      mailer: {} as Parameters<typeof createUserAuth>[0]["mailer"],
-    });
+    const { config, logger } = container;
+    const auth =
+      scope === "admin"
+        ? createAdminAuth({
+            db,
+            config,
+            captcha,
+            hasher: {} as Parameters<typeof createAdminAuth>[0]["hasher"],
+          })
+        : createUserAuth({
+            db,
+            config,
+            logger,
+            captcha,
+            policy: {} as Parameters<typeof createUserAuth>[0]["policy"],
+            mailer: {} as Parameters<typeof createUserAuth>[0]["mailer"],
+          });
     const send = (path: string, body: unknown) =>
       auth.handler(
-        new Request(`${container.config.auth.baseUrl}/api/auth${path}`, {
+        new Request(`${config.auth.baseUrl}/api${path}`, {
           method: "POST",
           headers: {
             "content-type": "application/json",
-            origin: container.config.appPublicUrl,
+            origin: scope === "admin" ? config.adminAppUrl : config.appPublicUrl,
             [CAPTCHA_TOKEN_HEADER]: "token-uji",
           },
           body: JSON.stringify(body),
@@ -117,15 +130,15 @@ describe("captcha di auth user", () => {
       );
     return { captcha, send };
   }
-  const password = "abcd1234";
 
-  for (const [path, body] of [
-    ["/sign-in/email", { email, password }],
-    ["/sign-up/email", { name: "Bot", email, phone: "081234567890", password }],
-    ["/request-password-reset", { email }],
+  for (const [scope, path, body] of [
+    ["user", "/auth/sign-in/email", { email, password }],
+    ["user", "/auth/sign-up/email", { name: "Bot", email, phone: "081234567890", password }],
+    ["user", "/auth/request-password-reset", { email }],
+    ["admin", "/admin/auth/sign-in/email", { email, password }],
   ] as const) {
     it(`${path}: ditolak → 403, layanan mati → 503, kode ada di body`, async () => {
-      const { captcha, send } = setup();
+      const { captcha, send } = setup(scope);
       captcha.error = new CaptchaFailedError();
       const failed = await send(path, body);
       expect(failed.status).toBe(403);

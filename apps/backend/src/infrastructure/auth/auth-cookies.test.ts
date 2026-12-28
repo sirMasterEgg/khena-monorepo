@@ -22,6 +22,7 @@ async function sessionCookies(overrides: Partial<AppConfig["auth"]>) {
   });
   const admin = createAdminAuth({
     ...deps,
+    captcha: container.captcha,
     hasher: {} as Parameters<typeof createAdminAuth>[0]["hasher"],
   });
   return [

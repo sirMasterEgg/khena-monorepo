@@ -79,10 +79,13 @@ Arsitektur dicek `bun run arch` dari root.
 - Keranjang: localStorage `khena.cart.v1`, dibungkus `CartProvider`. Order tamu: bookmark `khena.orders.v1`
   (invoice + tracking token, maks 20); token tidak pernah masuk log.
 - Checkout: `POST /api/checkout` -> redirect ke `redirectUrl` (Snap, atau `/checkout/finish` pada provider fake).
+- Form publik, sign in, daftar, lupa password, dan checkout meminta token Turnstile tepat sebelum request (`useCaptcha`,
+  K62-K64). Script Cloudflare baru dimuat saat form disentuh; kotak centang hanya tampil bila diminta Cloudflare.
 - Log aksi: `POST /api/logs` (`source: "webclient"`), `page.view` lewat `PageView` di `AppProviders`.
 
 ## Parity visual
 
+Harness mengganti script Turnstile dengan tiruan (`stubTurnstile`), karena yang asli menolak jam browser yang dibekukan.
 `tools/visual-parity` membandingkan tampilan webclient dengan website lama memakai mock API yang sama
 (fixture di `tools/visual-parity/fixtures`, dibuat ulang dengan `bun tools/visual-parity/generators/index.ts`).
 Jalankan dari root: `bun run parity`. Baseline website lama dibuat ulang per test (`update-old-baselines.sh`,

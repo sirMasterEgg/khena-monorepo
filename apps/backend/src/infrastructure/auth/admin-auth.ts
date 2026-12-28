@@ -1,6 +1,7 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
+import type { CaptchaVerifier } from "../../application/ports/captcha-verifier.port";
 import type { PasswordHasher } from "../../application/ports/password-hasher.port";
 import type { AppConfig } from "../config/env";
 import type { Db } from "../db/client";
@@ -10,6 +11,7 @@ import {
   admin_auth_users,
   admin_auth_verifications,
 } from "../db/schema";
+import { requireCaptcha } from "./require-captcha";
 
 /**
  * Endpoint better-auth yang boleh diakses untuk admin. `ctx.path` relatif
@@ -37,8 +39,13 @@ export const ADMIN_ALLOWED_PATHS = new Set([
  * Data administrator (nama, email, role) tetap milik tabel `administrators`,
  * dan otorisasinya RBAC lewat guard di presentation.
  */
-export function createAdminAuth(deps: { db: Db; config: AppConfig; hasher: PasswordHasher }) {
-  const { db, config, hasher } = deps;
+export function createAdminAuth(deps: {
+  db: Db;
+  config: AppConfig;
+  hasher: PasswordHasher;
+  captcha: CaptchaVerifier;
+}) {
+  const { db, config, hasher, captcha } = deps;
   return betterAuth({
     appName: "Khena Admin",
     secret: config.auth.adminSecret,
@@ -93,6 +100,8 @@ export function createAdminAuth(deps: { db: Db; config: AppConfig; hasher: Passw
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         if (!ADMIN_ALLOWED_PATHS.has(ctx.path)) throw new APIError("NOT_FOUND");
+        // Satu-satunya endpoint admin yang bisa dipanggil tanpa sesi (K66).
+        if (ctx.path === "/sign-in/email") await requireCaptcha(captcha, ctx.headers);
       }),
     },
   });
