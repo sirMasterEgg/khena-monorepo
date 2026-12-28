@@ -178,6 +178,17 @@ Model menyiapkan daftar periksa dan menunggu owner mengisi. Semua nilai diisi **
 | Pengiriman | Biteship (pakai API key testing kalau tersedia). `fake` ditolak di production | `BITESHIP_API_KEY`, `SHIPPING_ORIGIN_POSTAL_CODE` (5 digit) |
 | Email | Resend. Tanpa domain terverifikasi, Resend hanya mengirim dari `onboarding@resend.dev` ke email pemilik akun Resend; cukup untuk testing | `RESEND_API_KEY`, `MAIL_FROM` (mis. `Khena <onboarding@resend.dev>`) |
 | WhatsApp | Nomor toko | `NEXT_PUBLIC_WHATSAPP_ORDER_NUMBER` (`62` + 8–13 digit) |
+| Captcha | Cloudflare Turnstile (gratis), satu widget untuk testing dan production; langkahnya di bawah | *Site Key* → `NEXT_PUBLIC_TURNSTILE_SITE_KEY` dan `VITE_TURNSTILE_SITE_KEY`, *Secret Key* → `TURNSTILE_SECRET_KEY` |
+
+### Membuat widget Turnstile
+
+1. Cloudflare Dashboard → **Turnstile** → **Add widget**. Domain tidak perlu memakai DNS Cloudflare.
+2. Hostname: `<webclient>.onrender.com` dan `<webadmin>.onrender.com` (URL asli dari Tahap 4 langkah 4), serta domain
+   production (mis. `khena.co.id`; `admin.khena.co.id` dan subdomain lain ikut tercakup). Tanpa `https://`, port, atau
+   path. **Jangan** menambahkan `localhost` atau `onrender.com` saja: yang terakhir mengizinkan semua situs di Render.
+3. Widget mode: **Managed**.
+4. Salin *Site Key* ke env `khena-webclient` dan `khena-webadmin` (nilainya sama), dan *Secret Key* ke env `khena-backend`, langsung di Render. Secret Key
+   tidak boleh masuk repo atau chat.
 
 **Selesai jika:** owner menyatakan semua nilai di tabel siap.
 
@@ -233,6 +244,7 @@ URL onrender asli dari langkah 4.
 | `MIDTRANS_IS_PRODUCTION` | `false` |
 | `MIDTRANS_FINISH_REDIRECT_URL` | `https://<webclient>/checkout/finish` |
 | `MAIL_FROM`, `RESEND_API_KEY` | dari Tahap 2 |
+| `TURNSTILE_SECRET_KEY` | Secret Key widget dari Tahap 2 |
 
 ### khena-webclient
 
@@ -242,12 +254,14 @@ URL onrender asli dari langkah 4.
 | `NEXT_PUBLIC_APP_URL` | `https://<webclient>` |
 | `NEXT_PUBLIC_MEDIA_BASE_URL` | sama dengan `MEDIA_PUBLIC_BASE_URL` backend |
 | `NEXT_PUBLIC_WHATSAPP_ORDER_NUMBER` | dari Tahap 2 |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Site Key widget dari Tahap 2 |
 
 ### khena-webadmin
 
 | Key | Nilai testing |
 |---|---|
 | `VITE_API_BASE_URL` | `https://<backend>` (tanpa `/api`) |
+| `VITE_TURNSTILE_SITE_KEY` | Site Key widget dari Tahap 2 (sama dengan webclient) |
 
 5. Midtrans Dashboard (sandbox) → Settings → Payment → Notification URL:
    `https://<backend>/api/payments/midtrans/notification`.
@@ -296,6 +310,8 @@ Di mode testing jangan pakai jendela incognito/private: cookie lintas situs dibl
 | 7 | Checkout sebagai guest sampai Midtrans sandbox, bayar dengan simulator sandbox | Halaman `/checkout/finish`; order berstatus dibayar di webadmin; lonceng notifikasi admin menyala |
 | 8 | Email konfirmasi order | Masuk ke email pemilik akun Resend (kalau `onboarding@resend.dev`) |
 | 9 | Lupa password pelanggan | Email reset terkirim, tautan membuka `https://<webclient>/reset-password` |
+| 10 | Kirim form `/contact` dan newsletter di footer | Berhasil. Kalau semua form gagal, cari `captcha.error` di log: kode `110200` = domain belum terdaftar di widget, `400020` = Site Key salah. `captcha.unavailable` = Secret Key salah atau Cloudflare tidak terjangkau |
+| 11 | `curl -X POST https://<backend>/api/newsletter/subscribe -H "content-type: application/json" -d '{"email":"uji@example.com"}'` | HTTP 403 `CAPTCHA_FAILED` |
 
 Catat hasilnya. Kalau ada yang gagal, sertakan potongan log Render (tanpa secret/cookie/token) dan berhenti
 dengan `[TANYA] deploy/5`.
@@ -310,7 +326,7 @@ Syarat: ketiga aplikasi di bawah **satu** domain (mis. `khena.co.id`, `admin.khe
 `api.khena.co.id`). Subdomain dari satu domain dihitung situs yang sama, jadi `SameSite=Lax` kembali bekerja.
 
 1. Tiap layanan → Settings → **Custom Domains** → tambah domainnya; atur DNS sesuai petunjuk Render dan
-   tunggu sertifikat terbit.
+   tunggu sertifikat terbit. Pastikan domain production sudah ada di daftar hostname widget Turnstile (Tahap 2).
 2. Ubah env (semua `https://`, tanpa trailing slash):
 
    | Layanan | Key | Nilai baru |
@@ -355,6 +371,11 @@ Syarat: ketiga aplikasi di bawah **satu** domain (mis. `khena.co.id`, `admin.khe
 - **[OWNER] Env revalidate lama**: kalau layanan Render sudah pernah dibuat, hapus manual
   `STOREFRONT_REVALIDATE_URL` dan `STOREFRONT_REVALIDATE_SECRET` (backend) serta `REVALIDATE_SECRET`
   (webclient) di tab Environment kalau masih ada. Env sisa tidak dibaca aplikasi, jadi tidak mengganggu.
+- **[OWNER] Env Turnstile**: isi `TURNSTILE_SECRET_KEY` (backend), `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (webclient), dan
+  `VITE_TURNSTILE_SITE_KEY` (webadmin) **sebelum** commit instruksi 29 masuk ke `main`. Tanpa itu, start backend serta
+  build webclient dan webadmin gagal. Setiap layanan di-deploy terpisah: selama jeda itu, dan di tab browser yang belum di-refresh, pengiriman form dan login admin bisa gagal.
+- **[OWNER] Admin tidak bisa login**: kalau pesannya "security check is unavailable", Cloudflare tidak terjangkau dari
+  browser atau server. Tunggu sampai pulih; sesi admin yang sudah ada tetap jalan (K66).
 - **Bun dinaikkan**: ubah `.bun-version` dan `packageManager` di `package.json` bersamaan.
 - **Env baru di backend**: tambahkan juga ke `render.yaml` (pakai `sync: false` untuk secret / nilai yang
   bergantung domain) dan ke tabel di dokumen ini.

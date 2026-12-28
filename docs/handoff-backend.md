@@ -364,3 +364,19 @@ Tidak dipaginasi (himpunan kecil): `meta` selalu `page: 1`, `limit: max(jumlah, 
 halaman tidak bolong. Produk yang di-unpublish atau dihapus setelah disimpan tetap ada di tabel dan muncul lagi bila tayang kembali.
 `WishlistRepository.listByUser` (berpaginasi) diganti `listAllByUser`. Status `404` untuk produk yang tidak ada (backend lama `400`) dibiarkan.
 
+---
+
+## 29 Captcha (Cloudflare Turnstile)
+
+Endpoint berikut wajib menerima header `X-Captcha-Response` (konstanta `CAPTCHA_TOKEN_HEADER` di `@khena/shared`) berisi token
+Turnstile. Satu token hanya berlaku untuk satu request, termasuk percobaan ulang.
+
+`POST /api/inquiries`, `/api/careers/apply`, `/api/leads`, `/api/newsletter/subscribe`, `/api/checkout`,
+`/api/auth/sign-in/email`, `/api/auth/sign-up/email`, `/api/auth/request-password-reset`, `/api/admin/auth/sign-in/email`.
+
+| Kode | HTTP | Arti |
+|---|---|---|
+| `CAPTCHA_FAILED` | 403 | Token kosong, kedaluwarsa, sudah dipakai, atau ditolak: minta token baru |
+| `CAPTCHA_UNAVAILABLE` | 503 | Verifikasi tidak bisa dilakukan: request ditolak, coba lagi nanti |
+
+Endpoint better-auth memakai format aslinya (`{ code, message }`, tanpa envelope); endpoint lain memakai envelope error.

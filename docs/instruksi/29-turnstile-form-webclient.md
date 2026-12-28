@@ -1267,11 +1267,16 @@ endpoint admin yang bisa dipanggil tanpa sesi.
       `VITE_TURNSTILE_SITE_KEY` di `khena-webadmin`. **Secret Key** → `TURNSTILE_SECRET_KEY` di
       `khena-backend`. Isi langsung di Render, jangan kirim lewat chat.
 
-3. Tulis di laporan akhir, **sebelum** owner menyuruh merge ke `main`:
+3. Dokumentasi lain:
+   - `apps/backend/README.md`: bagian **Captcha** (endpoint, tempat pemeriksaan, kode error, header untuk `curl` lokal), diagram
+     alur admin, dan daftar kode error.
+   - `docs/handoff-backend.md`: bagian baru di akhir berisi endpoint dan header.
+   - `apps/webclient/README.md`: alur data dan catatan parity. `README.md` root: `bun run build` butuh site key asli.
+4. Tulis di laporan akhir, **sebelum** owner menyuruh merge ke `main`:
    - Ketiga env harus sudah diisi di Render. Kalau belum, start backend serta build webclient dan webadmin gagal.
    - Render men-deploy setiap layanan terpisah. Selama jeda itu, dan di tab browser yang belum di-refresh, pengiriman form
      bisa gagal.
-4. Kerjakan checklist §6, lalu ubah status 29 di [README](README.md).
+5. Kerjakan checklist §6, lalu ubah status 29 di [README](README.md).
 
 **Selesai jika:** `bun run verify` hijau; `bun run parity` penuh hijau (screenshot dikembalikan);
 `git grep -nE "0x4[A-Za-z0-9_-]{15,}"` hanya menampilkan `0x4AAAAAAA-dummy-secret` (bukan kunci asli). Commit:
@@ -1281,16 +1286,16 @@ endpoint admin yang bisa dipanggil tanpa sesi.
 
 Di lokal (kunci uji):
 
-- [ ] Kedelapan form terkirim, dan tampilannya tidak berubah.
-- [ ] `NEXT_PUBLIC_TURNSTILE_SITE_KEY=3x00000000000000000000FF` → kotak centang muncul di atas tombol, tidak terpotong di lebar
+- [x] Kedelapan form terkirim, dan tampilannya tidak berubah.
+- [x] `NEXT_PUBLIC_TURNSTILE_SITE_KEY=3x00000000000000000000FF` → kotak centang muncul di atas tombol, tidak terpotong di lebar
       1280, 390, dan 320 px, dan tidak hilang walaupun didiamkan lebih dari 15 detik.
-- [ ] `TURNSTILE_SECRET_KEY=2x0000000000000000000000000000000AA` di backend → form menampilkan "We couldn't verify…".
-- [ ] `TURNSTILE_SECRET_KEY=salah` di backend → form menampilkan "The security check is unavailable…", dan log backend memuat
-      `captcha.unavailable` tanpa token maupun secret.
-- [ ] Sign in dengan password salah lalu benar → percobaan kedua berhasil tanpa refresh.
-- [ ] `next build` dengan site key kosong atau kunci uji → gagal dengan pesan yang menyebut nama env.
-- [ ] Login webadmin berhasil; dengan password salah muncul "invalid credentials", lalu percobaan kedua berhasil.
-- [ ] POS, ongkir, dan validasi promo tidak terpengaruh.
+- [x] `TURNSTILE_SECRET_KEY=2x0000000000000000000000000000000AA` di backend → form menampilkan "We couldn't verify…".
+- [x] `TURNSTILE_SECRET_KEY=salah` di backend → form menampilkan "The security check is unavailable…", dan log backend memuat
+      `captcha.unavailable` tanpa token maupun secret (isi log diperiksa lewat unit test, karena log e2e dimatikan).
+- [x] Sign in dengan password salah lalu benar → percobaan kedua berhasil tanpa refresh.
+- [x] `next build` dengan site key kosong atau kunci uji → gagal dengan pesan yang menyebut nama env.
+- [x] Login webadmin berhasil; dengan password salah muncul "invalid credentials", lalu percobaan kedua berhasil.
+- [x] POS, ongkir, dan validasi promo tidak terpengaruh.
 
 Setelah deploy, dengan kunci asli **[OWNER]**:
 

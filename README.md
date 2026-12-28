@@ -30,13 +30,13 @@ bun run dev                        # backend, webadmin, dan webclient sekaligus
 | Perintah | Fungsi |
 |---|---|
 | `bun run dev` | Menjalankan semua app (turbo) |
-| `bun run build` | Build semua app |
+| `bun run build` | Build semua app. Butuh site key Turnstile **asli** di `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (webclient) dan `VITE_TURNSTILE_SITE_KEY` (webadmin); kunci uji dan nilai kosong ditolak |
 | `bun run check` | Biome: format + lint + organize imports (menulis perbaikan) |
 | `bun run verify` | `biome ci` + pemeriksa arsitektur + typecheck + unit test |
 | `bun run arch` | Memeriksa aturan clean architecture |
 | `bun run typecheck` | Typecheck semua app |
 | `bun run test` | Unit test (shared dan backend) |
-| `bun run test:e2e` | E2E Playwright webadmin dan webclient |
+| `bun run test:e2e` | E2E Playwright webadmin dan webclient (butuh docker dan internet) |
 | `bun run db:up` / `bun run db:down` | Menyalakan / mematikan layanan docker |
 
 ## Dokumentasi

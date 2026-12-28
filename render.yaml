@@ -127,6 +127,12 @@ services:
       - key: MAIL_TIMEOUT_MS
         value: "10000"
 
+      # --- Captcha (Cloudflare Turnstile, K62) ---
+      - key: TURNSTILE_SECRET_KEY # Secret Key widget; server GAGAL start kalau kosong atau kunci uji
+        sync: false
+      - key: TURNSTILE_TIMEOUT_MS
+        value: "5000"
+
   # ---------------------------------------------------------------------------
   # Storefront (Next.js)
   # ---------------------------------------------------------------------------
@@ -159,6 +165,8 @@ services:
       - key: NEXT_PUBLIC_MEDIA_BASE_URL # sama dengan MEDIA_PUBLIC_BASE_URL backend
         sync: false
       - key: NEXT_PUBLIC_WHATSAPP_ORDER_NUMBER # 62 + 8-13 digit; build GAGAL kalau kosong (K47)
+        sync: false
+      - key: NEXT_PUBLIC_TURNSTILE_SITE_KEY # Site Key widget; build GAGAL kalau kosong atau kunci uji (K62)
         sync: false
 
   # ---------------------------------------------------------------------------
@@ -204,4 +212,6 @@ services:
         value: strict-origin-when-cross-origin
     envVars:
       - key: VITE_API_BASE_URL # https://api.<domain> (tanpa /api); di-inline saat build
+        sync: false
+      - key: VITE_TURNSTILE_SITE_KEY # sama dengan NEXT_PUBLIC_TURNSTILE_SITE_KEY; build GAGAL kalau kosong atau kunci uji (K66)
         sync: false

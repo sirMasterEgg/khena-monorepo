@@ -45,7 +45,7 @@ Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebe
 | 26 | [Perbaikan Order & Data Tampilan](26-perbaikan-order-dan-data-tampilan.md) | Validasi telepon checkout, invoice tanpa catatan internal, nama kasir POS, format tanggal, nama pelaku di Stocks, angka statistik konsisten | 25 | Selesai (5fc5add) |
 | 27 | [Akses, Cache, Form & Teks](27-akses-cache-form-dan-teks.md) | Aksi sesuai permission + halaman Access denied, revalidasi storefront on-demand, pesan error form, teks UI Inggris, jamak, Deliveries | 26 | Selesai (1095370) |
 | 28 | [Hapus Sistem Revalidate](28-hapus-revalidate-storefront.md) | Storefront tanpa cache data: hapus endpoint `/api/revalidate`, tag, secret, dan pemicunya di backend; semua halaman dirender per request (membatalkan 27 tahap 2–3) | 27 | Selesai (33297ad) |
-| 29 | [Turnstile di Form Webclient dan Login Webadmin](29-turnstile-form-webclient.md) | Cloudflare Turnstile di delapan form storefront (kontak, lamaran, katalog, newsletter, sign in, daftar, lupa password, checkout) dan login webadmin: token dari browser, diperiksa backend sebelum request diproses | 28 | Belum |
+| 29 | [Turnstile di Form Webclient dan Login Webadmin](29-turnstile-form-webclient.md) | Cloudflare Turnstile di delapan form storefront (kontak, lamaran, katalog, newsletter, sign in, daftar, lupa password, checkout) dan login webadmin: token dari browser, diperiksa backend sebelum request diproses | 28 | Selesai (8f4db9a) |
 
 07 dan 08 boleh dikerjakan setelah 06 dalam urutan apa pun, tetapi **jangan paralel dalam satu sesi**.
 
