@@ -82,7 +82,7 @@ di tahap terakhir.
    `presentation/providers/{app-providers,query-provider,toast-provider,ui-provider}.tsx`. Provider logger 08
    (`PageView`, `HttpActionLogger`) tetap dipasang di `app-providers.tsx`.
 4. `infrastructure/http/server-fetch.ts` (import `server-only`): fetch server-side ke backend dengan
-   `revalidate`/`tags` seperti lama. Kalau `env.parityMode` (`PARITY_MODE=1`), baca cookie `parity_scenario`
+   `revalidate`/`tags` seperti lama (**diganti `no-store`** oleh [28](28-hapus-revalidate-storefront.md), K61). Kalau `env.parityMode` (`PARITY_MODE=1`), baca cookie `parity_scenario`
    dari `cookies()` dan teruskan sebagai header `x-parity-scenario` (10 §1.3).
 5. Navigasi mega menu (`mega-menu.tsx`, `nav-links.tsx`): data dari `GET /api/categories` (room + kategori)
    dan `GET /api/collections` dengan batas yang sama dengan `http-navigation-repository.ts` lama.

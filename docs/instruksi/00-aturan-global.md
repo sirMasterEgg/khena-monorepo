@@ -583,7 +583,7 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 | K50 | Perbaikan temuan uji browser di instruksi 25–27 yang membuat tampilan berbeda dari app lama disetujui sebagai divergensi K31; tetap dicatat di `divergences.ts` atau dipindah ke spec regresi |
 | K51 | Invoice pelanggan mencetak catatan pengiriman pembeli (`delivery_notes`); catatan internal admin (`orders.note`) tidak pernah tercetak di dokumen pelanggan |
 | K52 | Statistik customer tetap dari order completed (14); label UI menjadi `Completed Orders` dan Lifetime Value diberi keterangan `From completed orders` |
-| K53 | Storefront diperbarui on-demand: backend memanggil `POST /api/revalidate` webclient (secret bersama) setelah perubahan admin; cache 300 detik tetap sebagai cadangan; kegagalan tidak menggagalkan aksi admin |
+| K53 | Storefront diperbarui on-demand: backend memanggil `POST /api/revalidate` webclient (secret bersama) setelah perubahan admin; cache 300 detik tetap sebagai cadangan; kegagalan tidak menggagalkan aksi admin. **Dicabut K60** |
 | K54 | Semua teks UI webadmin dan webclient berbahasa Inggris (K19), termasuk teks berbahasa Indonesia yang dulu disalin dari app lama |
 
 ### 13.4 Keputusan tambahan (2026-12-12, setelah instruksi 18–27 selesai)
@@ -595,3 +595,10 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 | K57 | Menu sidebar mengikuti izin route-nya: Purchasing butuh `purchase_order.read`, Departments & Types butuh `department.read` |
 | K58 | Katalog PDF punya tombol Publish/Unpublish; upload pertama berstatus draft dan Save tidak mengubah status. Sampul katalog dibuat dari halaman pertama PDF di browser admin (`pdfjs-dist`, boleh dipasang) dan dipakai storefront |
 | K59 | Pengecualian lint `console.info` untuk `console-mailer.ts` disetujui karena hanya dipakai saat development (K45) |
+
+### 13.5 Keputusan tambahan (2026-12-28, berlaku untuk instruksi 28)
+
+| # | Keputusan |
+|---|---|
+| K60 | Sistem revalidate storefront **dihapus seluruhnya** (mencabut K53) karena data storefront sering basi: endpoint `POST /api/revalidate`, secret bersama, tag cache, dan pemicunya di backend. Jangan dihidupkan lagi tanpa persetujuan owner |
+| K61 | Storefront **tanpa cache data**: fetch server memakai `no-store` dan semua halaman dirender per request. Beban backend yang naik dan tidak adanya data cadangan saat backend mati diterima owner |

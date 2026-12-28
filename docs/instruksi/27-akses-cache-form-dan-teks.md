@@ -3,6 +3,9 @@
 > Kerjakan **berurutan per tahap**. Setiap tahap punya "Selesai jika": jangan lanjut sebelum
 > kriteria itu terpenuhi, lalu commit. Kalau ada yang tidak sesuai, **berhenti dan tanyakan**.
 
+> **Catatan (2026-12-28):** tahap 2 dan 3 (revalidasi on-demand, K53) **dibatalkan** oleh
+> [28](28-hapus-revalidate-storefront.md) (K60, K61). Tahap 1, 4, dan 5 tetap berlaku.
+
 ## Hubungan dengan Instruksi Sebelumnya
 
 - Instruksi yang harus sudah selesai: **26** (dan 22 untuk `PlaceholderPage`/Go Back).

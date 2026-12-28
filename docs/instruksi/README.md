@@ -25,7 +25,7 @@ Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebe
 | 06 | [Backend: Checkout & Order](06-backend-checkout-order.md) | Ongkir Biteship, checkout, Midtrans + webhook, order admin, riwayat order user | 05 | Selesai (e91aa00) |
 | 07 | [Webadmin](07-webadmin.md) | Dashboard admin (Vite + Mantine): login, RBAC, katalog, order, admin/role, log, e2e | 06 | Selesai (57b1275) |
 | 08 | [Webclient](08-webclient.md) | Storefront (Next.js): katalog, keranjang, akun, checkout + bayar, riwayat order, log, e2e | 06 | Selesai (f5038b4) |
-| 09 | [Roadmap Fase Lanjutan](09-roadmap-fase-lanjutan.md) | Sisa rencana setelah 10–27 (operasional, CI, deploy, waitlist, isi Settings) | 27 | Rencana |
+| 09 | [Roadmap Fase Lanjutan](09-roadmap-fase-lanjutan.md) | Sisa rencana setelah 10–28 (operasional, CI, deploy, waitlist, isi Settings) | 28 | Rencana |
 | 10 | [Fondasi Paritas UI](10-fondasi-paritas-ui.md) | Repo lama sebagai saudara, harness screenshot banding, tema + layout + navigasi webadmin identik, halaman placeholder | 07, 08 | Selesai (2077a0b) |
 | 11 | [Backend: Katalog Lanjutan & Media Library](11-backend-katalog-lanjutan-media.md) | Media library (folder, multipart), room type, finish, care instruction, collection, field produk/varian/warna lama, API publik katalog versi lama | 10 | Selesai |
 | 12 | [Webadmin: Katalog Identik](12-webadmin-katalog-identik.md) | Media Library, Categories, Color, Products, Collections persis backpanel | 11 | Selesai (565047b) |
@@ -44,6 +44,7 @@ Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebe
 | 25 | [Perbaikan Katalog Admin](25-perbaikan-katalog-admin.md) | Menu Care Instructions + seed default (produk bisa disimpan lagi), umpan balik form gagal validasi, berat kg di PDP, warna tanpa material type, ringkasan detail produk | 24 | Selesai (516c04f) |
 | 26 | [Perbaikan Order & Data Tampilan](26-perbaikan-order-dan-data-tampilan.md) | Validasi telepon checkout, invoice tanpa catatan internal, nama kasir POS, format tanggal, nama pelaku di Stocks, angka statistik konsisten | 25 | Selesai (5fc5add) |
 | 27 | [Akses, Cache, Form & Teks](27-akses-cache-form-dan-teks.md) | Aksi sesuai permission + halaman Access denied, revalidasi storefront on-demand, pesan error form, teks UI Inggris, jamak, Deliveries | 26 | Selesai (1095370) |
+| 28 | [Hapus Sistem Revalidate](28-hapus-revalidate-storefront.md) | Storefront tanpa cache data: hapus endpoint `/api/revalidate`, tag, secret, dan pemicunya di backend; semua halaman dirender per request (membatalkan 27 tahap 2–3) | 27 | Belum |
 
 07 dan 08 boleh dikerjakan setelah 06 dalam urutan apa pun, tetapi **jangan paralel dalam satu sesi**.
 
@@ -54,6 +55,9 @@ dan perintah verifikasi. Keputusan owner untuk seri ini: K18–K29 di [00 §13.1
 18–27 **wajib berurutan** dan ditulis dengan format yang sama. Keputusan owner untuk seri ini: K31–K54 di
 [00 §13.3](00-aturan-global.md#133-keputusan-tambahan-2026-12-11-berlaku-untuk-instruksi-1827). Mulai 18,
 tampilan boleh berbeda dari project lama **hanya** lewat divergensi yang tercatat (K31).
+
+28 dikerjakan setelah 27 dengan format yang sama. Keputusan owner: K60–K61 di
+[00 §13.5](00-aturan-global.md#135-keputusan-tambahan-2026-12-28-berlaku-untuk-instruksi-28).
 
 Ubah kolom **Status** di tabel ini menjadi `Selesai (<hash commit terakhir>)` setiap kali satu instruksi
 selesai, lalu commit bersama tahap terakhir instruksi itu.
