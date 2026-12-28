@@ -1,15 +1,15 @@
 # 09 — Roadmap Fase Lanjutan (Rencana, BELUM untuk Dikerjakan)
 
 > Dokumen ini **bukan** instruksi kerja. Sejak 2026-12-10 hampir semua modul di sini sudah dijadikan
-> instruksi bernomor **10–28** (keputusan owner K18–K61). Yang tersisa ada di [§1.2](#12-masih-rencana).
-> **Jangan mengerjakan apa pun dari dokumen ini** sampai owner menulis instruksi bernomor (29, …)
+> instruksi bernomor **10–29** (keputusan owner K18–K65). Yang tersisa ada di [§1.2](#12-masih-rencana).
+> **Jangan mengerjakan apa pun dari dokumen ini** sampai owner menulis instruksi bernomor (30, …)
 > memakai [template di bagian 3](#3-template-instruksi-baru).
 >
 > Kolom "Usulan no." di bawah adalah nomor usulan, **bukan** nomor instruksi.
 
 ## Hubungan dengan Instruksi Sebelumnya
 
-- Semua modul dibangun **di atas** hasil 02–28 dan wajib mematuhi [00](00-aturan-global.md).
+- Semua modul dibangun **di atas** hasil 02–29 dan wajib mematuhi [00](00-aturan-global.md).
 - Sumber proses bisnis: **kode** `../khena-backend/src/`, `../khena-backpanel/src/`, `../khena-website/`
   (docs lama tidak tersedia, K23).
 
@@ -42,6 +42,7 @@
 | - | Email konfirmasi order, env WhatsApp production, ganti password user | [24](24-email-order-env-whatsapp-ganti-password.md) |
 | - | Perbaikan hasil uji browser 2026-12-11 (katalog, order, akses, cache, teks) | [25](25-perbaikan-katalog-admin.md), [26](26-perbaikan-order-dan-data-tampilan.md), [27](27-akses-cache-form-dan-teks.md) |
 | - | Hapus sistem revalidate, storefront tanpa cache data | [28](28-hapus-revalidate-storefront.md) |
+| - | Cloudflare Turnstile di form storefront | [29](29-turnstile-form-webclient.md) |
 
 ### 1.2 Masih rencana
 

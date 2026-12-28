@@ -241,6 +241,8 @@ Aturan:
 | `PAYLOAD_TOO_LARGE` | 413 | File/batch melebihi batas |
 | `UNSUPPORTED_MEDIA_TYPE` | 415 | Tipe file tidak diizinkan |
 | `RATE_LIMITED` | 429 | Terlalu banyak request (endpoint log) |
+| `CAPTCHA_FAILED` | 403 | Token Turnstile kosong, kedaluwarsa, sudah dipakai, atau ditolak (instruksi 29) |
+| `CAPTCHA_UNAVAILABLE` | 503 | Verifikasi Turnstile tidak bisa dihubungi atau salah konfigurasi; request tetap ditolak (K64) |
 | `SHIPPING_ERROR` | 502 | Biteship gagal |
 | `PAYMENT_ERROR` | 502 | Midtrans gagal |
 | `INTERNAL_ERROR` | 500 | Selain di atas. `message` selalu `"internal server error"` |
@@ -602,3 +604,12 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 |---|---|
 | K60 | Sistem revalidate storefront **dihapus seluruhnya** (mencabut K53) karena data storefront sering basi: endpoint `POST /api/revalidate`, secret bersama, tag cache, dan pemicunya di backend. Jangan dihidupkan lagi tanpa persetujuan owner |
 | K61 | Storefront **tanpa cache data**: fetch server memakai `no-store` dan semua halaman dirender per request. Beban backend yang naik dan tidak adanya data cadangan saat backend mati diterima owner |
+
+### 13.6 Keputusan tambahan (2026-12-28, berlaku untuk instruksi 29)
+
+| # | Keputusan |
+|---|---|
+| K62 | Cloudflare Turnstile dipasang di delapan form storefront: kontak, lamaran kerja, permintaan katalog, newsletter, sign in, daftar akun, lupa password, dan checkout (hanya saat order dibuat). Webadmin dan form lain tidak |
+| K63 | Tampilan Turnstile **muncul bila perlu** (mode Managed, `interaction-only`): kotak centang hanya terlihat kalau Cloudflare meminta interaksi |
+| K64 | Kalau Cloudflare tidak bisa dihubungi, request **ditolak** dan form menampilkan pesan coba lagi. Tidak ada jalan pintas yang meloloskan request |
+| K65 | Kunci Turnstile asli dibuat owner untuk domain onrender dan production, lalu diisi langsung di Render. Development, test, dan e2e memakai kunci uji resmi Cloudflare |
