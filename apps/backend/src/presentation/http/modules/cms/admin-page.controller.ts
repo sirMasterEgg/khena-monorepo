@@ -131,6 +131,94 @@ export const adminPageController = (c: Container) => {
         response: { 201: dataEnvelope(pageSchema), ...uploadErrors },
       },
     )
+    .post(
+      "/uploads",
+      async ({ body, request, status }) => {
+        const data = await runAction(c.logger, uc.initUpload, body, contextOf(request), {
+          entityId: (x) => x.uploadId,
+        });
+        return status(201, { data });
+      },
+      {
+        requirePermission: "page.update",
+        parse: "json",
+        body: t.Object({
+          page: t.String({ minLength: 1, maxLength: 50 }),
+          section: t.String({ minLength: 1, maxLength: 50 }),
+          mimeType: t.String({ minLength: 1, maxLength: 100 }),
+          sizeBytes: t.Integer({ minimum: 1 }),
+        }),
+        response: {
+          201: dataEnvelope(t.Object({ uploadId: t.String(), partSize: t.Number() })),
+          ...uploadErrors,
+        },
+      },
+    )
+    .post(
+      "/uploads/:id/parts",
+      async ({ params, body, request }) => ({
+        data: await runAction(
+          c.logger,
+          uc.putUploadPart,
+          {
+            id: params.id,
+            partNumber: body.partNumber,
+            bytes: new Uint8Array(await body.chunk.arrayBuffer()),
+          },
+          contextOf(request),
+          { entityId: () => params.id },
+        ),
+      }),
+      {
+        requirePermission: "page.update",
+        params: idParams,
+        body: t.Object({
+          partNumber: t.Numeric({ minimum: 1, maximum: 10000 }),
+          chunk: t.File(),
+        }),
+        response: {
+          200: dataEnvelope(t.Object({ partNumber: t.Number(), etag: t.String() })),
+          ...uploadErrors,
+        },
+      },
+    )
+    .post(
+      "/uploads/:id/complete",
+      async ({ params, body, request }) => ({
+        data: await runAction(
+          c.logger,
+          uc.completeUpload,
+          { id: params.id, parts: body.parts },
+          contextOf(request),
+          { entityId: (x) => x.id },
+        ),
+      }),
+      {
+        requirePermission: "page.update",
+        parse: "json",
+        params: idParams,
+        body: t.Object({
+          parts: t.Array(t.Object({ partNumber: t.Integer({ minimum: 1 }), etag: t.String() }), {
+            minItems: 1,
+            maxItems: 10000,
+          }),
+        }),
+        response: { 200: dataEnvelope(t.Object({ id: t.String() })), ...uploadErrors },
+      },
+    )
+    .delete(
+      "/uploads/:id",
+      async ({ params, request }) => ({
+        data: await runAction(c.logger, uc.abortUpload, { id: params.id }, contextOf(request), {
+          entityId: (x) => x.id,
+        }),
+      }),
+      {
+        requirePermission: "page.update",
+        params: idParams,
+        response: { 200: dataEnvelope(t.Object({ id: t.String() })), ...errorResponses },
+      },
+    )
     .patch(
       "/:id",
       async ({ params, body, request }) => ({

@@ -20,6 +20,7 @@ import type { RoomTypeRepository } from "../../domain/catalog/room-type.reposito
 import type { StockRepository } from "../../domain/catalog/stock.repository";
 import type { VariantRepository } from "../../domain/catalog/variant.repository";
 import type { PageRepository } from "../../domain/cms/page.repository";
+import type { PageUploadRepository } from "../../domain/cms/page-upload.repository";
 import type { CollectionRepository } from "../../domain/collection/collection.repository";
 import type { CustomerRepository } from "../../domain/customer/customer.repository";
 import type { DiscountRepository } from "../../domain/discount/discount.repository";
@@ -69,6 +70,7 @@ export interface Repositories {
   customers: CustomerRepository;
   discounts: DiscountRepository;
   pages: PageRepository;
+  pageUploads: PageUploadRepository;
   departments: DepartmentRepository;
   employmentTypes: EmploymentTypeRepository;
   jobs: JobRepository;

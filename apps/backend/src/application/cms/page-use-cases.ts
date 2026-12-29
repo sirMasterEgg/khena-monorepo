@@ -3,15 +3,19 @@ import {
   assertKnownPageSection,
   assertValidPageContent,
   collectFileMarkers,
+  collectUploadIds,
   isCatalogueFile,
   maxBytesFor,
   normalizeStorageUrls,
   type Page,
   pageObjectKey,
+  pageObjectPrefix,
   replaceFileMarkers,
+  replaceUploadMarkers,
   resolveStorageMarkers,
 } from "../../domain/cms/page";
 import type { PageFilter, PageRepository } from "../../domain/cms/page.repository";
+import type { PageUploadRepository } from "../../domain/cms/page-upload.repository";
 import {
   BusinessRuleError,
   ConflictError,
@@ -61,6 +65,7 @@ interface PageDeps {
 }
 
 interface WriteDeps extends PageDeps {
+  uploads: PageUploadRepository;
   detector: FileTypeDetector;
   ids: IdGenerator;
   logger: AppLogger;
@@ -113,8 +118,10 @@ async function prepareData(
   raw: string,
   files: PageUpload[],
   stored: unknown,
-): Promise<{ data: unknown; uploadedKeys: string[] }> {
-  const parsed = normalizeStorageUrls(parseJson(raw), publicPrefix(deps.storage));
+): Promise<{ data: unknown; uploadedKeys: string[]; uploadIds: string[] }> {
+  const received = normalizeStorageUrls(parseJson(raw), publicPrefix(deps.storage));
+  const uploadIds = collectUploadIds(received);
+  const parsed = await resolveUploadMarkers(deps, page, section, received, uploadIds);
   const markers = collectFileMarkers(parsed);
   const byField = new Map(files.map((file) => [file.field, file]));
   if (byField.size !== files.length) throw new BusinessRuleError("duplicate file field");
@@ -157,10 +164,46 @@ async function prepareData(
     if (isCatalogueFile(page, section)) {
       data = await applyCatalogueFileMeta(deps, { data, uploads, stored });
     }
-    return { data, uploadedKeys };
+    return { data, uploadedKeys, uploadIds };
   } catch (error) {
     await discardUploads(deps, uploadedKeys);
     throw error;
+  }
+}
+
+/** `@upload:<id>` → objek yang sudah selesai diunggah bertahap untuk section yang sama. */
+async function resolveUploadMarkers(
+  deps: WriteDeps,
+  page: string,
+  section: string,
+  data: unknown,
+  uploadIds: string[],
+): Promise<unknown> {
+  const keys = new Map<string, string>();
+  for (const id of uploadIds) {
+    const upload = await deps.uploads.findById(id);
+    if (
+      upload?.status !== "ready" ||
+      !upload.objectKey.startsWith(pageObjectPrefix(page, section))
+    ) {
+      throw new BusinessRuleError("upload not found");
+    }
+    keys.set(id, upload.objectKey);
+  }
+  return replaceUploadMarkers(data, keys);
+}
+
+/**
+ * File sudah menjadi milik section: barisnya ditutup supaya tidak bisa dibatalkan lagi. Best effort:
+ * section sudah tersimpan, jadi kegagalan di sini tidak boleh memicu pembuangan file.
+ */
+async function closeUploads(deps: WriteDeps, ids: string[], ctx: ActionContext): Promise<void> {
+  for (const id of ids) {
+    try {
+      await deps.uploads.softDelete(id, ctx.actor);
+    } catch (error) {
+      deps.logger.warn({ type: "cms", uploadId: id, error }, "failed to close page upload");
+    }
   }
 }
 
@@ -187,7 +230,7 @@ export class CreatePageUseCase implements UseCase<CreatePageInput, PageDto> {
     if (await this.deps.pages.findByPageSection(page, section)) {
       throw new ConflictError("page section already exists");
     }
-    const { data, uploadedKeys } = await prepareData(
+    const { data, uploadedKeys, uploadIds } = await prepareData(
       this.deps,
       page,
       section,
@@ -200,6 +243,7 @@ export class CreatePageUseCase implements UseCase<CreatePageInput, PageDto> {
         { id: this.deps.ids.next(), page, section, status: input.status, data },
         ctx.actor,
       );
+      await closeUploads(this.deps, uploadIds, ctx);
       return toPageDto(created, this.deps.storage);
     } catch (error) {
       await discardUploads(this.deps, uploadedKeys);
@@ -231,6 +275,7 @@ export class UpdatePageUseCase implements UseCase<UpdatePageInput, PageDto> {
 
     let data: unknown;
     let uploadedKeys: string[] = [];
+    let uploadIds: string[] = [];
     if (input.data !== undefined) {
       // `data` menggantikan seluruh isi lama (bukan merge). Objek lama yang tidak dirujuk lagi
       // sengaja tidak dihapus dari storage.
@@ -244,6 +289,7 @@ export class UpdatePageUseCase implements UseCase<UpdatePageInput, PageDto> {
       );
       data = prepared.data;
       uploadedKeys = prepared.uploadedKeys;
+      uploadIds = prepared.uploadIds;
     }
     try {
       const updated = await this.deps.pages.update(
@@ -251,6 +297,7 @@ export class UpdatePageUseCase implements UseCase<UpdatePageInput, PageDto> {
         { status: input.status, data },
         ctx.actor,
       );
+      await closeUploads(this.deps, uploadIds, ctx);
       return toPageDto(updated, this.deps.storage);
     } catch (error) {
       await discardUploads(this.deps, uploadedKeys);

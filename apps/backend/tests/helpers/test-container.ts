@@ -105,6 +105,12 @@ import { UpdateProductImageUseCase } from "../../src/application/catalog/update-
 import { UpdateVariantUseCase } from "../../src/application/catalog/update-variant.use-case";
 import { UploadProductImagesUseCase } from "../../src/application/catalog/upload-product-images.use-case";
 import {
+  AbortPageUploadUseCase,
+  CompletePageUploadUseCase,
+  InitPageUploadUseCase,
+  PutPageUploadPartUseCase,
+} from "../../src/application/cms/page-upload-use-cases";
+import {
   CreatePageUseCase,
   GetPageUseCase,
   ListPagesUseCase,
@@ -342,8 +348,16 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   const privateStorage = new InMemoryPrivateFileStorage();
   const detector = new FakeFileTypeDetector();
   const clock = new FakeClock(new Date("2026-12-09T10:00:00.000Z"));
+  const pageUploadDeps = {
+    uploads: access.pageUploads,
+    storage,
+    detector,
+    ids,
+    limits: TEST_CONFIG.storage,
+  };
   const pageWriteDeps = {
     pages: access.pages,
+    uploads: access.pageUploads,
     storage,
     detector,
     ids,
@@ -674,6 +688,10 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
       cms: {
         createPage: new CreatePageUseCase(pageWriteDeps),
         updatePage: new UpdatePageUseCase(pageWriteDeps),
+        initUpload: new InitPageUploadUseCase(pageUploadDeps),
+        putUploadPart: new PutPageUploadPartUseCase(pageUploadDeps),
+        completeUpload: new CompletePageUploadUseCase(pageUploadDeps),
+        abortUpload: new AbortPageUploadUseCase(pageUploadDeps),
         listPages: new ListPagesUseCase({ pages: access.pages, storage }),
         getPage: new GetPageUseCase({ pages: access.pages, storage }),
         listPublicPages: new ListPublicPagesUseCase({ pages: access.pages, storage }),

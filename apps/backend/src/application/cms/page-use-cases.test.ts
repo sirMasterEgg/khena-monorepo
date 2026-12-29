@@ -4,6 +4,7 @@ import { FakeFileTypeDetector } from "../../../tests/fakes/fake-file-type-detect
 import { InMemoryFileStorage } from "../../../tests/fakes/in-memory-file-storage";
 import { InMemoryLogger } from "../../../tests/fakes/in-memory-logger";
 import { InMemoryPageRepository } from "../../../tests/fakes/in-memory-page.repository";
+import { InMemoryPageUploadRepository } from "../../../tests/fakes/in-memory-page-upload.repository";
 import { adminCtx } from "../../../tests/helpers/contexts";
 import { PdfLibInspector } from "../../infrastructure/pdf/pdf-lib-inspector";
 import {
@@ -22,6 +23,7 @@ function setup() {
   const deps = {
     pages,
     storage,
+    uploads: new InMemoryPageUploadRepository(),
     detector: new FakeFileTypeDetector(),
     ids,
     logger,

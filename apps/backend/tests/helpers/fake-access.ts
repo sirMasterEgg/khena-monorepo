@@ -30,6 +30,7 @@ import {
   InMemoryOrderRepository,
 } from "../fakes/in-memory-order.repository";
 import { InMemoryPageRepository } from "../fakes/in-memory-page.repository";
+import { InMemoryPageUploadRepository } from "../fakes/in-memory-page-upload.repository";
 import { InMemoryPermissionRepository } from "../fakes/in-memory-permission.repository";
 import { InMemoryProductRepository } from "../fakes/in-memory-product.repository";
 import { InMemoryProductImageRepository } from "../fakes/in-memory-product-image.repository";
@@ -70,6 +71,7 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
   const discounts = new InMemoryDiscountRepository(catalogStore, customers, orders);
   const invoiceSequences = new InMemoryInvoiceSequenceRepository();
   const pages = new InMemoryPageRepository();
+  const pageUploads = new InMemoryPageUploadRepository();
   const departments = new InMemoryNamedRefRepository();
   const employmentTypes = new InMemoryNamedRefRepository();
   const jobs = new InMemoryJobRepository(departments, employmentTypes);
@@ -111,6 +113,7 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     customers,
     discounts,
     pages,
+    pageUploads,
     departments,
     employmentTypes,
     jobs,
@@ -165,6 +168,7 @@ export function createFakeAccess(options: { syncedPermissions?: boolean } = {}) 
     customers,
     discounts,
     pages,
+    pageUploads,
     departments,
     employmentTypes,
     jobs,

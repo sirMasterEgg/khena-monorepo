@@ -1,5 +1,6 @@
 import { PAGE_SECTIONS, type PageStatus } from "@khena/shared";
 import { BusinessRuleError } from "../shared/errors";
+import { UPLOAD_MARKER } from "./page-upload";
 
 export interface Page {
   id: string;
@@ -56,8 +57,17 @@ export function maxBytesFor(page: string, section: string, mime: string): number
   return null;
 }
 
+/** Upload bertahap (K71): gambar di semua section, PDF hanya di manual perakitan. Katalog lewat satu request (K70). */
+export function allowsChunkedUpload(page: string, section: string, mime: string): boolean {
+  return !isCatalogueFile(page, section) && maxBytesFor(page, section, mime) !== null;
+}
+
+export function pageObjectPrefix(page: string, section: string): string {
+  return `pages/${page}/${section}/`;
+}
+
 export function pageObjectKey(page: string, section: string, id: string, ext: string): string {
-  return `pages/${page}/${section}/${id}.${ext}`;
+  return `${pageObjectPrefix(page, section)}${id}.${ext}`;
 }
 
 /** Menerapkan `fn` ke setiap string di dalam JSON (objek/array bersarang), mengembalikan salinan. */
@@ -84,6 +94,26 @@ export function collectFileMarkers(data: unknown): string[] {
     return s;
   });
   return found;
+}
+
+/** Id upload bertahap yang dirujuk `data` lewat `@upload:<id>`, unik, urut kemunculan. */
+export function collectUploadIds(data: unknown): string[] {
+  const found = new Set<string>();
+  mapStrings(data, (s) => {
+    if (s.startsWith(UPLOAD_MARKER)) found.add(s.slice(UPLOAD_MARKER.length));
+    return s;
+  });
+  return [...found];
+}
+
+/** `@upload:<id>` → `storage:<objectKey>`. */
+export function replaceUploadMarkers(data: unknown, keys: ReadonlyMap<string, string>): unknown {
+  return mapStrings(data, (s) => {
+    if (!s.startsWith(UPLOAD_MARKER)) return s;
+    const key = keys.get(s.slice(UPLOAD_MARKER.length));
+    if (!key) throw new BusinessRuleError("upload not found");
+    return `${STORAGE_MARKER}${key}`;
+  });
 }
 
 /** `@file:<nama>` → `storage:<objectKey>` memakai peta hasil upload. */

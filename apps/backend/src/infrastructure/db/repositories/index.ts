@@ -22,6 +22,7 @@ import { DrizzleNewsletterRepository } from "./drizzle-newsletter.repository";
 import { DrizzleNotificationRepository } from "./drizzle-notification.repository";
 import { DrizzleOrderRepository } from "./drizzle-order.repository";
 import { DrizzlePageRepository } from "./drizzle-page.repository";
+import { DrizzlePageUploadRepository } from "./drizzle-page-upload.repository";
 import { DrizzlePermissionRepository } from "./drizzle-permission.repository";
 import { DrizzleProductRepository } from "./drizzle-product.repository";
 import { DrizzleProductImageRepository } from "./drizzle-product-image.repository";
@@ -72,6 +73,7 @@ export function createRepositories(
     customers: new DrizzleCustomerRepository(executor),
     discounts: new DrizzleDiscountRepository(executor),
     pages: new DrizzlePageRepository(executor),
+    pageUploads: new DrizzlePageUploadRepository(executor),
     departments: new DrizzleDepartmentRepository(executor),
     employmentTypes: new DrizzleEmploymentTypeRepository(executor),
     jobs: new DrizzleJobRepository(executor),

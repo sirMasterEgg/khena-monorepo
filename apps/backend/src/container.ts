@@ -105,6 +105,12 @@ import { UpdateProductImageUseCase } from "./application/catalog/update-product-
 import { UpdateVariantUseCase } from "./application/catalog/update-variant.use-case";
 import { UploadProductImagesUseCase } from "./application/catalog/upload-product-images.use-case";
 import {
+  AbortPageUploadUseCase,
+  CompletePageUploadUseCase,
+  InitPageUploadUseCase,
+  PutPageUploadPartUseCase,
+} from "./application/cms/page-upload-use-cases";
+import {
   CreatePageUseCase,
   GetPageUseCase,
   ListPagesUseCase,
@@ -448,6 +454,10 @@ export interface Container {
     cms: {
       createPage: CreatePageUseCase;
       updatePage: UpdatePageUseCase;
+      initUpload: InitPageUploadUseCase;
+      putUploadPart: PutPageUploadPartUseCase;
+      completeUpload: CompletePageUploadUseCase;
+      abortUpload: AbortPageUploadUseCase;
       listPages: ListPagesUseCase;
       getPage: GetPageUseCase;
       listPublicPages: ListPublicPagesUseCase;
@@ -564,8 +574,16 @@ export async function createContainer(
   const detector = new MagicBytesFileTypeDetector();
   const clock = new SystemClock();
   const privateDeps = { storage: privateStorage, detector, ids, logger };
+  const pageUploadDeps = {
+    uploads: repos.pageUploads,
+    storage,
+    detector,
+    ids,
+    limits: config.storage,
+  };
   const pageWriteDeps = {
     pages: repos.pages,
+    uploads: repos.pageUploads,
     storage,
     detector,
     ids,
@@ -887,6 +905,10 @@ export async function createContainer(
     cms: {
       createPage: new CreatePageUseCase(pageWriteDeps),
       updatePage: new UpdatePageUseCase(pageWriteDeps),
+      initUpload: new InitPageUploadUseCase(pageUploadDeps),
+      putUploadPart: new PutPageUploadPartUseCase(pageUploadDeps),
+      completeUpload: new CompletePageUploadUseCase(pageUploadDeps),
+      abortUpload: new AbortPageUploadUseCase(pageUploadDeps),
       listPages: new ListPagesUseCase({ pages: repos.pages, storage }),
       getPage: new GetPageUseCase({ pages: repos.pages, storage }),
       listPublicPages: new ListPublicPagesUseCase({ pages: repos.pages, storage }),
