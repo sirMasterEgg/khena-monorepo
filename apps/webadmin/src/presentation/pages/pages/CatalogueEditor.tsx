@@ -15,15 +15,18 @@ import { IconExternalLink, IconFileTypePdf, IconUpload } from "@tabler/icons-rea
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { errorMessage } from "@/presentation/lib/error-message";
+import { hasFileType } from "@/presentation/lib/file-type";
 import { isAppError } from "../../../application/shared/app-error";
 import { type CatalogueFormData, catalogueSchema } from "./catalogueSchema";
 import { formatFileSize, formatUpdatedAt } from "./format";
 import { CATALOGUE_MAX_PDF_BYTES, CATALOGUE_TOO_LARGE_MESSAGE } from "./pagesUpload";
 
-/** Pesan umum upload CMS berbicara soal gambar 5 MB, jadi dua kasus ini diterjemahkan sendiri. */
+const NOT_PDF_MESSAGE = "File must be a PDF.";
+
+/** Pesan umum upload tidak menyebut PDF atau 50 MB, jadi dua kasus ini diterjemahkan sendiri. */
 export function catalogueErrorMessage(error: unknown): string {
   if (isAppError(error)) {
-    if (error.code === "UNSUPPORTED_MEDIA_TYPE") return "File must be a PDF.";
+    if (error.code === "UNSUPPORTED_MEDIA_TYPE") return NOT_PDF_MESSAGE;
     if (error.code === "PAYLOAD_TOO_LARGE") return CATALOGUE_TOO_LARGE_MESSAGE;
   }
   return errorMessage(error);
@@ -51,6 +54,7 @@ export function CatalogueEditor({
   canSave = true,
 }: CatalogueEditorProps) {
   const [file, setFile] = useState<File | null>(null);
+  const [notPdf, setNotPdf] = useState(false);
   const {
     register,
     handleSubmit,
@@ -60,8 +64,13 @@ export function CatalogueEditor({
     defaultValues: { edition: catalogue?.edition ?? "" },
   });
 
-  const fileError =
-    file && file.size > CATALOGUE_MAX_PDF_BYTES ? CATALOGUE_TOO_LARGE_MESSAGE : undefined;
+  const tooLarge = file && file.size > CATALOGUE_MAX_PDF_BYTES;
+  const fileError = notPdf ? NOT_PDF_MESSAGE : tooLarge ? CATALOGUE_TOO_LARGE_MESSAGE : undefined;
+
+  const handlePick = async (picked: File | null) => {
+    setFile(picked);
+    setNotPdf(picked !== null && !(await hasFileType(picked, ["application/pdf"])));
+  };
 
   const onSubmit = (data: CatalogueFormData) => {
     if (fileError) return;
@@ -139,7 +148,7 @@ export function CatalogueEditor({
             leftSection={<IconUpload size={16} />}
             clearable
             value={file}
-            onChange={setFile}
+            onChange={handlePick}
             error={fileError}
           />
         </Stack>

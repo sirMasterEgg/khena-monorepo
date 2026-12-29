@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { loginAsOwner } from "./helpers/auth";
 
@@ -98,4 +99,32 @@ test("pages: alt text Main Hero tersimpan", async ({ page, request }) => {
     url: expect.stringMatching(/\/pages\/home\/mainHero\/.+\.png$/),
     alt,
   });
+});
+
+// Butuh object storage (MinIO). Gambar di atas 5 MB diunggah bertahap sebelum section disimpan.
+test("pages: gambar hero 11 MB tersimpan, file palsu ditolak saat dipilih", async ({ page }) => {
+  await loginAsOwner(page);
+  await page.goto("/pages/landing/bottomHero");
+  const input = page.locator('input[type="file"]');
+
+  await input.setInputFiles({
+    name: "palsu.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("MZ bukan gambar"),
+  });
+  await expect(page.getByText("File must be JPG, PNG, or WebP.")).toBeVisible();
+
+  const png = Buffer.concat([await readFile(CHAIR), Buffer.alloc(11 * 1024 * 1024)]);
+  await input.setInputFiles({ name: "besar.png", mimeType: "image/png", buffer: png });
+  await page.getByLabel("Image alt text").fill("Gambar besar");
+  const saved = page.waitForResponse(
+    (r) =>
+      /\/admin\/pages(\/[0-9a-f-]+)?$/.test(r.url()) &&
+      r.request().method() !== "GET" &&
+      r.request().method() !== "OPTIONS",
+  );
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Section updated")).toBeVisible();
+  const { url } = (await (await saved).json()).data.data.image;
+  expect((await (await page.request.get(url)).body()).equals(png)).toBe(true);
 });

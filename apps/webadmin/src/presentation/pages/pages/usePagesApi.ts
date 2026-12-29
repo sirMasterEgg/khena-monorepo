@@ -2,9 +2,9 @@ import type { PageDto, PageStatus } from "@khena/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   listPages,
+  saveSection,
   setPageStatus,
   type UpsertSectionInput,
-  upsertPageSection,
 } from "../../../application/cms/page.use-cases";
 import { container } from "../../../container";
 
@@ -35,7 +35,8 @@ export function usePagesApi(options?: { enabled?: boolean }) {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["pages"] });
 
   const saveMutation = useMutation({
-    mutationFn: (args: UpsertSectionArgs) => upsertPageSection(container.pages, args),
+    mutationFn: (args: UpsertSectionArgs) =>
+      saveSection(container.pages, container.toUploadSource, args),
     meta: { action: "page.page.save" },
     onSuccess: invalidate,
   });

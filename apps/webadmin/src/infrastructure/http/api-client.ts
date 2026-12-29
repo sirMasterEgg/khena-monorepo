@@ -17,6 +17,9 @@ export function setUnauthorizedHandler(handler: () => void): void {
   onUnauthorized = handler;
 }
 
+/** Upload file atau satu part 10 MB: 20 detik terlalu pendek untuk koneksi lambat. */
+export const UPLOAD_TIMEOUT_MS = 300_000;
+
 export const apiClient = axios.create({
   baseURL: `${env.apiBaseUrl}/api`,
   withCredentials: true,

@@ -16,6 +16,7 @@ import { modals } from "@mantine/modals";
 import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { hasFileType } from "@/presentation/lib/file-type";
 import { pluralize } from "@/presentation/lib/format";
 import { notify } from "@/presentation/lib/notify";
 import {
@@ -27,7 +28,12 @@ import {
   MIN_SLIDE_SECONDS,
 } from "./craftmanshipSectionSchema";
 import type { CraftmanshipSection } from "./landingTypes";
-import { PAGES_ACCEPTED_IMAGE_TYPES, PAGES_MAX_IMAGE_BYTES } from "./pagesUpload";
+import {
+  PAGES_ACCEPTED_IMAGE_TYPES,
+  PAGES_IMAGE_MIME_TYPES,
+  PAGES_IMAGE_TYPE_MESSAGE,
+  PAGES_MAX_IMAGE_BYTES,
+} from "./pagesUpload";
 
 /** Buang "/" di depan supaya tidak dobel dengan leftSection input. */
 function stripLeadingSlash(value: string) {
@@ -144,17 +150,22 @@ export function CraftmanshipSectionEditor({
     });
   };
 
-  const handleFilesSelected = (list: FileList | null) => {
+  const handleFilesSelected = async (list: FileList | null) => {
     // Baca dulu SEBELUM reset — `list` adalah FileList live milik input;
     // mereset `.value` lebih dulu mengosongkannya sebelum sempat dibaca.
     const files = Array.from(list ?? []);
     if (fileInputRef.current) fileInputRef.current.value = "";
     if (files.length === 0) return;
 
-    const validFiles = files.filter((f) => f.size <= PAGES_MAX_IMAGE_BYTES);
-    if (validFiles.length < files.length) {
-      notify.error("Some images exceed 5 MB and were skipped");
+    const smallEnough = files.filter((f) => f.size <= PAGES_MAX_IMAGE_BYTES);
+    if (smallEnough.length < files.length) {
+      notify.error("Some images exceed 500 MB and were skipped");
     }
+    const isImage = await Promise.all(
+      smallEnough.map((file) => hasFileType(file, PAGES_IMAGE_MIME_TYPES)),
+    );
+    const validFiles = smallEnough.filter((_, index) => isImage[index]);
+    if (validFiles.length < smallEnough.length) notify.error(PAGES_IMAGE_TYPE_MESSAGE);
     if (validFiles.length === 0) return;
 
     const newSlides = validFiles.map((file) => ({

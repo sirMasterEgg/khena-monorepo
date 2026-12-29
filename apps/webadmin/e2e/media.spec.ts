@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { loginAsOwner } from "./helpers/auth";
 
@@ -49,5 +50,25 @@ test("upload file teks bernama .png ditolak", async ({ page }) => {
   await page.goto("/media");
 
   await page.locator('input[type="file"]').setInputFiles(FAKE_IMAGE);
-  await expect(page.getByText("File must be JPG, PNG, or WebP.")).toBeVisible();
+  await expect(page.getByText("This file type is not supported.")).toBeVisible();
+});
+
+// Lebih dari 10 MB: lewat upload bertahap ke MinIO.
+test("upload file besar bernama .html disimpan sesuai isinya, bukan namanya", async ({ page }) => {
+  await loginAsOwner(page);
+  await page.goto("/media");
+  const png = Buffer.concat([await readFile(CHAIR), Buffer.alloc(11 * 1024 * 1024)]);
+  const complete = page.waitForResponse((r) => r.url().endsWith("/upload-multipart/complete"));
+
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "besar.html", mimeType: "text/html", buffer: png });
+  await expect(page.getByText("1 file uploaded")).toBeVisible();
+
+  const { url, mimeType } = (await (await complete).json()).data;
+  expect(mimeType).toBe("image/png");
+  expect(url).toMatch(/\.png$/);
+  const stored = await page.request.get(url);
+  expect(stored.headers()["content-type"]).toBe("image/png");
+  expect((await stored.body()).equals(png)).toBe(true);
 });

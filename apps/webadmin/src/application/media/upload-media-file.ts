@@ -1,5 +1,7 @@
-import type { MediaFileDto, MultipartPartDto } from "@khena/shared";
+import type { MediaFileDto } from "@khena/shared";
 import type { MediaRepository, UploadSource } from "../ports/media-repository.port";
+import { detectSourceType, MEDIA_MIME_TYPES } from "./detect-source-type";
+import { sendParts } from "./send-parts";
 
 /** Batas upload langsung di backend (MEDIA_MAX_DIRECT_UPLOAD_BYTES default). Di atas ini pakai multipart. */
 export const DIRECT_UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
@@ -11,10 +13,16 @@ export const DIRECT_UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
  */
 export async function uploadMediaFile(
   repo: MediaRepository,
-  source: UploadSource,
+  picked: UploadSource,
   path: string,
   onProgress?: (percent: number) => void,
 ): Promise<MediaFileDto> {
+  const source: UploadSource = {
+    name: picked.name,
+    size: picked.size,
+    type: await detectSourceType(picked, MEDIA_MIME_TYPES),
+    slice: (start, end) => picked.slice(start, end),
+  };
   if (source.size <= DIRECT_UPLOAD_MAX_BYTES) {
     const file = await repo.uploadDirect(source, path);
     onProgress?.(100);
@@ -22,15 +30,13 @@ export async function uploadMediaFile(
   }
 
   const init = await repo.multipartInit(source, path);
-  const parts: MultipartPartDto[] = [];
   try {
-    const totalParts = Math.ceil(source.size / init.partSize);
-    for (let index = 0; index < totalParts; index++) {
-      const start = index * init.partSize;
-      const bytes = await source.slice(start, Math.min(start + init.partSize, source.size));
-      parts.push(await repo.multipartPart(init.mediaId, index + 1, bytes));
-      onProgress?.(Math.round(((index + 1) / totalParts) * 100));
-    }
+    const parts = await sendParts(
+      source,
+      init.partSize,
+      (partNumber, bytes) => repo.multipartPart(init.mediaId, partNumber, bytes),
+      onProgress,
+    );
     return await repo.multipartComplete(init.mediaId, parts);
   } catch (error) {
     // Pembatalan best-effort: error asli yang dilempar ke pemanggil.

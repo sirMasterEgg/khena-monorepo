@@ -13,7 +13,7 @@ import type {
   UploadSource,
 } from "../../application/ports/media-repository.port";
 import { env } from "../config/env";
-import { getData, getEnvelope, sendData } from "../http/api-client";
+import { getData, getEnvelope, sendData, UPLOAD_TIMEOUT_MS } from "../http/api-client";
 
 /** Path folder dipakai sebagai segmen URL: tiap segmen di-encode sendiri supaya "/" tetap pemisah. */
 function toPathSegments(path: string): string {
@@ -66,7 +66,9 @@ export class HttpMediaRepository implements MediaRepository {
       source.name,
     );
     form.append("path", path);
-    return sendData<MediaFileDto>("post", "/admin/media/upload-direct", form);
+    return sendData<MediaFileDto>("post", "/admin/media/upload-direct", form, {
+      timeout: UPLOAD_TIMEOUT_MS,
+    });
   }
 
   multipartInit(source: UploadSource, path: string) {
@@ -83,14 +85,20 @@ export class HttpMediaRepository implements MediaRepository {
     form.append("mediaId", mediaId);
     form.append("partNumber", String(partNumber));
     form.append("chunk", new Blob([bytes]), "chunk");
-    return sendData<MultipartPartDto>("post", "/admin/media/upload-multipart/part", form);
+    return sendData<MultipartPartDto>("post", "/admin/media/upload-multipart/part", form, {
+      timeout: UPLOAD_TIMEOUT_MS,
+    });
   }
 
   multipartComplete(mediaId: string, parts: MultipartPartDto[]) {
-    return sendData<MediaFileDto>("post", "/admin/media/upload-multipart/complete", {
-      mediaId,
-      parts,
-    });
+    return sendData<MediaFileDto>(
+      "post",
+      "/admin/media/upload-multipart/complete",
+      { mediaId, parts },
+      {
+        timeout: UPLOAD_TIMEOUT_MS,
+      },
+    );
   }
 
   async multipartAbort(mediaId: string) {

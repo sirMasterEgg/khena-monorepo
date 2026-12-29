@@ -1,6 +1,6 @@
-import type { PageDto } from "@khena/shared";
+import type { MultipartPartDto, PageDto } from "@khena/shared";
 import type { PageRepository, SavePageInput } from "../../application/ports/page-repository.port";
-import { getData, sendData } from "../http/api-client";
+import { getData, sendData, UPLOAD_TIMEOUT_MS } from "../http/api-client";
 
 /** Multipart: `data` = string JSON; tiap file memakai nama field yang dirujuk `@file:<nama>`. */
 function buildFormData(input: SavePageInput): FormData {
@@ -13,9 +13,8 @@ function buildFormData(input: SavePageInput): FormData {
   return form;
 }
 
-/** Upload PDF katalog bisa 50 MB: batas 20 detik bawaan client terlalu pendek. */
 function uploadConfig(input: SavePageInput) {
-  return input.files?.length ? { timeout: 300_000 } : undefined;
+  return input.files?.length ? { timeout: UPLOAD_TIMEOUT_MS } : undefined;
 }
 
 export class HttpPageRepository implements PageRepository {
@@ -28,5 +27,23 @@ export class HttpPageRepository implements PageRepository {
   update(id: string, input: SavePageInput) {
     const url = `/admin/pages/${id}`;
     return sendData<PageDto>("patch", url, buildFormData(input), uploadConfig(input));
+  }
+
+  initUpload(input: { page: string; section: string; mimeType: string; sizeBytes: number }) {
+    return sendData<{ uploadId: string; partSize: number }>("post", "/admin/pages/uploads", input);
+  }
+  uploadPart(uploadId: string, partNumber: number, bytes: Uint8Array<ArrayBuffer>) {
+    const form = new FormData();
+    form.append("partNumber", String(partNumber));
+    form.append("chunk", new Blob([bytes]), "chunk");
+    const url = `/admin/pages/uploads/${uploadId}/parts`;
+    return sendData<MultipartPartDto>("post", url, form, { timeout: UPLOAD_TIMEOUT_MS });
+  }
+  async completeUpload(uploadId: string, parts: MultipartPartDto[]) {
+    const url = `/admin/pages/uploads/${uploadId}/complete`;
+    await sendData<{ id: string }>("post", url, { parts }, { timeout: UPLOAD_TIMEOUT_MS });
+  }
+  async abortUpload(uploadId: string) {
+    await sendData<{ id: string }>("delete", `/admin/pages/uploads/${uploadId}`);
   }
 }

@@ -110,9 +110,9 @@ export function errorMessage(error: unknown): string {
     case "BAD_REQUEST":
       return translateBadRequest(error.message);
     case "PAYLOAD_TOO_LARGE":
-      return "Maximum file size is 5 MB.";
+      return "The file is too large.";
     case "UNSUPPORTED_MEDIA_TYPE":
-      return "File must be JPG, PNG, or WebP.";
+      return "This file type is not supported.";
     case "CAPTCHA_FAILED":
       return "We couldn't verify that you're human. Please try again.";
     case "CAPTCHA_UNAVAILABLE":

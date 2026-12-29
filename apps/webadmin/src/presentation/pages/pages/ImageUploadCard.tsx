@@ -11,9 +11,15 @@ import {
 } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
 import { useEffect, useRef } from "react";
+import { hasFileType } from "@/presentation/lib/file-type";
 import { notify } from "@/presentation/lib/notify";
 import type { ImageValue } from "./pagesMapper";
-import { PAGES_ACCEPTED_IMAGE_TYPES, PAGES_MAX_IMAGE_BYTES } from "./pagesUpload";
+import {
+  PAGES_ACCEPTED_IMAGE_TYPES,
+  PAGES_IMAGE_MIME_TYPES,
+  PAGES_IMAGE_TYPE_MESSAGE,
+  PAGES_MAX_IMAGE_BYTES,
+} from "./pagesUpload";
 
 interface ImageUploadCardProps {
   title: string; // judul card, mis. "Hero Image"
@@ -58,13 +64,17 @@ export function ImageUploadCard({
     };
   }, []);
 
-  const handleFileSelected = (list: FileList | null) => {
+  const handleFileSelected = async (list: FileList | null) => {
     const file = list?.[0];
     // Reset value supaya file yang sama bisa dipilih lagi setelah ini.
     if (fileInputRef.current) fileInputRef.current.value = "";
     if (!file) return;
     if (file.size > PAGES_MAX_IMAGE_BYTES) {
-      notify.error("Image exceeds 5 MB");
+      notify.error("Image exceeds 500 MB");
+      return;
+    }
+    if (!(await hasFileType(file, PAGES_IMAGE_MIME_TYPES))) {
+      notify.error(PAGES_IMAGE_TYPE_MESSAGE);
       return;
     }
     if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
