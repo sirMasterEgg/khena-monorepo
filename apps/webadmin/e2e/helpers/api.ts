@@ -93,7 +93,7 @@ export async function publicPost(request: APIRequest, path: string, data: unknow
 export async function publicForm(
   request: APIRequest,
   path: string,
-  fields: Record<string, string>,
+  fields: Record<string, string | { name: string; mimeType: string; buffer: Buffer }>,
 ) {
   const response = await request.post(`${API}${path}`, {
     headers: CAPTCHA_HEADERS,
