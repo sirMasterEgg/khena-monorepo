@@ -1,17 +1,16 @@
 import type { FileStorage, StoredObject } from "../../application/ports/file-storage.port";
 import type { AppConfig } from "../config/env";
+import { S3MultipartClient } from "./s3-multipart-client";
 
 /**
  * Object storage via Bun.S3Client (bawaan Bun, tanpa @aws-sdk). Satu kelas untuk S3, R2,
  * dan MinIO. Path-style dipakai karena MinIO lokal tidak mendukung virtual-hosted style
  * tanpa DNS wildcard.
- *
- * Multipart: Bun tidak membuka API upload-part manual, jadi tiap part disimpan sebagai objek
- * sementara `<key>.parts/<uploadId>/<nomor>` lalu digabung berurutan lewat writer multipart
- * bawaan Bun saat `completeMultipart`.
+ * Upload bertahap lewat `S3MultipartClient`.
  */
 export class BunS3FileStorage implements FileStorage {
   private readonly client: Bun.S3Client;
+  private readonly multipart: S3MultipartClient;
 
   constructor(private readonly config: AppConfig["storage"]) {
     this.client = new Bun.S3Client({
@@ -22,6 +21,7 @@ export class BunS3FileStorage implements FileStorage {
       secretAccessKey: config.secretAccessKey,
       virtualHostedStyle: false,
     });
+    this.multipart = new S3MultipartClient(config);
   }
 
   async put(key: string, body: Uint8Array, contentType: string): Promise<void> {
@@ -54,48 +54,28 @@ export class BunS3FileStorage implements FileStorage {
     await this.client.write(targetKey, source);
   }
 
-  async createMultipart(_key: string, _contentType: string): Promise<{ uploadId: string }> {
-    return { uploadId: crypto.randomUUID() };
+  createMultipart(key: string, contentType: string): Promise<{ uploadId: string }> {
+    return this.multipart.create(key, contentType);
   }
 
-  async uploadPart(
+  uploadPart(
     key: string,
     uploadId: string,
     partNumber: number,
     body: Uint8Array,
   ): Promise<{ etag: string }> {
-    await this.client.write(this.partKey(key, uploadId, partNumber), body);
-    const digest = new Bun.CryptoHasher("md5").update(body).digest("hex");
-    return { etag: digest };
+    return this.multipart.uploadPart(key, uploadId, partNumber, body);
   }
 
-  async completeMultipart(
+  completeMultipart(
     key: string,
     uploadId: string,
     parts: { partNumber: number; etag: string }[],
   ): Promise<void> {
-    const ordered = [...parts].sort((a, b) => a.partNumber - b.partNumber);
-    const writer = this.client.file(key).writer({ partSize: 5 * 1024 * 1024 });
-    try {
-      for (const part of ordered) {
-        const bytes = await this.client.file(this.partKey(key, uploadId, part.partNumber)).bytes();
-        writer.write(bytes);
-      }
-      await writer.end();
-    } catch (error) {
-      await this.abortMultipart(key, uploadId);
-      throw error;
-    }
-    await this.abortMultipart(key, uploadId); // bersihkan objek part sementara
+    return this.multipart.complete(key, uploadId, parts);
   }
 
-  async abortMultipart(key: string, uploadId: string): Promise<void> {
-    const prefix = `${key}.parts/${uploadId}/`;
-    const listed = await this.client.list({ prefix });
-    for (const item of listed.contents ?? []) await this.client.delete(item.key);
-  }
-
-  private partKey(key: string, uploadId: string, partNumber: number): string {
-    return `${key}.parts/${uploadId}/${String(partNumber).padStart(5, "0")}`;
+  abortMultipart(key: string, uploadId: string): Promise<void> {
+    return this.multipart.abort(key, uploadId);
   }
 }
