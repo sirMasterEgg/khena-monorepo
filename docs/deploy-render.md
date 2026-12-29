@@ -38,9 +38,9 @@ Alur kerja:
 
 ### Fakta yang sudah diverifikasi (jangan diulang)
 
-- Bun di Render memakai `runtime: node`; versi Bun diambil dari file `.bun-version` di root (`1.3.13`).
+- Bun di Render memakai `runtime: node`; versi Bun diambil dari file `.bun-version` di root (`1.5.0`).
 - `bun install --frozen-lockfile` dengan `NODE_ENV=production` **tetap** memasang devDependencies
-  (drizzle-kit, tailwind) di Bun 1.3.13. Build webclient dan webadmin sudah lulus dengan env produksi palsu.
+  (drizzle-kit, tailwind) di Bun 1.3.13 dan 1.5.0. Build webclient dan webadmin sudah lulus dengan env produksi palsu.
 - `startCommand` webclient `cd apps/webclient && bunx next start --port $PORT` sudah diuji (HTTP 200).
 - Render mengisi `PORT=10000` untuk web service. Backend membaca `PORT` sendiri.
 - `preDeployCommand` (migrasi) hanya ada di plan **berbayar**. `render.yaml` memakai plan `0.5c-512mb`.
