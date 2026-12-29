@@ -7,13 +7,14 @@ import {
 } from "../../domain/career/attachment";
 import type { NewAttachment } from "../../domain/career/career.repository";
 import { BusinessRuleError, NotFoundError } from "../../domain/shared/errors";
-import type { FileStorage, StoredObject } from "../ports/file-storage.port";
+import type { StoredObject } from "../ports/file-storage.port";
 import type { FileTypeDetector } from "../ports/file-type-detector.port";
 import type { IdGenerator } from "../ports/id-generator.port";
 import type { AppLogger } from "../ports/logger.port";
+import type { PrivateFileStorage } from "../ports/private-file-storage.port";
 
 export interface PrivateAttachmentDeps {
-  storage: FileStorage;
+  storage: PrivateFileStorage;
   detector: FileTypeDetector;
   ids: IdGenerator;
   logger: AppLogger;
@@ -62,7 +63,7 @@ export async function discardObject(
 
 /** Membuka file privat untuk diunduh admin. */
 export async function openAttachment(
-  storage: FileStorage,
+  storage: PrivateFileStorage,
   attachment: Attachment,
 ): Promise<{ attachment: Attachment; object: StoredObject }> {
   try {

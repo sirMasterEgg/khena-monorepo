@@ -258,6 +258,7 @@ import { InMemoryFileStorage } from "../fakes/in-memory-file-storage";
 import { InMemoryLogger } from "../fakes/in-memory-logger";
 import { InMemoryMailer } from "../fakes/in-memory-mailer";
 import { InMemoryOrderCatalogQuery } from "../fakes/in-memory-order-catalog.query";
+import { InMemoryPrivateFileStorage } from "../fakes/in-memory-private-file-storage";
 import { InMemoryPublicCatalogQuery } from "../fakes/in-memory-public-catalog.query";
 import { InMemoryStockQuery } from "../fakes/in-memory-stock.query";
 import { createFakeAccess } from "./fake-access";
@@ -338,6 +339,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
   const notificationHub = new InMemoryNotificationHub(logger);
   const ids = new UuidLikeIds();
   const storage = new InMemoryFileStorage();
+  const privateStorage = new InMemoryPrivateFileStorage();
   const detector = new FakeFileTypeDetector();
   const clock = new FakeClock(new Date("2026-12-09T10:00:00.000Z"));
   const pageWriteDeps = {
@@ -349,7 +351,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
     pdf: new PdfLibInspector(),
     clock,
   };
-  const privateDeps = { storage, detector, ids, logger };
+  const privateDeps = { storage: privateStorage, detector, ids, logger };
   const jobDeps = {
     jobs: access.jobs,
     departments: access.departments,
@@ -627,7 +629,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         apply: new ApplyToJobUseCase({ ...privateDeps, jobs: access.jobs, uow: uow }),
         listApplicants: new ListApplicantsUseCase({ uow: uow }),
         deleteApplicant: new DeleteApplicantUseCase({ ...privateDeps, uow: uow }),
-        downloadApplicantCv: new DownloadApplicantCvUseCase({ storage, uow: uow }),
+        downloadApplicantCv: new DownloadApplicantCvUseCase({ storage: privateStorage, uow: uow }),
       },
       notification: {
         list: new ListNotificationsUseCase({ notifications: access.notifications, clock }),
@@ -647,7 +649,10 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         toggleStar: new ToggleInquiryStarUseCase({ uow: uow, clock }),
         markReplied: new MarkInquiryRepliedUseCase({ uow: uow, clock }),
         delete: new DeleteInquiryUseCase({ ...privateDeps, uow: uow }),
-        downloadAttachment: new DownloadInquiryAttachmentUseCase({ storage, uow: uow }),
+        downloadAttachment: new DownloadInquiryAttachmentUseCase({
+          storage: privateStorage,
+          uow: uow,
+        }),
       },
       wishlist: {
         add: new AddWishlistItemUseCase({ uow, ids, catalog: publicCatalog }),
@@ -890,6 +895,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
       handlers,
       csrf,
       storage,
+      privateStorage,
       clock,
       dashboardQuery,
       notificationHub,

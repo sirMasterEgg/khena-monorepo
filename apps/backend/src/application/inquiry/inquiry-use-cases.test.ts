@@ -9,7 +9,8 @@ function setup() {
   return {
     inquiry: container.useCases.inquiry,
     marketing: container.useCases.marketing,
-    storage: container.fakes.storage,
+    storage: container.fakes.privateStorage,
+    publicStorage: container.fakes.storage,
     clock: container.fakes.clock,
     inquiries,
     attachments,
@@ -66,6 +67,7 @@ describe("inquiry.message.submit", () => {
       expect(attachment.objectKey).toMatch(/^attachments\/inquiries\//);
       expect(s.storage.objects.has(attachment.objectKey)).toBe(true);
     }
+    expect(s.publicStorage.objects.size).toBe(0);
   });
 
   it("menolak lampiran bertipe tidak dikenal, terlalu besar, dan field kosong", async () => {

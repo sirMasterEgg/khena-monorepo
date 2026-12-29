@@ -11,7 +11,8 @@ function setup() {
   const fulltime = employmentTypes.seed("Full-time");
   return {
     uc: container.useCases.career,
-    storage: container.fakes.storage,
+    storage: container.fakes.privateStorage,
+    publicStorage: container.fakes.storage,
     logger: container.logger,
     jobs,
     attachments,
@@ -188,6 +189,7 @@ describe("career.applicant.apply", () => {
     // Object key tidak memuat nama asli dan tidak pernah dibuat URL publiknya.
     expect(attachment?.objectKey).toMatch(/^attachments\/applicants\/.+\.pdf$/);
     expect(s.storage.objects.has(attachment?.objectKey ?? "")).toBe(true);
+    expect(s.publicStorage.objects.size).toBe(0);
   });
 
   it("lamaran spontan tanpa jobId dan tanpa CV diperbolehkan", async () => {

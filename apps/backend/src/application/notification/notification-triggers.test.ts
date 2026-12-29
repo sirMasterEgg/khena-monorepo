@@ -1,8 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import { FakeClock } from "../../../tests/fakes/fake-clock";
 import { FakeFileTypeDetector } from "../../../tests/fakes/fake-file-type-detector";
-import { InMemoryFileStorage } from "../../../tests/fakes/in-memory-file-storage";
 import { InMemoryLogger } from "../../../tests/fakes/in-memory-logger";
+import { InMemoryPrivateFileStorage } from "../../../tests/fakes/in-memory-private-file-storage";
 import { adminCtx } from "../../../tests/helpers/contexts";
 import { createFakeAccess } from "../../../tests/helpers/fake-access";
 import { type OrderSetup, setupOrders } from "../../../tests/helpers/order-setup";
@@ -32,7 +32,7 @@ function setupPublic() {
   let counter = 0;
   const ids = { next: () => `nid-${++counter}` };
   const deps = {
-    storage: new InMemoryFileStorage(),
+    storage: new InMemoryPrivateFileStorage(),
     detector: new FakeFileTypeDetector(),
     logger: new InMemoryLogger(),
     ids,

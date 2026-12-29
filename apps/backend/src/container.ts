@@ -277,6 +277,7 @@ import { CryptoSecureTokens } from "./infrastructure/security/crypto-secure-toke
 import { BiteshipShippingRateProvider } from "./infrastructure/shipping/biteship-shipping-rate-provider";
 import { FakeShippingRateProvider } from "./infrastructure/shipping/fake-shipping-rate-provider";
 import { BunS3FileStorage } from "./infrastructure/storage/bun-s3-file-storage";
+import { BunS3PrivateFileStorage } from "./infrastructure/storage/bun-s3-private-file-storage";
 import { MagicBytesFileTypeDetector } from "./infrastructure/storage/file-type-detector";
 import { SystemClock } from "./infrastructure/system/system-clock";
 import { UuidV7IdGenerator } from "./infrastructure/system/uuid-v7-id-generator";
@@ -559,9 +560,10 @@ export async function createContainer(
   const csrf = new HmacCsrfTokens(config.auth.csrfSecret);
   const ids = new UuidV7IdGenerator();
   const storage = new BunS3FileStorage(config.storage);
+  const privateStorage = new BunS3PrivateFileStorage(config.storage);
   const detector = new MagicBytesFileTypeDetector();
   const clock = new SystemClock();
-  const privateDeps = { storage, detector, ids, logger };
+  const privateDeps = { storage: privateStorage, detector, ids, logger };
   const pageWriteDeps = {
     pages: repos.pages,
     storage,
@@ -837,7 +839,7 @@ export async function createContainer(
       apply: new ApplyToJobUseCase({ ...privateDeps, jobs: repos.jobs, uow: uow }),
       listApplicants: new ListApplicantsUseCase({ uow: uow }),
       deleteApplicant: new DeleteApplicantUseCase({ ...privateDeps, uow: uow }),
-      downloadApplicantCv: new DownloadApplicantCvUseCase({ storage, uow: uow }),
+      downloadApplicantCv: new DownloadApplicantCvUseCase({ storage: privateStorage, uow: uow }),
     },
     notification: {
       list: new ListNotificationsUseCase({ notifications: repos.notifications, clock }),
@@ -860,7 +862,10 @@ export async function createContainer(
       toggleStar: new ToggleInquiryStarUseCase({ uow: uow, clock }),
       markReplied: new MarkInquiryRepliedUseCase({ uow: uow, clock }),
       delete: new DeleteInquiryUseCase({ ...privateDeps, uow: uow }),
-      downloadAttachment: new DownloadInquiryAttachmentUseCase({ storage, uow: uow }),
+      downloadAttachment: new DownloadInquiryAttachmentUseCase({
+        storage: privateStorage,
+        uow: uow,
+      }),
     },
     wishlist: {
       add: new AddWishlistItemUseCase({ uow, ids, catalog: publicCatalog }),
