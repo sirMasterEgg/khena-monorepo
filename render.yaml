@@ -86,6 +86,8 @@ services:
         sync: false
       - key: S3_BUCKET
         sync: false
+      - key: S3_PRIVATE_BUCKET # bucket TANPA akses publik (CV, lampiran); server GAGAL start kalau kosong atau sama dengan S3_BUCKET
+        sync: false
       - key: S3_ACCESS_KEY_ID
         sync: false
       - key: S3_SECRET_ACCESS_KEY

@@ -50,7 +50,7 @@ khena-monorepo/
 | Lint/format | Biome (root) untuk kode (`*.md` tidak diperiksa). **Jangan** menambah ESLint/Prettier/Oxlint ke app mana pun |
 | Database dev | `postgres://khena:khena@localhost:5433/khena` |
 | Database test | `postgres://khena:khena@localhost:5433/khena_test` |
-| Object storage dev | MinIO `http://localhost:9010`, bucket `khena-media` (test: `khena-media-test`), user/pass `minioadmin` |
+| Object storage dev | MinIO `http://localhost:9010`, bucket `khena-media` (test: `khena-media-test`) dan `khena-private` (test: `khena-private-test`) tanpa akses publik, user/pass `minioadmin` |
 
 Alur aplikasi:
 

@@ -265,7 +265,7 @@ Permission baru: `job: [create,read,update,delete]`, `department: [read]`, `empl
 instruksi saya berhenti dan bertanya ([TANYA] di laporan akhir). Selama kosong, `POST /admin/jobs` selalu 404 `department not found`.
 
 Aturan umum: semua tabel baru memakai audit + soft delete. Baris dari pengunjung memakai actor `guest:<email lowercase>`. File privat (CV, lampiran pesan) disimpan di tabel
-`attachments` dengan object key `attachments/<applicants|inquiries>/<id>.<ext>`; TIDAK ADA URL publik, respons admin hanya memuat metadata
+`attachments` dengan object key `attachments/<applicants|inquiries>/<id>.<ext>`; objeknya berada di bucket privat `S3_PRIVATE_BUCKET`, bukan bucket media (K67). TIDAK ADA URL publik, respons admin hanya memuat metadata
 `{ fileName, mimeType, sizeBytes }` dan unduhan lewat backend. Batas file 5 MB; tipe dideteksi dari isi: CV = PDF/DOC/DOCX, lampiran pesan = PDF/DOC/DOCX/JPEG/PNG.
 Hapus pelamar/pesan = soft delete baris + soft delete attachment + objek storage dihapus (data pribadi, sama dengan backend lama; gagal hapus objek hanya dicatat).
 Semua POST publik dibatasi 120 permintaan/menit per IP (429), sama dengan `/api/logs`.

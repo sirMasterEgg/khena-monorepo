@@ -173,12 +173,21 @@ Model menyiapkan daftar periksa dan menunggu owner mengisi. Semua nilai diisi **
 | Kebutuhan | Saran untuk testing | Nilai yang dihasilkan |
 |---|---|---|
 | PostgreSQL | Render Postgres, region **singapore** (sama dengan web service). Plan free kedaluwarsa setelah 30 hari | *Internal Database URL* → `DATABASE_URL` |
-| Object storage | Cloudflare R2: buat bucket, aktifkan akses publik (`r2.dev` atau custom domain), buat API token S3 | `S3_ENDPOINT` (`https://<account-id>.r2.cloudflarestorage.com`), `S3_REGION=auto`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `MEDIA_PUBLIC_BASE_URL` (URL publik bucket, tanpa trailing slash) |
+| Object storage | Cloudflare R2: buat **dua** bucket: bucket media dengan akses publik (`r2.dev` atau custom domain) dan bucket privat **tanpa** akses publik, lalu buat API token S3 (langkahnya di bawah) | `S3_ENDPOINT` (`https://<account-id>.r2.cloudflarestorage.com`), `S3_REGION=auto`, `S3_BUCKET`, `S3_PRIVATE_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `MEDIA_PUBLIC_BASE_URL` (URL publik bucket, tanpa trailing slash) |
 | Pembayaran | Midtrans **sandbox** | `MIDTRANS_SERVER_KEY`, `MIDTRANS_IS_PRODUCTION=false` |
 | Pengiriman | Biteship (pakai API key testing kalau tersedia). `fake` ditolak di production | `BITESHIP_API_KEY`, `SHIPPING_ORIGIN_POSTAL_CODE` (5 digit) |
 | Email | Resend. Tanpa domain terverifikasi, Resend hanya mengirim dari `onboarding@resend.dev` ke email pemilik akun Resend; cukup untuk testing | `RESEND_API_KEY`, `MAIL_FROM` (mis. `Khena <onboarding@resend.dev>`) |
 | WhatsApp | Nomor toko | `NEXT_PUBLIC_WHATSAPP_ORDER_NUMBER` (`62` + 8–13 digit) |
 | Captcha | Cloudflare Turnstile (gratis), satu widget untuk testing dan production; langkahnya di bawah | *Site Key* → `NEXT_PUBLIC_TURNSTILE_SITE_KEY` dan `VITE_TURNSTILE_SITE_KEY`, *Secret Key* → `TURNSTILE_SECRET_KEY` |
+
+### Membuat bucket R2
+
+1. Buat dua bucket, mis. `khena-media` dan `khena-private`.
+2. `khena-media`: aktifkan akses publik (`r2.dev` atau custom domain).
+3. `khena-private`: **jangan** diubah. Di tab Settings, *Public Development URL* harus **Disabled** dan *Custom Domains*
+   harus kosong. Isinya CV dan lampiran pesan pengunjung.
+4. Buat satu API token **Object Read & Write** yang dibatasi ke dua bucket itu saja, lalu isi ke `S3_ACCESS_KEY_ID` dan
+   `S3_SECRET_ACCESS_KEY`.
 
 ### Membuat widget Turnstile
 
@@ -238,7 +247,7 @@ URL onrender asli dari langkah 4.
 | `ADMIN_APP_URL` | `https://<webadmin>` |
 | `BETTER_AUTH_URL` | `https://<backend>` |
 | `COOKIE_SAME_SITE` | **`none`** |
-| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `MEDIA_PUBLIC_BASE_URL` | dari Tahap 2 |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_PRIVATE_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `MEDIA_PUBLIC_BASE_URL` | dari Tahap 2 |
 | `BITESHIP_API_KEY`, `SHIPPING_ORIGIN_POSTAL_CODE` | dari Tahap 2 |
 | `MIDTRANS_SERVER_KEY` | dari Tahap 2 (sandbox) |
 | `MIDTRANS_IS_PRODUCTION` | `false` |
@@ -312,6 +321,8 @@ Di mode testing jangan pakai jendela incognito/private: cookie lintas situs dibl
 | 9 | Lupa password pelanggan | Email reset terkirim, tautan membuka `https://<webclient>/reset-password` |
 | 10 | Kirim form `/contact` dan newsletter di footer | Berhasil. Kalau semua form gagal, cari `captcha.error` di log: kode `110200` = domain belum terdaftar di widget, `400020` = Site Key salah. `captcha.unavailable` = Secret Key salah atau Cloudflare tidak terjangkau |
 | 11 | `curl -X POST https://<backend>/api/newsletter/subscribe -H "content-type: application/json" -d '{"email":"uji@example.com"}'` | HTTP 403 `CAPTCHA_FAILED` |
+| 12 | Kirim lamaran dengan CV PDF di halaman karier dan pesan dengan lampiran di `/contact`, lalu unduh keduanya di webadmin (Applications, Messages) | Kedua file terunduh dan bisa dibuka |
+| 13 | Di R2, buka `khena-private` dan salin key salah satu objek (`attachments/…`), lalu di jendela tanpa login buka `<MEDIA_PUBLIC_BASE_URL>/<key>` dan `https://<backend>/api/admin/applicants/<uuid acak>/cv` | Yang pertama 404, yang kedua 401. Bucket `khena-media` tidak punya folder `attachments/` |
 
 Catat hasilnya. Kalau ada yang gagal, sertakan potongan log Render (tanpa secret/cookie/token) dan berhenti
 dengan `[TANYA] deploy/5`.
@@ -371,6 +382,8 @@ Syarat: ketiga aplikasi di bawah **satu** domain (mis. `khena.co.id`, `admin.khe
 - **[OWNER] Env revalidate lama**: kalau layanan Render sudah pernah dibuat, hapus manual
   `STOREFRONT_REVALIDATE_URL` dan `STOREFRONT_REVALIDATE_SECRET` (backend) serta `REVALIDATE_SECRET`
   (webclient) di tab Environment kalau masih ada. Env sisa tidak dibaca aplikasi, jadi tidak mengganggu.
+- **[OWNER] Env bucket privat**: buat bucketnya dan isi `S3_PRIVATE_BUCKET` (backend) **sebelum** commit instruksi 30 masuk ke
+  `main`, dan pastikan token S3 mencakup bucket itu. Tanpa env, backend gagal start; tanpa izin token, kirim CV/lampiran gagal.
 - **[OWNER] Env Turnstile**: isi `TURNSTILE_SECRET_KEY` (backend), `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (webclient), dan
   `VITE_TURNSTILE_SITE_KEY` (webadmin) **sebelum** commit instruksi 29 masuk ke `main`. Tanpa itu, start backend serta
   build webclient dan webadmin gagal. Setiap layanan di-deploy terpisah: selama jeda itu, dan di tab browser yang belum di-refresh, pengiriman form dan login admin bisa gagal.

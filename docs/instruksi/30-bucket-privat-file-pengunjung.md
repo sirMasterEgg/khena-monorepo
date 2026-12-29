@@ -460,13 +460,13 @@ menemukan kelima file. Commit: `docs(docs): bucket privat di blueprint dan docs 
 
 Di lokal, dengan `bun run dev`:
 
-- [ ] Kirim lamaran dengan CV dan pesan dengan lampiran dari webclient. Keduanya terunduh dari webadmin dengan nama file asli.
+- [x] Kirim lamaran dengan CV dan pesan dengan lampiran dari webclient. Keduanya terunduh dari webadmin dengan nama file asli.
 - [ ] Console MinIO (`http://localhost:9011`): file ada di `khena-private`, tidak ada di `khena-media`.
-- [ ] Buka `http://localhost:9010/khena-private/<key>` di browser → `AccessDenied`.
-- [ ] Logout dari webadmin, lalu buka `http://localhost:5000/api/admin/applicants/<id>/cv` → 401.
+- [x] Buka `http://localhost:9010/khena-private/<key>` di browser → `AccessDenied`.
+- [x] Logout dari webadmin, lalu buka `http://localhost:5000/api/admin/applicants/<id>/cv` → 401.
 - [ ] Hapus pelamar tadi → objeknya hilang dari `khena-private`.
 - [ ] Gambar produk di storefront dan Media Library tetap tampil.
-- [ ] `S3_PRIVATE_BUCKET=khena-media` di `.env` → backend gagal start dengan pesan yang menyebut nama env. Kembalikan nilainya.
+- [x] `S3_PRIVATE_BUCKET=khena-media` di `.env` → backend gagal start dengan pesan yang menyebut nama env. Kembalikan nilainya.
 
 Setelah deploy **[OWNER]**:
 
