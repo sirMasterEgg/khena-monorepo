@@ -20,6 +20,7 @@ import {
   toListBody,
   toPageQuery,
 } from "../../schemas/common";
+import { readCsvUpload } from "./csv-upload";
 
 const nullableString = t.Union([t.String(), t.Null()]);
 
@@ -128,7 +129,7 @@ export const adminStockController = (c: Container) => {
           const data = await runAction(
             c.logger,
             uc.bulkAdjust,
-            await body.file.text(),
+            await readCsvUpload(body.file),
             contextOf(request),
           );
           return { data };

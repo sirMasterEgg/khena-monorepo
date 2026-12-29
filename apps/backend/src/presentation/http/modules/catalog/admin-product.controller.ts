@@ -23,6 +23,7 @@ import {
   productStatusSchema,
   searchQuery,
 } from "./catalog.schemas";
+import { readCsvUpload } from "./csv-upload";
 import {
   toAdminProductDetailDto,
   toAdminProductListItemDto,
@@ -128,7 +129,7 @@ export const adminProductController = (c: Container) => {
         const summary = await runAction(
           c.logger,
           uc.importProductsCsv,
-          await body.file.text(),
+          await readCsvUpload(body.file),
           contextOf(request),
         );
         return { data: summary };

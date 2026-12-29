@@ -1021,7 +1021,7 @@ export async function createContainer(
       deleteFolder: new DeleteFolderUseCase({ folders: repos.folders, uow }),
       uploadDirect: new UploadDirectUseCase(mediaUploadDeps),
       multipartInit: new MultipartInitUseCase(mediaUploadDeps),
-      multipartPart: new MultipartPartUseCase({ media: repos.media, storage }),
+      multipartPart: new MultipartPartUseCase({ media: repos.media, storage, detector }),
       multipartComplete: new MultipartCompleteUseCase({
         media: repos.media,
         storage,

@@ -78,13 +78,20 @@ export function sanitizeFileName(fileName: string): string {
   return cleaned === "" ? "file" : cleaned;
 }
 
-export function extensionOf(fileName: string): string | null {
-  const dot = fileName.lastIndexOf(".");
-  if (dot <= 0 || dot === fileName.length - 1) return null;
-  return fileName
-    .slice(dot + 1)
-    .toLowerCase()
-    .slice(0, 10);
+const EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/gif": "gif",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+  "video/mp4": "mp4",
+};
+
+/** Ekstensi dari tipe file, BUKAN dari nama kiriman client: "foto.html" tidak boleh menjadi objek .html. */
+export function extensionForMime(mime: string): string {
+  const extension = EXTENSIONS[mime];
+  if (!extension) throw new BusinessRuleError("unsupported file type");
+  return extension;
 }
 
 /** media/<yyyy>/<mm>/<id>.<ext>: tidak bergantung folder. */

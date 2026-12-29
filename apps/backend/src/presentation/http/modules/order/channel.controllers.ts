@@ -12,6 +12,7 @@ import {
   toPageQuery,
 } from "../../schemas/common";
 import { idParams } from "../access/access.schemas";
+import { readCsvUpload } from "../catalog/csv-upload";
 import {
   createPosOrderBody,
   deliveryDaySchema,
@@ -196,7 +197,7 @@ export const adminMarketplaceController = (c: Container) => {
           data: await runAction(
             c.logger,
             uc.importCsv,
-            { text: await body.file.text() },
+            { text: await readCsvUpload(body.file) },
             contextOf(request),
           ),
         }),

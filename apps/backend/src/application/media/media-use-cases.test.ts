@@ -131,7 +131,7 @@ describe("upload multipart", () => {
   it("init → part → complete menghasilkan file ready dan browse hanya menampilkan ready", async () => {
     const { uc, fakes } = setup();
     const init = await uc.multipartInit.execute(
-      { fileName: "video.mp4", mimeType: "image/png", sizeBytes: 3, path: "/" },
+      { fileName: "foto.html", mimeType: "image/png", sizeBytes: 11 * 1024 * 1024, path: "/" },
       ctx,
     );
     expect(init.partSize).toBe(10 * 1024 * 1024);
@@ -154,6 +154,8 @@ describe("upload multipart", () => {
     );
     expect(done.status).toBe("ready");
     expect(done.sizeBytes).toBe(3);
+    // Ekstensi dari tipe, bukan nama: objek .html di bucket publik akan dibuka browser sebagai halaman.
+    expect(done.objectKey).toEndWith(".png");
     expect(fakes.storage.objects.get(done.objectKey)?.body).toEqual(new Uint8Array([0x89, 1, 2]));
     expect((await uc.browse.execute({ path: "/", page: 1, limit: 20 })).files.items).toHaveLength(
       1,
@@ -178,15 +180,13 @@ describe("upload multipart", () => {
       { fileName: "a.png", mimeType: "image/png", sizeBytes: 1, path: "/" },
       ctx,
     );
-    const part = await uc.multipartPart.execute({
-      mediaId: init.mediaId,
-      partNumber: 1,
-      bytes: new Uint8Array([9]),
-    });
-    await expect(
-      uc.multipartComplete.execute({ mediaId: init.mediaId, parts: [part] }, ctx),
-    ).rejects.toMatchObject({ code: "UNSUPPORTED_MEDIA_TYPE" });
-    expect(fakes.storage.deleted).toHaveLength(1);
+    // Isi palsu dan tipe yang berbeda dari init sama-sama ditolak di part pertama.
+    for (const bytes of [new Uint8Array([9]), new Uint8Array([0xff])]) {
+      await expect(
+        uc.multipartPart.execute({ mediaId: init.mediaId, partNumber: 1, bytes }),
+      ).rejects.toMatchObject({ code: "UNSUPPORTED_MEDIA_TYPE" });
+    }
+    expect(fakes.storage.objects.size).toBe(0);
   });
 
   it("abort menghapus baris pending; part untuk upload yang tidak ada → 404", async () => {

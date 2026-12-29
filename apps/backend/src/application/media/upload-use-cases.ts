@@ -3,7 +3,7 @@ import type { FolderRepository } from "../../domain/media/folder.repository";
 import {
   buildObjectKey,
   deriveMediaType,
-  extensionOf,
+  extensionForMime,
   isAllowedMediaMime,
   type MediaFile,
   MULTIPART_PART_SIZE,
@@ -11,7 +11,6 @@ import {
 } from "../../domain/media/media";
 import type { MediaRepository } from "../../domain/media/media.repository";
 import {
-  BusinessRuleError,
   NotFoundError,
   PayloadTooLargeError,
   UnsupportedMediaTypeError,
@@ -24,6 +23,7 @@ import type { AppLogger } from "../ports/logger.port";
 import type { ActionContext } from "../shared/action-context";
 import type { UseCase } from "../shared/use-case";
 import { resolveFolder } from "./folder-use-cases";
+import { finishMultipart, type MultipartDeps, putPart } from "./multipart-upload";
 
 /** Klaim client (image/jpg vs image/jpeg) hanya dibandingkan kategorinya dengan hasil deteksi. */
 function assertSameCategory(claimed: string, detected: string): void {
@@ -130,7 +130,7 @@ export class MultipartInitUseCase implements UseCase<MultipartInitInput, Multipa
     }
     const folder = await resolveFolder(this.deps.folders, input.path);
     const id = this.deps.ids.next();
-    const extension = extensionOf(input.fileName);
+    const extension = extensionForMime(input.mimeType);
     const key = buildObjectKey(id, extension, this.deps.clock.now());
     const { uploadId } = await this.deps.storage.createMultipart(key, input.mimeType);
     const fileName = sanitizeFileName(input.fileName);
@@ -179,19 +179,11 @@ export class MultipartPartUseCase
 {
   readonly name = "media.file.multipart_part";
 
-  constructor(private readonly deps: { media: MediaRepository; storage: FileStorage }) {}
+  constructor(private readonly deps: MultipartDeps & { media: MediaRepository }) {}
 
   async execute(input: MultipartPartInput) {
     const file = await loadPending(this.deps.media, input.mediaId);
-    if (input.bytes.byteLength > MULTIPART_PART_SIZE)
-      throw new PayloadTooLargeError("file too large");
-    const { etag } = await this.deps.storage.uploadPart(
-      file.objectKey,
-      file.uploadId,
-      input.partNumber,
-      input.bytes,
-    );
-    return { partNumber: input.partNumber, etag };
+    return putPart(this.deps, file, input.partNumber, input.bytes);
   }
 }
 
@@ -200,66 +192,27 @@ export interface MultipartCompleteInput {
   parts: { partNumber: number; etag: string }[];
 }
 
-/** Ambil awal objek (cukup untuk magic bytes) dari storage. */
-async function readHead(storage: FileStorage, key: string, bytes = 4100): Promise<Uint8Array> {
-  const { body } = await storage.get(key);
-  const reader = body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  while (total < bytes) {
-    const { value, done } = await reader.read();
-    if (done || !value) break;
-    chunks.push(value);
-    total += value.byteLength;
-  }
-  await reader.cancel();
-  const merged = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    merged.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return merged;
-}
-
 export class MultipartCompleteUseCase implements UseCase<MultipartCompleteInput, MediaFile> {
   readonly name = "media.file.multipart_complete";
 
   constructor(
-    private readonly deps: {
+    private readonly deps: MultipartDeps & {
       media: MediaRepository;
-      storage: FileStorage;
-      detector: FileTypeDetector;
       limits: { maxMultipartUploadBytes: number };
     },
   ) {}
 
   async execute(input: MultipartCompleteInput, ctx: ActionContext): Promise<MediaFile> {
     const file = await loadPending(this.deps.media, input.mediaId);
-    if (input.parts.length === 0) throw new BusinessRuleError("no parts uploaded");
-    await this.deps.storage.completeMultipart(file.objectKey, file.uploadId, input.parts);
-
-    const head = await this.deps.storage.head(file.objectKey);
-    const detected = await this.deps.detector.detect(
-      await readHead(this.deps.storage, file.objectKey),
+    const { sizeBytes } = await finishMultipart(
+      this.deps,
+      file,
+      input.parts,
+      this.deps.limits.maxMultipartUploadBytes,
     );
-    const sizeBytes = head?.sizeBytes ?? file.sizeBytes;
-    const invalid =
-      !detected ||
-      !isAllowedMediaMime(detected.mime) ||
-      detected.mime.split("/")[0] !== file.mimeType.split("/")[0] ||
-      sizeBytes > this.deps.limits.maxMultipartUploadBytes;
-    if (invalid) {
-      await this.deps.storage.delete(file.objectKey);
-      await this.deps.media.softDelete(file.id, ctx.actor);
-      if (sizeBytes > this.deps.limits.maxMultipartUploadBytes) {
-        throw new PayloadTooLargeError("file too large");
-      }
-      throw new UnsupportedMediaTypeError("unsupported file type");
-    }
     return this.deps.media.update(
       file.id,
-      { status: "ready", uploadId: null, sizeBytes, mimeType: detected.mime },
+      { status: "ready", uploadId: null, sizeBytes },
       ctx.actor,
     );
   }

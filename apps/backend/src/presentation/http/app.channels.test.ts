@@ -171,6 +171,13 @@ describe("/api/admin/marketplace", () => {
     expect(await json("GET", "/marketplace/stats")).toMatchObject({ res: { status: 200 } });
   });
 
+  it("import CSV di atas 10 MB → 413 sebelum dibaca", async () => {
+    const { call } = setup(["marketplace.create"]);
+    const form = new FormData();
+    form.append("file", new File([new Uint8Array(10 * 1024 * 1024 + 1)], "orders.csv"));
+    expect((await call("POST", "/marketplace/import", form, true)).status).toBe(413);
+  });
+
   it("RBAC: create/read/delete dipisah", async () => {
     const readOnly = setup(["marketplace.read"]);
     expect((await readOnly.json("POST", "/marketplace/log", logBody)).res.status).toBe(403);

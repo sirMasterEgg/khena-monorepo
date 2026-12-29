@@ -817,7 +817,7 @@ export function createTestContainer(overrides: TestContainerOverrides = {}) {
         deleteFolder: new DeleteFolderUseCase({ folders: access.folders, uow }),
         uploadDirect: new UploadDirectUseCase(mediaUploadDeps),
         multipartInit: new MultipartInitUseCase(mediaUploadDeps),
-        multipartPart: new MultipartPartUseCase({ media: access.media, storage }),
+        multipartPart: new MultipartPartUseCase({ media: access.media, storage, detector }),
         multipartComplete: new MultipartCompleteUseCase({
           media: access.media,
           storage,
