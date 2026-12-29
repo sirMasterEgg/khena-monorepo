@@ -12,6 +12,7 @@ const BASE_ENV: Record<string, string> = {
   CSRF_SECRET: "c".repeat(32),
   S3_ENDPOINT: "http://localhost:9010",
   S3_BUCKET: "khena-media",
+  S3_PRIVATE_BUCKET: "khena-private",
   S3_ACCESS_KEY_ID: "minioadmin",
   S3_SECRET_ACCESS_KEY: "minioadmin",
   MEDIA_PUBLIC_BASE_URL: "http://localhost:9010/khena-media/",
@@ -121,6 +122,13 @@ describe("loadConfig", () => {
   it("menolak start kalau S3_BUCKET tidak ada", () => {
     delete process.env.S3_BUCKET;
     expect(() => loadConfig()).toThrow("Missing env: S3_BUCKET");
+  });
+
+  it("menolak start kalau bucket privat tidak ada atau sama dengan bucket publik", () => {
+    delete process.env.S3_PRIVATE_BUCKET;
+    expect(() => loadConfig()).toThrow("Missing env: S3_PRIVATE_BUCKET");
+    process.env.S3_PRIVATE_BUCKET = process.env.S3_BUCKET;
+    expect(() => loadConfig()).toThrow("S3_PRIVATE_BUCKET must be different from S3_BUCKET");
   });
 
   it("menolak start kalau ADMIN_BETTER_AUTH_SECRET tidak ada", () => {

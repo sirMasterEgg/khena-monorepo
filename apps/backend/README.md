@@ -66,6 +66,7 @@ Dibaca hanya di `src/infrastructure/config/env.ts`. Server menolak start kalau a
 | `S3_ENDPOINT` | `http://localhost:9010` | Endpoint S3-compatible (MinIO / R2 / AWS S3) |
 | `S3_REGION` | `us-east-1` | |
 | `S3_BUCKET` | `khena-media` | e2e/test: `khena-media-test` |
+| `S3_PRIVATE_BUCKET` | `khena-private` | Bucket **tanpa akses publik** untuk CV dan lampiran pesan (K67). Harus berbeda dari `S3_BUCKET`. e2e/test: `khena-private-test` |
 | `SHIPPING_PROVIDER` | `biteship` | `biteship` / `fake`. `fake` ditolak di production |
 | `BITESHIP_API_KEY` | | Wajib kalau `SHIPPING_PROVIDER=biteship` |
 | `BITESHIP_BASE_URL` | `https://api.biteship.com` | |

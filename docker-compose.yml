@@ -41,6 +41,8 @@ services:
 
   # Sekali jalan: membuat bucket `khena-media` (dev) dan `khena-media-test`,
   # lalu membuka akses baca publik supaya URL gambar bisa dibuka browser.
+  # Bucket `khena-private` (dev) dan `khena-private-test` sengaja TANPA akses publik:
+  # isinya CV dan lampiran pesan pengunjung (K67).
   # Memakai image minio/minio karena sudah berisi `mc` dan minio/mc tidak bisa
   # ditarik lagi dari registry publik.
   minio-init:
@@ -53,8 +55,12 @@ services:
       mc alias set local http://minio:9000 minioadmin minioadmin &&
       mc mb --ignore-existing local/khena-media &&
       mc mb --ignore-existing local/khena-media-test &&
+      mc mb --ignore-existing local/khena-private &&
+      mc mb --ignore-existing local/khena-private-test &&
       mc anonymous set download local/khena-media &&
-      mc anonymous set download local/khena-media-test
+      mc anonymous set download local/khena-media-test &&
+      mc anonymous set none local/khena-private &&
+      mc anonymous set none local/khena-private-test
       "
     restart: "no"
 

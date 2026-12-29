@@ -21,6 +21,8 @@ export interface AppConfig {
     endpoint: string;
     region: string;
     bucket: string;
+    /** Bucket tanpa akses publik untuk CV dan lampiran pesan (K67). */
+    privateBucket: string;
     accessKeyId: string;
     secretAccessKey: string;
     /** Base URL publik file (CDN / bucket publik), tanpa trailing slash. */
@@ -216,12 +218,17 @@ export function loadConfig(): AppConfig {
     endpoint: required("S3_ENDPOINT"),
     region: process.env.S3_REGION ?? "us-east-1",
     bucket: required("S3_BUCKET"),
+    privateBucket: required("S3_PRIVATE_BUCKET"),
     accessKeyId: required("S3_ACCESS_KEY_ID"),
     secretAccessKey: required("S3_SECRET_ACCESS_KEY"),
     publicBaseUrl: required("MEDIA_PUBLIC_BASE_URL").replace(/\/+$/, ""),
     maxDirectUploadBytes: positiveInt("MEDIA_MAX_DIRECT_UPLOAD_BYTES", 10 * 1024 * 1024),
     maxMultipartUploadBytes: positiveInt("MEDIA_MAX_MULTIPART_UPLOAD_BYTES", 500 * 1024 * 1024),
   };
+  // Bucket media terbuka untuk publik: nama yang sama membuat CV bisa dibuka tanpa login (K67).
+  if (storage.privateBucket === storage.bucket) {
+    throw new Error("S3_PRIVATE_BUCKET must be different from S3_BUCKET");
+  }
   const shippingProvider = oneOf("SHIPPING_PROVIDER", ["biteship", "fake"] as const, "biteship");
   const paymentProvider = oneOf("PAYMENT_PROVIDER", ["midtrans", "fake"] as const, "midtrans");
   if (nodeEnv === "production" && (shippingProvider === "fake" || paymentProvider === "fake")) {

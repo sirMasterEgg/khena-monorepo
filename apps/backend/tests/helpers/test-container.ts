@@ -281,6 +281,7 @@ export const TEST_CONFIG: AppConfig = {
     endpoint: "http://localhost:9010",
     region: "us-east-1",
     bucket: "khena-media-test",
+    privateBucket: "khena-private-test",
     accessKeyId: "minioadmin",
     secretAccessKey: "minioadmin",
     publicBaseUrl: "http://localhost:9010/khena-media-test",
