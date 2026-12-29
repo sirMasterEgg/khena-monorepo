@@ -77,6 +77,26 @@ test("karier: lampiran dengan tipe tak didukung ditolak di form", async ({ page 
   await expect(page.getByText(/is not a supported file type/)).toBeVisible();
 });
 
+test("lampiran palsu ditolak dari isinya: exe bernama .pdf dan gambar untuk CV", async ({
+  page,
+}) => {
+  const fake = { name: "cv.pdf", mimeType: "application/pdf", buffer: Buffer.from("MZ palsu") };
+  const jpeg = {
+    name: "cv.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from([0xff, 0xd8, 0xff]),
+  };
+  await page.goto("/info/career");
+  for (const file of [fake, jpeg]) {
+    await page.locator('input[type="file"]').setInputFiles(file);
+    await expect(page.getByText(/is not a supported file type/)).toBeVisible();
+    await expect(page.getByText("Attach CV")).toBeVisible();
+  }
+  await page.goto("/contact");
+  await page.locator('input[type="file"]').setInputFiles(fake);
+  await expect(page.getByText("File must be a PDF, DOC, DOCX, JPG, or PNG")).toBeVisible();
+});
+
 test("kontak: pesan tanpa lampiran terkirim", async ({ page }) => {
   await page.goto("/contact");
   await page.getByLabel("Full Name").fill("Dewi Lestari");

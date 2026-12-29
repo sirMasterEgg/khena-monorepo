@@ -10,6 +10,7 @@ import { containerClient } from "@/container.client";
 import type { CareerSummary } from "@/domain/entities/career";
 import {
   ALLOWED_CAREER_ATTACHMENT_EXTENSIONS as ALLOWED_ATTACHMENT_EXTENSIONS,
+  isDocumentFile,
   MAX_CAREER_ATTACHMENT_BYTES as MAX_ATTACHMENT_BYTES,
 } from "@/domain/info/attachment-rules";
 import { Icon } from "@/presentation/components/icon";
@@ -18,6 +19,7 @@ import { Button } from "@/presentation/components/ui/button";
 import { FormField } from "@/presentation/components/ui/form-field";
 import { useCaptcha } from "@/presentation/hooks/use-captcha";
 import { errorMessage } from "@/presentation/lib/error-message";
+import { readFileHead } from "@/presentation/lib/file-head";
 
 const applicationSchema = z.object({
   fullName: z.string().trim().min(1, "Full name is required"),
@@ -31,11 +33,6 @@ type ApplicationValues = z.infer<typeof applicationSchema>;
 export type CareerApplicationFormProps = {
   job: CareerSummary | null;
 };
-
-function fileExtension(fileName: string): string {
-  const dot = fileName.lastIndexOf(".");
-  return dot === -1 ? "" : fileName.slice(dot).toLowerCase();
-}
 
 function formatMaxSize(): string {
   return `${Math.round(MAX_ATTACHMENT_BYTES / (1024 * 1024))} MB`;
@@ -55,8 +52,9 @@ export function CareerApplicationForm({ job }: CareerApplicationFormProps) {
   const captcha = useCaptcha("career_application");
   const [sent, setSent] = useState(false);
 
-  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0] ?? null;
+  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.target;
+    const file = input.files?.[0] ?? null;
     setAttachmentError(null);
 
     if (!file) {
@@ -66,13 +64,13 @@ export function CareerApplicationForm({ job }: CareerApplicationFormProps) {
 
     if (file.size > MAX_ATTACHMENT_BYTES) {
       setAttachmentError(`"${file.name}" exceeds the maximum size of ${formatMaxSize()}.`);
-      event.target.value = "";
+      input.value = "";
       return;
     }
 
-    if (!(ALLOWED_ATTACHMENT_EXTENSIONS as readonly string[]).includes(fileExtension(file.name))) {
+    if (!isDocumentFile(await readFileHead(file), file.name)) {
       setAttachmentError(`"${file.name}" is not a supported file type.`);
-      event.target.value = "";
+      input.value = "";
       return;
     }
 

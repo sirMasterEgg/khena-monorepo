@@ -7,13 +7,14 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { sendInquiry } from "@/application/info/info.use-cases";
 import { containerClient } from "@/container.client";
-import { MAX_INQUIRY_ATTACHMENT_BYTES } from "@/domain/info/attachment-rules";
+import { isInquiryFile, MAX_INQUIRY_ATTACHMENT_BYTES } from "@/domain/info/attachment-rules";
 import { Icon } from "@/presentation/components/icon";
 import { ICONS } from "@/presentation/components/icons";
 import { Button } from "@/presentation/components/ui/button";
 import { FormField } from "@/presentation/components/ui/form-field";
 import { useCaptcha } from "@/presentation/hooks/use-captcha";
 import { errorMessage } from "@/presentation/lib/error-message";
+import { readFileHead } from "@/presentation/lib/file-head";
 import { useToast } from "@/presentation/providers/toast-provider";
 
 const contactFormSchema = z.object({
@@ -39,13 +40,20 @@ export function ContactForm() {
   const { toast } = useToast();
   const captcha = useCaptcha("contact");
 
-  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const selected = event.target.files?.[0];
+  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.target;
+    const selected = input.files?.[0];
     if (!selected) return;
 
     if (selected.size > MAX_INQUIRY_ATTACHMENT_BYTES) {
       setFileError("File must be 5 MB or smaller");
-      event.target.value = "";
+      input.value = "";
+      return;
+    }
+
+    if (!isInquiryFile(await readFileHead(selected), selected.name)) {
+      setFileError("File must be a PDF, DOC, DOCX, JPG, or PNG");
+      input.value = "";
       return;
     }
 
@@ -132,7 +140,7 @@ export function ContactForm() {
             Attach File
             <input
               type="file"
-              accept="image/*,.pdf,.doc,.docx"
+              accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
               className="hidden"
               onChange={handleFileChange}
             />

@@ -2925,7 +2925,7 @@ Commit: `feat(webclient): cek magic byte lampiran karier dan kontak`.
 Di lokal, dengan `bun run dev`:
 
 - [ ] Media Library: unggah video MP4 di atas 100 MB. Progres berjalan, file bisa diputar dari URL-nya.
-- [ ] Media Library: ganti nama file `.txt` menjadi `.png`, lalu unggah → "This file type is not supported."
+- [x] Media Library: ganti nama file `.txt` menjadi `.png`, lalu unggah → "This file type is not supported."
 - [ ] Pages → Main Hero: pilih gambar di atas 5 MB, Save → gambar tampil di storefront dan **tidak** ada di Media Library.
 - [ ] Pages → Craftmanship: tiga slide masing-masing ±4 MB sekaligus, Save → ketiganya tersimpan.
 - [ ] Pages → Catalogue: PDF 50 MB lebih ditolak; gambar bernama `.pdf` ditolak saat dipilih.

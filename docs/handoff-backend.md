@@ -18,7 +18,7 @@ Permission: `stock.read`, `stock.create` (sudah ada). Enum baru di `@khena/share
 | Method & path | Permission | Respons |
 |---|---|---|
 | POST `/admin/stocks/adjustments` `{ sku, adjustmentType: "increase"\|"decrease", quantity 1–100000, reason? ≤500 }` | `stock.create` | 201 `{ data: StockAdjustmentResultDto }`. 404 SKU tidak ada; 400 `insufficient stock for <sku>` |
-| POST `/admin/stocks/bulk-adjustments` multipart `file` (CSV `sku,adjustment_type,quantity,reason`, `adjustment_type` = `in`/`out`) | `stock.create` | 200 `{ data: StockBulkAdjustmentResultDto }` (kegagalan per baris ada di `results[].error`, bukan HTTP error). CSV kosong / kolom kurang / rusak → 400 |
+| POST `/admin/stocks/bulk-adjustments` multipart `file` (CSV `sku,adjustment_type,quantity,reason`, `adjustment_type` = `in`/`out`) | `stock.create` | 200 `{ data: StockBulkAdjustmentResultDto }` (kegagalan per baris ada di `results[].error`, bukan HTTP error). CSV kosong / kolom kurang / rusak → 400; di atas 10 MB → 413 `file too large` (K72) |
 | GET `/admin/stocks/bulk-adjustments/example` | `stock.read` | **File CSV** (`stock-adjustments-example.csv`), bukan envelope |
 | GET `/admin/stocks/adjustments/activity?source=ADJUSTMENT\|SYSTEM` | `stock.read` | list `StockActivityItemDto` (terbaru dulu). `reason` = catatan bebas, `reasonCode` = enum alasan |
 | GET `/admin/stocks/stats` | `stock.read` | `StockStatsDto` `{ totalSku, totalInventory, totalOutOfStock, totalRunningLow, totalUpdatesToday, stockValue }` |
@@ -211,7 +211,7 @@ Order yang dihitung: `delivery_date` terisi dan status `pending|processing|shipp
 | GET `/orders?marketplace=&page=&limit=` | `marketplace.read` | list `MarketplaceOrderDto` |
 | GET `/product-variants?search=` | `marketplace.create` | sama dengan `/admin/orders/product-variants` (`VariantSearchItemDto[]`, maks 20); dipakai form catat order agar tidak butuh `pos.read` |
 | POST `/log` | `marketplace.create` | 201 `MarketplaceOrderDto`. Body `LogMarketplaceOrderRequest` |
-| POST `/import` (multipart `file`) | `marketplace.create` | 200 `MarketplaceImportResultDto`; maks 1000 baris; satu order = satu transaksi |
+| POST `/import` (multipart `file`) | `marketplace.create` | 200 `MarketplaceImportResultDto`; maks 1000 baris; di atas 10 MB → 413 `file too large` (K72); satu order = satu transaksi |
 | DELETE `/orders/:id` | `marketplace.delete` | 200 `{ data: { id } }`; soft delete order + item, stok kembali (`marketplace_cancel`) |
 
 Aturan: nama marketplace disimpan lowercase; `orderId` dipakai sebagai nomor invoice (maks 30 karakter, unik lintas kanal); `revenue` = total baris,
@@ -237,14 +237,20 @@ Kombinasi page/section yang dikenal: `home` (mainHero, bottomHero, craftmanship,
 | GET `/:id` | `page.read` | `{ data: PageDto }`; 404 `page not found` |
 | POST `/` (multipart) | `page.create` | 201 `PageDto`. Field: `page`, `section`, `status`, `data` (JSON string), dan file apa pun yang dirujuk dari `data` dengan `"@file:<namaField>"` |
 | PATCH `/:id` (multipart) | `page.update` | 200 `PageDto`. Semua field opsional; `data` MENGGANTIKAN seluruh isi (bukan merge); `page`/`section` tidak bisa diubah |
+| POST `/uploads` | `page.update` | 201 `{ data: { uploadId, partSize } }`. Body `{ page, section, mimeType, sizeBytes }`; mulai upload bertahap (maks 500 MB, tidak untuk `catalogue/file`) |
+| POST `/uploads/:id/parts` (multipart `partNumber`, `chunk`) | `page.update` | 200 `{ data: { partNumber, etag } }`; tiap part 10 MB kecuali yang terakhir |
+| POST `/uploads/:id/complete` | `page.update` | 200 `{ data: { id } }`. Body `{ parts: [{ partNumber, etag }] }`; setelah itu dirujuk dari `data` dengan `"@upload:<uploadId>"` |
+| DELETE `/uploads/:id` | `page.update` | 200 `{ data: { id } }`; membatalkan upload, atau membuang file yang belum dipakai section |
 
-Aturan upload: gambar jpeg/png/webp maks 5 MB; section `assembly/manuals` juga menerima `application/pdf` maks 20 MB. Tipe dideteksi dari isi (bukan `Content-Type` client).
+Aturan upload: gambar jpeg/png/webp maks 5 MB; section `assembly/manuals` juga menerima `application/pdf` maks 20 MB. Itu batas file yang ikut request Save;
+yang lebih besar diunggah bertahap lewat `/uploads` sampai 500 MB (K70, K71), kecuali katalog PDF yang tetap satu request maks 50 MB. Tipe dideteksi dari isi (bukan `Content-Type` client).
 Object key `pages/<page>/<section>/<id>.<ext>`. Objek lama yang tidak dirujuk lagi TIDAK dihapus dari storage. Di `data` yang dikirim, URL publik storage kita
 (mis. hasil GET sebelumnya) boleh dikirim ulang apa adanya; backend mengembalikannya ke penanda internal `storage:`.
 Catatan klien: Elysia mem-parse field multipart berisi JSON menjadi objek; backend menerima keduanya (string atau objek) untuk `data`.
 
 Error: 400 `unknown page section`, `data is not valid JSON`, `invalid page data: <path>`, `no file uploaded for <field>`, `file not referenced in data: <fields>`,
 `page and section cannot be changed`, `files require data`; 409 `page section already exists`; 413 `file too large`; 415 `unsupported file type`.
+Upload bertahap: 400 `upload not found` (saat Save, `@upload:<id>` belum selesai atau milik section lain), 404 `upload not found` (endpoint `/uploads/:id`), 400 `invalid part number`.
 
 ### Publik
 

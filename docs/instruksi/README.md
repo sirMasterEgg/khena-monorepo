@@ -47,7 +47,7 @@ Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebe
 | 28 | [Hapus Sistem Revalidate](28-hapus-revalidate-storefront.md) | Storefront tanpa cache data: hapus endpoint `/api/revalidate`, tag, secret, dan pemicunya di backend; semua halaman dirender per request (membatalkan 27 tahap 2–3) | 27 | Selesai (33297ad) |
 | 29 | [Turnstile di Form Webclient dan Login Webadmin](29-turnstile-form-webclient.md) | Cloudflare Turnstile di delapan form storefront (kontak, lamaran, katalog, newsletter, sign in, daftar, lupa password, checkout) dan login webadmin: token dari browser, diperiksa backend sebelum request diproses | 28 | Selesai (8f4db9a) |
 | 30 | [Bucket Privat untuk CV dan Lampiran](30-bucket-privat-file-pengunjung.md) | CV pelamar dan lampiran pesan pindah dari bucket media yang publik ke bucket tanpa akses publik; unduhan admin tetap lewat backend dengan pemeriksaan sesi dan permission | 29 | Selesai (c928cce) |
-| 31 | [Upload Admin 500 MB dan Magic Byte](31-upload-admin-500mb-magic-byte.md) | Upload admin sampai 500 MB dikirim per 10 MB (multipart S3 asli), gambar besar Pages lewat endpoint sendiri, batas CSV dijaga backend, tipe file diperiksa dari isinya di browser dan backend | 30 | Belum |
+| 31 | [Upload Admin 500 MB dan Magic Byte](31-upload-admin-500mb-magic-byte.md) | Upload admin sampai 500 MB dikirim per 10 MB (multipart S3 asli), gambar besar Pages lewat endpoint sendiri, batas CSV dijaga backend, tipe file diperiksa dari isinya di browser dan backend | 30 | Selesai (363898d) |
 
 07 dan 08 boleh dikerjakan setelah 06 dalam urutan apa pun, tetapi **jangan paralel dalam satu sesi**.
 
