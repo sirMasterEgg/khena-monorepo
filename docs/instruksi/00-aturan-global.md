@@ -614,3 +614,20 @@ Keputusan di bawah **tidak boleh diubah** tanpa persetujuan owner. Tanggal: 2026
 | K64 | Kalau Cloudflare tidak bisa dihubungi, request **ditolak** dan form menampilkan pesan coba lagi. Tidak ada jalan pintas yang meloloskan request |
 | K65 | Kunci Turnstile asli dibuat owner untuk domain onrender dan production, lalu diisi langsung di Render. Development, test, dan e2e memakai kunci uji resmi Cloudflare |
 | K66 | Login webadmin juga memakai Turnstile dengan aturan yang sama. Selama Cloudflare tidak bisa dihubungi, admin tidak bisa login; sesi yang sudah ada tetap jalan |
+
+### 13.7 Keputusan tambahan (2026-12-29, berlaku untuk instruksi 30)
+
+| # | Keputusan |
+|---|---|
+| K67 | CV pelamar dan lampiran pesan kontak disimpan di bucket terpisah **tanpa akses publik** (`S3_PRIVATE_BUCKET`), bukan di bucket media. Backend menolak start kalau env itu kosong atau sama dengan `S3_BUCKET` |
+| K68 | File privat hanya diunduh lewat endpoint admin backend, dengan sesi dan permission diperiksa di setiap unduhan. Presigned URL **tidak** dipakai |
+| K69 | Satu kredensial S3 dipakai untuk bucket media dan bucket privat |
+
+### 13.8 Keputusan tambahan (2026-12-29, berlaku untuk instruksi 31)
+
+| # | Keputusan |
+|---|---|
+| K70 | Upload dari webadmin maksimal **500 MB** per file, kecuali katalog PDF (tetap 50 MB, K34) dan impor CSV (tetap 10 MB). Batas form publik di webclient tetap 5 MB |
+| K71 | File besar dikirim per 10 MB lewat backend. File besar dari Pages memakai tabel dan endpoint sendiri dengan permission `page.update`, dan **tidak** tampil di Media Library |
+| K72 | Batas 10 MB impor CSV ditegakkan backend, bukan hanya browser. Isi CSV **tidak** diperiksa magic byte-nya |
+| K73 | Tipe file ditentukan dari magic byte, bukan nama atau `Content-Type`. Diperiksa di browser (webadmin dan webclient) saat file dipilih dan **selalu** diperiksa ulang di backend |

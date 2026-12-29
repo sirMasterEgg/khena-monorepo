@@ -25,7 +25,7 @@ Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebe
 | 06 | [Backend: Checkout & Order](06-backend-checkout-order.md) | Ongkir Biteship, checkout, Midtrans + webhook, order admin, riwayat order user | 05 | Selesai (e91aa00) |
 | 07 | [Webadmin](07-webadmin.md) | Dashboard admin (Vite + Mantine): login, RBAC, katalog, order, admin/role, log, e2e | 06 | Selesai (57b1275) |
 | 08 | [Webclient](08-webclient.md) | Storefront (Next.js): katalog, keranjang, akun, checkout + bayar, riwayat order, log, e2e | 06 | Selesai (f5038b4) |
-| 09 | [Roadmap Fase Lanjutan](09-roadmap-fase-lanjutan.md) | Sisa rencana setelah 10–29 (operasional, CI, deploy, waitlist, isi Settings) | 29 | Rencana |
+| 09 | [Roadmap Fase Lanjutan](09-roadmap-fase-lanjutan.md) | Sisa rencana setelah 10–31 (operasional, CI, deploy, waitlist, isi Settings) | 31 | Rencana |
 | 10 | [Fondasi Paritas UI](10-fondasi-paritas-ui.md) | Repo lama sebagai saudara, harness screenshot banding, tema + layout + navigasi webadmin identik, halaman placeholder | 07, 08 | Selesai (2077a0b) |
 | 11 | [Backend: Katalog Lanjutan & Media Library](11-backend-katalog-lanjutan-media.md) | Media library (folder, multipart), room type, finish, care instruction, collection, field produk/varian/warna lama, API publik katalog versi lama | 10 | Selesai |
 | 12 | [Webadmin: Katalog Identik](12-webadmin-katalog-identik.md) | Media Library, Categories, Color, Products, Collections persis backpanel | 11 | Selesai (565047b) |
@@ -46,6 +46,8 @@ Kerjakan **berurutan**. Jangan mulai instruksi berikutnya sebelum instruksi sebe
 | 27 | [Akses, Cache, Form & Teks](27-akses-cache-form-dan-teks.md) | Aksi sesuai permission + halaman Access denied, revalidasi storefront on-demand, pesan error form, teks UI Inggris, jamak, Deliveries | 26 | Selesai (1095370) |
 | 28 | [Hapus Sistem Revalidate](28-hapus-revalidate-storefront.md) | Storefront tanpa cache data: hapus endpoint `/api/revalidate`, tag, secret, dan pemicunya di backend; semua halaman dirender per request (membatalkan 27 tahap 2–3) | 27 | Selesai (33297ad) |
 | 29 | [Turnstile di Form Webclient dan Login Webadmin](29-turnstile-form-webclient.md) | Cloudflare Turnstile di delapan form storefront (kontak, lamaran, katalog, newsletter, sign in, daftar, lupa password, checkout) dan login webadmin: token dari browser, diperiksa backend sebelum request diproses | 28 | Selesai (8f4db9a) |
+| 30 | [Bucket Privat untuk CV dan Lampiran](30-bucket-privat-file-pengunjung.md) | CV pelamar dan lampiran pesan pindah dari bucket media yang publik ke bucket tanpa akses publik; unduhan admin tetap lewat backend dengan pemeriksaan sesi dan permission | 29 | Belum |
+| 31 | [Upload Admin 500 MB dan Magic Byte](31-upload-admin-500mb-magic-byte.md) | Upload admin sampai 500 MB dikirim per 10 MB (multipart S3 asli), gambar besar Pages lewat endpoint sendiri, batas CSV dijaga backend, tipe file diperiksa dari isinya di browser dan backend | 30 | Belum |
 
 07 dan 08 boleh dikerjakan setelah 06 dalam urutan apa pun, tetapi **jangan paralel dalam satu sesi**.
 
@@ -62,6 +64,12 @@ tampilan boleh berbeda dari project lama **hanya** lewat divergensi yang tercata
 
 29 dikerjakan setelah 28 dengan format yang sama. Keputusan owner: K62–K66 di
 [00 §13.6](00-aturan-global.md#136-keputusan-tambahan-2026-12-28-berlaku-untuk-instruksi-29).
+
+30 dikerjakan setelah 29 dengan format yang sama. Keputusan owner: K67–K69 di
+[00 §13.7](00-aturan-global.md#137-keputusan-tambahan-2026-12-29-berlaku-untuk-instruksi-30).
+
+31 dikerjakan setelah 30 dengan format yang sama. Keputusan owner: K70–K73 di
+[00 §13.8](00-aturan-global.md#138-keputusan-tambahan-2026-12-29-berlaku-untuk-instruksi-31).
 
 Ubah kolom **Status** di tabel ini menjadi `Selesai (<hash commit terakhir>)` setiap kali satu instruksi
 selesai, lalu commit bersama tahap terakhir instruksi itu.
