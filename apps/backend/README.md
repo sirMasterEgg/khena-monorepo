@@ -17,7 +17,10 @@ bun run --cwd apps/backend dev
 
 | Script | Fungsi |
 |---|---|
-| `dev` / `start` | Server dengan / tanpa watch |
+| `dev` | Server dari source dengan watch |
+| `build` | Compile ke satu binary `dist/khena-backend` (`.exe` di Windows) untuk OS mesin yang menjalankan build |
+| `start` | Menjalankan binary hasil `build`; jalankan `build` dulu |
+| `start:e2e` | Server dari source dengan `.env.test` (dipakai Playwright) |
 | `test` | Unit test (`bun test`, tanpa DB) |
 | `test:integration` | Integration test (`*.int.test.ts`, DB `khena_test`). Jalankan `db:reset:test` dulu |
 | `db:generate --name <nama>` / `db:migrate` | Migrasi Drizzle (hanya DB lokal) |

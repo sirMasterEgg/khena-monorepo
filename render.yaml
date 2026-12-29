@@ -30,7 +30,8 @@ services:
     plan: 0.5c-512mb
     branch: main
     autoDeployTrigger: commit
-    buildCommand: bun install --frozen-lockfile
+    # Backend di-compile jadi satu binary (dist/khena-backend) yang sudah memuat runtime Bun.
+    buildCommand: bun install --frozen-lockfile && bun run --cwd apps/backend build
     # Migrasi Drizzle dijalankan sebelum instance baru menerima traffic.
     preDeployCommand: bun run --cwd apps/backend db:migrate
     startCommand: bun run --cwd apps/backend start
